@@ -6,6 +6,11 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+- CI: GUI tests skip instead of failing when the runner's Tcl installation cannot load
+  `init.tcl` (intermittent on GitHub windows-latest with Python 3.13).
+- CI: actions updated to `checkout@v5` and `setup-python@v6` (Node 24).
+
 ## [0.2.0] - 2026-12-04 — M1 health & monitoring
 
 ### Added

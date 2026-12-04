@@ -40,18 +40,35 @@ def tk_display():
 
     try:
         root = tkinter.Tk()
-    except tkinter.TclError:
-        pytest.skip("no display")
+    except tkinter.TclError as exc:
+        pytest.skip(f"Tk not usable here: {str(exc).splitlines()[0]}")
     root.destroy()
+
+
+def new_app():
+    """Build the main window, skipping when Tcl itself cannot start.
+
+    Some hosted CI runners (seen: GitHub windows-latest, Python 3.13) intermittently
+    fail to load Tcl's init.tcl. That is an environment problem, not an app bug.
+    """
+    import tkinter
+
+    from diamante.gui.app import DiamanteApp
+
+    try:
+        return DiamanteApp()
+    except tkinter.TclError as exc:
+        if "init.tcl" in str(exc):
+            pytest.skip("Tcl installation not usable on this runner (init.tcl)")
+        raise
 
 
 @pytest.mark.parametrize("theme", ["light", "dark", "high_contrast"])
 def test_main_window_builds(tk_display, theme, config_dir):
     from diamante.core.settings import AppSettings, save_settings
-    from diamante.gui.app import DiamanteApp
 
     save_settings(AppSettings(theme=theme))
-    app = DiamanteApp()
+    app = new_app()
     try:
         app.update()
         assert app.current is None
@@ -61,12 +78,11 @@ def test_main_window_builds(tk_display, theme, config_dir):
 
 def test_health_tab_renders_results(tk_display, config_dir, admin_profile):
     from diamante.core.profiles import ProfileStore
-    from diamante.gui.app import DiamanteApp
     from diamante.modules.health.checks import CheckResult, Status
     from diamante.modules.health.gui import HealthTab
 
     ProfileStore().add(admin_profile)
-    app = DiamanteApp()
+    app = new_app()
     try:
         app.update()
         tabs = [
