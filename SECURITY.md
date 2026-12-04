@@ -1,0 +1,41 @@
+# Security policy
+
+## Reporting a vulnerability
+
+Please **do not open a public issue** for security problems. Use GitHub's
+"Report a vulnerability" button (private security advisory) on this repository.
+Include the affected version, steps to reproduce and the impact. We aim to acknowledge
+reports within 7 days.
+
+Never include real hostnames, credentials, tokens or mailbox content in a report:
+reproduce with `example.org` placeholders.
+
+## Supported versions
+
+Only the latest release receives security fixes while the project is below 1.0.
+
+## Security model
+
+- Passwords are stored only in the OS keyring; profile files and exports never contain
+  secrets, and importing a file that contains secret fields is refused.
+- Auth tokens live in memory only and are redacted (together with passwords, CSRF tokens,
+  cookies and `Authorization` headers) from logs and debug output.
+- TLS certificate validation is on by default. "Insecure" mode exists for labs only and is
+  always flagged with a red warning.
+- The application is read-only by default. Write actions require an explicit per-profile
+  write mode, a confirmation listing the exact changes, a dry-run option, and are recorded
+  in a local append-only audit log.
+- No code is generated or compiled at runtime; no shell or PowerShell is invoked.
+
+## Scope of delegated access
+
+Some planned features (signatures, mailbox browser, watcher) use administrator delegated
+access to user mailboxes. This is a powerful capability:
+
+- it is only available with an admin profile **and** write mode enabled;
+- every delegated session is recorded in the audit log (who, when, which mailbox, why);
+- use it only where your organisation's policies and applicable law (e.g. GDPR and
+  workplace privacy rules) allow it. Diamante does not grant rights the account does not
+  already have on the server.
+
+Issues in Carbonio itself should be reported to Zextras, not here.

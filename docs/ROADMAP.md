@@ -1,0 +1,196 @@
+# Diamante roadmap
+
+Each milestone lists scope, the SOAP requests involved (checked against the official
+Carbonio SOAP API reference before implementation), required rights, acceptance criteria
+and tests. A milestone is done when tests are green, ruff is clean, README and CHANGELOG
+are updated and the commit is approved.
+
+References:
+- Developer guide / authentication: https://docs.zextras.com/carbonio/html/develop/toc.html
+- SOAP API reference (checked: v4.36.3): https://docs.zextras.com/apidoc/api-reference/index.html
+
+## Notes from the documentation (verified for M0–M1)
+
+- Endpoints: user/mail `https://<host>[:<user_port>]/service/soap`, admin
+  `https://<host>:<admin_port>/service/admin/soap`. The docs do not state default ports;
+  the profile form only *suggests* 443 / 6071 (7071 as alternative).
+- The token travels in `Header.context.authToken` (`_jsns: urn:zimbra`). The `context`
+  header has no reference page: Diamante sends only `authToken` (plus `targetServer` where a
+  request page requires it).
+- `AuthResponse.lifetime` is in milliseconds (stated on the `GetInfo` page).
+- Per-request rights are not documented beyond "admin auth token required" (only a few pages
+  say "domain admin sufficient"). Diamante therefore checks rights at runtime: a
+  `service.PERM_DENIED` fault hides/disables the feature with a clear message.
+- Not documented: two-factor authentication flow, CSRF use for non-browser clients, API logout.
+
+## Open points
+
+| # | Topic | Decision / status |
+|---|-------|-------------------|
+| 1 | Admin `AuthRequest` accepts `name` or `account by=…` | Uses `account by="name"` |
+| 2 | 2FA / TOTP | Deferred; fault mapped to a clear "not supported yet" error (code mapping best-effort) |
+| 3 | CSRF | `csrfTokenSecured` not requested; header token only |
+| 4 | `targetServer` in the JSON header (GetQuotaUsage) | Form undocumented → verify on a real server in M1 before relying on it |
+| 5 | Exact delegated-admin rights per request | Undocumented → runtime detection |
+
+---
+
+## M0 — Scaffold, core, branding ✅ (v0.1.0)
+
+**Scope**: repo structure, `pyproject.toml`, ruff, pytest, `.gitignore`, i18n (it/en),
+3 themes, profiles + keyring + first-run wizard + "Test connection", `SoapClient` with auth,
+token refresh, fault parsing, secret redaction, TLS modes, GitHub Actions (lint + test).
+**Branding**: README with tagline and trademark disclaimer, About dialog, original
+diamond icon (no third-party logos).
+
+**SOAP**: `AuthRequest` (urn:zimbraAccount, urn:zimbraAdmin), `GetVersionInfoRequest`
+(urn:zimbraAdmin; urn:zimbraAccount), `GetInfoRequest` (`sections="mbox"`, fallback when the
+version is not exposed).
+
+**Rights**: any account (user profile) or any admin account (admin profile).
+
+**Acceptance**
+- A profile can be created from GUI wizard and CLI; password lands in the keyring only.
+- "Test connection" reports version or a precise error (auth, TLS, network, rights, 2FA, config).
+- Expired token → one silent re-authentication and retry.
+- No secret in profile files, exports or logs; imports with secrets are refused.
+- Insecure TLS shows a permanent red badge.
+- CLI path imports no GUI module.
+
+**Tests**: mocked SOAP (responses) for request shape, header token, proactive/reactive
+refresh, fault mapping, transport/TLS errors, retries; redaction; profiles CRUD and
+import/export; keyring wrapper; audit log; i18n parity; CLI; GUI smoke; repo hygiene.
+
+## M1 — Health & monitoring (read-only)
+
+**Scope**: GUI dashboard (servers, services, queues, quota top-N) and
+`diamante check health|queue|quota|services --profile NAME [--warn N --crit N] [--json]`,
+Nagios-style one-line output, exit 0/1/2/3. Per-profile thresholds editable in the GUI
+(defaults: quota 85/95 %, queue 100/500 messages). Timeouts/unreachable → UNKNOWN (3).
+
+**SOAP** (urn:zimbraAdmin): `CheckHealthRequest` (`healthy`), `GetServiceStatusRequest`
+(`status{server,service,t}` text 0/1, `carbonioServicesOnly`), `GetServerStatsRequest`,
+`GetAllServersRequest` (`service="mta"` to find MTAs), `GetMailQueueInfoRequest`
+(`server{name}` → `queue{name,n}`; servers queried in parallel as the docs advise),
+`GetQuotaUsageRequest` (`domain`, `allServers`, `limit`, `offset`, `sortBy`; paged).
+
+**Rights**: global admin. Delegated admins: features failing with `PERM_DENIED` are disabled.
+
+**Acceptance**: each check gives the right exit code on mocked OK/WARN/CRIT/UNKNOWN replies;
+`--json` is machine-readable; dashboard refreshes in a worker thread without freezing.
+
+**Tests**: recorded responses for every request; threshold edge cases; exit codes;
+parallel queue polling with one server failing.
+
+## M2 — Audit reports (read-only)
+
+**Scope**: inactive accounts (last logon older than N days), grants/delegations, shares,
+distribution-list membership, quota usage → XLSX (openpyxl) and PDF (reportlab), saved to the
+profile's report folder. Long runs show progress and can be cancelled.
+
+**SOAP**: `SearchDirectoryRequest` / `GetAllAccountsRequest` (account attributes such as
+last logon — exact attribute names verified on the reference), `GetGrantsRequest`,
+`GetShareInfoRequest`, `GetAllDistributionListsRequest`, `GetDistributionListRequest`,
+`GetDistributionListMembershipRequest`, `GetQuotaUsageRequest`.
+
+**Rights**: global admin, or domain admin limited to their domains.
+
+**Acceptance**: reports open in Excel/LibreOffice and any PDF reader; no data outside the
+requested scope; works on directories with thousands of accounts (paging).
+
+**Tests**: generators fed with fixtures; XLSX re-read and checked; PDF produced and non-empty.
+
+## M3 — Mail queue viewer, then actions
+
+**Scope**: browse queues (deferred, active, hold, incoming) with filters and paging;
+later, behind write mode: hold, release, requeue, delete, flush — each with confirmation,
+dry run and audit log.
+
+**SOAP**: `GetMailQueueRequest` (`server`, `queue{name,scan,wait}`, `query{offset,limit}`,
+`field{match}`), `MailQueueActionRequest`, `MailQueueFlushRequest`.
+
+**Rights**: global admin.
+
+**Acceptance**: viewer works read-only; no action is sent without write mode + confirmation;
+dry run sends nothing and lists what would change; every action is in the audit log.
+
+**Tests**: queue parsing (`qs`, `qi`), action request shapes, write-mode guard, audit entries.
+
+## M4 — Account lifecycle & offboarding wizard (write mode)
+
+**Scope**: create/modify accounts, aliases, COS, distribution lists, lock/unlock, password
+reset; offboarding wizard (lock, remove from DLs, forwarding/auto-reply, hide from GAL…)
+that builds a plan, shows it, runs a dry run, then executes step by step with rollback notes.
+
+**SOAP**: `CreateAccountRequest`, `ModifyAccountRequest`, `GetAccountRequest`,
+`AddAccountAliasRequest`, `RemoveAccountAliasRequest`, `GetAllCosRequest`,
+`AddDistributionListMemberRequest`, `RemoveDistributionListMemberRequest`,
+`GetAccountMembershipRequest`, `SetPasswordRequest`.
+
+**Rights**: global admin or domain admin with the corresponding rights.
+
+**Acceptance**: no change without write mode, confirmation and audit entry; dry run equals
+the executed plan; partial failures are reported per step.
+
+**Tests**: plan building, request shapes, guards, audit log.
+
+## M5 — Institutional signatures
+
+**Scope**: signature templates with placeholders filled from account attributes; preview
+per account; bulk push with dry-run diff first.
+
+**SOAP**: `GetAccountRequest` / `SearchDirectoryRequest` (attributes), `DelegateAuthRequest`
+(admin) then urn:zimbraAccount `GetSignaturesRequest`, `CreateSignatureRequest`,
+`ModifySignatureRequest`, `ModifyPrefsRequest` (default signature).
+
+**Rights**: global admin (delegated auth). Write mode required.
+
+**Acceptance**: preview equals result; existing user signatures are never overwritten
+without explicit choice; audit entry per account.
+
+**Tests**: template rendering (escaping), diff, request shapes.
+
+## M6 — Mailbox browser, search, export
+
+**Scope**: browse folders, search, read messages, export to PDF with attachments;
+signed `.p7m` files kept as-is and their content extracted (pure Python, no external tools).
+
+**SOAP**: `DelegateAuthRequest` (admin) or user login; urn:zimbraMail `GetFolderRequest`,
+`SearchRequest`, `GetMsgRequest`; REST `/service/home/<account>/?id=<id>` for raw messages
+and attachments (cookie `ZM_AUTH_TOKEN`, as documented in the REST auth guide).
+
+**Rights**: the mailbox owner, or global admin via delegated auth (write mode + audit log,
+see SECURITY.md).
+
+**Acceptance**: exports reproducible; nothing written outside the chosen folder;
+every delegated access audited.
+
+**Tests**: MIME/p7m fixtures, PDF output, REST mocked.
+
+## M7 — Real-time mailbox watcher
+
+**Scope**: watch one or more mailboxes and run pluggable processing rules (e.g. certified
+mail receipts) with state checkpointing, reconnect and backoff.
+
+**SOAP**: urn:zimbraMail `CreateWaitSetRequest`, `WaitSetRequest`, `DestroyWaitSetRequest`
+(or admin `AdminCreateWaitSetRequest`, `AdminWaitSetRequest`, `AdminDestroyWaitSetRequest`),
+then `SearchRequest`/`GetMsgRequest` for new items.
+
+**Rights**: mailbox owner or global admin.
+
+**Acceptance**: no message processed twice after restart; rules are plain Python classes
+registered via entry points (no runtime code generation).
+
+**Tests**: wait-set loop with mocked sequence numbers, checkpoint restore, rule isolation.
+
+## M8 — Packaging & release
+
+**Scope**: PyInstaller `--onefile --noconsole` GUI (`Diamante.exe`) and a console CLI build,
+icon from `diamante/assets/diamante.ico`, Windows version info generated from
+`diamante/__init__.py::__version__` (company/copyright: "Diamante contributors"), GitHub
+release workflow on `v*` tags attaching the executables.
+
+**Acceptance**: executables start on a clean Windows machine; version info correct;
+`portable.flag` mode works next to the exe.
+
+**Tests**: version-info generator unit test; CI build job smoke-runs `diamante.exe version`.

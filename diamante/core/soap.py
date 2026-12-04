@@ -1,0 +1,216 @@
+"""SoapClient: the only component allowed to talk HTTP to a Carbonio server.
+
+- JSON SOAP envelopes (``_jsns`` namespaces), token in ``Header.context.authToken``.
+- Admin profiles use ``/service/admin/soap`` on the admin port, user profiles use
+  ``/service/soap`` on the user port. Every request goes to the endpoint of the
+  session that was authenticated.
+- Token refresh: proactive when ``lifetime`` is about to elapse, reactive on
+  ``service.AUTH_EXPIRED`` / ``service.AUTH_REQUIRED``: re-authenticate once (password
+  re-read through ``password_provider``, i.e. the keyring) and retry the call once.
+- ``csrfTokenSecured`` is never requested, so no CSRF token is expected or sent.
+- Idempotent calls are retried on connection errors/timeouts (never on TLS errors).
+- Tokens live only in memory and are redacted from every log line.
+"""
+
+from __future__ import annotations
+
+import logging
+import time
+from collections.abc import Callable
+from typing import Any
+
+import requests
+
+from diamante import __version__
+from diamante.core.auth import (
+    NS_ACCOUNT,
+    NS_ADMIN,
+    AuthResult,
+    account_auth_body,
+    admin_auth_body,
+    parse_auth_response,
+)
+from diamante.core.errors import (
+    AUTH_RETRY_CODES,
+    AuthExpired,
+    ServiceFault,
+    SoapFault,
+    TlsError,
+    TransportError,
+    fault_from_envelope,
+)
+from diamante.core.profiles import Profile
+from diamante.core.redact import redact
+from diamante.core.tls import requests_verify
+
+log = logging.getLogger("diamante.soap")
+
+NS_SOAP_CONTEXT = "urn:zimbra"
+USER_AGENT = f"Diamante/{__version__}"
+REFRESH_MARGIN_S = 60.0
+
+
+class SoapClient:
+    def __init__(
+        self,
+        profile: Profile,
+        password_provider: Callable[[], str],
+        *,
+        session: requests.Session | None = None,
+        clock: Callable[[], float] = time.monotonic,
+        retries: int = 1,
+        retry_backoff_s: float = 0.5,
+    ) -> None:
+        self.profile = profile
+        self._password_provider = password_provider
+        self._session = session or requests.Session()
+        self._session.headers.update({"User-Agent": USER_AGENT})
+        self._verify = requests_verify(profile.tls_mode, profile.ca_bundle_path)
+        self._clock = clock
+        self._retries = max(0, retries)
+        self._backoff = retry_backoff_s
+        self._auth: AuthResult | None = None
+        self._expires_at: float | None = None
+
+    # -- context manager ---------------------------------------------------
+    def __enter__(self) -> SoapClient:
+        return self
+
+    def __exit__(self, *exc: object) -> None:
+        self.close()
+
+    def close(self) -> None:
+        self._auth = None
+        self._expires_at = None
+        self._session.close()
+
+    # -- properties ----------------------------------------------------------
+    @property
+    def is_admin(self) -> bool:
+        return self.profile.use_admin
+
+    @property
+    def url(self) -> str:
+        return self.profile.admin_url if self.is_admin else self.profile.user_url
+
+    @property
+    def authenticated(self) -> bool:
+        return self._auth is not None
+
+    # -- auth ------------------------------------------------------------
+    def login(self) -> AuthResult:
+        """Authenticate with the profile credentials (password from the provider)."""
+        password = self._password_provider()
+        if self.is_admin:
+            body = admin_auth_body(self.profile.username, password)
+        else:
+            body = account_auth_body(self.profile.username, password)
+        del password
+        response = self._send("AuthRequest", body, with_token=False, idempotent=False)
+        self._auth = parse_auth_response(response)
+        if self._auth.lifetime_ms > 0:
+            self._expires_at = self._clock() + self._auth.lifetime_ms / 1000.0
+        else:
+            self._expires_at = None
+        log.info("Authenticated to %s as %s", self.profile.host, self.profile.username)
+        return self._auth
+
+    def _token_stale(self) -> bool:
+        if self._auth is None:
+            return True
+        if self._expires_at is None:
+            return False
+        return self._clock() >= self._expires_at - REFRESH_MARGIN_S
+
+    # -- public API ------------------------------------------------------
+    def call(
+        self,
+        request: str,
+        namespace: str,
+        attrs: dict[str, Any] | None = None,
+        *,
+        idempotent: bool = True,
+        authenticate: bool = True,
+    ) -> dict[str, Any]:
+        """Send ``<request>`` in ``namespace`` and return the matching Response element.
+
+        ``request`` is the element name, e.g. ``"GetVersionInfoRequest"``.
+        """
+        body = {"_jsns": namespace, **(attrs or {})}
+        if not authenticate:
+            return self._send(request, body, with_token=False, idempotent=idempotent)
+        if self._token_stale():
+            self.login()
+        try:
+            return self._send(request, body, with_token=True, idempotent=idempotent)
+        except AuthExpired as exc:
+            if exc.code not in AUTH_RETRY_CODES:
+                raise
+            log.info("Auth token rejected (%s): re-authenticating once", exc.code)
+            self._auth = None
+            self.login()
+            return self._send(request, body, with_token=True, idempotent=idempotent)
+
+    # -- transport -----------------------------------------------------
+    def _envelope(self, request: str, body: dict[str, Any], with_token: bool) -> dict[str, Any]:
+        # Only fields documented by the Carbonio guide go in the context header.
+        context: dict[str, Any] = {"_jsns": NS_SOAP_CONTEXT}
+        if with_token and self._auth is not None:
+            context["authToken"] = self._auth.auth_token
+        return {"Header": {"context": context}, "Body": {request: body}}
+
+    def _send(
+        self, request: str, body: dict[str, Any], *, with_token: bool, idempotent: bool
+    ) -> dict[str, Any]:
+        envelope = self._envelope(request, body, with_token)
+        log.debug("SOAP -> %s %s", self.url, redact(envelope))
+        attempts = 1 + (self._retries if idempotent else 0)
+        last_exc: Exception | None = None
+        for attempt in range(attempts):
+            try:
+                http = self._session.post(
+                    self.url, json=envelope, timeout=self.profile.timeout, verify=self._verify
+                )
+                break
+            except requests.exceptions.SSLError as exc:
+                raise TlsError(f"TLS error talking to {self.profile.host}: {exc}") from exc
+            except (requests.exceptions.ConnectionError, requests.exceptions.Timeout) as exc:
+                last_exc = exc
+                if attempt + 1 < attempts:
+                    time.sleep(self._backoff * (attempt + 1))
+            except requests.exceptions.RequestException as exc:
+                raise TransportError(str(redact(str(exc)))) from exc
+        else:
+            raise TransportError(
+                f"Cannot reach {self.profile.host}: {redact(str(last_exc))}"
+            ) from last_exc
+        return self._parse(request, http)
+
+    def _parse(self, request: str, http: requests.Response) -> dict[str, Any]:
+        try:
+            data = http.json()
+        except ValueError:
+            data = None
+        log.debug("SOAP <- HTTP %s %s", http.status_code, redact(data) if data else "<non-JSON>")
+        if data is None:
+            raise TransportError(
+                f"HTTP {http.status_code} from {self.profile.host}: response is not JSON SOAP"
+            )
+        fault = fault_from_envelope(data, http.status_code)
+        if fault is not None:
+            raise fault
+        response_name = request.removesuffix("Request") + "Response"
+        body = data.get("Body") if isinstance(data, dict) else None
+        result = body.get(response_name) if isinstance(body, dict) else None
+        if not isinstance(result, dict):
+            if http.status_code >= 400:
+                raise TransportError(f"HTTP {http.status_code} from {self.profile.host}")
+            raise ServiceFault("", f"Missing {response_name} in server reply", http.status_code)
+        return result
+
+
+def namespace_for_admin(is_admin: bool) -> str:
+    return NS_ADMIN if is_admin else NS_ACCOUNT
+
+
+__all__ = ["SoapClient", "SoapFault", "namespace_for_admin"]

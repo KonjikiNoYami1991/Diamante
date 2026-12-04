@@ -1,0 +1,127 @@
+# CLAUDE.md — Diamante
+
+Diamante is an open-source desktop + CLI suite to **manage and check Carbonio mail servers**
+(Zextras Carbonio, Zimbra-derived) through their official SOAP API (later REST/GraphQL).
+It is published on GitHub, so everything must be generic, configurable and safe to share.
+
+## Name, tagline and trademarks
+
+- Project name: **Diamante** (package `diamante`, CLI command `diamante`, exe `Diamante.exe`).
+- Tagline (README, GitHub description, About dialog): *"Management & health-check suite for Carbonio"*.
+- "Carbonio" and "Zextras" must never be part of the project name, package name, exe name,
+  icon or logo: they are trademarks of Zextras s.r.l. They may appear only descriptively
+  ("works with Carbonio", "for Carbonio").
+- Never use Zextras/Carbonio logos, colors or screenshots of their UI as branding.
+- README footer and About dialog must include:
+  *"Not affiliated with or endorsed by Zextras. Carbonio and Zextras are trademarks of Zextras s.r.l."*
+- Suggested GitHub topics: `carbonio`, `zimbra`, `mail-server`, `monitoring`, `sysadmin`, `python`.
+
+## Golden rules (never break these)
+
+1. **Nothing environment-specific is hardcoded.** No hostnames, domains, ports, paths, usernames,
+   org names. Every value comes from a saved profile or from the UI/CLI.
+   - Defaults allowed only as *suggestions* in the "new profile" form (e.g. user port 443,
+     admin port 6071 / 7071) and must be editable.
+2. **No secrets on disk in clear text.** Passwords and tokens live only in the OS keyring
+   (`keyring` lib → Windows Credential Manager / macOS Keychain / Secret Service).
+   Config files never contain them. Auth tokens stay in memory only.
+3. **No personal names** of the maintainer anywhere: code, comments, metadata, exe version info,
+   README, LICENSE copyright line → use the placeholder `Diamante contributors`.
+4. **Read-only by default.** Every write/destructive action (delete, lock, password reset,
+   queue purge, delegated access…) requires: an explicit "write mode" toggle in the profile,
+   a confirmation dialog showing exactly what will change, and a dry-run option.
+   Every write action is recorded in a local audit log (who/when/what/target/result).
+5. **Logs never contain secrets.** Redact `authToken`, `password`, `csrfToken`, cookies and
+   `Authorization` headers before anything is logged or shown in debug views.
+6. **TLS validation on by default.** Per-profile options: verify (default), custom CA bundle path,
+   or insecure (shows a permanent red warning badge; intended for labs only).
+7. **No PowerShell, no code generated or compiled at runtime, no `-ExecutionPolicy Bypass`.**
+   The target environment runs an EDR/MDR: avoid anything that looks like a dropper.
+8. Never break what already works: small, reviewable changes; run tests before each commit.
+
+## Tech stack
+
+- Python 3.12+, `requests`, `customtkinter` (GUI), `keyring`, `platformdirs`, `pydantic` (config
+  models), `typer` (CLI), `openpyxl` + `reportlab` (reports), `pytest` + `responses` (tests).
+- Packaging: PyInstaller `--onefile --noconsole` (GUI) + a console build for the CLI,
+  with icon and Windows version info generated from `diamante/__init__.py::__version__`.
+- Cross-platform where cheap (Windows is the primary target, Linux/macOS must at least run from source).
+- Code, identifiers, comments, docstrings, commit messages: **English**.
+  UI strings via i18n files (`locales/it.json`, `locales/en.json`); default language Italian,
+  selectable in settings.
+
+## Architecture
+
+```
+diamante/
+  core/
+    soap.py          # SoapClient: JSON SOAP (_jsns), auth, token refresh, csrf, retries, timeouts
+    auth.py          # user AuthRequest (urn:zimbraAccount) + admin AuthRequest (urn:zimbraAdmin)
+    errors.py        # parse SOAP faults (Fault.Detail.Error.Code) into typed exceptions
+    profiles.py      # profile CRUD, pydantic models, import/export (without secrets)
+    secrets.py       # keyring wrapper
+    audit.py         # append-only JSONL audit log of write actions
+    i18n.py
+  modules/           # one package per feature, each exposes: info, required rights, GUI tab, CLI cmds
+    health/          # CheckHealth, GetServiceStatus, GetServerStats, GetMailQueueInfo, GetQuotaUsage
+    audit_reports/   # inactive accounts, delegations/grants, shares, DL membership → XLSX/PDF
+    accounts/        # lifecycle: create, modify, aliases, COS, DLs, lock, offboarding wizard
+    signatures/      # templated institutional signatures pushed to many accounts
+    queue/           # GetMailQueue / MailQueueAction / MailQueueFlush
+    mailbox/         # browse/search/export a mailbox (Search, GetMsg, GetFolder)
+    watcher/         # WaitSet-based real-time processing of a mailbox (e.g. certified mail)
+  gui/               # CustomTkinter app shell, 3 themes (light / dark / high-contrast), module tabs
+  cli/               # `diamante` CLI; check commands return monitoring exit codes
+tests/
+docs/
+```
+
+- Modules are discovered from a registry; the GUI shows a tab only if the module is enabled
+  in the profile and the logged-in account has the needed rights.
+- All SOAP calls go through `SoapClient`; no module builds HTTP requests by itself.
+
+## Carbonio SOAP facts (verify details against the official docs before relying on them)
+
+- Docs: https://docs.zextras.com/carbonio/html/develop/toc.html
+  and https://docs.zextras.com/apidoc/api-reference/index.html (frames; service summaries at
+  `.../zimbraAccount|zimbraMail|zimbraAdmin/service-summary.html`).
+- User/mail endpoint: `https://<host>[:<user_port>]/service/soap/`
+- Admin endpoint: `https://<host>:<admin_port>/service/admin/soap` (admin port is per-profile).
+- JSON body: `{"Header": {"context": {"_jsns": "urn:zimbra", "authToken": "..."}}, "Body": {"XxxRequest": {"_jsns": "urn:zimbraMail", ...}}}`
+- `AuthRequest` returns `authToken` + `lifetime`; handle expiry by re-authenticating once
+  (credentials re-read from keyring) and retrying the original call.
+- Before implementing any request, read its page in the API reference and write a test
+  with a recorded/mocked response. Do not invent attributes.
+
+## Settings / profiles
+
+- Stored in `platformdirs.user_config_dir("Diamante")/profiles.json`
+  (portable mode: `./diamante-data/` next to the exe if a `portable.flag` file exists).
+- Profile fields: name, host, user_port, admin_port, use_admin, username, tls_mode,
+  ca_bundle_path, timeout, write_mode_enabled, enabled_modules, language, theme,
+  thresholds (quota %, queue length…), report output folder.
+- Import/export profiles as JSON **without** secrets, so they can be shared.
+- First run: wizard → create profile → "Test connection" (auth + GetVersionInfo) → save.
+
+## Monitoring CLI contract
+
+`diamante check <health|queue|quota|services> --profile NAME [--warn N --crit N] [--json]`
+Exit codes: 0 OK, 1 WARNING, 2 CRITICAL, 3 UNKNOWN; one-line summary on stdout
+(Nagios-style, works with RMM/monitoring tools). No GUI imports in the CLI path.
+
+## Repo hygiene
+
+- `.gitignore`: venvs, build/, dist/, *.spec outputs, `diamante-data/`, any `profiles*.json`,
+  logs, reports, `.env`.
+- Never commit real hostnames, mailbox content, exports, screenshots with real data.
+  Test fixtures use `example.org` / `mail.example.org`.
+- README (EN + IT section), LICENSE (ask the maintainer which one before adding),
+  CHANGELOG, CONTRIBUTING, SECURITY.md (how to report vulns, scope of delegated access).
+- GitHub Actions: lint (ruff), tests (pytest) on push/PR; Windows build of the exe on tags,
+  attached to the Release.
+
+## Workflow for Claude
+
+- Work milestone by milestone (see `docs/ROADMAP.md`). Plan first, then implement.
+- After each milestone: tests green, ruff clean, update CHANGELOG + README, propose a commit.
+- When the docs are unclear about a request/attribute: stop and ask, don't guess.

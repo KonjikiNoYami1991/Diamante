@@ -1,1 +1,107 @@
+<p align="center"><img src="diamante/assets/diamante.png" width="96" alt="Diamante icon"></p>
+
 # Diamante
+
+*Management & health-check suite for Carbonio*
+
+Diamante is an open-source desktop (GUI) and command-line suite to manage and check
+Carbonio mail servers through their official SOAP API. It works with any Carbonio
+installation: nothing about your environment is hardcoded, everything comes from
+connection profiles you create.
+
+> **Status: early development (v0.1.0, milestone M0).** The foundation is ready
+> (profiles, secure credential storage, authentication, "Test connection", GUI shell, CLI).
+> Feature modules arrive milestone by milestone — see [docs/ROADMAP.md](docs/ROADMAP.md).
+
+[Italiano](#italiano) below.
+
+## Features (M0)
+
+- Connection profiles (user or admin login), import/export as JSON **without secrets**.
+- Passwords stored only in the OS keyring (Windows Credential Manager, macOS Keychain,
+  Secret Service); auth tokens kept in memory only.
+- SOAP client with automatic token refresh, typed SOAP faults, retries for read-only calls,
+  secret redaction in every log line.
+- TLS: verify (default), custom CA bundle, or insecure (lab only, with a permanent red badge).
+- Read-only by default; write mode is an explicit per-profile switch (used from M3 on, always
+  with confirmation, dry run and a local audit log).
+- GUI in Italian or English, light / dark / high-contrast themes, first-run wizard.
+- CLI ready for monitoring tools (`diamante check ...`, Nagios-style exit codes — checks land in M1).
+
+## Requirements
+
+- Python 3.12 or newer (Windows is the primary target; Linux/macOS run from source).
+- A Carbonio account; admin features need an admin account and the admin port reachable.
+
+## Install from source
+
+```
+python -m venv .venv
+.venv\Scripts\activate          # Linux/macOS: source .venv/bin/activate
+pip install -e .[dev]
+```
+
+## Usage
+
+GUI:
+
+```
+diamante-gui
+```
+
+On first run a wizard creates a profile, tests the connection and saves it.
+
+CLI:
+
+```
+diamante profile add            # asks for name, host, account, ports, password
+diamante profile list
+diamante profile test NAME      # authenticate + read the server version
+diamante profile export FILE    # share profiles without passwords
+diamante profile import FILE
+diamante check health --profile NAME   # monitoring (M1); exit 0/1/2/3
+```
+
+Configuration lives in the user config folder (`%LOCALAPPDATA%\Diamante` on Windows).
+Portable mode: put an empty `portable.flag` file next to the executable and data goes to
+`diamante-data\` beside it.
+
+## Development
+
+```
+ruff check .
+ruff format --check .
+pytest
+```
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md).
+
+---
+
+## Italiano
+
+*Suite di gestione e controllo dello stato per Carbonio.*
+
+Diamante è una suite open source, con interfaccia grafica e riga di comando, per gestire e
+controllare i server di posta Carbonio tramite le API SOAP ufficiali. Funziona con qualsiasi
+installazione: nulla del tuo ambiente è scritto nel codice, tutto arriva dai profili di
+connessione che crei.
+
+**Stato: sviluppo iniziale (v0.1.0, milestone M0).** Sono pronti profili, salvataggio sicuro
+delle credenziali, autenticazione, "Test connessione", interfaccia grafica di base e CLI.
+I moduli funzionali arrivano per milestone: vedi [docs/ROADMAP.md](docs/ROADMAP.md).
+
+- Le password stanno solo nel portachiavi del sistema operativo; i token solo in memoria.
+- I profili si esportano e importano in JSON **senza segreti**.
+- Verifica TLS attiva per impostazione predefinita; la modalità non sicura mostra un avviso rosso.
+- Sola lettura per impostazione predefinita: la modalità scrittura va attivata per profilo e
+  ogni modifica chiederà conferma, offrirà la simulazione e verrà registrata nel log di audit.
+- Interfaccia in italiano (predefinito) o inglese; temi chiaro, scuro e alto contrasto.
+
+Avvio: `diamante-gui` (interfaccia grafica) oppure `diamante --help` (riga di comando).
+
+---
+
+License: [MIT](LICENSE) — Copyright (c) 2026 Diamante contributors.
+
+Not affiliated with or endorsed by Zextras. Carbonio and Zextras are trademarks of Zextras s.r.l.
