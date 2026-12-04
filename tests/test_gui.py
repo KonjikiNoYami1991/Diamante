@@ -65,6 +65,18 @@ def new_app():
         raise
 
 
+def close_app(app) -> None:
+    """Let pending Tk ``after`` callbacks (dialog icons, grabs...) run while the windows
+    still exist, then destroy: a callback left pending can crash the next Tk interpreter."""
+    import time
+
+    deadline = time.monotonic() + 0.5
+    while time.monotonic() < deadline:
+        app.update()
+        time.sleep(0.02)
+    app.destroy()
+
+
 TCL_INSTALL_ERRORS = (
     "usable init.tcl",
     "usable tk.tcl",
@@ -82,7 +94,7 @@ def test_main_window_builds(tk_display, theme, config_dir):
         app.update()
         assert app.current is None
     finally:
-        app.destroy()
+        close_app(app)
 
 
 def test_health_tab_renders_results(tk_display, config_dir, admin_profile):
@@ -140,7 +152,7 @@ def test_health_tab_renders_results(tk_display, config_dir, admin_profile):
         assert "login failed" in tab.sections["quota"].text.get("1.0", "end")
         assert "150" in tab.sections["queue"].text.get("1.0", "end")
     finally:
-        app.destroy()
+        close_app(app)
 
 
 def test_reports_tab_builds_and_finishes(tk_display, config_dir, admin_profile, tmp_path):
@@ -176,7 +188,7 @@ def test_reports_tab_builds_and_finishes(tk_display, config_dir, admin_profile, 
         tab._finish("error", RuntimeError("authToken=abc boom"))
         assert "abc" not in tab.status.cget("text")
     finally:
-        app.destroy()
+        close_app(app)
 
 
 def test_queue_tab_and_confirm_dialog(tk_display, config_dir, admin_profile):
@@ -245,4 +257,67 @@ def test_queue_tab_and_confirm_dialog(tk_display, config_dir, admin_profile):
         dialog._ok()
         assert dialog.result is True
     finally:
-        app.destroy()
+        close_app(app)
+
+
+def test_accounts_tab_and_dialogs(tk_display, config_dir, admin_profile):
+    from diamante.core.profiles import ProfileStore
+    from diamante.modules.accounts import api, plans
+    from diamante.modules.accounts.gui import (
+        AccountsTab,
+        NewAccountDialog,
+        OffboardingDialog,
+        PasswordDialog,
+    )
+
+    profile = admin_profile.model_copy(update={"enabled_modules": ["accounts"]})
+    ProfileStore().add(profile)
+    app = new_app()
+    try:
+        app.update()
+        tabs = [
+            w
+            for w in app.tabs.winfo_children()
+            for w in w.winfo_children()
+            if isinstance(w, AccountsTab)
+        ]
+        assert len(tabs) == 1
+        tab = tabs[0]
+        assert tab.dry_run.get() is True
+        account = api.Account("u@example.org", "id1", {"zimbraAccountStatus": ["active"]})
+        tab._loaded((account, [api.Membership("l@example.org", "d1", "", False)], []), None)
+        assert "l@example.org" in tab.info.get("1.0", "end")
+        tab._confirm_and_run(plans.Plan("nothing", "u@example.org", notes=["n"]), None)
+        assert "nothing" in tab.results.get("1.0", "end")
+        tab._loaded(None, RuntimeError("password=abc boom"))
+        assert "abc" not in tab.status.cget("text")
+
+        off = OffboardingDialog(tab, "u@example.org")
+        off.forward.insert(0, "boss@example.org")
+        off._ok()
+        assert off.options.forward_to == "boss@example.org" and off.options.status == "locked"
+        new = NewAccountDialog(tab)
+        new.entries["name"].insert(0, "not-an-address")
+        new._ok()
+        assert new.values is None and new.error.cget("text")
+        new.entries["name"].delete(0, "end")
+        new.entries["name"].insert(0, "new@example.org")
+        new._ok()
+        assert new.values == ("new@example.org", {}, None)
+        PasswordDialog(tab, "Secret-1").destroy()
+    finally:
+        close_app(app)
+
+
+def test_dialog_closed_immediately_does_not_crash(tk_display, config_dir):
+    from diamante.gui.dialog import Dialog
+
+    app = new_app()
+    try:
+        dialog = Dialog(app)
+        dialog.geometry("300x200")
+        dialog.transient(app)
+        dialog.destroy()  # hidden now, destroyed once its own callbacks have run
+        assert dialog.winfo_exists() and not dialog.winfo_viewable()
+    finally:
+        close_app(app)

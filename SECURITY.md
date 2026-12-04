@@ -26,6 +26,8 @@ Only the latest release receives security fixes while the project is below 1.0.
   write mode, a confirmation listing the exact changes, a dry-run option, and are recorded
   in a local append-only audit log.
 - No code is generated or compiled at runtime; no shell or PowerShell is invoked.
+- Passwords set or generated for accounts are sent only in the request body (redacted
+  from logs), never stored, and a generated one is shown once to the operator.
 - Audit reports (XLSX/PDF) contain personal data and are written only to the folder the user
   chooses. Values read from the server are stored as plain text cells (never as formulas).
 

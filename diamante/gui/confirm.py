@@ -10,10 +10,11 @@ import customtkinter as ctk
 from diamante.core.i18n import t
 from diamante.core.writes import PlannedChange
 from diamante.gui import themes
+from diamante.gui.dialog import Dialog
 from diamante.gui.util import center_on, set_window_icon
 
 
-class ConfirmDialog(ctk.CTkToplevel):
+class ConfirmDialog(Dialog):
     """Modal. ``result`` is True only if the user pressed the confirm button.
 
     The confirm button is disabled until the "I have checked" box is ticked, so a

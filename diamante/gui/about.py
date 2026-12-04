@@ -9,12 +9,13 @@ import customtkinter as ctk
 from diamante import APP_NAME, COPYRIGHT, TAGLINE, TRADEMARK_NOTICE, __version__
 from diamante.core.i18n import AVAILABLE_LANGUAGES, t
 from diamante.core.profiles import THEMES
+from diamante.gui.dialog import Dialog
 from diamante.gui.util import center_on, set_window_icon
 
 DIAMOND_GLYPH = "◆"
 
 
-class AboutDialog(ctk.CTkToplevel):
+class AboutDialog(Dialog):
     def __init__(self, master: ctk.CTk) -> None:
         super().__init__(master)
         self.title(t("dialog.about_title"))
@@ -33,7 +34,7 @@ class AboutDialog(ctk.CTkToplevel):
         self.transient(master)
 
 
-class SettingsDialog(ctk.CTkToplevel):
+class SettingsDialog(Dialog):
     """Language and theme. Applying rebuilds the main window."""
 
     def __init__(

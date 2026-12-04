@@ -26,6 +26,7 @@ from diamante.core.profiles import (
 )
 from diamante.core.tls import TlsMode
 from diamante.gui import themes
+from diamante.gui.dialog import Dialog
 from diamante.gui.util import center_on, run_in_background, set_window_icon
 from diamante.modules import all_modules
 
@@ -292,7 +293,7 @@ class ProfileForm(ctk.CTkFrame):
         return (*(w.get() for w in entries), self.use_admin.get(), self.tls_mode.get())
 
 
-class ProfileDialog(ctk.CTkToplevel):
+class ProfileDialog(Dialog):
     """Create or edit a profile. With ``require_test`` (wizard) saving needs a passed test."""
 
     def __init__(
@@ -425,7 +426,7 @@ class ProfileDialog(ctk.CTkToplevel):
         self.destroy()
 
 
-class ProfilesDialog(ctk.CTkToplevel):
+class ProfilesDialog(Dialog):
     """List, create, edit, delete, import and export profiles."""
 
     def __init__(

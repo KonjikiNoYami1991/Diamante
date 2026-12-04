@@ -6,6 +6,33 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-04 — M4 account lifecycle & offboarding
+
+### Added
+- Accounts module (admin profiles): look up an account (attributes, aliases, COS,
+  distribution lists including indirect ones) with `GetAccount`, `GetAccountMembership`,
+  `GetAllCos`.
+- Account changes as **plans** built from the current state, each step with a rollback
+  note: create (`CreateAccount`), modify a documented allow-list of attributes
+  (`ModifyAccount`), lock/unlock (`zimbraAccountStatus`), aliases (`Add/RemoveAccountAlias`),
+  distribution lists (`Add/RemoveDistributionListMember`), password reset (`SetPassword`,
+  server policy warnings reported).
+- Offboarding wizard: lock (locked/closed/maintenance), hide from the GAL, forwarding with
+  or without a local copy, automatic reply, administrator note, removal from every direct
+  distribution list (the exact member address is looked up, alias included) and of aliases.
+  Indirect and dynamic list memberships are reported, not changed.
+- Plans run step by step through the write gate: dry run walks the same steps without any
+  write request; execution stops at the first failure and reports later steps as not run;
+  one audit entry per step.
+- Generated passwords (`secrets` module) are shown once and never written to logs or the
+  audit log.
+- CLI: `diamante account show|cos|create|set|lock|unlock|alias|lists|password|offboard`.
+- GUI Accounts tab with offboarding and new-account dialogs.
+
+### Fixed
+- GUI: closing a dialog within ~200 ms of opening it could crash Tk 9 (Python 3.15 on
+  Windows); dialogs now share a base class that defers the real destroy.
+
 ## [0.4.0] - 2026-12-04 — M3 mail queue
 
 ### Added

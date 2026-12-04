@@ -37,6 +37,7 @@ References:
 | 8 | `MailQueueAction by="id"`: JSON form of the ID list undocumented | Comma separated IDs as the text of `action` (`_content`), maintainer-approved → verify on a real server |
 | 9 | Queue query `field@name` values undocumented | The `qs` summary types / `qi` attributes (from, to, fromdomain, todomain, reason, host, addr), maintainer-approved → verify |
 | 10 | Unit of `qi@time` / `queue@time` undocumented | Read as epoch seconds or milliseconds (auto-detected) → verify |
+| 11 | Offboarding forwarding: interplay of `zimbraPrefMailForwardingAddress` and `zimbraPrefMailLocalDeliveryDisabled` is not described | Uses the user-level pair (as the web client does) → verify delivery on a real server |
 
 ---
 
@@ -146,7 +147,7 @@ included), no automatic retry of write requests. Only explicit, validated IDs ar
 Queue names offered: deferred, active, hold, incoming, corrupt. Not yet verified on a real
 server (open points 8–10).
 
-## M4 — Account lifecycle & offboarding wizard (write mode)
+## M4 — Account lifecycle & offboarding wizard (write mode) ✅ (v0.5.0)
 
 **Scope**: create/modify accounts, aliases, COS, distribution lists, lock/unlock, password
 reset; offboarding wizard (lock, remove from DLs, forwarding/auto-reply, hide from GAL…)
@@ -163,6 +164,13 @@ that builds a plan, shows it, runs a dry run, then executes step by step with ro
 the executed plan; partial failures are reported per step.
 
 **Tests**: plan building, request shapes, guards, audit log.
+
+**Done (notes)**: changes are `Plan`s of `Step`s (one `PlannedChange` + rollback note
+each), executed through `core.writes`; execution stops at the first failure. ModifyAccount
+accepts only a documented allow-list of attributes. Quota is not editable
+(`zimbraMailQuota` is deprecated since 26.9). The automatic reply sets only the internal
+reply (`zimbraPrefOutOfOfficeExternalReply*` is not domain-admin modifiable). Deleting
+accounts is intentionally not offered. Not yet verified on a real server (open point 11).
 
 ## M5 — Institutional signatures
 

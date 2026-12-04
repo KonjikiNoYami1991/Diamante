@@ -9,9 +9,10 @@ Carbonio mail servers through their official SOAP API. It works with any Carboni
 installation: nothing about your environment is hardcoded, everything comes from
 connection profiles you create.
 
-> **Status: early development (v0.4.0, milestone M3).** Foundation (profiles, secure
+> **Status: early development (v0.5.0, milestone M4).** Foundation (profiles, secure
 > credential storage, authentication, GUI, CLI) plus the read-only **Health** (dashboard and
-> monitoring checks), **Reports** (audit reports to XLSX/PDF) and **Mail queue** modules. More modules arrive milestone by milestone — see
+> monitoring checks), **Reports** (audit reports to XLSX/PDF), **Mail queue** and **Accounts** (lifecycle and
+> offboarding) modules. More modules arrive milestone by milestone — see
 > [docs/ROADMAP.md](docs/ROADMAP.md).
 
 [Italiano](#italiano) below.
@@ -34,6 +35,10 @@ connection profiles you create.
 - **Mail queue**: browse, filter and page the queues of every MTA; hold, release, requeue,
   delete and flush only in write mode, after a confirmation listing every message, with
   dry run and a local audit log.
+- **Accounts**: look up, create, modify, lock/unlock, aliases, distribution lists, password
+  reset and an **offboarding wizard** (lock, hide from the GAL, forwarding, automatic reply,
+  removal from lists and aliases). Every change is a plan shown in full, with dry run,
+  confirmation, write mode, per-step results and rollback notes.
 - **Audit reports** (admin profiles, read-only) to XLSX and PDF: inactive accounts,
   administrators and grants, shared folders, distribution lists, mailbox quota.
 
@@ -118,6 +123,17 @@ Actions refuse to run unless write mode is enabled in the profile (`--dry-run` a
 works and sends nothing), ask for confirmation unless `--yes` is given, and are written to
 `audit.jsonl` in the config folder.
 
+Accounts (admin profile; changes need write mode, `--dry-run` always works):
+
+```
+diamante account show  user@example.org --profile NAME
+diamante account lock  user@example.org --profile NAME --dry-run
+diamante account alias user@example.org --profile NAME --add u2@example.org
+diamante account lists user@example.org --profile NAME --remove staff@example.org
+diamante account password user@example.org --profile NAME --generate
+diamante account offboard user@example.org --profile NAME     --forward-to manager@example.org --auto-reply "I have left the company." --dry-run
+```
+
 Configuration lives in the user config folder (`%LOCALAPPDATA%\Diamante` on Windows).
 Portable mode: put an empty `portable.flag` file next to the executable and data goes to
 `diamante-data\` beside it.
@@ -143,7 +159,7 @@ controllare i server di posta Carbonio tramite le API SOAP ufficiali. Funziona c
 installazione: nulla del tuo ambiente è scritto nel codice, tutto arriva dai profili di
 connessione che crei.
 
-**Stato: sviluppo iniziale (v0.4.0, milestone M3).** Sono pronti profili, salvataggio sicuro
+**Stato: sviluppo iniziale (v0.5.0, milestone M4).** Sono pronti profili, salvataggio sicuro
 delle credenziali, autenticazione, interfaccia grafica, CLI e il modulo **Salute** (sola lettura):
 cruscotto con stato del server, servizi fermi, code di posta e caselle più piene, più i controlli
 `diamante check ...` per gli strumenti di monitoraggio (codici di uscita 0/1/2/3), e il modulo
@@ -154,6 +170,11 @@ Il modulo **Code di posta** mostra e filtra le code degli MTA; blocca, rilascia,
 coda, elimina e flush funzionano solo con la modalità scrittura del profilo, dopo una conferma
 che elenca ogni messaggio, con simulazione e registrazione nel log di audit
 (`diamante queue ...` o scheda Code di posta).
+Il modulo **Account** permette di cercare, creare e modificare account, bloccarli, gestire
+alias, liste di distribuzione e reset password, e offre una procedura di **offboarding**
+(blocco, rubrica, inoltro, risposta automatica, rimozione da liste e alias): ogni modifica è
+un piano mostrato per intero, con simulazione, conferma e note per annullarla
+(`diamante account ...` o scheda Account).
 Gli altri moduli arrivano per milestone: vedi [docs/ROADMAP.md](docs/ROADMAP.md).
 
 - Le password stanno solo nel portachiavi del sistema operativo; i token solo in memoria.

@@ -1,0 +1,404 @@
+"""Accounts module: request shapes, plan building, guards, dry run, audit, CLI."""
+
+from __future__ import annotations
+
+import json
+
+import pytest
+import responses
+from typer.testing import CliRunner
+
+from diamante.cli.main import app
+from diamante.core import secrets
+from diamante.core.audit import AuditLog
+from diamante.core.auth import NS_ADMIN
+from diamante.core.profiles import ProfileStore
+from diamante.core.soap import SoapClient
+from diamante.core.writes import WriteModeDisabled
+from diamante.modules import all_modules, load_builtin_modules
+from diamante.modules.accounts import api, plans
+from tests.conftest import HOST, PASSWORD, auth_ok, envelope, fault
+
+ADMIN_URL = f"https://{HOST}:6071/service/admin/soap"
+USER = "mario.rossi@example.org"
+UID = "acc-1234"
+runner = CliRunner()
+
+
+def env(name: str, body: dict) -> dict:
+    return envelope(name, body, NS_ADMIN)
+
+
+def account_env(name: str = USER, **attrs) -> dict:
+    a = []
+    for k, v in attrs.items():
+        for value in v if isinstance(v, list) else [v]:
+            a.append({"n": k, "_content": value})
+    return env("GetAccountResponse", {"account": [{"name": name, "id": UID, "a": a}]})
+
+
+def dl_env(name: str, dl_id: str, members: list[str]) -> dict:
+    return env(
+        "GetDistributionListResponse",
+        {
+            "more": False,
+            "dl": [{"name": name, "id": dl_id, "dlm": [{"_content": m} for m in members]}],
+        },
+    )
+
+
+@pytest.fixture
+def mocked(router):
+    router.on("AuthRequest", auth_ok())
+    with responses.RequestsMock(assert_all_requests_are_fired=False) as rsps:
+        rsps.add_callback(responses.POST, ADMIN_URL, callback=router)
+        yield router
+
+
+@pytest.fixture
+def writable(admin_profile):
+    return admin_profile.model_copy(update={"write_mode_enabled": True})
+
+
+def client(profile) -> SoapClient:
+    return SoapClient(profile, lambda: PASSWORD, retry_backoff_s=0)
+
+
+def acct(**attrs) -> api.Account:
+    return api.Account(USER, UID, {k: v if isinstance(v, list) else [v] for k, v in attrs.items()})
+
+
+# --------------------------------------------------------------------------- api shapes
+def test_get_account_and_membership_shapes(admin_profile, mocked):
+    mocked.on(
+        "GetAccountRequest",
+        account_env(zimbraAccountStatus="active", zimbraMailAlias=[USER, "m.rossi@example.org"]),
+    )
+    mocked.on(
+        "GetAccountMembershipRequest",
+        env(
+            "GetAccountMembershipResponse",
+            {
+                "dl": [
+                    {"name": "all@example.org", "id": "d2", "via": "staff@example.org"},
+                    {"name": "staff@example.org", "id": "d1", "dynamic": 0},
+                ]
+            },
+        ),
+    )
+    c = client(admin_profile)
+    a = api.get_account(c, USER)
+    assert a.status == "active" and a.aliases == ["m.rossi@example.org"]
+    body = mocked.bodies("GetAccountRequest")[0]
+    assert body["account"] == {"by": "name", "_content": USER} and body["applyCos"] == 0
+    assert "zimbraAccountStatus" in body["attrs"].split(",")
+    lists = api.account_membership(c, USER)
+    assert [(m.name, m.direct) for m in lists] == [
+        ("all@example.org", False),
+        ("staff@example.org", True),
+    ]
+
+
+def test_write_request_shapes(admin_profile, mocked):
+    for name in (
+        "CreateAccount",
+        "ModifyAccount",
+        "AddAccountAlias",
+        "RemoveAccountAlias",
+        "AddDistributionListMember",
+        "RemoveDistributionListMember",
+        "SetPassword",
+    ):
+        mocked.on(
+            f"{name}Request", env(f"{name}Response", {"account": [{"name": USER, "id": UID}]})
+        )
+    c = client(admin_profile)
+    api.create_account(c, USER, "N3w-pass!", {"displayName": "Mario Rossi"})
+    api.modify_account(c, UID, {"zimbraHideInGal": "TRUE", "zimbraMailForwardingAddress": []})
+    api.add_alias(c, UID, "m.rossi@example.org")
+    api.remove_alias(c, UID, "m.rossi@example.org")
+    api.add_dl_members(c, "d1", [USER])
+    api.remove_dl_members(c, "d1", [USER])
+    api.set_password(c, UID, "N3w-pass!")
+    b = mocked.bodies
+    assert b("CreateAccountRequest")[0] == {
+        "_jsns": NS_ADMIN,
+        "name": USER,
+        "password": "N3w-pass!",
+        "a": [{"n": "displayName", "_content": "Mario Rossi"}],
+    }
+    assert b("ModifyAccountRequest")[0]["a"] == [
+        {"n": "zimbraHideInGal", "_content": "TRUE"},
+        {"n": "zimbraMailForwardingAddress", "_content": ""},
+    ]  # empty value removes
+    assert b("AddAccountAliasRequest")[0] == {
+        "_jsns": NS_ADMIN,
+        "id": UID,
+        "alias": "m.rossi@example.org",
+    }
+    assert b("RemoveDistributionListMemberRequest")[0]["dlm"] == [{"_content": USER}]
+    assert b("SetPasswordRequest")[0]["newPassword"] == "N3w-pass!"
+    assert all("Retry" not in n for n in mocked.names())
+
+
+def test_unknown_attributes_and_bad_addresses_are_refused():
+    with pytest.raises(ValueError, match="not editable"):
+        api.attr_list({"zimbraIsAdminAccount": "TRUE"})
+    for bad in ("nobody", "a@b@c", "x@example.org,y@example.org", "a @example.org"):
+        with pytest.raises(ValueError):
+            api.validate_email(bad)
+
+
+def test_get_distribution_list_by_name_pages(admin_profile, mocked):
+    mocked.on(
+        "GetDistributionListRequest",
+        env(
+            "GetDistributionListResponse",
+            {
+                "more": True,
+                "dl": [
+                    {
+                        "name": "staff@example.org",
+                        "id": "d1",
+                        "dlm": [{"_content": "a@example.org"}],
+                    }
+                ],
+            },
+        ),
+    )
+    mocked.on("GetDistributionListRequest", dl_env("staff@example.org", "d1", ["b@example.org"]))
+    dl = api.get_distribution_list(client(admin_profile), "staff@example.org")
+    assert dl.id == "d1" and dl.members == ["a@example.org", "b@example.org"]
+    assert mocked.bodies("GetDistributionListRequest")[1]["offset"] == 1
+
+
+# --------------------------------------------------------------------------- plans
+def test_plan_status_and_noop():
+    plan = plans.plan_status(acct(zimbraAccountStatus="active"), "locked")
+    (step,) = plan.steps
+    assert step.change.lines == ("zimbraAccountStatus: active -> locked",)
+    assert "restore zimbraAccountStatus=active" in step.rollback
+    assert not plans.plan_status(acct(zimbraAccountStatus="locked"), "locked").steps
+    with pytest.raises(ValueError):
+        plans.plan_status(acct(), "deleted")
+
+
+def test_plan_aliases_skips_existing_and_missing():
+    a = acct(zimbraMailAlias=[USER, "m.rossi@example.org"])
+    plan = plans.plan_aliases(
+        a, ["m.rossi@example.org", "mr@example.org"], ["nope@example.org", "m.rossi@example.org"]
+    )
+    assert [s.change.action for s in plan.steps] == ["account.alias.add", "account.alias.remove"]
+    assert len(plan.notes) == 2
+
+
+def test_plan_password_never_exposes_the_password(tmp_path, writable):
+    plan = plans.plan_password(acct(), "S3cret-New!", must_change=True)
+    text = "\n".join(plan.as_change().describe(1000))
+    assert "S3cret-New!" not in text and len(plan.steps) == 2
+    audit = AuditLog(tmp_path / "a.jsonl")
+    plans.run_plan(None, writable, plan, dry_run=True, audit=audit)
+    assert "S3cret-New!" not in (tmp_path / "a.jsonl").read_text(encoding="utf-8")
+
+
+def test_generate_password():
+    pw = plans.generate_password()
+    assert len(pw) == plans.GENERATED_PASSWORD_LENGTH
+    assert any(c.isupper() for c in pw) and any(c.isdigit() for c in pw)
+    assert pw != plans.generate_password()
+
+
+def test_offboarding_plan(admin_profile, mocked):
+    mocked.on(
+        "GetAccountMembershipRequest",
+        env(
+            "GetAccountMembershipResponse",
+            {
+                "dl": [
+                    {"name": "staff@example.org", "id": "d1"},
+                    {"name": "all@example.org", "id": "d2", "via": "staff@example.org"},
+                    {"name": "dyn@example.org", "id": "d3", "dynamic": 1},
+                ]
+            },
+        ),
+    )
+    mocked.on(
+        "GetDistributionListRequest",
+        dl_env("staff@example.org", "d1", ["m.rossi@example.org", "x@example.org"]),
+    )
+    a = acct(zimbraAccountStatus="active", zimbraMailAlias=["m.rossi@example.org"])
+    options = plans.OffboardingOptions(
+        forward_to="boss@example.org",
+        keep_local_copy=False,
+        auto_reply="I left.",
+        remove_aliases=True,
+        note="ticket 1",
+    )
+    plan = plans.plan_offboarding(client(admin_profile), a, options)
+    summaries = [s.change.summary for s in plan.steps]
+    assert summaries == [
+        "set status active -> locked",
+        "hide from the address book",
+        "forward mail to boss@example.org",
+        "set an automatic reply",
+        "add an administrator note",
+        "remove from list staff@example.org",
+        "remove alias m.rossi@example.org",
+    ]
+    fwd = plan.steps[2].change.details["attrs"]
+    assert fwd == {
+        "zimbraPrefMailForwardingAddress": "boss@example.org",
+        "zimbraPrefMailLocalDeliveryDisabled": "TRUE",
+    }
+    # the alias (not the primary name) is the real list member
+    assert plan.steps[5].change.details["members"] == ["m.rossi@example.org"]
+    assert any("via staff@example.org" in n for n in plan.notes)
+    assert any("dynamic" in n for n in plan.notes)
+    assert mocked.names().count("GetDistributionListRequest") == 1  # only direct lists
+
+
+def test_offboarding_rejects_active_status(admin_profile):
+    with pytest.raises(ValueError):
+        plans.plan_offboarding(
+            client(admin_profile),
+            acct(),
+            plans.OffboardingOptions(status="active", remove_from_lists=False),
+        )
+
+
+# --------------------------------------------------------------------------- run_plan
+def test_dry_run_sends_nothing_and_audits_every_step(admin_profile, mocked, tmp_path):
+    audit = AuditLog(tmp_path / "a.jsonl")
+    plan = plans.plan_aliases(acct(), ["a1@example.org", "a2@example.org"], [])
+    results = plans.run_plan(None, admin_profile, plan, dry_run=True, audit=audit)
+    assert [r.result for r in results] == ["dry-run", "dry-run"]
+    assert mocked.seen == []
+    assert [e["dry_run"] for e in audit.entries()] == [True, True]
+
+
+def test_write_mode_off_refuses_before_any_step(admin_profile, mocked, tmp_path):
+    plan = plans.plan_status(acct(zimbraAccountStatus="active"), "locked")
+    with pytest.raises(WriteModeDisabled):
+        plans.run_plan(
+            client(admin_profile),
+            admin_profile,
+            plan,
+            dry_run=False,
+            audit=AuditLog(tmp_path / "a.jsonl"),
+        )
+    assert mocked.seen == []
+
+
+def test_execution_stops_at_first_failure(writable, mocked, tmp_path):
+    mocked.on("AddAccountAliasRequest", env("AddAccountAliasResponse", {}))
+    mocked.on("AddAccountAliasRequest", fault("account.ACCOUNT_EXISTS", "exists"), status=500)
+    audit = AuditLog(tmp_path / "a.jsonl")
+    plan = plans.plan_aliases(acct(), ["a1@example.org", "a2@example.org", "a3@example.org"], [])
+    results = plans.run_plan(client(writable), writable, plan, dry_run=False, audit=audit)
+    assert [r.result.split(":")[0] for r in results] == ["ok", "error", "not-run"]
+    assert not plans.plan_succeeded(results)
+    assert mocked.names().count("AddAccountAliasRequest") == 2
+    assert [e["result"].split(":")[0] for e in audit.entries()] == ["ok", "error"]
+
+
+def test_password_policy_message_is_reported(writable, mocked, tmp_path):
+    mocked.on(
+        "SetPasswordRequest", env("SetPasswordResponse", {"message": [{"_content": "too short"}]})
+    )
+    plan = plans.plan_password(acct(zimbraPasswordMustChange="TRUE"), "x", must_change=True)
+    (result,) = plans.run_plan(
+        client(writable), writable, plan, dry_run=False, audit=AuditLog(tmp_path / "a.jsonl")
+    )
+    assert result.result == "ok" and result.message == "too short"
+
+
+def test_module_registered():
+    load_builtin_modules()
+    info = {m.id: m for m in all_modules()}["accounts"]
+    assert info.writes and info.requires_admin
+
+
+# --------------------------------------------------------------------------- CLI
+def _save(profile) -> None:
+    ProfileStore().add(profile)
+    secrets.set_password(profile.id, PASSWORD)
+
+
+def test_cli_show(admin_profile, mocked):
+    _save(admin_profile)
+    mocked.on("GetAccountRequest", account_env(displayName="Mario Rossi"))
+    mocked.on("GetAccountMembershipRequest", env("GetAccountMembershipResponse", {}))
+    result = runner.invoke(app, ["account", "show", USER, "-p", admin_profile.name])
+    assert result.exit_code == 0 and "Mario Rossi" in result.output
+    as_json = runner.invoke(app, ["account", "show", USER, "-p", admin_profile.name, "--json"])
+    assert json.loads(as_json.output)["id"] == UID
+
+
+def test_cli_lock_read_only_and_dry_run(admin_profile, mocked):
+    _save(admin_profile)
+    mocked.on("GetAccountRequest", account_env(zimbraAccountStatus="active"))
+    refused = runner.invoke(app, ["account", "lock", USER, "-p", admin_profile.name, "--yes"])
+    assert refused.exit_code == 1 and mocked.seen == []
+    dry = runner.invoke(app, ["account", "lock", USER, "-p", admin_profile.name, "--dry-run"])
+    assert dry.exit_code == 0, dry.output
+    assert "active -> locked" in dry.output
+    assert "ModifyAccountRequest" not in mocked.names()  # reads only
+    (entry,) = AuditLog().entries()
+    assert entry["dry_run"] and entry["action"] == "account.status.locked"
+
+
+def test_cli_offboard_executes_after_confirmation(writable, mocked):
+    _save(writable)
+    mocked.on("GetAccountRequest", account_env(zimbraAccountStatus="active"))
+    mocked.on("ModifyAccountRequest", env("ModifyAccountResponse", {}))
+    args = ["account", "offboard", USER, "-p", writable.name, "--no-remove-lists"]
+    refused = runner.invoke(app, args, input="n\n")
+    assert refused.exit_code == 1 and "ModifyAccountRequest" not in mocked.names()
+    done = runner.invoke(app, args, input="y\n")
+    assert done.exit_code == 0, done.output
+    assert mocked.names().count("ModifyAccountRequest") == 2  # lock + hide
+
+
+def test_cli_set_rejects_unknown_attr(writable):
+    _save(writable)
+    result = runner.invoke(
+        app,
+        [
+            "account",
+            "set",
+            USER,
+            "-p",
+            writable.name,
+            "--attr",
+            "zimbraIsAdminAccount=TRUE",
+            "--yes",
+        ],
+    )
+    assert result.exit_code == 2
+
+
+def test_cli_create_generated_password_shown_once(writable, mocked):
+    _save(writable)
+    mocked.on(
+        "CreateAccountRequest",
+        env("CreateAccountResponse", {"account": [{"name": USER, "id": UID}]}),
+    )
+    result = runner.invoke(
+        app,
+        [
+            "account",
+            "create",
+            USER,
+            "-p",
+            writable.name,
+            "--generate-password",
+            "--display-name",
+            "Mario",
+            "--yes",
+        ],
+    )
+    assert result.exit_code == 0, result.output
+    sent = mocked.bodies("CreateAccountRequest")[0]
+    assert sent["password"] in result.output  # shown once to the operator
+    assert {"n": "zimbraPasswordMustChange", "_content": "TRUE"} in sent["a"]
+    assert sent["password"] not in json.dumps(list(AuditLog().entries()))

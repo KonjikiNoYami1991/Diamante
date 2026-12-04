@@ -17,6 +17,7 @@ from typing import Annotated
 import typer
 
 from diamante import APP_NAME, TAGLINE, TRADEMARK_NOTICE, __version__
+from diamante.cli.accounts_cmd import account_app
 from diamante.core import secrets
 from diamante.core.connection import check_connection
 from diamante.core.errors import ConfigError, DiamanteError
@@ -60,6 +61,7 @@ queue_app = typer.Typer(
 )
 app.add_typer(check_app, name="check")
 app.add_typer(queue_app, name="queue")
+app.add_typer(account_app, name="account")
 
 
 def _store() -> ProfileStore:
