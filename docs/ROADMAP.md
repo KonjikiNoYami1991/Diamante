@@ -30,8 +30,9 @@ References:
 | 1 | Admin `AuthRequest` accepts `name` or `account by=…` | Uses `account by="name"` |
 | 2 | 2FA / TOTP | Deferred; fault mapped to a clear "not supported yet" error (code mapping best-effort) |
 | 3 | CSRF | `csrfTokenSecured` not requested; header token only |
-| 4 | `targetServer` in the JSON header (GetQuotaUsage) | Form undocumented → verify on a real server in M1 before relying on it |
+| 4 | `targetServer` in the JSON header (GetQuotaUsage) | Avoided: quota is read per domain with `allServers=1` (documented) |
 | 5 | Exact delegated-admin rights per request | Undocumented → runtime detection |
+| 6 | Meaning of `GetServiceStatus` status text ("0 \| 1") | Assumed 1 = running (Zimbra convention, maintainer-approved) → verify on a real server |
 
 ---
 
@@ -61,7 +62,7 @@ version is not exposed).
 refresh, fault mapping, transport/TLS errors, retries; redaction; profiles CRUD and
 import/export; keyring wrapper; audit log; i18n parity; CLI; GUI smoke; repo hygiene.
 
-## M1 — Health & monitoring (read-only)
+## M1 — Health & monitoring (read-only) ✅ (v0.2.0)
 
 **Scope**: GUI dashboard (servers, services, queues, quota top-N) and
 `diamante check health|queue|quota|services --profile NAME [--warn N --crit N] [--json]`,
@@ -72,7 +73,17 @@ Nagios-style one-line output, exit 0/1/2/3. Per-profile thresholds editable in t
 (`status{server,service,t}` text 0/1, `carbonioServicesOnly`), `GetServerStatsRequest`,
 `GetAllServersRequest` (`service="mta"` to find MTAs), `GetMailQueueInfoRequest`
 (`server{name}` → `queue{name,n}`; servers queried in parallel as the docs advise),
-`GetQuotaUsageRequest` (`domain`, `allServers`, `limit`, `offset`, `sortBy`; paged).
+`GetAllDomainsRequest` + `GetQuotaUsageRequest` (`domain`, `allServers=1`, `limit`,
+`offset`, `sortBy=percentUsed`; paged, stops below the warning threshold).
+
+**Implemented semantics**
+- health: CRITICAL if `healthy` is 0.
+- services: number of stopped services vs thresholds (default warn 1 / crit 1);
+  no status returned → UNKNOWN.
+- queue: total messages of each MTA vs profile thresholds; worst server wins; an MTA that
+  cannot be read makes an otherwise OK result UNKNOWN.
+- quota: accounts with a finite quota at or above warn/crit %; unlimited mailboxes ignored;
+  perfdata `max_pct` always reports the fullest mailbox.
 
 **Rights**: global admin. Delegated admins: features failing with `PERM_DENIED` are disabled.
 

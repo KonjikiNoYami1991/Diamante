@@ -6,6 +6,23 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-04 — M1 health & monitoring
+
+### Added
+- Health module (read-only, admin profiles): `CheckHealth`, `GetServiceStatus`,
+  `GetAllServers` (MTAs), `GetMailQueueInfo` (all MTAs queried in parallel),
+  `GetAllDomains` + `GetQuotaUsage` (per domain, across all mailbox servers, paged).
+- `diamante check health|services|queue|quota`: Nagios-style one-line output with perfdata,
+  `--json`, exit codes 0/1/2/3; any failure is UNKNOWN (3).
+- Thresholds per profile (quota %, queue messages), overridable with `--warn/--crit`.
+- GUI Health tab: four status cards, manual and automatic refresh (60 s), worker thread.
+- Profile form: module selection and threshold fields.
+- `SoapClient.fork()` for thread-safe parallel requests sharing one login.
+
+### Changed
+- New profiles enable the `health` module by default.
+- The dashboard logs in once before running the checks (a wrong password is not retried).
+
 ## [0.1.0] - 2026-12-04 — M0 scaffold
 
 ### Added

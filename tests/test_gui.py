@@ -57,3 +57,62 @@ def test_main_window_builds(tk_display, theme, config_dir):
         assert app.current is None
     finally:
         app.destroy()
+
+
+def test_health_tab_renders_results(tk_display, config_dir, admin_profile):
+    from diamante.core.profiles import ProfileStore
+    from diamante.gui.app import DiamanteApp
+    from diamante.modules.health.checks import CheckResult, Status
+    from diamante.modules.health.gui import HealthTab
+
+    ProfileStore().add(admin_profile)
+    app = DiamanteApp()
+    try:
+        app.update()
+        tabs = [
+            w
+            for w in app.tabs.winfo_children()
+            for w in w.winfo_children()
+            if isinstance(w, HealthTab)
+        ]
+        assert len(tabs) == 1
+        tab = tabs[0]
+        results = {
+            "health": CheckResult("health", Status.OK, "ok", details={"healthy": True}),
+            "services": CheckResult(
+                "services",
+                Status.CRITICAL,
+                "1 down",
+                details={
+                    "total": 2,
+                    "services": [
+                        {"server": "mta1.example.org", "service": "mta", "running": False, "t": 0},
+                        {"server": "mta1.example.org", "service": "proxy", "running": True, "t": 0},
+                    ],
+                },
+            ),
+            "queue": CheckResult(
+                "queue",
+                Status.WARNING,
+                "q",
+                details={
+                    "servers": [
+                        {
+                            "server": "mta1.example.org",
+                            "queues": {"deferred": 150},
+                            "error": None,
+                            "total": 150,
+                        }
+                    ]
+                },
+            ),
+            "quota": CheckResult("quota", Status.UNKNOWN, "login failed"),
+        }
+        tab._done(results, None)
+        app.update()
+        services_text = tab.sections["services"].text.get("1.0", "end")
+        assert "mta @ mta1.example.org" in services_text
+        assert "login failed" in tab.sections["quota"].text.get("1.0", "end")
+        assert "150" in tab.sections["queue"].text.get("1.0", "end")
+    finally:
+        app.destroy()

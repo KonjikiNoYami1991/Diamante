@@ -3,21 +3,17 @@
   "menu.settings": "Impostazioni",
   "menu.about": "Informazioni",
   "menu.test_connection": "Test connessione",
-
   "main.home_tab": "Home",
   "main.no_profile": "Nessun profilo",
   "main.welcome": "Seleziona un profilo e premi \"Test connessione\". I moduli (salute, code, report, account...) arriveranno nelle prossime versioni e compariranno qui come schede.",
   "main.read_only": "SOLA LETTURA",
   "main.write_mode": "SCRITTURA ABILITATA",
-
   "status.ready": "Pronto",
-
   "tls.verify": "Verifica certificato (consigliato)",
   "tls.ca_bundle": "CA personalizzata",
   "tls.insecure": "Non verificare (solo laboratorio)",
   "tls.insecure_badge": "TLS NON VERIFICATO",
   "tls.insecure_warning": "Attenzione: la verifica del certificato TLS è disattivata. Usare solo in laboratorio.",
-
   "conn.testing": "Test della connessione in corso...",
   "conn.ok": "Connessione riuscita ({mode}) - versione server: {version}",
   "conn.err.auth": "Autenticazione fallita: {detail}",
@@ -27,7 +23,6 @@
   "conn.err.2fa": "L'account richiede l'autenticazione a due fattori, non ancora supportata: {detail}",
   "conn.err.config": "Configurazione non valida: {detail}",
   "conn.err.server": "Errore del server: {detail}",
-
   "form.name": "Nome profilo",
   "form.host": "Server (hostname)",
   "form.username": "Account",
@@ -47,13 +42,11 @@
   "form.language": "Lingua",
   "form.theme": "Tema",
   "form.invalid_number": "numero non valido",
-
   "lang.it": "Italiano",
   "lang.en": "English",
   "theme.light": "Chiaro",
   "theme.dark": "Scuro",
   "theme.high_contrast": "Alto contrasto",
-
   "dialog.new_profile": "Nuovo profilo",
   "dialog.edit_profile": "Modifica profilo",
   "dialog.wizard_title": "Benvenuto in Diamante",
@@ -73,9 +66,7 @@
   "dialog.profiles_title": "Profili",
   "dialog.settings_title": "Impostazioni",
   "dialog.about_title": "Informazioni su Diamante",
-
   "about.version": "Versione",
-
   "cli.no_profiles": "Nessun profilo configurato. Usa: diamante profile add",
   "cli.no_password_flag": "senza password",
   "cli.password_prompt": "Password",
@@ -85,5 +76,32 @@
   "cli.password_saved": "Password salvata nel portachiavi del sistema.",
   "cli.exported": "Esportati {count} profili in {path} (senza password).",
   "cli.imported": "Importati {count} profili.",
-  "cli.imported_hint": "Le password non vengono importate: impostale con \"diamante profile set-password\" o dalla GUI."
+  "cli.imported_hint": "Le password non vengono importate: impostale con \"diamante profile set-password\" o dalla GUI.",
+  "health.title": "Salute",
+  "health.description": "Stato del server, servizi, code di posta e quote delle caselle (sola lettura).",
+  "health.refresh": "Aggiorna",
+  "health.auto_refresh": "Aggiorna ogni {seconds} s",
+  "health.never_updated": "Mai aggiornato",
+  "health.loading": "Aggiornamento in corso...",
+  "health.updated_at": "Aggiornato alle {time}",
+  "health.press_refresh": "Premi \"Aggiorna\" per leggere lo stato dal server.",
+  "health.section.health": "Server",
+  "health.section.services": "Servizi",
+  "health.section.queue": "Code di posta",
+  "health.section.quota": "Quote caselle",
+  "health.status.OK": "OK",
+  "health.status.WARNING": "ATTENZIONE",
+  "health.status.CRITICAL": "CRITICO",
+  "health.status.UNKNOWN": "SCONOSCIUTO",
+  "health.healthy": "Il server si dichiara in salute.",
+  "health.unhealthy": "Il server si dichiara NON in salute.",
+  "health.services_summary": "Servizi fermi: {down} su {total}",
+  "health.queue_thresholds": "Soglie per server: attenzione {warn}, critico {crit} messaggi",
+  "health.quota_thresholds": "Soglie: attenzione {warn}%, critico {crit}% - caselle più piene:",
+  "form.module": "Modulo",
+  "form.thresholds": "Soglie",
+  "form.quota_warn_pct": "Quota: attenzione (%)",
+  "form.quota_crit_pct": "Quota: critico (%)",
+  "form.queue_warn": "Coda: attenzione (messaggi)",
+  "form.queue_crit": "Coda: critico (messaggi)"
 }

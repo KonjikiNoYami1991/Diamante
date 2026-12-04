@@ -64,7 +64,7 @@ class Profile(BaseModel):
     ca_bundle_path: str | None = None
     timeout: float = Field(SUGGESTED_TIMEOUT, gt=0, le=600)
     write_mode_enabled: bool = False
-    enabled_modules: list[str] = Field(default_factory=list)
+    enabled_modules: list[str] = Field(default_factory=lambda: ["health"])
     language: str = "it"
     theme: str = "dark"
     thresholds: Thresholds = Field(default_factory=Thresholds)

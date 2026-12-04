@@ -97,6 +97,25 @@ class SoapClient:
     def authenticated(self) -> bool:
         return self._auth is not None
 
+    def fork(self) -> SoapClient:
+        """Return a client with its own HTTP session sharing this client's token.
+
+        ``requests.Session`` is not thread-safe: use one fork per worker thread when
+        querying several servers in parallel. Logs in first if needed.
+        """
+        if self._token_stale():
+            self.login()
+        twin = SoapClient(
+            self.profile,
+            self._password_provider,
+            clock=self._clock,
+            retries=self._retries,
+            retry_backoff_s=self._backoff,
+        )
+        twin._auth = self._auth
+        twin._expires_at = self._expires_at
+        return twin
+
     # -- auth ------------------------------------------------------------
     def login(self) -> AuthResult:
         """Authenticate with the profile credentials (password from the provider)."""

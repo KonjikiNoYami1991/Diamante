@@ -3,7 +3,8 @@
 Each feature package (health, queue, accounts...) registers a :class:`ModuleInfo`.
 The GUI shows a module tab only if the module is enabled in the active profile and the
 logged-in account has the required rights; the CLI mounts its Typer sub-app.
-No module is registered in M0.
+Built-in modules are registered by :func:`load_builtin_modules` (plain static
+imports: no plugin code is discovered or loaded from disk at runtime).
 """
 
 from __future__ import annotations
@@ -48,3 +49,13 @@ def enabled_for(enabled_ids: list[str], *, is_admin: bool) -> list[ModuleInfo]:
     return [
         m for m in _REGISTRY.values() if m.id in enabled_ids and (is_admin or not m.requires_admin)
     ]
+
+
+def load_builtin_modules() -> list[ModuleInfo]:
+    """Register the modules shipped with Diamante (idempotent)."""
+    from diamante.modules import health
+
+    for module in (health,):
+        if module.MODULE_ID not in _REGISTRY:
+            module.register_module()
+    return all_modules()

@@ -1,6 +1,6 @@
 """`diamante` CLI.
 
-Monitoring contract (implemented in M1): ``diamante check <health|queue|quota|services>
+Monitoring contract: ``diamante check <health|queue|quota|services>
 --profile NAME [--warn N --crit N] [--json]`` -> exit 0 OK, 1 WARNING, 2 CRITICAL,
 3 UNKNOWN, one-line summary on stdout.
 """
@@ -9,7 +9,6 @@ from __future__ import annotations
 
 import json
 import logging
-from enum import IntEnum
 from pathlib import Path
 from typing import Annotated
 
@@ -30,14 +29,7 @@ from diamante.core.profiles import (
 from diamante.core.redact import install_log_redaction
 from diamante.core.settings import load_settings
 from diamante.core.tls import TlsMode
-
-
-class ExitCode(IntEnum):
-    OK = 0
-    WARNING = 1
-    CRITICAL = 2
-    UNKNOWN = 3
-
+from diamante.modules.health.checks import run_check, unknown
 
 app = typer.Typer(
     name="diamante",
@@ -233,47 +225,81 @@ def profile_test(name: str) -> None:
 
 
 # --------------------------------------------------------------------------- checks
-def _check_stub(check: str) -> None:
-    typer.echo(f"UNKNOWN - check '{check}' is not implemented yet (planned for M1)")
-    raise typer.Exit(ExitCode.UNKNOWN)
+def _run_check(
+    check: str, profile_name: str | None, warn: float | None, crit: float | None, as_json: bool
+) -> None:
+    """Run a check and exit with its Nagios code. Every failure is UNKNOWN (3)."""
+    if not profile_name:
+        result = unknown(check, "missing --profile")
+    else:
+        try:
+            profile = ProfileStore().get(profile_name)
+        except ConfigError as exc:
+            result = unknown(check, str(exc))
+        else:
+            result = run_check(
+                check,
+                profile,
+                lambda: secrets.require_password(profile.id),
+                warn=warn,
+                crit=crit,
+            )
+    typer.echo(result.to_json() if as_json else result.line())
+    raise typer.Exit(result.exit_code)
 
 
-ProfileOpt = Annotated[str, typer.Option("--profile", "-p", help="Profile name.")]
-WarnOpt = Annotated[float | None, typer.Option("--warn", help="Warning threshold.")]
-CritOpt = Annotated[float | None, typer.Option("--crit", help="Critical threshold.")]
+ProfileOpt = Annotated[str | None, typer.Option("--profile", "-p", help="Profile name.")]
+WarnOpt = Annotated[
+    float | None, typer.Option("--warn", help="Warning threshold (default: from profile).")
+]
+CritOpt = Annotated[
+    float | None, typer.Option("--crit", help="Critical threshold (default: from profile).")
+]
 JsonOpt = Annotated[bool, typer.Option("--json", help="JSON output.")]
 
 
 @check_app.command("health")
 def check_health(
-    profile: ProfileOpt, warn: WarnOpt = None, crit: CritOpt = None, as_json: JsonOpt = False
+    profile: ProfileOpt = None,
+    warn: WarnOpt = None,
+    crit: CritOpt = None,
+    as_json: JsonOpt = False,
 ) -> None:
-    """Server health (CheckHealth)."""
-    _check_stub("health")
+    """Server health (CheckHealth): CRITICAL if the server reports not healthy."""
+    _run_check("health", profile, warn, crit, as_json)
 
 
 @check_app.command("queue")
 def check_queue(
-    profile: ProfileOpt, warn: WarnOpt = None, crit: CritOpt = None, as_json: JsonOpt = False
+    profile: ProfileOpt = None,
+    warn: WarnOpt = None,
+    crit: CritOpt = None,
+    as_json: JsonOpt = False,
 ) -> None:
-    """Mail queue length (GetMailQueueInfo)."""
-    _check_stub("queue")
+    """Mail queues of every MTA (GetMailQueueInfo): thresholds on each server's total."""
+    _run_check("queue", profile, warn, crit, as_json)
 
 
 @check_app.command("quota")
 def check_quota(
-    profile: ProfileOpt, warn: WarnOpt = None, crit: CritOpt = None, as_json: JsonOpt = False
+    profile: ProfileOpt = None,
+    warn: WarnOpt = None,
+    crit: CritOpt = None,
+    as_json: JsonOpt = False,
 ) -> None:
-    """Mailbox quota usage (GetQuotaUsage)."""
-    _check_stub("quota")
+    """Mailbox quota (GetQuotaUsage, all domains): thresholds in percent used."""
+    _run_check("quota", profile, warn, crit, as_json)
 
 
 @check_app.command("services")
 def check_services(
-    profile: ProfileOpt, warn: WarnOpt = None, crit: CritOpt = None, as_json: JsonOpt = False
+    profile: ProfileOpt = None,
+    warn: WarnOpt = None,
+    crit: CritOpt = None,
+    as_json: JsonOpt = False,
 ) -> None:
-    """Service status (GetServiceStatus)."""
-    _check_stub("services")
+    """Services (GetServiceStatus): thresholds on the number of stopped services (1/1)."""
+    _run_check("services", profile, warn, crit, as_json)
 
 
 def run() -> None:

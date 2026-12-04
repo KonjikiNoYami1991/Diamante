@@ -108,11 +108,11 @@ def test_profile_test_ok_and_failure(router):
     assert result.exit_code == 1
 
 
-def test_check_stub_returns_unknown():
+def test_check_missing_profile_returns_unknown():
     for check in ("health", "queue", "quota", "services"):
         result = runner.invoke(app, ["check", check, "--profile", "lab"])
         assert result.exit_code == 3
-        assert result.output.startswith("UNKNOWN")
+        assert result.output.startswith(f"{check.upper()} UNKNOWN")
 
 
 def test_cli_does_not_import_gui():

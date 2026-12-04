@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import threading
 from collections.abc import Callable, Iterator
 from typing import Any
 
@@ -108,22 +109,35 @@ class SoapRouter:
     def __init__(self) -> None:
         self.script: dict[str, list[tuple[int, dict[str, Any]] | Callable[[dict], Any]]] = {}
         self.seen: list[dict[str, Any]] = []
+        self._lock = threading.Lock()  # requests may arrive from worker threads
 
     def on(self, request_name: str, reply: dict[str, Any], status: int = 200) -> SoapRouter:
         self.script.setdefault(request_name, []).append((status, reply))
         return self
 
+    def on_call(
+        self, request_name: str, handler: Callable[[dict[str, Any]], tuple[int, dict[str, Any]]]
+    ) -> SoapRouter:
+        """Reply computed from the request body element: ``handler(body) -> (status, env)``."""
+        self.script.setdefault(request_name, []).append(handler)
+        return self
+
     def names(self) -> list[str]:
         return [next(iter(env["Body"])) for env in self.seen]
 
+    def bodies(self, request_name: str) -> list[dict[str, Any]]:
+        return [env["Body"][request_name] for env in self.seen if request_name in env["Body"]]
+
     def __call__(self, request) -> tuple[int, dict[str, str], str]:
         env = json.loads(request.body)
-        self.seen.append(env)
         name = next(iter(env["Body"]))
-        queue = self.script.get(name)
-        if not queue:
-            return 500, {}, json.dumps(fault("service.UNKNOWN_DOCUMENT", f"unscripted {name}"))
-        status, reply = queue.pop(0) if len(queue) > 1 else queue[0]
+        with self._lock:
+            self.seen.append(env)
+            queue = self.script.get(name)
+            if not queue:
+                return 500, {}, json.dumps(fault("service.UNKNOWN_DOCUMENT", f"unscripted {name}"))
+            entry = queue.pop(0) if len(queue) > 1 else queue[0]
+        status, reply = entry(env["Body"][name]) if callable(entry) else entry
         return status, {"Content-Type": "application/json"}, json.dumps(reply)
 
 

@@ -21,13 +21,14 @@ from diamante.gui.about import DIAMOND_GLYPH, AboutDialog, SettingsDialog
 from diamante.gui.profile_editor import ProfilesDialog
 from diamante.gui.util import run_in_background, set_window_icon
 from diamante.gui.wizard import open_first_run_wizard
-from diamante.modules import enabled_for
+from diamante.modules import enabled_for, load_builtin_modules
 
 log = logging.getLogger("diamante.gui")
 
 
 class DiamanteApp(ctk.CTk):
     def __init__(self) -> None:
+        load_builtin_modules()
         self.settings: AppSettings = load_settings()
         set_language(self.settings.language)
         themes.apply_theme(self.settings.theme)
@@ -162,7 +163,7 @@ class DiamanteApp(ctk.CTk):
             child.destroy()
         self._build()
 
-    def _log(self, line: str) -> None:
+    def log_line(self, line: str) -> None:
         self.log_box.configure(state="normal")
         self.log_box.insert("end", line + "\n")
         self.log_box.see("end")
@@ -238,7 +239,7 @@ class DiamanteApp(ctk.CTk):
             else:
                 text = t(f"conn.err.{report.error_kind}", detail=report.message)
             self.status.configure(text=text)
-            self._log(f"[{profile.name}] {text}")
+            self.log_line(f"[{profile.name}] {text}")
 
         run_in_background(self, work, done)
 

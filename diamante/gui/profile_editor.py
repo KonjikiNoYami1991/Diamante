@@ -22,17 +22,20 @@ from diamante.core.profiles import (
     THEMES,
     Profile,
     ProfileStore,
+    Thresholds,
 )
 from diamante.core.tls import TlsMode
 from diamante.gui import themes
 from diamante.gui.util import center_on, run_in_background, set_window_icon
+from diamante.modules import all_modules
 
 
 def _validation_message(exc: ValidationError) -> str:
     lines = []
     for err in exc.errors():
-        field = ".".join(str(p) for p in err.get("loc", ())) or "-"
-        lines.append(f"{t('form.' + field) if field else field}: {err.get('msg', '')}")
+        loc = [str(p) for p in err.get("loc", ())]
+        label = t("form." + loc[-1]) if loc else "-"
+        lines.append(f"{label}: {err.get('msg', '')}")
     return "\n".join(lines)
 
 
@@ -102,10 +105,30 @@ class ProfileForm(ctk.CTkFrame):
             "form.theme",
             ctk.CTkOptionMenu(self, values=list(self._theme_labels.values()), variable=self.theme),
         )
+
+        # Feature modules shown as tabs (admin-only modules need an admin profile).
+        self.module_vars: dict[str, ctk.BooleanVar] = {}
+        default_modules = Profile.model_fields["enabled_modules"].default_factory()
+        for module in all_modules():
+            var = ctk.BooleanVar(value=module.id in default_modules)
+            self.module_vars[module.id] = var
+            self._add(
+                "form.module",
+                ctk.CTkCheckBox(
+                    self, text=t(module.title_key), variable=var, onvalue=True, offvalue=False
+                ),
+            )
+
+        # Monitoring thresholds
+        self.quota_warn = self._entry("form.quota_warn_pct")
+        self.quota_crit = self._entry("form.quota_crit_pct")
+        self.queue_warn = self._entry("form.queue_warn")
+        self.queue_crit = self._entry("form.queue_crit")
         if profile is None:
             self.user_port.insert(0, str(SUGGESTED_USER_PORT))
             self.admin_port.insert(0, str(SUGGESTED_ADMIN_PORT))
             self.timeout.insert(0, str(int(SUGGESTED_TIMEOUT)))
+            self._load_thresholds(Thresholds())
         else:
             self._load(profile)
             self.password.configure(placeholder_text=t("form.password_keep_hint"))
@@ -188,6 +211,15 @@ class ProfileForm(ctk.CTkFrame):
         self._set(self.report_folder, p.report_output_folder)
         self.language.set(self._lang_labels.get(p.language, self._lang_labels["it"]))
         self.theme.set(self._theme_labels.get(p.theme, self._theme_labels["dark"]))
+        for module_id, var in self.module_vars.items():
+            var.set(module_id in p.enabled_modules)
+        self._load_thresholds(p.thresholds)
+
+    def _load_thresholds(self, th: Thresholds) -> None:
+        self._set(self.quota_warn, f"{th.quota_warn_pct:g}")
+        self._set(self.quota_crit, f"{th.quota_crit_pct:g}")
+        self._set(self.queue_warn, th.queue_warn)
+        self._set(self.queue_crit, th.queue_crit)
 
     # -- values ----------------------------------------------------------
     def build_profile(self) -> Profile:
@@ -199,10 +231,23 @@ class ProfileForm(ctk.CTkFrame):
             except ValueError:
                 raise ValueError(f"{t(key)}: {t('form.invalid_number')}") from None
 
-        try:
-            timeout = float(self.timeout.get().strip())
-        except ValueError:
-            raise ValueError(f"{t('form.timeout')}: {t('form.invalid_number')}") from None
+        def as_float(entry: ctk.CTkEntry, key: str) -> float:
+            try:
+                return float(entry.get().strip().replace(",", "."))
+            except ValueError:
+                raise ValueError(f"{t(key)}: {t('form.invalid_number')}") from None
+
+        timeout = as_float(self.timeout, "form.timeout")
+        thresholds = {
+            "quota_warn_pct": as_float(self.quota_warn, "form.quota_warn_pct"),
+            "quota_crit_pct": as_float(self.quota_crit, "form.quota_crit_pct"),
+            "queue_warn": as_int(self.queue_warn, "form.queue_warn"),
+            "queue_crit": as_int(self.queue_crit, "form.queue_crit"),
+        }
+        enabled = [m for m, var in self.module_vars.items() if var.get()]
+        if self._profile is not None:  # keep ids of modules not shipped in this version
+            known = set(self.module_vars)
+            enabled += [m for m in self._profile.enabled_modules if m not in known]
         lang = next(c for c, lab in self._lang_labels.items() if lab == self.language.get())
         theme = next(c for c, lab in self._theme_labels.items() if lab == self.theme.get())
         data = {
@@ -219,6 +264,8 @@ class ProfileForm(ctk.CTkFrame):
             "report_output_folder": self.report_folder.get().strip() or None,
             "language": lang,
             "theme": theme,
+            "enabled_modules": enabled,
+            "thresholds": thresholds,
         }
         try:
             if self._profile is not None:

@@ -9,13 +9,14 @@ Carbonio mail servers through their official SOAP API. It works with any Carboni
 installation: nothing about your environment is hardcoded, everything comes from
 connection profiles you create.
 
-> **Status: early development (v0.1.0, milestone M0).** The foundation is ready
-> (profiles, secure credential storage, authentication, "Test connection", GUI shell, CLI).
-> Feature modules arrive milestone by milestone — see [docs/ROADMAP.md](docs/ROADMAP.md).
+> **Status: early development (v0.2.0, milestone M1).** Foundation (profiles, secure
+> credential storage, authentication, GUI, CLI) plus the read-only **Health** module:
+> dashboard and monitoring checks. More modules arrive milestone by milestone — see
+> [docs/ROADMAP.md](docs/ROADMAP.md).
 
 [Italiano](#italiano) below.
 
-## Features (M0)
+## Features
 
 - Connection profiles (user or admin login), import/export as JSON **without secrets**.
 - Passwords stored only in the OS keyring (Windows Credential Manager, macOS Keychain,
@@ -26,7 +27,10 @@ connection profiles you create.
 - Read-only by default; write mode is an explicit per-profile switch (used from M3 on, always
   with confirmation, dry run and a local audit log).
 - GUI in Italian or English, light / dark / high-contrast themes, first-run wizard.
-- CLI ready for monitoring tools (`diamante check ...`, Nagios-style exit codes — checks land in M1).
+- **Health dashboard** (admin profiles): server health, stopped services, mail queues of
+  every MTA, fullest mailboxes; manual or automatic refresh, thresholds per profile.
+- **Monitoring checks** for Nagios/Icinga/RMM tools: `diamante check health|services|queue|quota`,
+  one-line output with perfdata, exit codes 0 OK / 1 WARNING / 2 CRITICAL / 3 UNKNOWN.
 
 ## Requirements
 
@@ -59,8 +63,27 @@ diamante profile list
 diamante profile test NAME      # authenticate + read the server version
 diamante profile export FILE    # share profiles without passwords
 diamante profile import FILE
-diamante check health --profile NAME   # monitoring (M1); exit 0/1/2/3
 ```
+
+Monitoring (admin profile; thresholds from the profile unless `--warn/--crit` are given):
+
+```
+diamante check health   --profile NAME          # CheckHealth
+diamante check services --profile NAME          # stopped services (default 1/1)
+diamante check queue    --profile NAME          # messages per MTA (default 100/500)
+diamante check quota    --profile NAME --warn 80 --crit 90   # % of mailbox quota
+diamante check quota    --profile NAME --json   # machine-readable
+```
+
+Example output:
+
+```
+QUOTA WARNING - 2 account(s) >= 85% (max 91.3% user@example.org) | over_warn=2;; over_crit=0;; max_pct=91.3%;85;95
+```
+
+Any error (unreachable server, wrong password, missing rights, missing profile) gives
+`UNKNOWN` and exit code 3. Passwords live in the keyring of the OS user that stored them:
+run `diamante profile set-password NAME` as the same user your monitoring agent runs as.
 
 Configuration lives in the user config folder (`%LOCALAPPDATA%\Diamante` on Windows).
 Portable mode: put an empty `portable.flag` file next to the executable and data goes to
@@ -87,9 +110,11 @@ controllare i server di posta Carbonio tramite le API SOAP ufficiali. Funziona c
 installazione: nulla del tuo ambiente è scritto nel codice, tutto arriva dai profili di
 connessione che crei.
 
-**Stato: sviluppo iniziale (v0.1.0, milestone M0).** Sono pronti profili, salvataggio sicuro
-delle credenziali, autenticazione, "Test connessione", interfaccia grafica di base e CLI.
-I moduli funzionali arrivano per milestone: vedi [docs/ROADMAP.md](docs/ROADMAP.md).
+**Stato: sviluppo iniziale (v0.2.0, milestone M1).** Sono pronti profili, salvataggio sicuro
+delle credenziali, autenticazione, interfaccia grafica, CLI e il modulo **Salute** (sola lettura):
+cruscotto con stato del server, servizi fermi, code di posta e caselle più piene, più i controlli
+`diamante check ...` per gli strumenti di monitoraggio (codici di uscita 0/1/2/3).
+Gli altri moduli arrivano per milestone: vedi [docs/ROADMAP.md](docs/ROADMAP.md).
 
 - Le password stanno solo nel portachiavi del sistema operativo; i token solo in memoria.
 - I profili si esportano e importano in JSON **senza segreti**.

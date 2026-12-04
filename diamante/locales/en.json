@@ -3,21 +3,17 @@
   "menu.settings": "Settings",
   "menu.about": "About",
   "menu.test_connection": "Test connection",
-
   "main.home_tab": "Home",
   "main.no_profile": "No profile",
   "main.welcome": "Select a profile and press \"Test connection\". Modules (health, queues, reports, accounts...) will come in the next versions and will show up here as tabs.",
   "main.read_only": "READ-ONLY",
   "main.write_mode": "WRITE MODE ON",
-
   "status.ready": "Ready",
-
   "tls.verify": "Verify certificate (recommended)",
   "tls.ca_bundle": "Custom CA",
   "tls.insecure": "Do not verify (lab only)",
   "tls.insecure_badge": "TLS NOT VERIFIED",
   "tls.insecure_warning": "Warning: TLS certificate verification is disabled. Use in labs only.",
-
   "conn.testing": "Testing the connection...",
   "conn.ok": "Connection OK ({mode}) - server version: {version}",
   "conn.err.auth": "Authentication failed: {detail}",
@@ -27,7 +23,6 @@
   "conn.err.2fa": "The account requires two-factor authentication, not supported yet: {detail}",
   "conn.err.config": "Invalid configuration: {detail}",
   "conn.err.server": "Server error: {detail}",
-
   "form.name": "Profile name",
   "form.host": "Server (hostname)",
   "form.username": "Account",
@@ -47,13 +42,11 @@
   "form.language": "Language",
   "form.theme": "Theme",
   "form.invalid_number": "invalid number",
-
   "lang.it": "Italiano",
   "lang.en": "English",
   "theme.light": "Light",
   "theme.dark": "Dark",
   "theme.high_contrast": "High contrast",
-
   "dialog.new_profile": "New profile",
   "dialog.edit_profile": "Edit profile",
   "dialog.wizard_title": "Welcome to Diamante",
@@ -73,9 +66,7 @@
   "dialog.profiles_title": "Profiles",
   "dialog.settings_title": "Settings",
   "dialog.about_title": "About Diamante",
-
   "about.version": "Version",
-
   "cli.no_profiles": "No profiles configured. Use: diamante profile add",
   "cli.no_password_flag": "no password",
   "cli.password_prompt": "Password",
@@ -85,5 +76,32 @@
   "cli.password_saved": "Password stored in the system keyring.",
   "cli.exported": "Exported {count} profiles to {path} (without passwords).",
   "cli.imported": "Imported {count} profiles.",
-  "cli.imported_hint": "Passwords are not imported: set them with \"diamante profile set-password\" or from the GUI."
+  "cli.imported_hint": "Passwords are not imported: set them with \"diamante profile set-password\" or from the GUI.",
+  "health.title": "Health",
+  "health.description": "Server status, services, mail queues and mailbox quota (read-only).",
+  "health.refresh": "Refresh",
+  "health.auto_refresh": "Refresh every {seconds} s",
+  "health.never_updated": "Never updated",
+  "health.loading": "Refreshing...",
+  "health.updated_at": "Updated at {time}",
+  "health.press_refresh": "Press \"Refresh\" to read the status from the server.",
+  "health.section.health": "Server",
+  "health.section.services": "Services",
+  "health.section.queue": "Mail queues",
+  "health.section.quota": "Mailbox quota",
+  "health.status.OK": "OK",
+  "health.status.WARNING": "WARNING",
+  "health.status.CRITICAL": "CRITICAL",
+  "health.status.UNKNOWN": "UNKNOWN",
+  "health.healthy": "The server reports it is healthy.",
+  "health.unhealthy": "The server reports it is NOT healthy.",
+  "health.services_summary": "Stopped services: {down} of {total}",
+  "health.queue_thresholds": "Per-server thresholds: warning {warn}, critical {crit} messages",
+  "health.quota_thresholds": "Thresholds: warning {warn}%, critical {crit}% - fullest mailboxes:",
+  "form.module": "Module",
+  "form.thresholds": "Thresholds",
+  "form.quota_warn_pct": "Quota: warning (%)",
+  "form.quota_crit_pct": "Quota: critical (%)",
+  "form.queue_warn": "Queue: warning (messages)",
+  "form.queue_crit": "Queue: critical (messages)"
 }
