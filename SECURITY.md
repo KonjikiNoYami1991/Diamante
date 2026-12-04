@@ -33,7 +33,7 @@ Only the latest release receives security fixes while the project is below 1.0.
 
 ## Scope of delegated access
 
-Some features (signatures, mailbox browser and export; later the watcher) use administrator delegated
+Some features (signatures, mailbox browser and export, watcher) use administrator delegated
 access to user mailboxes. This is a powerful capability:
 
 - it is only available with an admin profile **and** write mode enabled;
@@ -42,6 +42,10 @@ access to user mailboxes. This is a powerful capability:
 - delegated sessions never use the user's password and their token is kept in memory only;
 - mailbox exports copy personal data to disk: each export is recorded in the audit log
   (account, folder, message IDs) and written only inside the folder the operator chooses;
+- a watcher keeps its delegated session open while it runs (re-delegated when the token
+  expires); the audit entry is written when it starts. Its rules never change the mailbox
+  and write only inside the chosen output folder; CSV cells are protected against formula
+  injection and XML with a DTD is not parsed;
 - authenticated downloads (`ZM_AUTH_TOKEN` cookie) go only to the profile's own host over
   https, without following redirects;
 - use it only where your organisation's policies and applicable law (e.g. GDPR and

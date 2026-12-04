@@ -20,7 +20,7 @@ from diamante.core.values import as_bool, as_int, as_list
 
 NS_MAIL = "urn:zimbraMail"
 MAX_LIMIT = 1000  # documented cap of SearchRequest@limit
-SORTS = ("dateDesc", "dateAsc", "subjAsc", "subjDesc", "nameAsc", "nameDesc")
+SORTS = ("dateDesc", "dateAsc", "subjAsc", "subjDesc", "nameAsc", "nameDesc", "idAsc", "idDesc")
 MAIL_VIEWS = ("", "message", "conversation")
 
 

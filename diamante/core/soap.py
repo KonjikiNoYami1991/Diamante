@@ -34,6 +34,7 @@ from diamante.core.auth import (
 from diamante.core.errors import (
     AUTH_RETRY_CODES,
     AuthExpired,
+    RequestTimeout,
     ServiceFault,
     SoapFault,
     TlsError,
@@ -153,25 +154,33 @@ class SoapClient:
         *,
         idempotent: bool = True,
         authenticate: bool = True,
+        timeout: float | None = None,
     ) -> dict[str, Any]:
         """Send ``<request>`` in ``namespace`` and return the matching Response element.
 
-        ``request`` is the element name, e.g. ``"GetVersionInfoRequest"``.
+        ``request`` is the element name, e.g. ``"GetVersionInfoRequest"``. ``timeout``
+        overrides the profile timeout for this call (long-polls such as WaitSet).
         """
         body = {"_jsns": namespace, **(attrs or {})}
         if not authenticate:
-            return self._send(request, body, with_token=False, idempotent=idempotent)
+            return self._send(
+                request, body, with_token=False, idempotent=idempotent, timeout=timeout
+            )
         if self._token_stale():
             self.login()
         try:
-            return self._send(request, body, with_token=True, idempotent=idempotent)
+            return self._send(
+                request, body, with_token=True, idempotent=idempotent, timeout=timeout
+            )
         except AuthExpired as exc:
             if exc.code not in AUTH_RETRY_CODES:
                 raise
             log.info("Auth token rejected (%s): re-authenticating once", exc.code)
             self._auth = None
             self.login()
-            return self._send(request, body, with_token=True, idempotent=idempotent)
+            return self._send(
+                request, body, with_token=True, idempotent=idempotent, timeout=timeout
+            )
 
     def fetch(self, url: str, *, max_bytes: int = MAX_FETCH_BYTES) -> bytes:
         """GET a content URL returned by the server (e.g. ``GetMsg`` raw ``content@url``).
@@ -230,7 +239,13 @@ class SoapClient:
         return {"Header": {"context": context}, "Body": {request: body}}
 
     def _send(
-        self, request: str, body: dict[str, Any], *, with_token: bool, idempotent: bool
+        self,
+        request: str,
+        body: dict[str, Any],
+        *,
+        with_token: bool,
+        idempotent: bool,
+        timeout: float | None = None,
     ) -> dict[str, Any]:
         envelope = self._envelope(request, body, with_token)
         log.debug("SOAP -> %s %s", self.url, redact(envelope))
@@ -239,7 +254,10 @@ class SoapClient:
         for attempt in range(attempts):
             try:
                 http = self._session.post(
-                    self.url, json=envelope, timeout=self.profile.timeout, verify=self._verify
+                    self.url,
+                    json=envelope,
+                    timeout=timeout or self.profile.timeout,
+                    verify=self._verify,
                 )
                 break
             except requests.exceptions.SSLError as exc:
@@ -251,6 +269,8 @@ class SoapClient:
             except requests.exceptions.RequestException as exc:
                 raise TransportError(str(redact(str(exc)))) from exc
         else:
+            if isinstance(last_exc, requests.exceptions.ReadTimeout):
+                raise RequestTimeout(f"No answer from {self.profile.host} in time") from last_exc
             raise TransportError(
                 f"Cannot reach {self.profile.host}: {redact(str(last_exc))}"
             ) from last_exc

@@ -41,6 +41,8 @@ References:
 | 12 | Unit of the `DelegateAuthResponse` `lifetime` is not documented | The requested `duration` (seconds) is used as the token lifetime → verify |
 | 13 | Format of `GetMsg` raw `content@url` (large / non-ASCII messages) is not documented | Downloaded with the `ZM_AUTH_TOKEN` cookie, relative to the user endpoint, same host only, maintainer-approved → verify |
 | 14 | `/m@d` documented as epoch seconds; Zimbra-derived servers send milliseconds | Both accepted (auto-detected) → verify |
+| 15 | Unit of `WaitSetRequest@timeout` is not documented | Seconds (60), HTTP timeout 30 s longer; an expired long-poll counts as "nothing new", maintainer-approved → verify |
+| 16 | PEC headers / `daticert.xml` layout come from the PEC technical rules, not from Carbonio | Implemented as specified there → verify with real messages of several providers |
 
 ---
 
@@ -226,7 +228,7 @@ signature not verified) are exported next to the original EML and a PDF summary.
 `/m@d` is read as seconds or milliseconds (open point 14). Mountpoints (shared folders
 of other users) are not traversed. Not yet verified on a real server.
 
-## M7 — Real-time mailbox watcher
+## M7 — Real-time mailbox watcher ✅ (v0.8.0)
 
 **Scope**: watch one or more mailboxes and run pluggable processing rules (e.g. certified
 mail receipts) with state checkpointing, reconnect and backoff.
@@ -241,6 +243,16 @@ then `SearchRequest`/`GetMsgRequest` for new items.
 registered via entry points (no runtime code generation).
 
 **Tests**: wait-set loop with mocked sequence numbers, checkpoint restore, rule isolation.
+
+**Done (notes)**: rules are a built-in registry of plain classes (`log`, `export`, `pec`),
+not entry points: loading third-party code at runtime conflicts with the EDR rule and
+does not work in the packaged exe (maintainer decision). The WaitSet is only a wake-up
+signal; the source of truth is a search of the folder by descending ID compared with a
+per-watch checkpoint (at most once per message). Messages moved into the folder with an
+ID lower than the checkpoint are not processed. One watch = one account and one folder
+(no `AdminCreateWaitSet` / all-accounts wait sets). WaitSet `timeout` sent in seconds
+(open point 15). PEC headers and `daticert.xml` fields from the PEC technical rules
+(open point 16). Not yet verified on a real server.
 
 ## M8 — Packaging & release
 

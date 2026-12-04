@@ -9,10 +9,10 @@ Carbonio mail servers through their official SOAP API. It works with any Carboni
 installation: nothing about your environment is hardcoded, everything comes from
 connection profiles you create.
 
-> **Status: early development (v0.7.0, milestone M6).** Foundation (profiles, secure
+> **Status: early development (v0.8.0, milestone M7).** Foundation (profiles, secure
 > credential storage, authentication, GUI, CLI) plus the read-only **Health** (dashboard and
 > monitoring checks), **Reports** (audit reports to XLSX/PDF), **Mail queue**, **Accounts** (lifecycle and
-> offboarding), **Signatures** and **Mailbox** (browse and export) modules. More modules arrive milestone by milestone — see
+> offboarding), **Signatures**, **Mailbox** (browse and export) and **Watcher** modules. More modules arrive milestone by milestone — see
 > [docs/ROADMAP.md](docs/ROADMAP.md).
 
 [Italiano](#italiano) below.
@@ -47,6 +47,9 @@ connection profiles you create.
   each message as the original EML, a PDF summary and its attachments, with the content of
   signed `.p7m` files extracted (signature not verified). Another user's mailbox opens
   only through audited delegated access (admin profile, write mode).
+- **Real-time watcher**: watches a mailbox folder (WaitSet) and runs built-in rules on new
+  mail: CSV log, export, Italian certified mail (PEC) receipt register. Checkpointed, so
+  no message is processed twice, also after a restart; `--once` for scheduled runs.
 - **Audit reports** (admin profiles, read-only) to XLSX and PDF: inactive accounts,
   administrators and grants, shared folders, distribution lists, mailbox quota.
 
@@ -161,6 +164,15 @@ diamante mailbox search  --profile NAME --account user@example.org --folder /Inb
 diamante mailbox export  --profile NAME --account user@example.org --folder /Inbox --query "from:pec@example.org" --out exports
 ```
 
+Watcher (same access rules as the mailbox; Ctrl+C stops it):
+
+```
+diamante watch rules
+diamante watch run    --profile NAME --account pec@example.org --folder /Inbox --rule pec --rule export --out watch-output
+diamante watch run    --profile NAME --account pec@example.org --rule log --out watch-output --once
+diamante watch status --profile NAME --account pec@example.org
+```
+
 Configuration lives in the user config folder (`%LOCALAPPDATA%\Diamante` on Windows).
 Portable mode: put an empty `portable.flag` file next to the executable and data goes to
 `diamante-data\` beside it.
@@ -186,7 +198,7 @@ controllare i server di posta Carbonio tramite le API SOAP ufficiali. Funziona c
 installazione: nulla del tuo ambiente è scritto nel codice, tutto arriva dai profili di
 connessione che crei.
 
-**Stato: sviluppo iniziale (v0.7.0, milestone M6).** Sono pronti profili, salvataggio sicuro
+**Stato: sviluppo iniziale (v0.8.0, milestone M7).** Sono pronti profili, salvataggio sicuro
 delle credenziali, autenticazione, interfaccia grafica, CLI e il modulo **Salute** (sola lettura):
 cruscotto con stato del server, servizi fermi, code di posta e caselle più piene, più i controlli
 `diamante check ...` per gli strumenti di monitoraggio (codici di uscita 0/1/2/3), e il modulo
@@ -212,6 +224,11 @@ come letti) e li esporta: EML originale, PDF riassuntivo e allegati, con il cont
 file firmati `.p7m` estratto (la firma non viene verificata). La casella di un altro utente
 si apre solo con accesso delegato registrato (profilo admin, modalità scrittura)
 (`diamante mailbox ...` o scheda Casella).
+Il modulo **Sorveglianza** controlla in tempo reale una cartella (WaitSet) ed esegue regole
+sui nuovi messaggi: registro CSV, esportazione, registro delle ricevute PEC (con
+`daticert.xml` e `postacert.eml`). Un checkpoint garantisce che nessun messaggio venga
+elaborato due volte, anche dopo un riavvio; `--once` per le esecuzioni pianificate
+(`diamante watch ...` o scheda Sorveglianza).
 Gli altri moduli arrivano per milestone: vedi [docs/ROADMAP.md](docs/ROADMAP.md).
 
 - Le password stanno solo nel portachiavi del sistema operativo; i token solo in memoria.

@@ -27,6 +27,10 @@ class TransportError(DiamanteError):
     """Network-level failure: DNS, connection refused, timeout, non-SOAP HTTP error."""
 
 
+class RequestTimeout(TransportError):
+    """The server did not answer within the timeout (e.g. a long-poll that simply expired)."""
+
+
 class TlsError(TransportError):
     """TLS handshake or certificate validation failure."""
 

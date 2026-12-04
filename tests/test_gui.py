@@ -380,6 +380,37 @@ def test_mailbox_tab_builds(tk_display, config_dir, admin_profile, user_profile)
         close_app(app)
 
 
+def test_watcher_tab_builds(tk_display, config_dir, user_profile):
+    from diamante.core.profiles import ProfileStore
+    from diamante.modules.watcher.gui import WatcherTab
+
+    profile = user_profile.model_copy(update={"enabled_modules": ["watcher"]})
+    ProfileStore().add(profile)
+    app = new_app()
+    try:
+        app.update()
+        tabs = [
+            w
+            for w in app.tabs.winfo_children()
+            for w in w.winfo_children()
+            if isinstance(w, WatcherTab)
+        ]
+        assert len(tabs) == 1
+        tab = tabs[0]
+        assert not tab.delegated and tab.account.get() == profile.username
+        assert tab.stop_btn.cget("state") == "disabled"
+        spec = tab.spec()
+        assert spec is not None and spec.rules == ("log",) and spec.account is None
+        for var in tab.rule_vars.values():
+            var.set(False)
+        assert tab.spec() is None and tab.status.cget("text")
+        tab.events.put("line from the worker")
+        tab._drain()
+        assert "line from the worker" in tab.log.get("1.0", "end")
+    finally:
+        close_app(app)
+
+
 def test_dialog_closed_immediately_does_not_crash(tk_display, config_dir):
     from diamante.gui.dialog import Dialog
 

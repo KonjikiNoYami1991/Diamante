@@ -6,6 +6,29 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-04 — M7 real-time mailbox watcher
+
+### Added
+- Watcher module: watches one folder of a mailbox with `CreateWaitSet` / `WaitSet`
+  (long-poll) / `DestroyWaitSet`; every notification, reconnect or 5 minutes without
+  notifications triggers a catch-up search of the folder by descending ID.
+- Checkpoint per watch (high-water mark + message in progress, atomic writes): no message
+  is processed twice, also after a crash (an interrupted message is reported, not
+  reprocessed). The first run starts from the newest message (`--backlog N` to include
+  older ones).
+- Reconnect with exponential backoff (2 s to 5 min); an expired long-poll is not an error.
+- Built-in rules (plain classes in the package; nothing loaded from outside):
+  `log` (`messages.csv`), `export` (EML + PDF + attachments, as the mailbox module) and
+  `pec` (certified mail envelopes and receipts recognised from `X-Trasporto` /
+  `X-Ricevuta`; `daticert.xml` and `postacert.eml` saved; `pec-register.csv`). Rules only
+  read the mailbox and run isolated: one failing rule does not stop the others.
+- CSV cells that a spreadsheet would run as formulas are neutralised; `daticert.xml` with
+  a DTD is not parsed.
+- Another user's mailbox is watched through delegated access (admin profile, write mode,
+  confirmation, audit entry).
+- CLI: `diamante watch rules|run|status` (`run --once` for schedulers). GUI Watcher tab.
+- `SoapClient.call(timeout=...)` for long-polls; `RequestTimeout` for read timeouts.
+
 ## [0.7.0] - 2026-12-04 — M6 mailbox browser & export
 
 ### Added

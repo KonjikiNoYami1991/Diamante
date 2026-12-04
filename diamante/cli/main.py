@@ -20,6 +20,7 @@ from diamante import APP_NAME, TAGLINE, TRADEMARK_NOTICE, __version__
 from diamante.cli.accounts_cmd import account_app
 from diamante.cli.mailbox_cmd import mailbox_app
 from diamante.cli.signatures_cmd import signature_app
+from diamante.cli.watch_cmd import watch_app
 from diamante.core import secrets
 from diamante.core.connection import check_connection
 from diamante.core.errors import ConfigError, DiamanteError
@@ -66,6 +67,7 @@ app.add_typer(queue_app, name="queue")
 app.add_typer(account_app, name="account")
 app.add_typer(signature_app, name="signature")
 app.add_typer(mailbox_app, name="mailbox")
+app.add_typer(watch_app, name="watch")
 
 
 def _store() -> ProfileStore:
