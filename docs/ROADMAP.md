@@ -33,6 +33,7 @@ References:
 | 4 | `targetServer` in the JSON header (GetQuotaUsage) | Avoided: quota is read per domain with `allServers=1` (documented) |
 | 5 | Exact delegated-admin rights per request | Undocumented → runtime detection |
 | 6 | Meaning of `GetServiceStatus` status text ("0 \| 1") | Assumed 1 = running (Zimbra convention, maintainer-approved) → verify on a real server |
+| 7 | `zimbraLastLogonTimestamp` accuracy | Documented as a rough estimate (updated at most every `zimbraLastLogonTimestampFrequency`); the report says so |
 
 ---
 
@@ -93,7 +94,7 @@ Nagios-style one-line output, exit 0/1/2/3. Per-profile thresholds editable in t
 **Tests**: recorded responses for every request; threshold edge cases; exit codes;
 parallel queue polling with one server failing.
 
-## M2 — Audit reports (read-only)
+## M2 — Audit reports (read-only) ✅ (v0.3.0)
 
 **Scope**: inactive accounts (last logon older than N days), grants/delegations, shares,
 distribution-list membership, quota usage → XLSX (openpyxl) and PDF (reportlab), saved to the
@@ -110,6 +111,14 @@ last logon — exact attribute names verified on the reference), `GetGrantsReque
 requested scope; works on directories with thousands of accounts (paging).
 
 **Tests**: generators fed with fixtures; XLSX re-read and checked; PDF produced and non-empty.
+
+**Done (notes)**: `SearchDirectory` (paged, `applyCos=0`) replaces `GetAllAccounts` (no
+paging); `GetDistributionListMembership` was not needed (lists per member are derived from
+the members of every list). Grants = admins + grants held by delegated admins (`all=1`) +
+grants on domains, optionally on every mailbox. Per-item errors go to an "Errors" sheet.
+PDF tables stop at 5000 rows (the XLSX has everything); the PDF uses the standard Helvetica
+font, so names outside Latin-1 may not render: to revisit with a bundled Unicode font.
+Not yet verified on a real server.
 
 ## M3 — Mail queue viewer, then actions
 

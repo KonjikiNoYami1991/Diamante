@@ -132,3 +132,39 @@ def test_health_tab_renders_results(tk_display, config_dir, admin_profile):
         assert "150" in tab.sections["queue"].text.get("1.0", "end")
     finally:
         app.destroy()
+
+
+def test_reports_tab_builds_and_finishes(tk_display, config_dir, admin_profile, tmp_path):
+    from diamante.core.profiles import ProfileStore
+    from diamante.modules.audit_reports.gui import ReportsTab
+    from diamante.modules.audit_reports.model import Report
+
+    profile = admin_profile.model_copy(update={"enabled_modules": ["health", "audit_reports"]})
+    ProfileStore().add(profile)
+    app = new_app()
+    try:
+        app.update()
+        tabs = [
+            w
+            for w in app.tabs.winfo_children()
+            for w in w.winfo_children()
+            if isinstance(w, ReportsTab)
+        ]
+        assert len(tabs) == 1
+        tab = tabs[0]
+        for name, rid in tab.names.items():
+            tab.kind.set(name)
+            tab._on_kind(name)
+            assert tab.report_id == rid
+        tab.kind.set(next(n for n, r in tab.names.items() if r == "inactive"))
+        tab.days.configure(state="normal")
+        tab.days.delete(0, "end")
+        tab.days.insert(0, "0")
+        tab._on_kind("")
+        assert tab._params() is None
+        tab._finish("done", (Report("quota", "report.quota.title", "p", "h"), [tmp_path]))
+        assert str(tmp_path) in tab.status.cget("text")
+        tab._finish("error", RuntimeError("authToken=abc boom"))
+        assert "abc" not in tab.status.cget("text")
+    finally:
+        app.destroy()

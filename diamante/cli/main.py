@@ -17,7 +17,7 @@ import typer
 from diamante import APP_NAME, TAGLINE, TRADEMARK_NOTICE, __version__
 from diamante.core import secrets
 from diamante.core.connection import check_connection
-from diamante.core.errors import ConfigError
+from diamante.core.errors import ConfigError, DiamanteError
 from diamante.core.i18n import set_language, t
 from diamante.core.profiles import (
     SUGGESTED_ADMIN_PORT,
@@ -26,9 +26,13 @@ from diamante.core.profiles import (
     Profile,
     ProfileStore,
 )
-from diamante.core.redact import install_log_redaction
+from diamante.core.redact import install_log_redaction, redact
 from diamante.core.settings import load_settings
 from diamante.core.tls import TlsMode
+from diamante.modules.audit_reports import default_output_folder
+from diamante.modules.audit_reports.collectors import DEFAULT_INACTIVE_DAYS, REPORTS, run_report
+from diamante.modules.audit_reports.model import RunControl
+from diamante.modules.audit_reports.writers import FORMATS, write
 from diamante.modules.health.checks import run_check, unknown
 
 app = typer.Typer(
@@ -300,6 +304,68 @@ def check_services(
 ) -> None:
     """Services (GetServiceStatus): thresholds on the number of stopped services (1/1)."""
     _run_check("services", profile, warn, crit, as_json)
+
+
+# --------------------------------------------------------------------------- reports
+def _progress(done: int, total: int, item: str) -> None:
+    typer.echo(f"\r{done}/{total} {item[:60]:<60}", nl=False, err=True)
+
+
+@app.command("report")
+def report_cmd(
+    kind: Annotated[str, typer.Argument(help=f"One of: {', '.join(REPORTS)}.")],
+    profile: ProfileOpt = None,
+    domain: Annotated[str | None, typer.Option(help="Only this domain.")] = None,
+    days: Annotated[
+        int, typer.Option(min=1, help="inactive: days without login.")
+    ] = DEFAULT_INACTIVE_DAYS,
+    include_mailboxes: Annotated[
+        bool, typer.Option(help="grants: also read the grants on every mailbox (slow).")
+    ] = False,
+    formats: Annotated[
+        str, typer.Option("--format", "-f", help="Comma separated: xlsx,pdf.")
+    ] = "xlsx,pdf",
+    output: Annotated[
+        Path | None, typer.Option("--output", "-o", help="Output folder (default: profile).")
+    ] = None,
+) -> None:
+    """Read-only audit report -> XLSX/PDF: inactive, grants, shares, dl, quota."""
+    if kind not in REPORTS:
+        _fail(t("cli.report_unknown", kind=kind, valid=", ".join(REPORTS)), 2)
+    fmts = tuple(dict.fromkeys(f.strip().lower() for f in formats.split(",") if f.strip()))
+    if not fmts or any(f not in FORMATS for f in fmts):
+        _fail(t("cli.report_bad_format", valid=", ".join(FORMATS)), 2)
+    if not profile:
+        _fail(t("cli.missing_profile"), 2)
+    try:
+        prof = _store().get(profile)
+    except ConfigError as exc:
+        _fail(str(exc), 2)
+    if prof.tls_mode is TlsMode.INSECURE:
+        typer.secho(t("tls.insecure_warning"), fg=typer.colors.RED, err=True)
+    try:
+        report = run_report(
+            kind,
+            prof,
+            lambda: secrets.require_password(prof.id),
+            control=RunControl(progress=_progress),
+            domain=domain,
+            days=days,
+            include_mailboxes=include_mailboxes,
+        )
+    except DiamanteError as exc:
+        typer.echo(err=True)
+        _fail(str(redact(str(exc))))
+    typer.echo(err=True)
+    folder = output or default_output_folder(prof)
+    try:
+        paths = write(report, folder, fmts)
+    except OSError as exc:
+        _fail(t("report.write_failed", detail=str(exc)))
+    for table in report.tables:
+        typer.echo(f"{t(table.name_key)}: {len(table.rows)}")
+    for path in paths:
+        typer.echo(t("report.saved", path=str(path)))
 
 
 def run() -> None:

@@ -13,36 +13,15 @@ from __future__ import annotations
 from collections.abc import Iterator
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
-from typing import Any
 
 from diamante.core.auth import NS_ADMIN, scalar
 from diamante.core.errors import DiamanteError
 from diamante.core.redact import redact
 from diamante.core.soap import SoapClient
+from diamante.core.values import as_bool, as_int, as_list
 
 QUOTA_PAGE_SIZE = 100
 MAX_PARALLEL = 8
-
-
-def as_list(value: Any) -> list[Any]:
-    if value is None:
-        return []
-    return value if isinstance(value, list) else [value]
-
-
-def as_bool(value: Any) -> bool:
-    value = scalar(value)
-    if isinstance(value, bool):
-        return value
-    return str(value).strip().lower() in ("1", "true")
-
-
-def as_int(value: Any, default: int = 0) -> int:
-    value = scalar(value)
-    try:
-        return int(value)
-    except (TypeError, ValueError):
-        return default
 
 
 @dataclass(frozen=True)

@@ -6,6 +6,26 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-04 — M2 audit reports
+
+### Added
+- Audit reports module (read-only, admin profiles), exported to XLSX and PDF:
+  - **Inactive accounts**: no login for N days (default 90) or never logged in
+    (`SearchDirectory` with `zimbraLastLogonTimestamp`; the value is a server-side estimate).
+  - **Administrators and grants**: global and delegated admins, grants held by delegated
+    admins, grants on every domain and optionally on every mailbox (`GetGrants`).
+  - **Shared folders** of every mailbox (`GetShareInfo`).
+  - **Distribution lists**: members, owners and lists per member
+    (`GetAllDistributionLists`, `GetDistributionList`, paged).
+  - **Mailbox quota**: used space, quota and percentage of every mailbox (`GetQuotaUsage`).
+- `diamante report inactive|grants|shares|dl|quota --profile NAME [--domain D] [--days N]
+  [--include-mailboxes] [--format xlsx,pdf] [--output DIR]`.
+- GUI Reports tab: parameters, formats, output folder, progress bar and cancel.
+- Errors on single items (one mailbox, one list) go to an "Errors" sheet instead of
+  aborting the report; missing rights on the first item abort with a clear message.
+- XLSX: one sheet per table plus an "Info" sheet, typed cells, autofilter, frozen header;
+  server values are always written as text (no formula injection).
+
 ### Fixed
 - CI: GUI tests skip instead of failing when the runner's Tcl installation cannot load
   `init.tcl` (intermittent on GitHub windows-latest with Python 3.13).
