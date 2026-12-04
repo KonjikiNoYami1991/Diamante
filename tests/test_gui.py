@@ -48,8 +48,9 @@ def tk_display():
 def new_app():
     """Build the main window, skipping when Tcl itself cannot start.
 
-    Some hosted CI runners (seen: GitHub windows-latest, Python 3.13) intermittently
-    fail to load Tcl's init.tcl. That is an environment problem, not an app bug.
+    Some hosted CI runners (seen: GitHub windows-latest, Python 3.12 and 3.13)
+    intermittently fail to load Tcl/Tk's own library files (init.tcl, tk.tcl, ttk/*.tcl).
+    That is an environment problem, not an app bug.
     """
     import tkinter
 
@@ -58,9 +59,17 @@ def new_app():
     try:
         return DiamanteApp()
     except tkinter.TclError as exc:
-        if "init.tcl" in str(exc):
-            pytest.skip("Tcl installation not usable on this runner (init.tcl)")
+        message = str(exc)
+        if any(m in message for m in TCL_INSTALL_ERRORS):
+            pytest.skip(f"Tcl/Tk installation not usable on this runner: {message[:80]}")
         raise
+
+
+TCL_INSTALL_ERRORS = (
+    "usable init.tcl",
+    "usable tk.tcl",
+    "tk wasn't installed properly",
+)
 
 
 @pytest.mark.parametrize("theme", ["light", "dark", "high_contrast"])
