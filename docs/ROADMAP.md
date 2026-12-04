@@ -38,6 +38,7 @@ References:
 | 9 | Queue query `field@name` values undocumented | The `qs` summary types / `qi` attributes (from, to, fromdomain, todomain, reason, host, addr), maintainer-approved → verify |
 | 10 | Unit of `qi@time` / `queue@time` undocumented | Read as epoch seconds or milliseconds (auto-detected) → verify |
 | 11 | Offboarding forwarding: interplay of `zimbraPrefMailForwardingAddress` and `zimbraPrefMailLocalDeliveryDisabled` is not described | Uses the user-level pair (as the web client does) → verify delivery on a real server |
+| 12 | Unit of the `DelegateAuthResponse` `lifetime` is not documented | The requested `duration` (seconds) is used as the token lifetime → verify |
 
 ---
 
@@ -172,7 +173,7 @@ accepts only a documented allow-list of attributes. Quota is not editable
 reply (`zimbraPrefOutOfOfficeExternalReply*` is not domain-admin modifiable). Deleting
 accounts is intentionally not offered. Not yet verified on a real server (open point 11).
 
-## M5 — Institutional signatures
+## M5 — Institutional signatures ✅ (v0.6.0)
 
 **Scope**: signature templates with placeholders filled from account attributes; preview
 per account; bulk push with dry-run diff first.
@@ -187,6 +188,15 @@ per account; bulk push with dry-run diff first.
 without explicit choice; audit entry per account.
 
 **Tests**: template rendering (escaping), diff, request shapes.
+
+**Done (notes)**: placeholders limited to documented account attributes (name, display
+name, title, department, company, office, phones, address…). Reading mailbox signatures
+already needs a delegated session, so the "check mailboxes" step requires write mode,
+confirmation and an audit entry per account; the preview itself reads the directory only.
+Only the content types present in the template are compared and written. Default
+signature: `zimbraPrefDefaultSignatureId` and `zimbraPrefForwardReplySignatureId`. The
+delegated token lifetime is taken from the requested `duration` (open point 12). Not yet
+verified on a real server.
 
 ## M6 — Mailbox browser, search, export
 

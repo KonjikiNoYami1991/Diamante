@@ -228,8 +228,63 @@ class SoapClient:
         return result
 
 
+DELEGATION_SECONDS = 3600
+
+
+class DelegatedClient(SoapClient):
+    """Session acting as another account, obtained with ``DelegateAuthRequest`` through an
+    admin client. It talks to the user endpoint (``/service/soap``) and, when its token
+    expires, asks the admin client for a new one (never uses a password).
+
+    Creating one is "delegated access": callers must go through the write gate.
+    """
+
+    def __init__(self, admin: SoapClient, account: str, duration_s: int = DELEGATION_SECONDS):
+        if not admin.is_admin:
+            raise ValueError("Delegated access needs an admin profile.")
+        super().__init__(
+            admin.profile,
+            _no_password,
+            clock=admin._clock,
+            retries=admin._retries,
+            retry_backoff_s=admin._backoff,
+        )
+        self._admin = admin
+        self.account = account
+        self._duration_s = duration_s
+
+    @property
+    def is_admin(self) -> bool:
+        return False
+
+    @property
+    def url(self) -> str:
+        return self.profile.user_url
+
+    def login(self) -> AuthResult:
+        resp = self._admin.call(
+            "DelegateAuthRequest",
+            NS_ADMIN,
+            {"duration": self._duration_s, "account": {"by": "name", "_content": self.account}},
+        )
+        result = parse_auth_response(resp)
+        # The unit of the response ``lifetime`` is not documented: rely on the duration
+        # we asked for (seconds) instead.
+        self._auth = AuthResult(auth_token=result.auth_token, lifetime_ms=self._duration_s * 1000)
+        self._expires_at = self._clock() + self._duration_s
+        log.info("Delegated access to %s", self.account)
+        return self._auth
+
+    def fork(self) -> SoapClient:
+        raise NotImplementedError("Use one DelegatedClient per thread.")
+
+
+def _no_password() -> str:
+    raise RuntimeError("A delegated session never uses a password.")
+
+
 def namespace_for_admin(is_admin: bool) -> str:
     return NS_ADMIN if is_admin else NS_ACCOUNT
 
 
-__all__ = ["SoapClient", "SoapFault", "namespace_for_admin"]
+__all__ = ["DelegatedClient", "SoapClient", "SoapFault", "namespace_for_admin"]

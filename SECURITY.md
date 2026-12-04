@@ -33,11 +33,13 @@ Only the latest release receives security fixes while the project is below 1.0.
 
 ## Scope of delegated access
 
-Some planned features (signatures, mailbox browser, watcher) use administrator delegated
+Some features (signatures; later the mailbox browser and the watcher) use administrator delegated
 access to user mailboxes. This is a powerful capability:
 
 - it is only available with an admin profile **and** write mode enabled;
-- every delegated session is recorded in the audit log (who, when, which mailbox, why);
+- every delegated session is recorded in the audit log (who, when, which mailbox, why),
+  also when it only reads (e.g. reading signatures before a push);
+- delegated sessions never use the user's password and their token is kept in memory only;
 - use it only where your organisation's policies and applicable law (e.g. GDPR and
   workplace privacy rules) allow it. Diamante does not grant rights the account does not
   already have on the server.

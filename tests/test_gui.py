@@ -309,6 +309,45 @@ def test_accounts_tab_and_dialogs(tk_display, config_dir, admin_profile):
         close_app(app)
 
 
+def test_signatures_tab_builds(tk_display, config_dir, admin_profile):
+    from diamante.core.profiles import ProfileStore
+    from diamante.modules.signatures import plans
+    from diamante.modules.signatures.gui import SignaturesTab
+    from diamante.modules.signatures.template import Template, render
+
+    profile = admin_profile.model_copy(update={"enabled_modules": ["signatures"]})
+    ProfileStore().add(profile)
+    app = new_app()
+    try:
+        app.update()
+        tabs = [
+            w
+            for w in app.tabs.winfo_children()
+            for w in w.winfo_children()
+            if isinstance(w, SignaturesTab)
+        ]
+        assert len(tabs) == 1
+        tab = tabs[0]
+        # Read-only profile: preview only.
+        assert tab.check_btn.cget("state") == "disabled"
+        assert tab.apply_btn.cget("state") == "disabled"
+        tab.boxes["text"].insert("1.0", "{{unknown}}")
+        assert tab._template() is None and tab.status.cget("text")
+        tab.boxes["text"].delete("1.0", "end")
+        tab.boxes["text"].insert("1.0", "{{displayName}}")
+        template = tab._template()
+        assert template is not None and template.text == "{{displayName}}"
+        tab.preview()  # no accounts or domain: nothing starts
+        assert tab.status.cget("text") and not tab._busy
+        tab.template = Template(name="x", text="{{name}}")
+        tab.targets = [plans.Target("u@example.org", render(tab.template, "u@example.org", {}))]
+        tab._update_buttons()
+        assert tab.save_btn.cget("state") == "normal"
+        assert tab.check_btn.cget("state") == "disabled"
+    finally:
+        close_app(app)
+
+
 def test_dialog_closed_immediately_does_not_crash(tk_display, config_dir):
     from diamante.gui.dialog import Dialog
 

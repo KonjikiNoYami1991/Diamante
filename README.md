@@ -9,10 +9,10 @@ Carbonio mail servers through their official SOAP API. It works with any Carboni
 installation: nothing about your environment is hardcoded, everything comes from
 connection profiles you create.
 
-> **Status: early development (v0.5.0, milestone M4).** Foundation (profiles, secure
+> **Status: early development (v0.6.0, milestone M5).** Foundation (profiles, secure
 > credential storage, authentication, GUI, CLI) plus the read-only **Health** (dashboard and
-> monitoring checks), **Reports** (audit reports to XLSX/PDF), **Mail queue** and **Accounts** (lifecycle and
-> offboarding) modules. More modules arrive milestone by milestone — see
+> monitoring checks), **Reports** (audit reports to XLSX/PDF), **Mail queue**, **Accounts** (lifecycle and
+> offboarding) and **Signatures** modules. More modules arrive milestone by milestone — see
 > [docs/ROADMAP.md](docs/ROADMAP.md).
 
 [Italiano](#italiano) below.
@@ -39,6 +39,10 @@ connection profiles you create.
   reset and an **offboarding wizard** (lock, hide from the GAL, forwarding, automatic reply,
   removal from lists and aliases). Every change is a plan shown in full, with dry run,
   confirmation, write mode, per-step results and rollback notes.
+- **Institutional signatures**: HTML/text templates filled from directory attributes
+  (`{{displayName}}`, `{{title}}`, `{{telephoneNumber}}`…), read-only preview per account,
+  then a per-mailbox diff and push through audited delegated access (write mode), never
+  overwriting a user's signature unless asked.
 - **Audit reports** (admin profiles, read-only) to XLSX and PDF: inactive accounts,
   administrators and grants, shared folders, distribution lists, mailbox quota.
 
@@ -134,6 +138,16 @@ diamante account password user@example.org --profile NAME --generate
 diamante account offboard user@example.org --profile NAME     --forward-to manager@example.org --auto-reply "I have left the company." --dry-run
 ```
 
+Signatures (admin profile; `push` opens delegated access to each mailbox, so it needs write
+mode even with `--dry-run`, which reads the mailboxes and shows the diff without changing
+anything):
+
+```
+diamante signature placeholders
+diamante signature preview --profile NAME --html sig.html --text sig.txt --domain example.org --out preview
+diamante signature push --profile NAME --name Institutional --html sig.html --domain example.org --set-default --dry-run
+```
+
 Configuration lives in the user config folder (`%LOCALAPPDATA%\Diamante` on Windows).
 Portable mode: put an empty `portable.flag` file next to the executable and data goes to
 `diamante-data\` beside it.
@@ -159,7 +173,7 @@ controllare i server di posta Carbonio tramite le API SOAP ufficiali. Funziona c
 installazione: nulla del tuo ambiente è scritto nel codice, tutto arriva dai profili di
 connessione che crei.
 
-**Stato: sviluppo iniziale (v0.5.0, milestone M4).** Sono pronti profili, salvataggio sicuro
+**Stato: sviluppo iniziale (v0.6.0, milestone M5).** Sono pronti profili, salvataggio sicuro
 delle credenziali, autenticazione, interfaccia grafica, CLI e il modulo **Salute** (sola lettura):
 cruscotto con stato del server, servizi fermi, code di posta e caselle più piene, più i controlli
 `diamante check ...` per gli strumenti di monitoraggio (codici di uscita 0/1/2/3), e il modulo
@@ -175,6 +189,11 @@ alias, liste di distribuzione e reset password, e offre una procedura di **offbo
 (blocco, rubrica, inoltro, risposta automatica, rimozione da liste e alias): ogni modifica è
 un piano mostrato per intero, con simulazione, conferma e note per annullarla
 (`diamante account ...` o scheda Account).
+Il modulo **Firme** genera firme istituzionali da un modello HTML e/o testo con segnaposto
+presi dagli attributi dell'account (`{{displayName}}`, `{{title}}`…): l'anteprima legge solo
+la directory; il controllo delle caselle e l'invio usano l'accesso delegato (modalità
+scrittura, conferma, una voce di audit per casella) e non sovrascrivono la firma di un
+utente senza una scelta esplicita (`diamante signature ...` o scheda Firme).
 Gli altri moduli arrivano per milestone: vedi [docs/ROADMAP.md](docs/ROADMAP.md).
 
 - Le password stanno solo nel portachiavi del sistema operativo; i token solo in memoria.

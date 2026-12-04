@@ -6,6 +6,25 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-04 — M5 institutional signatures
+
+### Added
+- Signatures module (admin profiles): HTML and/or text templates with `{{attribute}}`
+  placeholders from a fixed list of documented account attributes (unknown placeholders are
+  rejected; values are HTML-escaped in HTML templates; a line whose placeholders are all
+  empty is dropped). Pure substitution: nothing is evaluated.
+- Read-only preview per account or per domain (`GetAccount` / `SearchDirectory`; closed
+  accounts skipped), saved as files if wanted. The preview is exactly what is pushed.
+- Delegated sessions (`DelegateAuthRequest`) on the user endpoint, re-delegated when the
+  token expires, never using a password. Opening one is delegated access: write mode,
+  confirmation and one audit entry per mailbox, also when only reading.
+- Per-account decision and diff (`GetSignatures`, `GetPrefs`): create, update, unchanged, or
+  *exists* (a different signature with the same name is never overwritten unless asked).
+  Optionally set it as default for new mail and replies (`ModifyPrefs`).
+- Push with `CreateSignature` / `ModifySignature`, dry run, one audit entry per account;
+  a failure on one account does not stop the others.
+- CLI: `diamante signature placeholders|preview|push`. GUI Signatures tab.
+
 ## [0.5.0] - 2026-12-04 — M4 account lifecycle & offboarding
 
 ### Added
