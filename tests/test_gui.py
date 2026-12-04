@@ -168,3 +168,72 @@ def test_reports_tab_builds_and_finishes(tk_display, config_dir, admin_profile, 
         assert "abc" not in tab.status.cget("text")
     finally:
         app.destroy()
+
+
+def test_queue_tab_and_confirm_dialog(tk_display, config_dir, admin_profile):
+    from diamante.core.profiles import ProfileStore
+    from diamante.core.writes import PlannedChange
+    from diamante.gui.confirm import ConfirmDialog
+    from diamante.modules.queue.api import QueueItem, QueuePage, SummaryItem
+    from diamante.modules.queue.gui import QueueTab
+
+    profile = admin_profile.model_copy(update={"enabled_modules": ["queue"]})
+    ProfileStore().add(profile)
+    app = new_app()
+    try:
+        app.update()
+        tabs = [
+            w
+            for w in app.tabs.winfo_children()
+            for w in w.winfo_children()
+            if isinstance(w, QueueTab)
+        ]
+        assert len(tabs) == 1
+        tab = tabs[0]
+        assert tab.dry_run.get() is True  # read-only profile: dry run forced
+        item = QueueItem(
+            "4F2A1B3C9D",
+            None,
+            "a@example.org",
+            "b@example.net",
+            "example.org",
+            "example.net",
+            10,
+            "h",
+            "192.0.2.1",
+            "timeout",
+            "",
+            "",
+        )
+        page = QueuePage(
+            "mta1.example.org",
+            "deferred",
+            None,
+            False,
+            120,
+            True,
+            0,
+            {"reason": [SummaryItem("timeout", 1)]},
+            [item],
+        )
+        tab._loaded((["mta1.example.org"], page), None)
+        assert tab.tree.get_children() == ("4F2A1B3C9D",)
+        assert str(tab.next_btn.cget("state")) == "normal"
+        assert str(tab.prev_btn.cget("state")) == "disabled"
+        tab._action("hold")  # nothing selected
+        assert tab.state_label.cget("text")
+        tab._loaded(None, RuntimeError("authToken=abc down"))
+        assert "abc" not in tab.state_label.cget("text")
+
+        dialog = ConfirmDialog(
+            app, PlannedChange("queue.hold", "t", "hold 1", ("x",)), dry_run=False
+        )
+        assert str(dialog.ok_btn.cget("state")) == "disabled"
+        dialog._ok()
+        assert dialog.result is False
+        dialog.checked.set(True)
+        dialog._toggle()
+        dialog._ok()
+        assert dialog.result is True
+    finally:
+        app.destroy()

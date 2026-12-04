@@ -9,9 +9,9 @@ Carbonio mail servers through their official SOAP API. It works with any Carboni
 installation: nothing about your environment is hardcoded, everything comes from
 connection profiles you create.
 
-> **Status: early development (v0.3.0, milestone M2).** Foundation (profiles, secure
+> **Status: early development (v0.4.0, milestone M3).** Foundation (profiles, secure
 > credential storage, authentication, GUI, CLI) plus the read-only **Health** (dashboard and
-> monitoring checks) and **Reports** (audit reports to XLSX/PDF) modules. More modules arrive milestone by milestone — see
+> monitoring checks), **Reports** (audit reports to XLSX/PDF) and **Mail queue** modules. More modules arrive milestone by milestone — see
 > [docs/ROADMAP.md](docs/ROADMAP.md).
 
 [Italiano](#italiano) below.
@@ -31,6 +31,9 @@ connection profiles you create.
   every MTA, fullest mailboxes; manual or automatic refresh, thresholds per profile.
 - **Monitoring checks** for Nagios/Icinga/RMM tools: `diamante check health|services|queue|quota`,
   one-line output with perfdata, exit codes 0 OK / 1 WARNING / 2 CRITICAL / 3 UNKNOWN.
+- **Mail queue**: browse, filter and page the queues of every MTA; hold, release, requeue,
+  delete and flush only in write mode, after a confirmation listing every message, with
+  dry run and a local audit log.
 - **Audit reports** (admin profiles, read-only) to XLSX and PDF: inactive accounts,
   administrators and grants, shared folders, distribution lists, mailbox quota.
 
@@ -101,6 +104,20 @@ diamante report quota    --profile NAME --output ./reports
 Reports contain personal data (names, addresses, activity): store and share them according
 to your privacy policy, and never commit them.
 
+Mail queue (admin profile):
+
+```
+diamante queue list  --profile NAME                       # messages per queue and MTA
+diamante queue show  --profile NAME --server MTA --queue deferred --filter todomain=example.org
+diamante queue action hold --profile NAME --server MTA --queue deferred --id ID --dry-run
+diamante queue action delete --profile NAME --server MTA --queue deferred --id ID1 --id ID2
+diamante queue flush --profile NAME --server MTA          # postqueue -f
+```
+
+Actions refuse to run unless write mode is enabled in the profile (`--dry-run` always
+works and sends nothing), ask for confirmation unless `--yes` is given, and are written to
+`audit.jsonl` in the config folder.
+
 Configuration lives in the user config folder (`%LOCALAPPDATA%\Diamante` on Windows).
 Portable mode: put an empty `portable.flag` file next to the executable and data goes to
 `diamante-data\` beside it.
@@ -126,13 +143,17 @@ controllare i server di posta Carbonio tramite le API SOAP ufficiali. Funziona c
 installazione: nulla del tuo ambiente è scritto nel codice, tutto arriva dai profili di
 connessione che crei.
 
-**Stato: sviluppo iniziale (v0.3.0, milestone M2).** Sono pronti profili, salvataggio sicuro
+**Stato: sviluppo iniziale (v0.4.0, milestone M3).** Sono pronti profili, salvataggio sicuro
 delle credenziali, autenticazione, interfaccia grafica, CLI e il modulo **Salute** (sola lettura):
 cruscotto con stato del server, servizi fermi, code di posta e caselle più piene, più i controlli
 `diamante check ...` per gli strumenti di monitoraggio (codici di uscita 0/1/2/3), e il modulo
 **Report** (sola lettura, XLSX/PDF): account inattivi, amministratori e permessi, cartelle
 condivise, liste di distribuzione, quota delle caselle (`diamante report ...` o scheda Report).
 I report contengono dati personali: conservali secondo la vostra policy privacy.
+Il modulo **Code di posta** mostra e filtra le code degli MTA; blocca, rilascia, rimetti in
+coda, elimina e flush funzionano solo con la modalità scrittura del profilo, dopo una conferma
+che elenca ogni messaggio, con simulazione e registrazione nel log di audit
+(`diamante queue ...` o scheda Code di posta).
 Gli altri moduli arrivano per milestone: vedi [docs/ROADMAP.md](docs/ROADMAP.md).
 
 - Le password stanno solo nel portachiavi del sistema operativo; i token solo in memoria.

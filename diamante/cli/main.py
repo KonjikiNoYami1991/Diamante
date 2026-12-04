@@ -9,6 +9,8 @@ from __future__ import annotations
 
 import json
 import logging
+from dataclasses import asdict
+from datetime import datetime
 from pathlib import Path
 from typing import Annotated
 
@@ -28,12 +30,17 @@ from diamante.core.profiles import (
 )
 from diamante.core.redact import install_log_redaction, redact
 from diamante.core.settings import load_settings
+from diamante.core.soap import SoapClient
 from diamante.core.tls import TlsMode
+from diamante.core.writes import PlannedChange, WriteModeDisabled, require_write_mode
 from diamante.modules.audit_reports import default_output_folder
 from diamante.modules.audit_reports.collectors import DEFAULT_INACTIVE_DAYS, REPORTS, run_report
 from diamante.modules.audit_reports.model import RunControl
 from diamante.modules.audit_reports.writers import FORMATS, write
+from diamante.modules.health import api as health_api
 from diamante.modules.health.checks import run_check, unknown
+from diamante.modules.queue import actions as queue_actions
+from diamante.modules.queue import api as queue_api
 
 app = typer.Typer(
     name="diamante",
@@ -48,7 +55,11 @@ check_app = typer.Typer(
     help="Monitoring checks with Nagios-style exit codes.", no_args_is_help=True
 )
 app.add_typer(profile_app, name="profile")
+queue_app = typer.Typer(
+    help="MTA mail queues: browse (read-only); actions need write mode.", no_args_is_help=True
+)
 app.add_typer(check_app, name="check")
+app.add_typer(queue_app, name="queue")
 
 
 def _store() -> ProfileStore:
@@ -366,6 +377,181 @@ def report_cmd(
         typer.echo(f"{t(table.name_key)}: {len(table.rows)}")
     for path in paths:
         typer.echo(t("report.saved", path=str(path)))
+
+
+# --------------------------------------------------------------------------- queue
+ServerOpt = Annotated[str, typer.Option("--server", "-s", help="MTA server name.")]
+QueueOpt = Annotated[str, typer.Option("--queue", "-q", help="Queue name (deferred, ...).")]
+DryRunOpt = Annotated[
+    bool, typer.Option("--dry-run", help="Show and log what would change; send nothing.")
+]
+YesOpt = Annotated[bool, typer.Option("--yes", "-y", help="Do not ask for confirmation.")]
+
+
+def _profile_or_fail(name: str | None) -> Profile:
+    if not name:
+        _fail(t("cli.missing_profile"), 2)
+    try:
+        return _store().get(name)
+    except ConfigError as exc:
+        _fail(str(exc), 2)
+    raise AssertionError("unreachable")
+
+
+def _client(profile: Profile) -> SoapClient:
+    if profile.tls_mode is TlsMode.INSECURE:
+        typer.secho(t("tls.insecure_warning"), fg=typer.colors.RED, err=True)
+    client = SoapClient(profile, lambda: secrets.require_password(profile.id))
+    client.login()
+    return client
+
+
+def _parse_filters(raw: list[str] | None) -> dict[str, list[str]]:
+    filters: dict[str, list[str]] = {}
+    for item in raw or []:
+        name, sep, value = item.partition("=")
+        if not sep or name.strip() not in queue_api.FILTER_FIELDS or not value.strip():
+            _fail(t("cli.queue_bad_filter", item=item, valid=", ".join(queue_api.FILTER_FIELDS)), 2)
+        filters.setdefault(name.strip(), []).append(value.strip())
+    return filters
+
+
+def _fmt_time(dt: datetime | None) -> str:
+    return dt.astimezone().strftime("%Y-%m-%d %H:%M") if dt else "-"
+
+
+@queue_app.command("list")
+def queue_list(profile: ProfileOpt = None, as_json: JsonOpt = False) -> None:
+    """Message count of every queue on every MTA (GetMailQueueInfo)."""
+    prof = _profile_or_fail(profile)
+    try:
+        with _client(prof) as client:
+            infos = health_api.mail_queues_parallel(client, health_api.server_names(client, "mta"))
+    except DiamanteError as exc:
+        _fail(str(redact(str(exc))))
+    if as_json:
+        typer.echo(
+            json.dumps(
+                [{"server": i.server, "queues": i.queues, "error": i.error} for i in infos],
+                indent=2,
+            )
+        )
+        return
+    for i in infos:
+        if i.error:
+            typer.echo(f"{i.server}: ? {i.error}")
+            continue
+        parts = ", ".join(f"{k} {v}" for k, v in sorted(i.queues.items()))
+        typer.echo(f"{i.server}: {i.total}  ({parts})")
+
+
+@queue_app.command("show")
+def queue_show(
+    server: ServerOpt,
+    queue: QueueOpt = "deferred",
+    profile: ProfileOpt = None,
+    filters: Annotated[
+        list[str] | None,
+        typer.Option(
+            "--filter", help="field=value (repeatable): " + ", ".join(queue_api.FILTER_FIELDS) + "."
+        ),
+    ] = None,
+    offset: Annotated[int, typer.Option(min=0)] = 0,
+    limit: Annotated[int, typer.Option(min=1, max=1000)] = queue_api.DEFAULT_LIMIT,
+    scan: Annotated[bool, typer.Option("--scan", help="Force a new queue scan.")] = False,
+    as_json: JsonOpt = False,
+) -> None:
+    """Summary and messages of one queue (GetMailQueue)."""
+    prof = _profile_or_fail(profile)
+    parsed = _parse_filters(filters)
+    try:
+        queue_api.validate_queue_name(queue)
+        with _client(prof) as client:
+            page = queue_api.get_queue(
+                client, server, queue, offset=offset, limit=limit, filters=parsed, scan=scan
+            )
+    except ValueError as exc:
+        _fail(str(exc), 2)
+    except DiamanteError as exc:
+        _fail(str(redact(str(exc))))
+    if as_json:
+        data = asdict(page)
+        typer.echo(json.dumps(data, indent=2, default=str))
+        return
+    typer.echo(
+        t(
+            "queue.header",
+            queue=page.queue,
+            server=page.server,
+            total=page.total,
+            time=_fmt_time(page.scan_time),
+        )
+    )
+    if page.scanning:
+        typer.secho(t("queue.scanning"), fg=typer.colors.YELLOW)
+    for kind, entries in sorted(page.summaries.items()):
+        top = ", ".join(f"{e.text} ({e.count})" for e in entries[:5])
+        typer.echo(f"  [{kind}] {top}")
+    for item in page.items:
+        typer.echo(
+            f"{item.id}\t{_fmt_time(item.time)}\t{item.size}\t{item.sender} -> "
+            f"{item.recipients}\t{item.reason}"
+        )
+    if page.more:
+        typer.echo(t("queue.more", next=offset + len(page.items)))
+
+
+def _do_write(prof: Profile, change: PlannedChange, dry_run: bool, yes: bool) -> None:
+    for line in change.describe():
+        typer.echo(line)
+    if dry_run:
+        typer.secho(t("write.dry_run_notice"), fg=typer.colors.YELLOW)
+    else:
+        try:
+            require_write_mode(prof)
+        except WriteModeDisabled:
+            _fail(t("write.disabled", name=prof.name))
+        if not yes:
+            typer.confirm(t("write.confirm"), abort=True)
+    try:
+        if dry_run:  # nothing is sent: no login either
+            result = queue_actions.run_action(None, prof, change, dry_run=True)
+        else:
+            with _client(prof) as client:
+                result = queue_actions.run_action(client, prof, change, dry_run=False)
+    except DiamanteError as exc:
+        _fail(str(redact(str(exc))))
+    typer.secho(t(f"write.result.{result}"), fg=typer.colors.GREEN)
+
+
+@queue_app.command("action")
+def queue_action_cmd(
+    op: Annotated[str, typer.Argument(help="hold | release | requeue | delete")],
+    server: ServerOpt,
+    queue: QueueOpt,
+    ids: Annotated[list[str], typer.Option("--id", help="Queue ID (repeatable).")],
+    profile: ProfileOpt = None,
+    dry_run: DryRunOpt = False,
+    yes: YesOpt = False,
+) -> None:
+    """Hold / release / requeue / delete messages by ID (write mode)."""
+    prof = _profile_or_fail(profile)
+    try:
+        change = queue_actions.plan_action(server, queue, op, ids)
+    except ValueError as exc:
+        _fail(str(exc), 2)
+    _do_write(prof, change, dry_run, yes)
+
+
+@queue_app.command("flush")
+def queue_flush_cmd(
+    server: ServerOpt,
+    profile: ProfileOpt = None,
+    dry_run: DryRunOpt = False,
+    yes: YesOpt = False,
+) -> None:
+    """Retry delivery of every queued message on one MTA (postqueue -f, write mode)."""
+    _do_write(_profile_or_fail(profile), queue_actions.plan_flush(server), dry_run, yes)
 
 
 def run() -> None:

@@ -34,6 +34,9 @@ References:
 | 5 | Exact delegated-admin rights per request | Undocumented → runtime detection |
 | 6 | Meaning of `GetServiceStatus` status text ("0 \| 1") | Assumed 1 = running (Zimbra convention, maintainer-approved) → verify on a real server |
 | 7 | `zimbraLastLogonTimestamp` accuracy | Documented as a rough estimate (updated at most every `zimbraLastLogonTimestampFrequency`); the report says so |
+| 8 | `MailQueueAction by="id"`: JSON form of the ID list undocumented | Comma separated IDs as the text of `action` (`_content`), maintainer-approved → verify on a real server |
+| 9 | Queue query `field@name` values undocumented | The `qs` summary types / `qi` attributes (from, to, fromdomain, todomain, reason, host, addr), maintainer-approved → verify |
+| 10 | Unit of `qi@time` / `queue@time` undocumented | Read as epoch seconds or milliseconds (auto-detected) → verify |
 
 ---
 
@@ -120,7 +123,7 @@ PDF tables stop at 5000 rows (the XLSX has everything); the PDF uses the standar
 font, so names outside Latin-1 may not render: to revisit with a bundled Unicode font.
 Not yet verified on a real server.
 
-## M3 — Mail queue viewer, then actions
+## M3 — Mail queue viewer, then actions ✅ (v0.4.0)
 
 **Scope**: browse queues (deferred, active, hold, incoming) with filters and paging;
 later, behind write mode: hold, release, requeue, delete, flush — each with confirmation,
@@ -135,6 +138,13 @@ dry run and audit log.
 dry run sends nothing and lists what would change; every action is in the audit log.
 
 **Tests**: queue parsing (`qs`, `qi`), action request shapes, write-mode guard, audit entries.
+
+**Done (notes)**: actions go through `diamante.core.writes.execute` (reused by M4+): write
+mode check, dry run without any request, one audit entry per call (dry runs and failures
+included), no automatic retry of write requests. Only explicit, validated IDs are sent
+(never `ALL`). After an action the GUI forces a rescan (the server's cache is stale).
+Queue names offered: deferred, active, hold, incoming, corrupt. Not yet verified on a real
+server (open points 8–10).
 
 ## M4 — Account lifecycle & offboarding wizard (write mode)
 

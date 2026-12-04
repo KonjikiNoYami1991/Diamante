@@ -6,6 +6,21 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-04 — M3 mail queue
+
+### Added
+- Mail queue module (admin profiles): browse any queue of any MTA (`GetMailQueue`) with
+  summaries (reasons, senders, recipient domains...), filters, paging and forced rescans.
+- Queue actions **hold / release / requeue / delete** by message ID (`MailQueueAction`)
+  and **flush** of an MTA (`MailQueueFlush`), only with the profile's write mode.
+- `diamante.core.writes`: the single gate for every write action — refuses to send when
+  write mode is off, dry run (sends nothing, not even a login), one audit-log entry per
+  action including dry runs and failures; write requests are never retried automatically.
+- GUI confirmation dialog listing every object that will change; the confirm button stays
+  disabled until "I have checked the list" is ticked.
+- CLI: `diamante queue list|show|action|flush` with `--dry-run` and confirmation
+  (`--yes` to skip it in scripts).
+
 ## [0.3.0] - 2026-12-04 — M2 audit reports
 
 ### Added
