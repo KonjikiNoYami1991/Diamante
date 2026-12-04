@@ -6,6 +6,27 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-04 — M6 mailbox browser & export
+
+### Added
+- Mailbox module: folder tree with counts (`GetFolder`), paged search with the server
+  query language (`Search`, messages only), message preview from the original MIME
+  (`GetMsg raw=1`). Nothing is ever marked as read.
+- A user profile opens its own mailbox. An admin profile opens another account's mailbox
+  only through delegated access: write mode, confirmation, one audit entry per open.
+- Export per message, into the chosen folder only: original `message.eml`, `message.pdf`
+  (headers, text body, attachments with size and SHA-256; reproducible bytes) and
+  `attachments/`. File names are sanitised (Windows device names, path parts, reserved
+  characters) and every path is checked against the export folder. Each export is
+  recorded in the audit log (account, folder, message IDs).
+- Signed `.p7m` files (CMS SignedData, DER/BER/Base64, nested signatures) and S/MIME
+  `smime.p7m` messages: the original is kept and the signed content extracted with a
+  small pure-Python reader. The signature is **not** verified (the PDF says so).
+- `SoapClient.fetch`: authenticated download (`ZM_AUTH_TOKEN` cookie) of the content URL
+  the server returns for large or non-ASCII messages; only https on the profile's own
+  host, no redirects, size limit.
+- CLI: `diamante mailbox folders|search|export`. GUI Mailbox tab.
+
 ## [0.6.0] - 2026-12-04 — M5 institutional signatures
 
 ### Added

@@ -53,9 +53,9 @@ def enabled_for(enabled_ids: list[str], *, is_admin: bool) -> list[ModuleInfo]:
 
 def load_builtin_modules() -> list[ModuleInfo]:
     """Register the modules shipped with Diamante (idempotent)."""
-    from diamante.modules import accounts, audit_reports, health, queue, signatures
+    from diamante.modules import accounts, audit_reports, health, mailbox, queue, signatures
 
-    for module in (health, queue, accounts, signatures, audit_reports):
+    for module in (health, queue, accounts, signatures, mailbox, audit_reports):
         if module.MODULE_ID not in _REGISTRY:
             module.register_module()
     return all_modules()

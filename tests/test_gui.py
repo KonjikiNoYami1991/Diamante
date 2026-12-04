@@ -348,6 +348,38 @@ def test_signatures_tab_builds(tk_display, config_dir, admin_profile):
         close_app(app)
 
 
+def test_mailbox_tab_builds(tk_display, config_dir, admin_profile, user_profile):
+    from diamante.core.profiles import ProfileStore
+    from diamante.modules.mailbox import api
+    from diamante.modules.mailbox.gui import MailboxTab
+
+    profile = admin_profile.model_copy(update={"enabled_modules": ["mailbox"]})
+    ProfileStore().add(profile)
+    app = new_app()
+    try:
+        app.update()
+        tabs = [
+            w
+            for w in app.tabs.winfo_children()
+            for w in w.winfo_children()
+            if isinstance(w, MailboxTab)
+        ]
+        assert len(tabs) == 1
+        tab = tabs[0]
+        assert tab.delegated and tab.search_btn.cget("state") == "disabled"
+        tab.open()  # read-only admin profile: refused before any dialog or request
+        assert "write" in tab.status.cget("text").lower() or tab.status.cget("text")
+        assert tab._session is None
+        tab._session = object()  # pretend a mailbox is open
+        tab._loaded(([api.MessageSummary("257", subject="Hello", flags="a")], True), None)
+        assert tab.tree.get_children() == ("257",)
+        assert tab.next_btn.cget("state") == "normal"
+        tab._loaded(None, RuntimeError("password=abc boom"))
+        assert "abc" not in tab.status.cget("text")
+    finally:
+        close_app(app)
+
+
 def test_dialog_closed_immediately_does_not_crash(tk_display, config_dir):
     from diamante.gui.dialog import Dialog
 

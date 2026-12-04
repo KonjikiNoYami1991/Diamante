@@ -39,6 +39,8 @@ References:
 | 10 | Unit of `qi@time` / `queue@time` undocumented | Read as epoch seconds or milliseconds (auto-detected) → verify |
 | 11 | Offboarding forwarding: interplay of `zimbraPrefMailForwardingAddress` and `zimbraPrefMailLocalDeliveryDisabled` is not described | Uses the user-level pair (as the web client does) → verify delivery on a real server |
 | 12 | Unit of the `DelegateAuthResponse` `lifetime` is not documented | The requested `duration` (seconds) is used as the token lifetime → verify |
+| 13 | Format of `GetMsg` raw `content@url` (large / non-ASCII messages) is not documented | Downloaded with the `ZM_AUTH_TOKEN` cookie, relative to the user endpoint, same host only, maintainer-approved → verify |
+| 14 | `/m@d` documented as epoch seconds; Zimbra-derived servers send milliseconds | Both accepted (auto-detected) → verify |
 
 ---
 
@@ -198,7 +200,7 @@ signature: `zimbraPrefDefaultSignatureId` and `zimbraPrefForwardReplySignatureId
 delegated token lifetime is taken from the requested `duration` (open point 12). Not yet
 verified on a real server.
 
-## M6 — Mailbox browser, search, export
+## M6 — Mailbox browser, search, export ✅ (v0.7.0)
 
 **Scope**: browse folders, search, read messages, export to PDF with attachments;
 signed `.p7m` files kept as-is and their content extracted (pure Python, no external tools).
@@ -214,6 +216,15 @@ see SECURITY.md).
 every delegated access audited.
 
 **Tests**: MIME/p7m fixtures, PDF output, REST mocked.
+
+**Done (notes)**: the original message comes from `GetMsg` with `raw=1` (documented);
+when the server answers with `content@url` instead of inline content, that URL is
+downloaded with the `ZM_AUTH_TOKEN` cookie, only from the profile's host (maintainer
+decision, open point 13). MIME parsing uses the standard library; attachments,
+attached messages and `.p7m` content (own minimal BER/DER reader, maintainer decision;
+signature not verified) are exported next to the original EML and a PDF summary.
+`/m@d` is read as seconds or milliseconds (open point 14). Mountpoints (shared folders
+of other users) are not traversed. Not yet verified on a real server.
 
 ## M7 — Real-time mailbox watcher
 

@@ -18,6 +18,7 @@ import logging
 import time
 from collections.abc import Callable
 from typing import Any
+from urllib.parse import urljoin, urlsplit
 
 import requests
 
@@ -48,6 +49,8 @@ log = logging.getLogger("diamante.soap")
 NS_SOAP_CONTEXT = "urn:zimbra"
 USER_AGENT = f"Diamante/{__version__}"
 REFRESH_MARGIN_S = 60.0
+MAX_FETCH_BYTES = 200 * 1024 * 1024
+FETCH_CHUNK = 64 * 1024
 
 
 class SoapClient:
@@ -169,6 +172,54 @@ class SoapClient:
             self._auth = None
             self.login()
             return self._send(request, body, with_token=True, idempotent=idempotent)
+
+    def fetch(self, url: str, *, max_bytes: int = MAX_FETCH_BYTES) -> bytes:
+        """GET a content URL returned by the server (e.g. ``GetMsg`` raw ``content@url``).
+
+        Authenticated with the ``ZM_AUTH_TOKEN`` cookie, as in the REST authentication
+        guide. Relative URLs are resolved against the user endpoint; only ``https`` URLs on
+        the profile's own host are followed (the token never goes anywhere else), without
+        redirects, and the download stops at ``max_bytes``.
+        """
+        target = urljoin(self.profile.user_url, url)
+        parts = urlsplit(target)
+        if parts.scheme != "https" or (parts.hostname or "").lower() != self.profile.host.lower():
+            raise TransportError(f"Refusing to download from another host: {parts.hostname}")
+        if self._token_stale():
+            self.login()
+        for attempt in range(2):
+            assert self._auth is not None
+            log.debug("REST GET %s", parts.path)
+            try:
+                with self._session.get(
+                    target,
+                    cookies={"ZM_AUTH_TOKEN": self._auth.auth_token},
+                    timeout=self.profile.timeout,
+                    verify=self._verify,
+                    stream=True,
+                    allow_redirects=False,
+                ) as http:
+                    if http.status_code in (401, 403) and attempt == 0:
+                        self._auth = None
+                        self.login()
+                        continue
+                    if http.status_code != 200:
+                        raise TransportError(
+                            f"HTTP {http.status_code} from {self.profile.host} downloading an item"
+                        )
+                    chunks: list[bytes] = []
+                    size = 0
+                    for chunk in http.iter_content(FETCH_CHUNK):
+                        size += len(chunk)
+                        if size > max_bytes:
+                            raise TransportError(f"Item larger than {max_bytes} bytes: skipped")
+                        chunks.append(chunk)
+                    return b"".join(chunks)
+            except requests.exceptions.SSLError as exc:
+                raise TlsError(f"TLS error talking to {self.profile.host}: {exc}") from exc
+            except requests.exceptions.RequestException as exc:
+                raise TransportError(str(redact(str(exc)))) from exc
+        raise TransportError(f"Download refused by {self.profile.host} (authentication)")
 
     # -- transport -----------------------------------------------------
     def _envelope(self, request: str, body: dict[str, Any], with_token: bool) -> dict[str, Any]:
