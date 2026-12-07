@@ -9,10 +9,10 @@ Carbonio mail servers through their official SOAP API. It works with any Carboni
 installation: nothing about your environment is hardcoded, everything comes from
 connection profiles you create.
 
-> **Status: early development (v0.12.0, milestone M11).** Foundation (profiles, secure
+> **Status: early development (v0.13.0, milestone M12).** Foundation (profiles, secure
 > credential storage, authentication, GUI, CLI) plus the read-only **Health** (dashboard and
 > monitoring checks), **Reports** (audit reports to XLSX/PDF), **Mail queue**, **Accounts** (lifecycle and
-> offboarding), **Signatures**, **Mailbox** (browse and export), **Watcher**, **Compare**, **Calendars** and **Who has access** modules. More modules arrive milestone by milestone — see
+> offboarding), **Signatures**, **Mailbox** (browse and export), **Watcher**, **Compare**, **Calendars**, **Who has access** and **Find** modules. More modules arrive milestone by milestone — see
 > [docs/ROADMAP.md](docs/ROADMAP.md).
 
 [Italiano](#italiano) below.
@@ -65,6 +65,9 @@ connection profiles you create.
 - **Who has access** (admin profiles, read-only): for an account, a distribution list or
   a folder, every grant (also on the domain, denials marked), shared folder, owner and
   member; groups can be expanded into people, showing the chain of nested lists.
+- **Find** (admin profiles, read-only): one search over accounts, lists, aliases and
+  resources; whose an address is; addresses used twice and aliases pointing nowhere; the
+  tree of a nested distribution list with cycles and its actual recipients.
 - **Calendars** (read-only): free/busy of several people side by side, one row per person
   and one character per step (legend in words), and the slots in which everybody is free
   (working hours, weekends, tentative events and shortest slot configurable).
@@ -229,6 +232,15 @@ diamante snapshot list --profile NAME
 diamante snapshot diff account alice@example.org --profile NAME
 ```
 
+Find (read-only; `owner`, `conflicts` and `tree` exit 1 when they find a problem):
+
+```
+diamante find text alice --profile NAME --kind account --kind alias
+diamante find owner info@example.org --profile NAME
+diamante find conflicts --profile NAME --domain example.org
+diamante find tree staff@example.org --profile NAME --recipients
+```
+
 Calendars (read-only; exit code 0 = at least one common free slot, 1 = none):
 
 ```
@@ -267,7 +279,7 @@ controllare i server di posta Carbonio tramite le API SOAP ufficiali. Funziona c
 installazione: nulla del tuo ambiente è scritto nel codice, tutto arriva dai profili di
 connessione che crei.
 
-**Stato: sviluppo iniziale (v0.12.0, milestone M11).** Sono pronti profili, salvataggio sicuro
+**Stato: sviluppo iniziale (v0.13.0, milestone M12).** Sono pronti profili, salvataggio sicuro
 delle credenziali, autenticazione, interfaccia grafica, CLI e il modulo **Salute** (sola lettura):
 cruscotto con stato del server, servizi fermi, code di posta e caselle più piene, più i controlli
 `diamante check ...` per gli strumenti di monitoraggio (codici di uscita 0/1/2/3), e il modulo
@@ -318,7 +330,10 @@ della scheda Confronta). Il modulo **Chi ha accesso** (sola lettura) mostra, per
 account, una lista o una cartella, ogni permesso (anche sul dominio, con i divieti
 indicati), cartella condivisa, proprietario e membro; i gruppi si possono espandere nelle
 singole persone, con la catena delle liste annidate (`diamante access ...` o scheda Chi ha
-accesso).
+accesso). Il modulo **Trova** (sola lettura) cerca in un colpo solo tra account, liste,
+alias e risorse, dice di chi è un indirizzo, segnala indirizzi usati due volte e alias
+orfani e mostra l'albero di una lista annidata con i cicli e i destinatari effettivi
+(`diamante find ...` o scheda Trova).
 Ogni [release](https://github.com/KonjikiNoYami1991/Diamante/releases) contiene
 `Diamante-<versione>-windows.exe` (interfaccia grafica), `diamante-cli-<versione>-windows.exe`
 (riga di comando) e uno zip "onedir" con entrambi in una cartella, da preferire dove un

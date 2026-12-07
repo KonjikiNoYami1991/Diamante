@@ -93,6 +93,51 @@ docs/
 - Before implementing any request, read its page in the API reference and write a test
   with a recorded/mocked response. Do not invent attributes.
 
+## Documentation sources (re-check them at every update)
+
+Official sources Diamante relies on. **At every milestone / release, before changing code,
+re-read the pages of the requests and attributes the change touches, and check the API
+reference version shown in the page title (last checked: Carbonio SOAP API Reference
+4.36.3) for changes**: renamed or removed requests/attributes, new required fields, changed
+rights, changed authentication. Record what changed in CHANGELOG and ROADMAP (open points);
+if a change breaks an existing feature, stop and ask before adapting it.
+
+- Developer guide (overview, endpoints, JSON SOAP):
+  https://docs.zextras.com/carbonio/html/develop/toc.html
+- Authentication (SOAP, REST, GraphQL):
+  https://docs.zextras.com/carbonio/html/develop/api-authentication/toc.html
+  - https://docs.zextras.com/carbonio/html/develop/api-authentication/soap-api-auth.html
+  - https://docs.zextras.com/carbonio/html/develop/api-authentication/rest-api-auth.html
+  - https://docs.zextras.com/carbonio/html/develop/api-authentication/graphql-api-auth.html
+- SOAP API reference (frames): https://docs.zextras.com/apidoc/api-reference/index.html
+  - Service summaries: `https://docs.zextras.com/apidoc/api-reference/<service>/service-summary.html`
+    with `<service>` = `zimbraAdmin`, `zimbraAccount`, `zimbraMail`.
+  - One page per request: `https://docs.zextras.com/apidoc/api-reference/<service>/<Command>.html`
+    (e.g. `zimbraAdmin/SearchDirectory.html`).
+- Directory attributes (names, types, defaults):
+  https://docs.zextras.com/carbonio/html/attrs/toc.html and https://docs.zextras.com/attr/index.html
+- Admin guide (account status, quota and other concepts shown in the UI):
+  https://docs.zextras.com/carbonio/html/ (e.g. `adminpanel/domains/account_status.html`,
+  `adminpanel/domains/account_quota.html`)
+- CLI reference (only to understand behaviour; Diamante never runs these commands):
+  https://docs.zextras.com/carbonio/html/cli_commands/
+
+Requests currently used (re-check each page when it changes or before touching its code):
+
+- `urn:zimbraAdmin`: AddAccountAlias, AddDistributionListMember, Auth, CheckHealth,
+  CreateAccount, DelegateAuth, GetAccount, GetAccountMembership, GetAllCos,
+  GetAllDistributionLists, GetAllDomains, GetAllServers, GetCos, GetDistributionList,
+  GetGrants, GetMailQueue, GetMailQueueInfo, GetQuotaUsage, GetServerStats,
+  GetServiceStatus, GetShareInfo, GetVersionInfo, MailQueueAction, MailQueueFlush,
+  ModifyAccount, RemoveAccountAlias, RemoveDistributionListMember, SearchDirectory,
+  SetPassword.
+- `urn:zimbraAccount`: Auth, CreateSignature, GetInfo, GetPrefs, GetSignatures,
+  GetVersionInfo, ModifyPrefs, ModifySignature.
+- `urn:zimbraMail`: CreateWaitSet, DestroyWaitSet, GetFolder, GetFreeBusy, GetMsg, Search,
+  WaitSet.
+
+When a request is added or removed, update this list in the same commit.
+
 ## Settings / profiles
 
 - Stored in `platformdirs.user_config_dir("Diamante")/profiles.json`
@@ -123,5 +168,7 @@ Exit codes: 0 OK, 1 WARNING, 2 CRITICAL, 3 UNKNOWN; one-line summary on stdout
 ## Workflow for Claude
 
 - Work milestone by milestone (see `docs/ROADMAP.md`). Plan first, then implement.
+- At every update, consult the "Documentation sources" above for changes affecting the
+  requests and attributes involved, before writing code.
 - After each milestone: tests green, ruff clean, update CHANGELOG + README, propose a commit.
 - When the docs are unclear about a request/attribute: stop and ask, don't guess.

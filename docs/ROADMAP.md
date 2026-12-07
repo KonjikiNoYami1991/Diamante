@@ -336,11 +336,21 @@ server grants are not listed. Nested lists are recognised from `GetAllDistributi
 `<config>/snapshots/<profile id>/<kind>/<object>/`; calendar events are never saved.
 Not yet verified on a real server.
 
-## M12 — Search everywhere + nested lists (v0.13.0)
+## M12 — Search everywhere + nested lists ✅ (v0.13.0)
 
 **Scope**: one search box over accounts, aliases, distribution lists and resources ("whose
 is this address?", alias collisions); tree of nested distribution lists with cycle
 detection and the effective recipients of a list. Read-only.
+
+**Done (notes)**: `SearchDirectory` with an escaped LDAP filter over `mail`,
+`zimbraMailAlias`, `zimbraMailDeliveryAddress`, `cn`, `displayName`, `uid` (the free-text
+search is capped at 1000 results). "Whose is this address" also matches `uid` of the local
+part and then keeps only objects really using the address. Conflicts read every account,
+list, alias and resource (paged); with a domain filter an alias whose target is in another
+domain is not reported as orphan. Lists are recognised from `GetAllDistributionLists`;
+each list is read once, depth max 10, 5000 nodes. Dynamic lists are shown with the members
+`GetDistributionList` returns. Not yet verified on a real server (open point: whether
+alias entries carry `targetName` when the target was deleted).
 
 ## M13 — Doctor: consistency, expirations, DNS (v0.14.0)
 

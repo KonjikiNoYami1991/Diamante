@@ -21,6 +21,7 @@ from diamante.cli.access_cmd import access_app
 from diamante.cli.accounts_cmd import account_app
 from diamante.cli.calendar_cmd import calendar_app
 from diamante.cli.compare_cmd import compare_app
+from diamante.cli.find_cmd import find_app
 from diamante.cli.mailbox_cmd import mailbox_app
 from diamante.cli.signatures_cmd import signature_app
 from diamante.cli.snapshot_cmd import snapshot_app
@@ -76,6 +77,7 @@ app.add_typer(compare_app, name="compare")
 app.add_typer(calendar_app, name="calendar")
 app.add_typer(access_app, name="access")
 app.add_typer(snapshot_app, name="snapshot")
+app.add_typer(find_app, name="find")
 
 
 def _store() -> ProfileStore:

@@ -40,6 +40,9 @@ Only the latest release receives security fixes while the project is below 1.0.
 - Comparing calendar events reads other people's calendars: like the mailbox module it
   needs an admin profile in write mode, a confirmation listing every calendar and the
   date range, and leaves one audit entry per calendar. Free/busy uses no delegated access.
+- The Find module only reads the directory. Text typed by the user is escaped before it is
+  placed in an LDAP filter, so it cannot change the filter (no wildcard or filter
+  injection).
 
 ## Release integrity
 

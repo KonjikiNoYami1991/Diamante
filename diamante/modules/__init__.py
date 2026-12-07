@@ -58,6 +58,7 @@ def load_builtin_modules() -> list[ModuleInfo]:
         audit_reports,
         calendar,
         compare,
+        finder,
         health,
         mailbox,
         queue,
@@ -76,6 +77,7 @@ def load_builtin_modules() -> list[ModuleInfo]:
         calendar,
         compare,
         whohas,
+        finder,
         audit_reports,
     ):
         if module.MODULE_ID not in _REGISTRY:

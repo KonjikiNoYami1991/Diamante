@@ -539,6 +539,56 @@ def test_whohas_tab_renders_and_filters(tk_display, config_dir, admin_profile):
         close_app(app)
 
 
+def test_finder_tab_modes_render(tk_display, config_dir, admin_profile):
+    from diamante.core.profiles import ProfileStore
+    from diamante.modules.finder import api
+    from diamante.modules.finder.gui import FinderTab
+
+    profile = admin_profile.model_copy(update={"enabled_modules": ["finder"]})
+    ProfileStore().add(profile)
+    app = new_app()
+    try:
+        app.update()
+        tabs = [
+            w
+            for w in app.tabs.winfo_children()
+            for w in w.winfo_children()
+            if isinstance(w, FinderTab)
+        ]
+        assert len(tabs) == 1
+        tab = tabs[0]
+        tab.run()  # nothing entered
+        assert tab.status.cget("text") and not tab._busy
+        found = [
+            api.DirEntry("account", "alice@example.org", "1", "Alice", "active"),
+            api.DirEntry("alias", "boss@example.org", "2", target="alice@example.org"),
+        ]
+        tab._done(("text", found), None)
+        assert len(tab.tree.get_children()) == 2
+        owners = api.Owners(
+            "x@example.org",
+            [found[0], api.DirEntry("dl", "staff@example.org", "3")],
+            [],
+        )
+        tab._done(("owner", owners), None)
+        assert "CONFL" in tab.status.cget("text")  # the problem in words
+        root = api.Node(
+            "staff@example.org",
+            "list",
+            [api.Node("alice@example.org", "member"), api.Node("staff@example.org", "cycle")],
+        )
+        tree = api.ListTree(root, ["alice@example.org"], ["staff → staff"], 1, False)
+        tab._done(("tree", tree), None)
+        assert len(tab.tree.get_children()) == 3  # hierarchy, recipients, cycles
+        tab.filter.insert(0, "alice")
+        tab.render()
+        assert len(tab.tree.get_children()) == 1  # filtered: recipients only
+        tab._done(("conflicts", []), None)
+        assert tab.tree.get_children() == ()
+    finally:
+        close_app(app)
+
+
 def test_compare_tab_saves_snapshots(tk_display, config_dir, admin_profile):
     from diamante.core.profiles import ProfileStore
     from diamante.modules.compare import snapshots

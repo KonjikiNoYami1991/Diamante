@@ -6,6 +6,27 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.13.0] - 2026-12-07 — M12 search everywhere + nested lists
+
+### Added
+- Find module (read-only, admin profiles), CLI `diamante find`:
+  - `text`: one search over accounts, distribution lists, aliases and resources
+    (address, aliases, name, display name, uid), optionally of one domain, capped at
+    1000 results. The text is escaped (RFC 2254) before it goes into the LDAP filter.
+  - `owner`: whose is this address: the accounts, lists or resources using it and the
+    alias entries with that name; a conflict (more than one object) and aliases pointing
+    nowhere are reported in words (exit 1).
+  - `conflicts`: addresses used by more than one object and orphan aliases, for all
+    domains or one (exit 1 when something is found).
+  - `tree`: the members of a list with nested lists opened, cycles reported, and the
+    actual recipients (`--recipients`); depth and size are capped.
+  - `SearchDirectory`, `GetAllDistributionLists`, `GetDistributionList`.
+- "Find" GUI tab with the same four questions, a filter and problems marked in words.
+
+### Changed
+- CLAUDE.md lists the official documentation sources and the requests in use, to be
+  re-checked for changes at every update.
+
 ## [0.12.0] - 2026-12-07 — M11 who has access + snapshots
 
 ### Added
