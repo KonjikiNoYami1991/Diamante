@@ -56,6 +56,7 @@ def load_builtin_modules() -> list[ModuleInfo]:
     from diamante.modules import (
         accounts,
         audit_reports,
+        bulk,
         calendar,
         compare,
         doctor,
@@ -74,6 +75,7 @@ def load_builtin_modules() -> list[ModuleInfo]:
         history,
         queue,
         accounts,
+        bulk,
         signatures,
         mailbox,
         watcher,

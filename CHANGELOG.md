@@ -6,6 +6,34 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.16.0] - 2026-12-07 — M15 bulk operations
+
+### Added
+- Bulk module (admin profiles, write mode). Every change is a plan shown in full, with
+  confirmation, dry run, write mode on the receiving profile and the audit log.
+  - Granular alignment: one source and one or more receivers (accounts, classes of
+    service, distribution lists, calendar shares), also on another profile. Choose whole
+    attributes, single values of multi-value attributes, single aliases, list
+    memberships, list members, single shares, or every difference of a section. Accounts
+    are read with their own values only (`applyCos=0`): what comes from the COS is never
+    copied; the COS is matched by name on the receiver's server. Aliases are moved on the
+    same server (an address cannot belong to two accounts). Calendar shares are given or
+    revoked on the receiver's folder with the same path through audited delegated access.
+  - Clone an account: a new account with the COS, the lists and the attributes of a
+    model (all or chosen ones), plus its own names; optional generated password shown once.
+  - Bulk CSV: one row per account (`account`, attribute columns, `name[]` for several
+    values, `cos`, `+alias`/`-alias`, `+liste`/`-liste`); empty cell = unchanged,
+    `(empty)` = remove; row-by-row preview, a failing row does not stop the others.
+  - Deny-list instead of an allow-list: identity, system and secret attributes are never
+    written; personal identity attributes (names, sender identities) are never copied.
+- `diamante bulk align|clone|csv|template`; "Bulk" GUI tab (Align, Clone account, CSV).
+- Requests: `ModifyCos`, `ModifyDistributionList` (urn:zimbraAdmin), `FolderAction`
+  `grant` / `!grant` (urn:zimbraMail); `GetShareInfo` `folderId` / `granteeId` now read.
+
+### Not done
+- List owners are compared but not changed: no documented admin request changes them
+  (open point 19).
+
 ## [0.15.0] - 2026-12-07 — M14 history dashboard
 
 ### Added

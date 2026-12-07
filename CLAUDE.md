@@ -136,12 +136,12 @@ Requests currently used (re-check each page when it changes or before touching i
   GetAllDistributionLists, GetAllDomains, GetAllServers, GetCos, GetDistributionList,
   GetGrants, GetMailQueue, GetMailQueueInfo, GetQuotaUsage, GetServerStats,
   GetServiceStatus, GetShareInfo, GetVersionInfo, MailQueueAction, MailQueueFlush,
-  ModifyAccount, RemoveAccountAlias, RemoveDistributionListMember, SearchDirectory,
-  SetPassword.
+  ModifyAccount, ModifyCos, ModifyDistributionList, RemoveAccountAlias,
+  RemoveDistributionListMember, SearchDirectory, SetPassword.
 - `urn:zimbraAccount`: Auth, CreateSignature, GetInfo, GetPrefs, GetSignatures,
   GetVersionInfo, ModifyPrefs, ModifySignature.
-- `urn:zimbraMail`: CreateWaitSet, DestroyWaitSet, GetFolder, GetFreeBusy, GetMsg, Search,
-  WaitSet.
+- `urn:zimbraMail`: CreateWaitSet, DestroyWaitSet, FolderAction (grant / !grant only),
+  GetFolder, GetFreeBusy, GetMsg, Search, WaitSet.
 
 When a request is added or removed, update this list in the same commit.
 

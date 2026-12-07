@@ -61,6 +61,8 @@ class Share:
     grantee_name: str
     grantee_display: str
     mounted: bool
+    folder_id: str = ""
+    grantee_id: str = ""
 
 
 @dataclass(frozen=True)
@@ -179,6 +181,8 @@ def shares_of(client: SoapClient, owner: str) -> list[Share]:
             grantee_name=str(s.get("granteeName", "")),
             grantee_display=str(s.get("granteeDisplayName", "")),
             mounted=s.get("mid") is not None,
+            folder_id=str(s.get("folderId", "")),
+            grantee_id=str(s.get("granteeId", "")),
         )
         for s in as_list(resp.get("share"))
         if isinstance(s, dict)

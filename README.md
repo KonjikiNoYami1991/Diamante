@@ -9,10 +9,10 @@ Carbonio mail servers through their official SOAP API. It works with any Carboni
 installation: nothing about your environment is hardcoded, everything comes from
 connection profiles you create.
 
-> **Status: early development (v0.15.0, milestone M14).** Foundation (profiles, secure
+> **Status: early development (v0.16.0, milestone M15).** Foundation (profiles, secure
 > credential storage, authentication, GUI, CLI) plus the read-only **Health** (dashboard and
 > monitoring checks), **Reports** (audit reports to XLSX/PDF), **Mail queue**, **Accounts** (lifecycle and
-> offboarding), **Signatures**, **Mailbox** (browse and export), **Watcher**, **Compare**, **Calendars**, **Who has access**, **Find**, **Doctor** and **History** modules. More modules arrive milestone by milestone — see
+> offboarding), **Signatures**, **Mailbox** (browse and export), **Watcher**, **Compare**, **Calendars**, **Who has access**, **Find**, **Doctor**, **History** and **Bulk** modules. More modules arrive milestone by milestone — see
 > [docs/ROADMAP.md](docs/ROADMAP.md).
 
 [Italiano](#italiano) below.
@@ -75,6 +75,12 @@ connection profiles you create.
   finding explained, exportable to XLSX/PDF.
 - **History** (admin profiles): queues, services and mailbox quotas recorded over time on
   your computer, trend charts, and the estimated day each mailbox reaches its quota.
+- **Bulk** (admin profiles, write mode): make one or more accounts, lists, classes of
+  service or calendar-share sets like a model, choosing exactly what (a whole attribute,
+  one value, an alias, a list, a member, a share or every difference of a section), also
+  across servers; clone an account (COS, lists, attributes); bulk changes from a CSV with
+  one row per account. Identity, system and secret attributes are never written; every
+  change is a plan with confirmation, dry run and audit log.
 - **Calendars** (read-only): free/busy of several people side by side, one row per person
   and one character per step (legend in words), and the slots in which everybody is free
   (working hours, weekends, tentative events and shortest slot configurable).
@@ -277,6 +283,21 @@ On Windows, schedule `diamante-cli.exe history record --profile NAME --quiet` wi
 Scheduler, as the user who owns the profile (the password is read from that user's
 keyring).
 
+Bulk changes (write mode in the receiving profile; `--dry-run` sends nothing):
+
+```
+diamante bulk align account model@example.org a@example.org b@example.org --profile NAME          # show the differences
+diamante bulk align account model@example.org a@example.org --profile NAME --pick attrs:zimbraFeatureMailEnabled --pick memberships
+diamante bulk align cos staff guests --profile NAME --pick attrs:zimbraMailQuota --dry-run
+diamante bulk clone model@example.org new@example.org --profile NAME --set displayName="New Person" --generate-password
+diamante bulk template --attr description > changes.csv
+diamante bulk csv changes.csv --profile NAME --dry-run
+```
+
+`--pick` is `section[:key[=value]]`: sections `attrs`, `aliases`, `memberships` (accounts),
+`members`, `owners` (lists), `shares` (calendars); without a key, every difference of the
+section. In the CSV an empty cell leaves the value as it is and `(empty)` removes it.
+
 Calendars (read-only; exit code 0 = at least one common free slot, 1 = none):
 
 ```
@@ -379,6 +400,14 @@ doctor|cert|dns` o scheda Doctor). Lo **Storico** registra nel tempo, sul tuo PC
 servizi e quote delle caselle, mostra i grafici dell'andamento e stima il giorno in cui
 ogni casella raggiungerà la quota (`diamante history ...` da pianificare, ad esempio con
 l'Utilità di pianificazione di Windows, `diamante check forecast` o scheda Storico).
+Le **Operazioni massive** (profilo amministratore, modalità scrittura) rendono uno o più
+account, liste, classi di servizio o condivisioni di agenda uguali a un modello scegliendo
+esattamente cosa (un attributo intero, un solo valore, un alias, una lista, un membro, una
+condivisione o tutte le differenze di una sezione), anche tra server diversi; clonano un
+account (COS, liste, attributi) e applicano modifiche da un CSV con una riga per account
+(cella vuota = invariato, `(empty)` = rimuove). Attributi di identità, di sistema e
+segreti non vengono mai scritti; ogni modifica è un piano con conferma, simulazione e log
+di audit (`diamante bulk ...` o scheda Operazioni massive).
 Ogni [release](https://github.com/KonjikiNoYami1991/Diamante/releases) contiene
 `Diamante-<versione>-windows.exe` (interfaccia grafica), `diamante-cli-<versione>-windows.exe`
 (riga di comando) e uno zip "onedir" con entrambi in una cartella, da preferire dove un

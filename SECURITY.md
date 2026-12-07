@@ -48,6 +48,13 @@ Only the latest release receives security fixes while the project is below 1.0.
   checks trust separately with the profile's TLS settings. Its DNS checks send the names
   of your domains (and DKIM selectors) to the DNS resolver configured on this computer;
   no public resolver is built in.
+- The Bulk module writes only after write mode, a confirmation listing every step of
+  every plan, and records each step in the audit log (dry runs too). It never writes
+  identity, system or secret attributes (deny-list, checked again when each request is
+  built) and never copies secrets: they are not even read into an alignment. Aligning
+  calendar shares opens the receiver's mailbox through delegated access, inside the
+  audited step. Passwords of cloned accounts are typed or generated, never stored, and a
+  generated one is shown once.
 - The History module stores, in `<config>/history/<profile id>.sqlite3`, queue sizes,
   service counts and the used / quota bytes of each mailbox (account names included): no
   secret and no mail content, but personal data, kept under the same policy as reports
@@ -61,7 +68,8 @@ download them from the project's GitHub Releases page.
 
 ## Scope of delegated access
 
-Some features (signatures, mailbox browser and export, watcher) use administrator delegated
+Some features (signatures, mailbox browser and export, watcher, alignment of calendar
+shares) use administrator delegated
 access to user mailboxes. This is a powerful capability:
 
 - it is only available with an admin profile **and** write mode enabled;

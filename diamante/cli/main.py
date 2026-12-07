@@ -19,6 +19,7 @@ import typer
 from diamante import APP_NAME, TAGLINE, TRADEMARK_NOTICE, __version__
 from diamante.cli.access_cmd import access_app
 from diamante.cli.accounts_cmd import account_app
+from diamante.cli.bulk_cmd import bulk_app
 from diamante.cli.calendar_cmd import calendar_app
 from diamante.cli.compare_cmd import compare_app
 from diamante.cli.doctor_cmd import doctor_app
@@ -72,6 +73,7 @@ queue_app = typer.Typer(
 app.add_typer(check_app, name="check")
 app.add_typer(queue_app, name="queue")
 app.add_typer(account_app, name="account")
+app.add_typer(bulk_app, name="bulk")
 app.add_typer(signature_app, name="signature")
 app.add_typer(mailbox_app, name="mailbox")
 app.add_typer(watch_app, name="watch")

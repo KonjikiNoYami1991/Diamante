@@ -773,3 +773,69 @@ def test_history_tab_views_and_chart(tk_display, config_dir, admin_profile):
         assert not tab._busy
     finally:
         close_app(app)
+
+
+def test_bulk_tab_picks_and_plans(tk_display, config_dir, admin_profile):
+    from diamante.core.profiles import ProfileStore
+    from diamante.core.writes import PlannedChange
+    from diamante.modules.accounts.plans import Plan, Step
+    from diamante.modules.bulk.align import ALL, Pick, Snapshot
+    from diamante.modules.bulk.gui import SEP, BulkTab, combined_change
+
+    profile = admin_profile.model_copy(update={"enabled_modules": ["bulk"]})
+    ProfileStore().add(profile)
+    app = new_app()
+    try:
+        app.update()
+        tabs = [
+            w
+            for w in app.tabs.winfo_children()
+            for w in w.winfo_children()
+            if isinstance(w, BulkTab)
+        ]
+        assert len(tabs) == 1
+        tab = tabs[0]
+        tab.read_align()  # nothing entered
+        assert tab.align_status.cget("text") and not tab.busy
+        tab.plan_align()
+        assert tab.align_status.cget("text")
+
+        def snap(name, attrs, aliases):
+            return Snapshot(
+                "account",
+                name,
+                profile,
+                "id-" + name,
+                {"attrs": attrs, "aliases": {a: [] for a in aliases}, "memberships": {}},
+            )
+
+        tab.source = snap(
+            "a@example.org", {"zimbraZimletAvailableZimlets": ["z1", "z2"]}, ["x@example.org"]
+        )
+        tab.receivers = [snap("b@example.org", {"zimbraZimletAvailableZimlets": ["z1"]}, [])]
+        tab.render_align()
+        sections = tab.tree.get_children()
+        assert [s.split(SEP)[0] for s in sections] == ["attrs", "aliases"]
+        attr_row = tab.tree.get_children(sections[0])[0]
+        values = tab.tree.get_children(attr_row)
+        assert len(values) == 2  # one child per value: granular choice
+        tab.tree.selection_set([values[1], sections[1]])
+        assert set(tab.selected_picks()) == {
+            Pick("attrs", "zimbraZimletAvailableZimlets", "z2"),
+            Pick("aliases", ALL),
+        }
+        plan = Plan("Align b", "b@example.org")
+        plan.steps.append(
+            Step(
+                PlannedChange("x", "b@example.org", "set 1 attribute(s)", ("a: 1 -> 2",)), run=print
+            )
+        )
+        empty = Plan("Align c", "c@example.org")
+        tab.align_panel.show([(profile, plan), (profile, empty)], ["d@example.org: not found"])
+        assert tab.align_panel.apply_btn.cget("state") == "normal"
+        text = tab.align_panel.box.get("1.0", "end")
+        assert "a: 1 -> 2" in text and "not found" in text
+        change = combined_change(tab.align_panel.pending)
+        assert change.target == "b@example.org" and "a: 1 -> 2" in "\n".join(change.lines)
+    finally:
+        close_app(app)

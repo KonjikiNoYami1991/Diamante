@@ -33,7 +33,7 @@ GUI_ONLY = [
     "darkdetect",
     "diamante.gui",
     *(f"diamante.modules.{m}.gui" for m in
-      ("accounts", "audit_reports", "calendar", "compare", "doctor", "finder", "health",
+      ("accounts", "audit_reports", "bulk", "calendar", "compare", "doctor", "finder", "health",
        "history", "mailbox", "queue", "signatures", "watcher", "whohas")),
 ]
 COMMON_EXCLUDES = ["pytest", "responses", "ruff", "IPython", "matplotlib", "numpy"]

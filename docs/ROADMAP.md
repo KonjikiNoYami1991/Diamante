@@ -45,6 +45,8 @@ References:
 | 16 | PEC headers / `daticert.xml` layout come from the PEC technical rules, not from Carbonio | Implemented as specified there → verify with real messages of several providers |
 | 17 | Free/busy with an admin profile | `GetFreeBusy` is a mail request: Diamante logs in as the admin's own account on the user endpoint (same keyring password) instead of using delegated access; needs an admin account with a mailbox → verify |
 | 18 | `zimbraPrefMailForwardingAddress` with several addresses | Split on commas as well as multiple values → verify |
+| 19 | Changing list owners as an administrator | Not documented (no admin request, no right name in the reference; `DistributionListAction` is for owners themselves) → owners are shown, not aligned; ask before adding |
+| 20 | `FolderAction op="grant"` on a grantee that already has a grant | Not documented whether it replaces the right → a different right is revoked (`!grant`) and given again → verify |
 
 ---
 
@@ -385,7 +387,7 @@ on the Tk canvas (no plotting library). The forecast is linear over the last 30 
 default and says so; a migration or a cleanup breaks it. Not yet verified on a real
 server.
 
-## M15 — Bulk operations (write mode) (v0.16.0)
+## M15 — Bulk operations (write mode) ✅ (v0.16.0)
 
 **Scope**: clone an account (COS, lists, chosen attributes) with the comparison as preview;
 bulk changes from CSV (attributes, lists, aliases) with a row-by-row preview; alignment
@@ -394,6 +396,14 @@ attributes, single values of multi-value attributes, single aliases, list member
 members, and per row which compared object is the source and which ones (one, some or all
 of the others) receive it; nothing is aligned wholesale by default. Every change is a plan
 with write mode, confirmation, dry run and audit log.
+
+**Done (notes)**: decisions agreed with the maintainer: any attribute except a deny-list
+(identity, system, secrets; personal identity never copied), accounts aligned with their
+own values only (`applyCos=0`), CSV with one row per account, scope accounts + lists +
+COS + calendar shares. One source per alignment, receivers on one profile (CLI
+`--to-profile`, GUI receiver profile). Aliases are moved on the same server, added on
+another. Calendar shares need an admin profile (delegated access, audited per step).
+List owners are not changed (open point 19). Not yet verified on a real server.
 
 ## M16 — Modern, accessible GUI (PySide6) (v1.0.0)
 
