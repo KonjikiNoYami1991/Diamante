@@ -6,6 +6,24 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-07 — M10 calendars
+
+### Added
+- Calendars module (read-only): free/busy of several people side by side
+  (`GetFreeBusy`), one row per person and one character per step with a legend in words,
+  and the slots in which everybody is free; working hours, step (15/30/60 min), weekends,
+  tentative events and shortest slot are configurable. Time without data is never
+  counted as free. An admin profile reads free/busy as its own account on the user
+  endpoint (no delegated access). `diamante calendar freebusy` (exit 0 = a common free
+  slot exists, 1 = none).
+- Compare: calendar permissions (`GetShareInfo`: which calendars each account shares,
+  with whom and with which rights) and calendar events in a date range (`Search`
+  `types=appointment` with expanded occurrences; missing, extra, moved or renamed
+  meetings matched by their iCalendar UID). Other people's calendars open only through
+  delegated access: write mode, a confirmation listing every calendar, one audit entry
+  each. `diamante compare calendar|events`.
+- Roadmap: granular alignment of two or more compared objects (M15).
+
 ## [0.10.0] - 2026-12-07 — M9 compare
 
 ### Added

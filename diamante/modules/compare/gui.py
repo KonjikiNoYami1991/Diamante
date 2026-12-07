@@ -7,6 +7,7 @@ symbol, so differences never depend on colour alone.
 
 from __future__ import annotations
 
+from datetime import date, datetime, timedelta
 from pathlib import Path
 from tkinter import filedialog, ttk
 from typing import Any
@@ -19,12 +20,20 @@ from diamante.core.i18n import t
 from diamante.core.profiles import Profile
 from diamante.core.redact import redact
 from diamante.gui import themes
+from diamante.gui.confirm import ask_confirmation
 from diamante.gui.util import run_in_background
 from diamante.modules.audit_reports import default_output_folder
 from diamante.modules.audit_reports.writers import write
 from diamante.modules.compare.diff import Comparison, display_values
 from diamante.modules.compare.export import section_title, status_text, to_report
-from diamante.modules.compare.sources import KINDS, Options, Target, run_comparison
+from diamante.modules.compare.sources import (
+    DELEGATED_KINDS,
+    KINDS,
+    Options,
+    Target,
+    events_access_change,
+    run_comparison,
+)
 from diamante.modules.queue.gui import _style_tree
 
 SLOTS = 4
@@ -57,9 +66,23 @@ class CompareTab(ctk.CTkFrame):
         self.effective_box = ctk.CTkCheckBox(top, text=t("cmp.effective"), variable=self.effective)
         self.effective_box.pack(side="left", padx=(12, 0))
         self.show_hidden = ctk.BooleanVar(value=False)
-        ctk.CTkCheckBox(top, text=t("cmp.show_hidden"), variable=self.show_hidden).pack(
-            side="left", padx=(12, 0)
+        self.hidden_box = ctk.CTkCheckBox(top, text=t("cmp.show_hidden"), variable=self.show_hidden)
+        self.hidden_box.pack(side="left", padx=(12, 0))
+        # events only: the range and, optionally, one calendar
+        self.range_frame = ctk.CTkFrame(top, fg_color="transparent")
+        self.range_frame.pack(side="left", padx=(12, 0))
+        ctk.CTkLabel(self.range_frame, text=t("cal.from")).pack(side="left")
+        self.range_from = ctk.CTkEntry(self.range_frame, width=100, placeholder_text="YYYY-MM-DD")
+        self.range_from.insert(0, date.today().isoformat())
+        self.range_from.pack(side="left", padx=4)
+        ctk.CTkLabel(self.range_frame, text=t("cal.to")).pack(side="left")
+        self.range_to = ctk.CTkEntry(self.range_frame, width=100, placeholder_text="YYYY-MM-DD")
+        self.range_to.insert(0, (date.today() + timedelta(days=31)).isoformat())
+        self.range_to.pack(side="left", padx=4)
+        self.range_folder = ctk.CTkEntry(
+            self.range_frame, width=120, placeholder_text=t("cal.all_calendars")
         )
+        self.range_folder.pack(side="left", padx=4)
 
         slots = ctk.CTkFrame(self, fg_color="transparent")
         slots.grid(row=1, column=0, sticky="ew", pady=(0, 4))
@@ -126,6 +149,11 @@ class CompareTab(ctk.CTkFrame):
 
     def _on_kind(self, _value: str) -> None:
         self.effective_box.configure(state="normal" if self.kind_id == "account" else "disabled")
+        directory = self.kind_id in ("account", "cos", "dl")
+        self.hidden_box.configure(state="normal" if directory else "disabled")
+        state = "normal" if self.kind_id in DELEGATED_KINDS else "disabled"
+        for widget in (self.range_from, self.range_to, self.range_folder):
+            widget.configure(state=state)
         placeholder = "cos-name" if self.kind_id == "cos" else "name@example.org"
         for entry in self.slot_names:
             entry.configure(placeholder_text=placeholder)
@@ -158,9 +186,13 @@ class CompareTab(ctk.CTkFrame):
             self.status.configure(text=str(exc))
             return
         kind = self.kind_id
-        options = Options(
-            effective=bool(self.effective.get()), show_hidden=bool(self.show_hidden.get())
-        )
+        try:
+            options = self.build_options()
+        except ValueError:
+            self.status.configure(text=t("cal.bad_range"))
+            return
+        if kind in DELEGATED_KINDS and not self._confirm_delegation(targets, options):
+            return
         self._busy = True
         self.compare_btn.configure(state="disabled")
         self.status.configure(text=t("cmp.running"))
@@ -169,6 +201,30 @@ class CompareTab(ctk.CTkFrame):
             return run_comparison(kind, targets, lambda p: passwords[p.id], options)
 
         run_in_background(self, work, self._done)
+
+    def build_options(self) -> Options:
+        options = Options(
+            effective=bool(self.effective.get()), show_hidden=bool(self.show_hidden.get())
+        )
+        if self.kind_id not in DELEGATED_KINDS:
+            return options
+        start = datetime.fromisoformat(self.range_from.get().strip()).astimezone()
+        end = datetime.fromisoformat(self.range_to.get().strip()).astimezone()
+        folder = self.range_folder.get().strip() or None
+        options = Options(start=start, end=end, folder=folder)
+        options.event_range()  # validates the order
+        return options
+
+    def _confirm_delegation(self, targets: list[Target], options: Options) -> bool:
+        """Other people's calendars: write mode, then a confirmation (audited on open)."""
+        change = events_access_change(targets, options)
+        if not change.lines:
+            return True
+        for target in targets:
+            if target.profile.use_admin and not target.profile.write_mode_enabled:
+                self.status.configure(text=t("mbx.write_mode_needed", name=target.profile.name))
+                return False
+        return ask_confirmation(self, change, dry_run=False)
 
     def _done(self, result: Any, error: BaseException | None) -> None:
         if not self.winfo_exists():

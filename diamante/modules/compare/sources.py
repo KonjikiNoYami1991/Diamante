@@ -4,23 +4,33 @@ Requests verified on the Carbonio SOAP API reference (urn:zimbraAdmin, v4.36.3):
 GetAccount (``applyCos`` 1 = values inherited from the COS too, 0 = only those set on
 the account; no ``attrs`` = every attribute), GetAccountMembership, GetAllCos, GetCos
 (``a@pd``: value suppressed for permission reasons) and GetDistributionList (members
-paged with ``limit``/``offset``/``more``, ``owners/owner``, ``a``).
+paged with ``limit``/``offset``/``more``, ``owners/owner``, ``a``); GetShareInfo for the
+calendars an account shares. Calendar events are read with a session acting as each
+owner (``diamante.modules.calendar.api.events``): with an admin profile that is
+delegated access, which the caller confirms first and which is audited.
 """
 
 from __future__ import annotations
 
 from collections.abc import Callable
 from dataclasses import dataclass
+from datetime import datetime, timedelta
 from typing import Any
 
 from diamante.core.auth import NS_ADMIN, scalar
 from diamante.core.profiles import Profile
 from diamante.core.soap import SoapClient
 from diamante.core.values import as_bool, as_list
+from diamante.core.writes import PlannedChange
 from diamante.modules.accounts.api import account_membership, all_cos
+from diamante.modules.audit_reports.api import shares_of
+from diamante.modules.calendar import api as cal_api
 from diamante.modules.compare.diff import SECTION_ATTRS, Comparison, Entity, compare, mask_secrets
+from diamante.modules.mailbox import access
 
-KINDS = ("account", "cos", "dl")
+KINDS = ("account", "cos", "dl", "calendar", "events")
+DELEGATED_KINDS = frozenset({"events"})
+EVENTS_PURPOSE = "calendar comparison"
 PAGE_SIZE = 500
 COS_ATTR = "zimbraCOSId"
 SUPPRESSED = "(permission denied)"
@@ -55,7 +65,10 @@ HIDDEN_BY_KIND: dict[str, frozenset[str]] = {
     "cos": frozenset({"objectClass", "zimbraId", "cn", "description"}),
     # A list's members come back as zimbraMailForwardingAddress too: shown as "members".
     "dl": IDENTITY_ATTRS | {"zimbraMailForwardingAddress"},
+    "calendar": frozenset(),
+    "events": frozenset(),
 }
+GRANTEE_LABEL = {"pub": "public", "all": "all users", "dom": "domain", "guest": "guest"}
 
 
 @dataclass(frozen=True)
@@ -68,6 +81,19 @@ class Target:
 class Options:
     effective: bool = True  # accounts: include values inherited from the COS
     show_hidden: bool = False
+    # events: the range to read (default: today and the next 30 days) and one folder
+    start: datetime | None = None
+    end: datetime | None = None
+    folder: str | None = None
+
+    def event_range(self) -> tuple[datetime, datetime]:
+        start = self.start or datetime.now().astimezone().replace(
+            hour=0, minute=0, second=0, microsecond=0
+        )
+        end = self.end or start + timedelta(days=31)
+        if end <= start:
+            raise ValueError("The end of the range must come after its start.")
+        return start, end
 
 
 def _attrs(node: dict[str, Any]) -> dict[str, list[str]]:
@@ -153,6 +179,82 @@ def fetch_dl(client: SoapClient, name: str, source: str, options: Options) -> En
     )
 
 
+def fetch_calendar_shares(client: SoapClient, name: str, source: str, options: Options) -> Entity:
+    """Calendars an account shares, and with whom (admin ``GetShareInfo``)."""
+    shares: dict[str, list[str]] = {}
+    for share in shares_of(client, name):
+        if share.view != "appointment":
+            continue
+        grantee = share.grantee_name or GRANTEE_LABEL.get(share.grantee_type, share.grantee_type)
+        shares[f"{share.folder_path} → {grantee}"] = [share.rights or "?"]
+    return Entity("calendar", name, source, {"shares": shares})
+
+
+def _event_values(event: cal_api.Event) -> list[str]:
+    start = event.start.astimezone()
+    minutes = int(event.duration.total_seconds() // 60)
+    values = [
+        f"start: {start:%Y-%m-%d}" if event.all_day else f"start: {start:%Y-%m-%d %H:%M}",
+        f"duration: {minutes} min",
+        f"subject: {event.subject}",
+    ]
+    if event.location:
+        values.append(f"location: {event.location}")
+    if event.status:
+        values.append(f"free/busy: {event.status}")
+    return values
+
+
+def fetch_events(session: SoapClient, name: str, source: str, options: Options) -> Entity:
+    start, end = options.event_range()
+    found = cal_api.events(session, start, end, folder_path=options.folder)
+    return Entity("events", name, source, {"events": {e.key: _event_values(e) for e in found}})
+
+
+def label_events(entities: list[Entity]) -> list[Entity]:
+    """Replace the technical event keys (uid|recurrence) with "date time subject", taken
+    from the first object that has the event; clashing labels get a number."""
+    labels: dict[str, str] = {}
+    used: set[str] = set()
+    for entity in entities:
+        for key, values in entity.sections.get("events", {}).items():
+            if key in labels:
+                continue
+            fields = dict(v.split(": ", 1) for v in values if ": " in v)
+            base = f"{fields.get('start', '')} {fields.get('subject', '')}".strip() or key
+            label, n = base, 2
+            while label in used:
+                label, n = f"{base} #{n}", n + 1
+            used.add(label)
+            labels[key] = label
+    return [
+        Entity(
+            e.kind,
+            e.name,
+            e.source,
+            {**e.sections, "events": {labels[k]: v for k, v in e.sections["events"].items()}},
+        )
+        for e in entities
+    ]
+
+
+def events_access_change(targets: list[Target], options: Options) -> PlannedChange:
+    """What the user confirms before calendars are opened through delegated access."""
+    start, end = options.event_range()
+    accounts = [t.name for t in targets if t.profile.use_admin]
+    return PlannedChange(
+        action="mailbox.delegate",
+        target=", ".join(accounts),
+        summary=f"delegated access to {len(accounts)} calendar(s): {EVENTS_PURPOSE}",
+        lines=tuple(
+            f"{t.name} ({t.profile.name}): {start:%Y-%m-%d} - {end:%Y-%m-%d}"
+            for t in targets
+            if t.profile.use_admin
+        ),
+        details={"purpose": EVENTS_PURPOSE},
+    )
+
+
 # --------------------------------------------------------------------------- run
 def hidden_keys(kind: str, options: Options) -> dict[str, frozenset[str]]:
     return {} if options.show_hidden else {SECTION_ATTRS: HIDDEN_BY_KIND[kind]}
@@ -166,7 +268,11 @@ def run_comparison(
     *,
     client_factory: Callable[[Profile, Callable[[], str]], SoapClient] = SoapClient,
 ) -> Comparison:
-    """Log in once per profile, read every target, compare. Read-only."""
+    """Log in once per profile, read every target, compare. Read-only.
+
+    For ``events`` the caller must have confirmed :func:`events_access_change`: with an
+    admin profile each calendar is opened through audited delegated access.
+    """
     if kind not in KINDS:
         raise ValueError(f"Unknown object kind: {kind}")
     if len(targets) < 2:
@@ -191,10 +297,21 @@ def run_comparison(
                 )
             elif kind == "cos":
                 entity = fetch_cos(client, target.name, profile.name, options)
-            else:
+            elif kind == "dl":
                 entity = fetch_dl(client, target.name, profile.name, options)
+            elif kind == "calendar":
+                entity = fetch_calendar_shares(client, target.name, profile.name, options)
+            else:
+                session = access.open_mailbox(client, profile, target.name, purpose=EVENTS_PURPOSE)
+                try:
+                    entity = fetch_events(session, target.name, profile.name, options)
+                finally:
+                    if session is not client:
+                        session.close()
             entities.append(entity)
     finally:
         for client in clients.values():
             client.close()
+    if kind == "events":
+        entities = label_events(entities)
     return compare(entities, hidden=hidden_keys(kind, options))

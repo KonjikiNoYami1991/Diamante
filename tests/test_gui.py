@@ -451,6 +451,54 @@ def test_compare_tab_renders_and_filters(tk_display, config_dir, admin_profile):
         close_app(app)
 
 
+def test_calendar_tab_shows_grid_and_free_slots(tk_display, config_dir, user_profile):
+    from datetime import date, datetime, time
+
+    from diamante.core.profiles import ProfileStore
+    from diamante.modules.calendar.api import Slot
+    from diamante.modules.calendar.gui import CalendarTab, people_from
+
+    assert people_from("a@example.org; b@example.org\nA@example.org") == [
+        "a@example.org",
+        "b@example.org",
+    ]
+    profile = user_profile.model_copy(update={"enabled_modules": ["calendar"]})
+    ProfileStore().add(profile)
+    app = new_app()
+    try:
+        app.update()
+        tabs = [
+            w
+            for w in app.tabs.winfo_children()
+            for w in w.winfo_children()
+            if isinstance(w, CalendarTab)
+        ]
+        assert len(tabs) == 1
+        tab = tabs[0]
+        tab.run()  # nobody entered
+        assert tab.status.cget("text") and not tab._busy
+        tab.first.delete(0, "end")
+        tab.first.insert(0, "2026-12-07")
+        tab.days.delete(0, "end")
+        tab.days.insert(0, "1")
+        window = tab.window()
+        day = date(2026, 12, 7)
+        busy = Slot(
+            datetime.combine(day, time(9)).astimezone(),
+            datetime.combine(day, time(17)).astimezone(),
+            "busy",
+        )
+        tab.show({"a@example.org": [busy]}, window, 30)
+        text = tab.output.get("1.0", "end")
+        assert "a@example.org" in text and "█" in text and "17:00 - 18:00" in text
+        tab.day_start.delete(0, "end")
+        tab.day_start.insert(0, "nine")
+        with pytest.raises(ValueError):
+            tab.window()
+    finally:
+        close_app(app)
+
+
 def test_dialog_closed_immediately_does_not_crash(tk_display, config_dir):
     from diamante.gui.dialog import Dialog
 

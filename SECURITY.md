@@ -34,6 +34,9 @@ Only the latest release receives security fixes while the project is below 1.0.
   (password hashes, keys, two-factor secrets) are replaced by a digest keyed with a random
   per-run key as soon as they are read: they are never shown, logged or exported, only
   reported as "same" / "different".
+- Comparing calendar events reads other people's calendars: like the mailbox module it
+  needs an admin profile in write mode, a confirmation listing every calendar and the
+  date range, and leaves one audit entry per calendar. Free/busy uses no delegated access.
 
 ## Release integrity
 

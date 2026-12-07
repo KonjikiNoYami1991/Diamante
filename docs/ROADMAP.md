@@ -43,6 +43,7 @@ References:
 | 14 | `/m@d` documented as epoch seconds; Zimbra-derived servers send milliseconds | Both accepted (auto-detected) → verify |
 | 15 | Unit of `WaitSetRequest@timeout` is not documented | Seconds (60), HTTP timeout 30 s longer; an expired long-poll counts as "nothing new", maintainer-approved → verify |
 | 16 | PEC headers / `daticert.xml` layout come from the PEC technical rules, not from Carbonio | Implemented as specified there → verify with real messages of several providers |
+| 17 | Free/busy with an admin profile | `GetFreeBusy` is a mail request: Diamante logs in as the admin's own account on the user endpoint (same keyring password) instead of using delegated access; needs an admin account with a mailbox → verify |
 
 ---
 
@@ -304,7 +305,7 @@ because IDs differ between servers. The `dynamic` flag of a list is shown as a
 pseudo-attribute `dynamic`. Exit codes follow `diff` (0/1/2), not the monitoring contract.
 Not yet verified on a real server.
 
-## M10 — Calendars (v0.11.0)
+## M10 — Calendars ✅ (v0.11.0)
 
 **Scope**: compare calendars of several accounts: shares and permissions (who sees or edits
 which calendar), free/busy across people on the same days (find common free slots), and
@@ -313,6 +314,14 @@ event content (duplicates, missing, changed) through delegated access like the m
 (candidates: `GetShareInfoRequest`, `GetFolderRequest` view=appointment, `GetFreeBusyRequest`,
 `SearchRequest` types=appointment with instance expansion).
 
+**Done (notes)**: free/busy is a tab of its own (Calendars); permissions and events are
+two more kinds of the Compare module, so they share its table, filter and export.
+Permissions come from the admin `GetShareInfo` (no delegated access). Events: every
+calendar folder of the mailbox (or one) searched with `calExpandInstStart`/`End`; an event
+occurrence is identified by UID and recurrence ID, so the same meeting in two calendars is
+one row. Free/busy with an admin profile uses the admin's own account on the user
+endpoint (open point 17). Not yet verified on a real server.
+
 ## M11 — Who has access + snapshots (v0.12.0)
 
 **Scope**: reverse lookup "who has access to …" for an account, a list or a folder
@@ -320,11 +329,40 @@ event content (duplicates, missing, changed) through delegated access like the m
 M9 saved locally (JSON, no secrets) and diffed later against the live state ("what
 changed since yesterday"), from the GUI and the CLI.
 
-## M12 — Modern, accessible GUI (PySide6) (v1.0.0)
+## M12 — Search everywhere + nested lists (v0.13.0)
+
+**Scope**: one search box over accounts, aliases, distribution lists and resources ("whose
+is this address?", alias collisions); tree of nested distribution lists with cycle
+detection and the effective recipients of a list. Read-only.
+
+## M13 — Doctor: consistency, expirations, DNS (v0.14.0)
+
+**Scope**: read-only checks with an explanation per finding: forwarding to external domains
+or in loops, empty lists or lists without owners, locked accounts still in lists, automatic
+replies active for months, never-used accounts; expiring passwords, delegated access still
+active, server TLS certificate close to expiry; domain DNS (MX, SPF, DKIM, DMARC) read and
+explained (needs a DNS library: dependency to be agreed). Also as `diamante check` items.
+
+## M14 — History dashboard (v0.15.0)
+
+**Scope**: health measures (queues, quotas, services) saved locally over time, trend charts,
+estimate of when a mailbox will reach its quota.
+
+## M15 — Bulk operations (write mode) (v0.16.0)
+
+**Scope**: clone an account (COS, lists, chosen attributes) with the comparison as preview;
+bulk changes from CSV (attributes, lists, aliases) with a row-by-row preview; alignment
+after a comparison of two or more objects, granular (maintainer request): pick single
+attributes, single values of multi-value attributes, single aliases, list memberships or
+members, and per row which compared object is the source and which ones (one, some or all
+of the others) receive it; nothing is aligned wholesale by default. Every change is a plan
+with write mode, confirmation, dry run and audit log.
+
+## M16 — Modern, accessible GUI (PySide6) (v1.0.0)
 
 **Scope**: replace CustomTkinter with PySide6 (Qt, LGPL, dynamically linked): sidebar
 navigation, profile selector with TLS and write-mode badges, light/dark/high-contrast
 themes with WCAG AA contrast checked by a test, follows Windows high contrast and DPI,
 full keyboard use with visible focus, accessible names for screen readers, status shown
 with icon + text. Every module, dialog and safety flow (write mode, confirmation, dry run,
-audit) ported; CLI unchanged and still GUI-free. Packaging spec and docs updated.
+audit) ported; command palette (Ctrl+K), favourites and history; CLI unchanged and still GUI-free. Packaging spec and docs updated.

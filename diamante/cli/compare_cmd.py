@@ -7,6 +7,7 @@ Read-only. Exit codes: 0 no differences, 1 differences found, 2 usage or connect
 from __future__ import annotations
 
 import json
+from datetime import datetime
 from pathlib import Path
 from typing import Annotated, Any
 
@@ -18,10 +19,17 @@ from diamante.core.i18n import t
 from diamante.core.profiles import Profile, ProfileStore
 from diamante.core.redact import redact
 from diamante.core.tls import TlsMode
+from diamante.core.writes import WriteModeDisabled, require_write_mode
 from diamante.modules.audit_reports.writers import FORMATS, write
 from diamante.modules.compare.diff import Comparison, display_values
 from diamante.modules.compare.export import section_title, status_text, to_report
-from diamante.modules.compare.sources import Options, Target, run_comparison
+from diamante.modules.compare.sources import (
+    DELEGATED_KINDS,
+    Options,
+    Target,
+    events_access_change,
+    run_comparison,
+)
 
 compare_app = typer.Typer(
     help="Compare accounts, classes of service or distribution lists (read-only).",
@@ -127,16 +135,35 @@ def print_comparison(comparison: Comparison, *, only_differences: bool) -> None:
         typer.echo("")
 
 
+def _confirm_delegation(targets: list[Target], options: Options, *, yes: bool) -> None:
+    """Calendars of others open only with write mode and after confirmation (audited)."""
+    try:
+        change = events_access_change(targets, options)
+    except ValueError as exc:
+        _fail(str(exc))
+    if not change.lines:
+        return  # user profiles: own calendar only, no delegated access
+    for p in {tp.profile.id: tp.profile for tp in targets if tp.profile.use_admin}.values():
+        try:
+            require_write_mode(p)
+        except WriteModeDisabled:
+            _fail(t("write.disabled", name=p.name))
+    for line in change.describe(max_lines=100):
+        typer.echo(line, err=True)
+    if not yes:
+        typer.confirm(t("write.confirm"), abort=True, err=True)
+
+
 def _run(
     kind: str,
     names: list[str],
     profile_name: str | None,
     other_name: str | None,
     *,
-    effective: bool,
+    options: Options,
     show_all: bool,
-    show_hidden: bool,
     as_json_out: bool,
+    yes: bool = False,
     export: Path | None,
     formats: str,
 ) -> None:
@@ -152,12 +179,11 @@ def _run(
     for p in {tp.profile.id: tp.profile for tp in targets}.values():
         if p.tls_mode is TlsMode.INSECURE:
             typer.secho(f"{p.name}: {t('tls.insecure_warning')}", fg=typer.colors.RED, err=True)
+    if kind in DELEGATED_KINDS:
+        _confirm_delegation(targets, options, yes=yes)
     try:
         comparison = run_comparison(
-            kind,
-            targets,
-            lambda p: secrets.require_password(p.id),
-            Options(effective=effective, show_hidden=show_hidden),
+            kind, targets, lambda p: secrets.require_password(p.id), options
         )
     except DiamanteError as exc:
         _fail(str(redact(str(exc))))
@@ -205,9 +231,8 @@ def compare_accounts(
         names,
         profile,
         other_profile,
-        effective=effective,
+        options=Options(effective=effective, show_hidden=show_hidden),
         show_all=show_all,
-        show_hidden=show_hidden,
         as_json_out=json_out,
         export=export,
         formats=formats,
@@ -231,9 +256,8 @@ def compare_cos(
         names,
         profile,
         other_profile,
-        effective=True,
+        options=Options(show_hidden=show_hidden),
         show_all=show_all,
-        show_hidden=show_hidden,
         as_json_out=json_out,
         export=export,
         formats=formats,
@@ -257,10 +281,78 @@ def compare_dls(
         names,
         profile,
         other_profile,
-        effective=True,
+        options=Options(show_hidden=show_hidden),
         show_all=show_all,
-        show_hidden=show_hidden,
         as_json_out=json_out,
         export=export,
         formats=formats,
+    )
+
+
+def _day(value: str | None, what: str) -> datetime | None:
+    if not value:
+        return None
+    try:
+        return datetime.fromisoformat(value).astimezone()
+    except ValueError:
+        _fail(t("cal.bad_date", what=what, value=value))
+    raise AssertionError("unreachable")
+
+
+@compare_app.command("calendar")
+def compare_calendars(
+    names: NamesArg,
+    profile: ProfileOpt = None,
+    other_profile: OtherOpt = None,
+    show_all: AllOpt = False,
+    json_out: JsonOpt = False,
+    export: ExportOpt = None,
+    formats: FormatOpt = "xlsx,pdf",
+) -> None:
+    """Calendar permissions: which calendars each account shares, with whom and how."""
+    _run(
+        "calendar",
+        names,
+        profile,
+        other_profile,
+        options=Options(),
+        show_all=show_all,
+        as_json_out=json_out,
+        export=export,
+        formats=formats,
+    )
+
+
+@compare_app.command("events")
+def compare_events(
+    names: NamesArg,
+    profile: ProfileOpt = None,
+    other_profile: OtherOpt = None,
+    start: Annotated[
+        str | None, typer.Option("--from", help="First day (YYYY-MM-DD); default today.")
+    ] = None,
+    end: Annotated[
+        str | None, typer.Option("--to", help="Day after the last one; default +31 days.")
+    ] = None,
+    folder: Annotated[
+        str | None, typer.Option("--folder", help="One calendar (e.g. /Calendar); default all.")
+    ] = None,
+    yes: Annotated[bool, typer.Option("--yes", "-y", help="Do not ask for confirmation.")] = False,
+    show_all: AllOpt = False,
+    json_out: JsonOpt = False,
+    export: ExportOpt = None,
+    formats: FormatOpt = "xlsx,pdf",
+) -> None:
+    """Calendar events: missing, extra or changed meetings (delegated access, audited)."""
+    _run(
+        "events",
+        names,
+        profile,
+        other_profile,
+        options=Options(start=_day(start, "--from"), end=_day(end, "--to"), folder=folder),
+        show_all=show_all,
+        as_json_out=json_out,
+        export=export,
+        formats=formats,
+        yes=yes,
     )

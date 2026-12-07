@@ -9,10 +9,10 @@ Carbonio mail servers through their official SOAP API. It works with any Carboni
 installation: nothing about your environment is hardcoded, everything comes from
 connection profiles you create.
 
-> **Status: early development (v0.10.0, milestone M9).** Foundation (profiles, secure
+> **Status: early development (v0.11.0, milestone M10).** Foundation (profiles, secure
 > credential storage, authentication, GUI, CLI) plus the read-only **Health** (dashboard and
 > monitoring checks), **Reports** (audit reports to XLSX/PDF), **Mail queue**, **Accounts** (lifecycle and
-> offboarding), **Signatures**, **Mailbox** (browse and export), **Watcher** and **Compare** modules. More modules arrive milestone by milestone — see
+> offboarding), **Signatures**, **Mailbox** (browse and export), **Watcher**, **Compare** and **Calendars** modules. More modules arrive milestone by milestone — see
 > [docs/ROADMAP.md](docs/ROADMAP.md).
 
 [Italiano](#italiano) below.
@@ -56,6 +56,12 @@ connection profiles you create.
   owners. Differences are marked in words and symbols; identity and date attributes are
   hidden unless asked for; secret attributes are only reported as same/different. Filter,
   copy and export to XLSX/PDF; `diamante compare` exits 1 when something differs.
+  Calendars too: which calendars each account shares and with what rights, and the events
+  of several calendars in a date range (missing, extra or moved meetings; other people's
+  calendars only through audited delegated access, admin profile, write mode).
+- **Calendars** (read-only): free/busy of several people side by side, one row per person
+  and one character per step (legend in words), and the slots in which everybody is free
+  (working hours, weekends, tentative events and shortest slot configurable).
 - **Audit reports** (admin profiles, read-only) to XLSX and PDF: inactive accounts,
   administrators and grants, shared folders, distribution lists, mailbox quota.
 
@@ -202,6 +208,14 @@ diamante compare account alice@example.org bob@example.org --profile NAME --set-
 diamante compare account alice@example.org --profile prod --other-profile test
 diamante compare cos default vip --profile NAME --json
 diamante compare dl staff@example.org team@example.org --profile NAME --export reports --format xlsx,pdf
+diamante compare calendar alice@example.org bob@example.org --profile NAME
+diamante compare events alice@example.org bob@example.org --profile NAME --from 2026-12-01 --to 2027-01-01
+```
+
+Calendars (read-only; exit code 0 = at least one common free slot, 1 = none):
+
+```
+diamante calendar freebusy alice@example.org bob@example.org --profile NAME --from 2026-12-07 --days 5 --start 09:00 --end 18:00 --min 60
 ```
 
 Configuration lives in the user config folder (`%LOCALAPPDATA%\Diamante` on Windows).
@@ -236,7 +250,7 @@ controllare i server di posta Carbonio tramite le API SOAP ufficiali. Funziona c
 installazione: nulla del tuo ambiente è scritto nel codice, tutto arriva dai profili di
 connessione che crei.
 
-**Stato: sviluppo iniziale (v0.10.0, milestone M9).** Sono pronti profili, salvataggio sicuro
+**Stato: sviluppo iniziale (v0.11.0, milestone M10).** Sono pronti profili, salvataggio sicuro
 delle credenziali, autenticazione, interfaccia grafica, CLI e il modulo **Salute** (sola lettura):
 cruscotto con stato del server, servizi fermi, code di posta e caselle più piene, più i controlli
 `diamante check ...` per gli strumenti di monitoraggio (codici di uscita 0/1/2/3), e il modulo
@@ -274,6 +288,13 @@ fanno parte, membri e proprietari. Le differenze sono indicate a parole e con si
 solo con il colore; attributi di identità e date sono nascosti salvo richiesta; degli
 attributi segreti si dice solo se sono uguali o diversi. Filtro, copia ed esportazione in
 XLSX/PDF (`diamante compare ...` o scheda Confronta; codice di uscita 1 se ci sono differenze).
+Confronta anche le agende: quali calendari condivide ogni account, con chi e con quali
+permessi, e gli eventi di più agende in un periodo (riunioni mancanti, in più o spostate;
+le agende di altri solo con accesso delegato registrato, profilo admin, modalità scrittura).
+Il modulo **Agende** (sola lettura) mostra il libero/occupato di più persone affiancato, una
+riga per persona e un carattere per intervallo (con legenda a parole), e gli orari in cui
+sono tutti liberi; orario di lavoro, fine settimana, impegni provvisori e durata minima si
+impostano (`diamante calendar freebusy ...` o scheda Agende).
 Ogni [release](https://github.com/KonjikiNoYami1991/Diamante/releases) contiene
 `Diamante-<versione>-windows.exe` (interfaccia grafica), `diamante-cli-<versione>-windows.exe`
 (riga di comando) e uno zip "onedir" con entrambi in una cartella, da preferire dove un
