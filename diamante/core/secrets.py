@@ -6,6 +6,9 @@ username, so the OS credential store does not reveal hosts or account names eith
 
 from __future__ import annotations
 
+import base64
+import os
+
 import keyring
 from keyring.errors import KeyringError, PasswordDeleteError
 
@@ -48,3 +51,24 @@ def delete_password(profile_id: str) -> None:
 
 def has_password(profile_id: str) -> bool:
     return bool(get_password(profile_id))
+
+
+def local_key(name: str) -> bytes:
+    """A random 32-byte key kept in the OS keyring (created on first use).
+
+    Used for digests that must stay comparable between runs (e.g. snapshots) without
+    writing a key to disk. Keyring usernames of profiles are UUIDs, so ``local:`` names
+    cannot collide with them.
+    """
+    username = f"local:{name}"
+    stored = get_password(username)
+    if stored:
+        try:
+            key = base64.b64decode(stored, validate=True)
+            if len(key) == 32:
+                return key
+        except ValueError:
+            pass  # unreadable: replace it
+    key = os.urandom(32)
+    set_password(username, base64.b64encode(key).decode("ascii"))
+    return key

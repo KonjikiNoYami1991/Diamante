@@ -9,10 +9,10 @@ Carbonio mail servers through their official SOAP API. It works with any Carboni
 installation: nothing about your environment is hardcoded, everything comes from
 connection profiles you create.
 
-> **Status: early development (v0.11.0, milestone M10).** Foundation (profiles, secure
+> **Status: early development (v0.12.0, milestone M11).** Foundation (profiles, secure
 > credential storage, authentication, GUI, CLI) plus the read-only **Health** (dashboard and
 > monitoring checks), **Reports** (audit reports to XLSX/PDF), **Mail queue**, **Accounts** (lifecycle and
-> offboarding), **Signatures**, **Mailbox** (browse and export), **Watcher**, **Compare** and **Calendars** modules. More modules arrive milestone by milestone — see
+> offboarding), **Signatures**, **Mailbox** (browse and export), **Watcher**, **Compare**, **Calendars** and **Who has access** modules. More modules arrive milestone by milestone — see
 > [docs/ROADMAP.md](docs/ROADMAP.md).
 
 [Italiano](#italiano) below.
@@ -59,6 +59,12 @@ connection profiles you create.
   Calendars too: which calendars each account shares and with what rights, and the events
   of several calendars in a date range (missing, extra or moved meetings; other people's
   calendars only through audited delegated access, admin profile, write mode).
+- **Snapshots**: save accounts, classes of service, lists or calendar permissions locally
+  (JSON, no secrets) and later see what changed since then (`diamante snapshot diff`,
+  exit 1 when something changed; also from the Compare tab).
+- **Who has access** (admin profiles, read-only): for an account, a distribution list or
+  a folder, every grant (also on the domain, denials marked), shared folder, owner and
+  member; groups can be expanded into people, showing the chain of nested lists.
 - **Calendars** (read-only): free/busy of several people side by side, one row per person
   and one character per step (legend in words), and the slots in which everybody is free
   (working hours, weekends, tentative events and shortest slot configurable).
@@ -212,6 +218,17 @@ diamante compare calendar alice@example.org bob@example.org --profile NAME
 diamante compare events alice@example.org bob@example.org --profile NAME --from 2026-12-01 --to 2027-01-01
 ```
 
+Who has access and snapshots (read-only on the server):
+
+```
+diamante access account alice@example.org --profile NAME --expand
+diamante access dl staff@example.org --profile NAME --no-members
+diamante access folder alice@example.org /Calendar --profile NAME
+diamante snapshot save account alice@example.org bob@example.org --profile NAME
+diamante snapshot list --profile NAME
+diamante snapshot diff account alice@example.org --profile NAME
+```
+
 Calendars (read-only; exit code 0 = at least one common free slot, 1 = none):
 
 ```
@@ -250,7 +267,7 @@ controllare i server di posta Carbonio tramite le API SOAP ufficiali. Funziona c
 installazione: nulla del tuo ambiente è scritto nel codice, tutto arriva dai profili di
 connessione che crei.
 
-**Stato: sviluppo iniziale (v0.11.0, milestone M10).** Sono pronti profili, salvataggio sicuro
+**Stato: sviluppo iniziale (v0.12.0, milestone M11).** Sono pronti profili, salvataggio sicuro
 delle credenziali, autenticazione, interfaccia grafica, CLI e il modulo **Salute** (sola lettura):
 cruscotto con stato del server, servizi fermi, code di posta e caselle più piene, più i controlli
 `diamante check ...` per gli strumenti di monitoraggio (codici di uscita 0/1/2/3), e il modulo
@@ -295,6 +312,13 @@ Il modulo **Agende** (sola lettura) mostra il libero/occupato di più persone af
 riga per persona e un carattere per intervallo (con legenda a parole), e gli orari in cui
 sono tutti liberi; orario di lavoro, fine settimana, impegni provvisori e durata minima si
 impostano (`diamante calendar freebusy ...` o scheda Agende).
+Le **istantanee** salvano in locale account, COS, liste o permessi delle agende (JSON,
+senza segreti) per vedere più avanti cosa è cambiato (`diamante snapshot ...` o pulsanti
+della scheda Confronta). Il modulo **Chi ha accesso** (sola lettura) mostra, per un
+account, una lista o una cartella, ogni permesso (anche sul dominio, con i divieti
+indicati), cartella condivisa, proprietario e membro; i gruppi si possono espandere nelle
+singole persone, con la catena delle liste annidate (`diamante access ...` o scheda Chi ha
+accesso).
 Ogni [release](https://github.com/KonjikiNoYami1991/Diamante/releases) contiene
 `Diamante-<versione>-windows.exe` (interfaccia grafica), `diamante-cli-<versione>-windows.exe`
 (riga di comando) e uno zip "onedir" con entrambi in una cartella, da preferire dove un

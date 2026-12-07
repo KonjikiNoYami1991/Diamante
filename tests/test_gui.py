@@ -501,6 +501,73 @@ def test_calendar_tab_shows_grid_and_free_slots(tk_display, config_dir, user_pro
         close_app(app)
 
 
+def test_whohas_tab_renders_and_filters(tk_display, config_dir, admin_profile):
+    from diamante.core.profiles import ProfileStore
+    from diamante.modules.whohas.api import AccessEntry
+    from diamante.modules.whohas.gui import WhoHasTab
+
+    profile = admin_profile.model_copy(update={"enabled_modules": ["whohas"]})
+    ProfileStore().add(profile)
+    app = new_app()
+    try:
+        app.update()
+        tabs = [
+            w
+            for w in app.tabs.winfo_children()
+            for w in w.winfo_children()
+            if isinstance(w, WhoHasTab)
+        ]
+        assert len(tabs) == 1
+        tab = tabs[0]
+        tab.run()  # nothing entered
+        assert tab.status.cget("text") and not tab._busy
+        assert tab.folder.cget("state") == "disabled"
+        entries = [
+            AccessEntry("bob@example.org", "usr", "grant", "a@example.org", "sendAs"),
+            AccessEntry("all", "all", "grant", "a@example.org", "sendToDistList", deny=True),
+            AccessEntry("carol@example.org", "usr", "share", "/Calendar", "r", via="staff"),
+        ]
+        tab._done(entries, None)
+        groups = tab.tree.get_children()
+        assert len(groups) == 2
+        rows = [tab.tree.item(r, "values") for r in tab.tree.get_children(groups[0])]
+        assert any(str(v[2]).startswith("DENY") for v in rows)  # deny in words
+        tab.filter.insert(0, "carol")
+        tab.render()
+        assert len(tab.tree.get_children()) == 1
+    finally:
+        close_app(app)
+
+
+def test_compare_tab_saves_snapshots(tk_display, config_dir, admin_profile):
+    from diamante.core.profiles import ProfileStore
+    from diamante.modules.compare import snapshots
+    from diamante.modules.compare.diff import Entity, compare
+    from diamante.modules.compare.gui import CompareTab
+
+    profile = admin_profile.model_copy(update={"enabled_modules": ["compare"]})
+    ProfileStore().add(profile)
+    app = new_app()
+    try:
+        app.update()
+        tab = next(
+            w
+            for w in app.tabs.winfo_children()
+            for w in w.winfo_children()
+            if isinstance(w, CompareTab)
+        )
+        tab.since_snapshot()  # no object, no snapshot
+        assert tab.status.cget("text") and not tab._busy
+        a = Entity("cos", "a", profile.name, {"attrs": {"q": ["1"]}})
+        b = Entity("cos", "b", profile.name, {"attrs": {"q": ["2"]}})
+        tab._done(compare([a, b]), None)
+        assert tab.save_btn.cget("state") == "normal"
+        tab.save_snapshots()
+        assert len(snapshots.list_snapshots(profile, "cos")) == 2
+    finally:
+        close_app(app)
+
+
 def test_dialog_closed_immediately_does_not_crash(tk_display, config_dir):
     from diamante.gui.dialog import Dialog
 

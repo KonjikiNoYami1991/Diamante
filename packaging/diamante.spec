@@ -34,7 +34,7 @@ GUI_ONLY = [
     "diamante.gui",
     *(f"diamante.modules.{m}.gui" for m in
       ("accounts", "audit_reports", "calendar", "compare", "health", "mailbox", "queue",
-       "signatures", "watcher")),
+       "signatures", "watcher", "whohas")),
 ]
 COMMON_EXCLUDES = ["pytest", "responses", "ruff", "IPython", "matplotlib", "numpy"]
 

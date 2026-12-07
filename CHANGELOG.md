@@ -6,6 +6,26 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.12.0] - 2026-12-07 — M11 who has access + snapshots
+
+### Added
+- Who-has-access module (read-only, admin profiles): for an account (grants on it and on
+  its domain, folders it shares), a distribution list (grants, owners, members) or a
+  folder and its subfolders (shares): who, which right or share rights, on what; denied
+  rights marked in words. Group grantees can be expanded into people, recursively with a
+  cycle guard, showing the chain of nested lists ("via staff → it"). `GetGrants`,
+  `GetShareInfo`, `GetDistributionList`, `GetAllDistributionLists`.
+  `diamante access account|dl|folder`.
+- Snapshots: accounts, classes of service, lists and calendar permissions saved as JSON in
+  the config folder (no secrets; calendar events never saved) and compared later with
+  their live state: `diamante snapshot save|list|diff` (diff exit 0 unchanged, 1 changed),
+  "Save snapshots" and "Compare with the latest snapshot" in the Compare tab.
+
+### Changed
+- The key of the secret digests is kept in the OS keyring (created on first use), so
+  digests stay comparable between runs and in snapshots; a per-process key is used when
+  no keyring works.
+
 ## [0.11.0] - 2026-12-07 — M10 calendars
 
 ### Added

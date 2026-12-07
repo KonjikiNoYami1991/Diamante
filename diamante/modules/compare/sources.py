@@ -15,6 +15,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime, timedelta
+from pathlib import Path
 from typing import Any
 
 from diamante.core.auth import NS_ADMIN, scalar
@@ -25,7 +26,15 @@ from diamante.core.writes import PlannedChange
 from diamante.modules.accounts.api import account_membership, all_cos
 from diamante.modules.audit_reports.api import shares_of
 from diamante.modules.calendar import api as cal_api
-from diamante.modules.compare.diff import SECTION_ATTRS, Comparison, Entity, compare, mask_secrets
+from diamante.modules.compare import snapshots
+from diamante.modules.compare.diff import (
+    SECTION_ATTRS,
+    Comparison,
+    Entity,
+    compare,
+    digest_key,
+    mask_secrets,
+)
 from diamante.modules.mailbox import access
 
 KINDS = ("account", "cos", "dl", "calendar", "events")
@@ -260,28 +269,27 @@ def hidden_keys(kind: str, options: Options) -> dict[str, frozenset[str]]:
     return {} if options.show_hidden else {SECTION_ATTRS: HIDDEN_BY_KIND[kind]}
 
 
-def run_comparison(
+def fetch_entities(
     kind: str,
     targets: list[Target],
     password_for: Callable[[Profile], str],
     options: Options | None = None,
     *,
     client_factory: Callable[[Profile, Callable[[], str]], SoapClient] = SoapClient,
-) -> Comparison:
-    """Log in once per profile, read every target, compare. Read-only.
+) -> list[Entity]:
+    """Log in once per profile and read every target. Read-only.
 
     For ``events`` the caller must have confirmed :func:`events_access_change`: with an
     admin profile each calendar is opened through audited delegated access.
     """
     if kind not in KINDS:
         raise ValueError(f"Unknown object kind: {kind}")
-    if len(targets) < 2:
-        raise ValueError("At least two objects are needed for a comparison.")
     options = options or Options()
+    digest_key()  # load the secret-digest key before any value is read
     clients: dict[str, SoapClient] = {}
     cos_names: dict[str, dict[str, str]] = {}
+    entities = []
     try:
-        entities = []
         for target in targets:
             profile = target.profile
             client = clients.get(profile.id)
@@ -312,6 +320,39 @@ def run_comparison(
     finally:
         for client in clients.values():
             client.close()
-    if kind == "events":
-        entities = label_events(entities)
+    return label_events(entities) if kind == "events" else entities
+
+
+def run_comparison(
+    kind: str,
+    targets: list[Target],
+    password_for: Callable[[Profile], str],
+    options: Options | None = None,
+    *,
+    client_factory: Callable[[Profile, Callable[[], str]], SoapClient] = SoapClient,
+) -> Comparison:
+    """Read every target (see :func:`fetch_entities`) and compare them."""
+    if len(targets) < 2:
+        raise ValueError("At least two objects are needed for a comparison.")
+    options = options or Options()
+    entities = fetch_entities(kind, targets, password_for, options, client_factory=client_factory)
     return compare(entities, hidden=hidden_keys(kind, options))
+
+
+def compare_with_snapshot(
+    kind: str,
+    target: Target,
+    snapshot: Path,
+    password_for: Callable[[Profile], str],
+    options: Options | None = None,
+    *,
+    label: str = "snapshot",
+    client_factory: Callable[[Profile, Callable[[], str]], SoapClient] = SoapClient,
+) -> Comparison:
+    """A saved snapshot of an object next to its live state ("what changed since")."""
+    options = options or Options()
+    old = snapshots.load(snapshot, label=label)
+    if old.kind != kind:
+        raise ValueError(f"The snapshot is of a {old.kind}, not of a {kind}.")
+    (live,) = fetch_entities(kind, [target], password_for, options, client_factory=client_factory)
+    return compare([old, live], hidden=hidden_keys(kind, options))

@@ -63,6 +63,7 @@ def load_builtin_modules() -> list[ModuleInfo]:
         queue,
         signatures,
         watcher,
+        whohas,
     )
 
     for module in (
@@ -74,6 +75,7 @@ def load_builtin_modules() -> list[ModuleInfo]:
         watcher,
         calendar,
         compare,
+        whohas,
         audit_reports,
     ):
         if module.MODULE_ID not in _REGISTRY:

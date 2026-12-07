@@ -31,9 +31,12 @@ Only the latest release receives security fixes while the project is below 1.0.
 - Audit reports (XLSX/PDF) contain personal data and are written only to the folder the user
   chooses. Values read from the server are stored as plain text cells (never as formulas).
 - Comparisons read directory objects with read-only calls. Values of secret attributes
-  (password hashes, keys, two-factor secrets) are replaced by a digest keyed with a random
-  per-run key as soon as they are read: they are never shown, logged or exported, only
-  reported as "same" / "different".
+  (password hashes, keys, two-factor secrets) are replaced by a keyed digest as soon as
+  they are read: they are never shown, logged or exported, only reported as "same" /
+  "different". The digest key is random and kept in the OS keyring, never on disk.
+- Snapshots are written to the local config folder. They contain directory data
+  (attributes, members, shares) but no secret values and no mailbox content: keep them
+  under the same policy as reports.
 - Comparing calendar events reads other people's calendars: like the mailbox module it
   needs an admin profile in write mode, a confirmation listing every calendar and the
   date range, and leaves one audit entry per calendar. Free/busy uses no delegated access.

@@ -17,11 +17,13 @@ from typing import Annotated
 import typer
 
 from diamante import APP_NAME, TAGLINE, TRADEMARK_NOTICE, __version__
+from diamante.cli.access_cmd import access_app
 from diamante.cli.accounts_cmd import account_app
 from diamante.cli.calendar_cmd import calendar_app
 from diamante.cli.compare_cmd import compare_app
 from diamante.cli.mailbox_cmd import mailbox_app
 from diamante.cli.signatures_cmd import signature_app
+from diamante.cli.snapshot_cmd import snapshot_app
 from diamante.cli.watch_cmd import watch_app
 from diamante.core import secrets
 from diamante.core.connection import check_connection
@@ -72,6 +74,8 @@ app.add_typer(mailbox_app, name="mailbox")
 app.add_typer(watch_app, name="watch")
 app.add_typer(compare_app, name="compare")
 app.add_typer(calendar_app, name="calendar")
+app.add_typer(access_app, name="access")
+app.add_typer(snapshot_app, name="snapshot")
 
 
 def _store() -> ProfileStore:

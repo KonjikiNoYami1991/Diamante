@@ -322,12 +322,19 @@ occurrence is identified by UID and recurrence ID, so the same meeting in two ca
 one row. Free/busy with an admin profile uses the admin's own account on the user
 endpoint (open point 17). Not yet verified on a real server.
 
-## M11 — Who has access + snapshots (v0.12.0)
+## M11 — Who has access + snapshots ✅ (v0.12.0)
 
 **Scope**: reverse lookup "who has access to …" for an account, a list or a folder
 (grants, delegated rights, shares, list memberships); snapshots of the objects compared in
 M9 saved locally (JSON, no secrets) and diffed later against the live state ("what
 changed since yesterday"), from the GUI and the CLI.
+
+**Done (notes)**: "who has access" covers grants on the object and (for accounts) on its
+domain, shares, list owners and members; delegated-admin rights inherited from global or
+server grants are not listed. Nested lists are recognised from `GetAllDistributionLists`
+(read once). Share rights letters are shown as the server sends them. Snapshots live in
+`<config>/snapshots/<profile id>/<kind>/<object>/`; calendar events are never saved.
+Not yet verified on a real server.
 
 ## M12 — Search everywhere + nested lists (v0.13.0)
 

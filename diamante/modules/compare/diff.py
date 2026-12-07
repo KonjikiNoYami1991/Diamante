@@ -15,6 +15,9 @@ import os
 from collections.abc import Iterable
 from dataclasses import dataclass, field
 
+from diamante.core import secrets
+from diamante.core.errors import ConfigError
+
 SAME = "same"
 DIFFERENT = "different"
 MISSING = "missing"  # present in some objects only, equal where present
@@ -29,8 +32,21 @@ _SECRET_EXACT = frozenset(
 )
 _SECRET_PARTS = ("secret", "privatekey", "tokenkey", "scratchcode", "appspecificpassword")
 
-# A per-process key: digests can be compared within one run, never reversed or reused.
-_DIGEST_KEY = os.urandom(32)
+DIGEST_KEY_NAME = "secret-digest"
+_digest_key: bytes | None = None
+
+
+def digest_key() -> bytes:
+    """Key of the secret digests: kept in the OS keyring so that digests saved in
+    snapshots stay comparable between runs; a per-process key if no keyring works.
+    Call it once on the main thread (keyring backends may not be thread-safe)."""
+    global _digest_key
+    if _digest_key is None:
+        try:
+            _digest_key = secrets.local_key(DIGEST_KEY_NAME)
+        except ConfigError:
+            _digest_key = os.urandom(32)
+    return _digest_key
 
 
 def is_secret_attr(name: str) -> bool:
@@ -44,7 +60,7 @@ def mask_secrets(attrs: dict[str, list[str]]) -> dict[str, list[str]]:
     for name, values in attrs.items():
         if is_secret_attr(name):
             out[name] = [
-                SECRET_PREFIX + hmac.new(_DIGEST_KEY, v.encode(), hashlib.sha256).hexdigest()
+                SECRET_PREFIX + hmac.new(digest_key(), v.encode(), hashlib.sha256).hexdigest()
                 for v in values
             ]
         else:

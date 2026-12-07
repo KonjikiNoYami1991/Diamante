@@ -24,13 +24,15 @@ from diamante.gui.confirm import ask_confirmation
 from diamante.gui.util import run_in_background
 from diamante.modules.audit_reports import default_output_folder
 from diamante.modules.audit_reports.writers import write
-from diamante.modules.compare.diff import Comparison, display_values
+from diamante.modules.compare import snapshots
+from diamante.modules.compare.diff import Comparison, digest_key, display_values
 from diamante.modules.compare.export import section_title, status_text, to_report
 from diamante.modules.compare.sources import (
     DELEGATED_KINDS,
     KINDS,
     Options,
     Target,
+    compare_with_snapshot,
     events_access_change,
     run_comparison,
 )
@@ -49,6 +51,7 @@ class CompareTab(ctk.CTkFrame):
         if self.profile and all(p.id != self.profile.id for p in self.profiles):
             self.profiles.insert(0, self.profile)
         self.comparison: Comparison | None = None
+        digest_key()  # keyring read on the Tk thread, before any worker needs it
         self._busy = False
         self.grid_columnconfigure(0, weight=1)
         self.grid_rowconfigure(3, weight=1)
@@ -112,6 +115,12 @@ class CompareTab(ctk.CTkFrame):
             bar, text=t("cmp.export"), command=self.export, state="disabled"
         )
         self.export_btn.pack(side="left", padx=6)
+        self.save_btn = ctk.CTkButton(
+            bar, text=t("snap.save"), command=self.save_snapshots, state="disabled"
+        )
+        self.save_btn.pack(side="left")
+        self.since_btn = ctk.CTkButton(bar, text=t("snap.compare"), command=self.since_snapshot)
+        self.since_btn.pack(side="left", padx=6)
         self.only_diff = ctk.BooleanVar(value=True)
         ctk.CTkCheckBox(
             bar, text=t("cmp.only_differences"), variable=self.only_diff, command=self.render
@@ -236,7 +245,58 @@ class CompareTab(ctk.CTkFrame):
             return
         self.comparison = result
         self.export_btn.configure(state="normal")
+        can_save = result.kind in snapshots.KINDS and not result.entities[0].source.startswith(
+            t("snap.label")
+        )
+        self.save_btn.configure(state="normal" if can_save else "disabled")
         self.render()
+
+    # -- snapshots -----------------------------------------------------------------
+    def save_snapshots(self) -> None:
+        """Save every object of the current comparison as read (no secret is stored)."""
+        comparison = self.comparison
+        if comparison is None or comparison.kind not in snapshots.KINDS:
+            return
+        by_name = {p.name: p for p in self.profiles}
+        saved = []
+        try:
+            for entity in comparison.entities:
+                profile = by_name.get(entity.source)
+                if profile is not None:
+                    saved.append(snapshots.save(entity, profile))
+        except (OSError, snapshots.SnapshotError) as exc:
+            self.status.configure(text=t("cmp.failed", detail=str(exc)))
+            return
+        self.status.configure(text=t("snap.saved_count", count=len(saved)))
+
+    def since_snapshot(self) -> None:
+        """Object 1 now, next to its latest snapshot ("what changed since")."""
+        if self._busy:
+            return
+        kind = self.kind_id
+        targets = self.targets()
+        if kind not in snapshots.KINDS or not targets:
+            self.status.configure(text=t("snap.need_object"))
+            return
+        target = targets[0]
+        try:
+            path = snapshots.find(target.profile, kind, target.name)
+            password = secrets.require_password(target.profile.id)
+        except (snapshots.SnapshotError, DiamanteError) as exc:
+            self.status.configure(text=str(exc))
+            return
+        options = Options(show_hidden=bool(self.show_hidden.get()))
+        label = t("snap.label")
+        self._busy = True
+        self.compare_btn.configure(state="disabled")
+        self.status.configure(text=t("cmp.running"))
+
+        def work() -> Comparison:
+            return compare_with_snapshot(
+                kind, target, path, lambda p: password, options, label=label
+            )
+
+        run_in_background(self, work, self._done)
 
     # -- table ---------------------------------------------------------------------
     def render(self) -> None:
