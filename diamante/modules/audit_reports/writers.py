@@ -47,7 +47,7 @@ def display_value(col: Column, value: Any) -> str:
 
 
 def _header(col: Column) -> str:
-    text = t(col.header_key)
+    text = col.label or t(col.header_key)
     return f"{text} (MB)" if col.kind == "bytes" else text
 
 

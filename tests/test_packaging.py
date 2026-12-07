@@ -74,3 +74,9 @@ def test_cli_entry_does_not_import_the_gui():
         [sys.executable, "-c", code], capture_output=True, text=True, timeout=60, check=False
     )
     assert "GUI:\n" in result.stdout or result.stdout.strip().endswith("GUI:"), result.stdout
+
+
+def test_cli_build_excludes_every_module_gui():
+    spec = (ROOT / "packaging" / "diamante.spec").read_text(encoding="utf-8")
+    for gui in sorted((ROOT / "diamante" / "modules").glob("*/gui.py")):
+        assert f'"{gui.parent.name}"' in spec, gui.parent.name

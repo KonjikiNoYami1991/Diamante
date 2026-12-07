@@ -30,6 +30,10 @@ Only the latest release receives security fixes while the project is below 1.0.
   from logs), never stored, and a generated one is shown once to the operator.
 - Audit reports (XLSX/PDF) contain personal data and are written only to the folder the user
   chooses. Values read from the server are stored as plain text cells (never as formulas).
+- Comparisons read directory objects with read-only calls. Values of secret attributes
+  (password hashes, keys, two-factor secrets) are replaced by a digest keyed with a random
+  per-run key as soon as they are read: they are never shown, logged or exported, only
+  reported as "same" / "different".
 
 ## Release integrity
 

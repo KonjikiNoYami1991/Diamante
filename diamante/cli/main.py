@@ -18,6 +18,7 @@ import typer
 
 from diamante import APP_NAME, TAGLINE, TRADEMARK_NOTICE, __version__
 from diamante.cli.accounts_cmd import account_app
+from diamante.cli.compare_cmd import compare_app
 from diamante.cli.mailbox_cmd import mailbox_app
 from diamante.cli.signatures_cmd import signature_app
 from diamante.cli.watch_cmd import watch_app
@@ -68,6 +69,7 @@ app.add_typer(account_app, name="account")
 app.add_typer(signature_app, name="signature")
 app.add_typer(mailbox_app, name="mailbox")
 app.add_typer(watch_app, name="watch")
+app.add_typer(compare_app, name="compare")
 
 
 def _store() -> ProfileStore:

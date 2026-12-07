@@ -273,3 +273,58 @@ Python and DLLs to `%TEMP%` at every start, which EDRs often flag (maintainer de
 No UPX. The executables are not code-signed, so SmartScreen may warn. Checked locally:
 version resources, `portable.flag`, Windows Credential Manager access from the frozen CLI,
 GUI start-up of both layouts.
+
+## M9 — Compare (read-only) ✅ (v0.10.0)
+
+**Scope**: put two or more directory objects side by side and show what differs:
+accounts (attributes, effective or set on the account, COS name, aliases, list
+memberships), classes of service and distribution lists (attributes, members, owners).
+Objects may come from different profiles (e.g. production vs test). Volatile and
+identity attributes (IDs, timestamps, names) are hidden by default; secret-looking
+attributes are compared through a digest and never shown. Every comparison can be
+exported to XLSX/PDF. GUI tab + `diamante compare account|cos|dl`.
+
+**SOAP** (urn:zimbraAdmin): `GetAccountRequest` (`applyCos` 0/1, all attributes),
+`GetAccountMembershipRequest`, `GetAllCosRequest`, `GetCosRequest` (`a@pd`: value
+suppressed for permission reasons), `GetDistributionListRequest` (members paged,
+`owners`, `a`).
+
+**Rights**: global admin, or domain admin (GetAccount and GetDistributionList are
+"domain admin sufficient"; GetCos rights not documented → runtime detection).
+
+**Acceptance**: N ≥ 2 objects; differences marked with text and symbols, not colour only;
+"only differences" filter; no secret value in output, exports or logs.
+
+**Tests**: diff engine (multi-value, missing, ignored, secret digests), each fetcher with
+mocked responses (paging, `pd`), cross-profile comparison, CLI output and exit codes, export.
+
+**Done (notes)**: up to four objects in the GUI, any number in the CLI. `GetAccount` and
+`GetCos` are sent without `attrs` (every attribute); the COS ID is replaced by its name,
+because IDs differ between servers. The `dynamic` flag of a list is shown as a
+pseudo-attribute `dynamic`. Exit codes follow `diff` (0/1/2), not the monitoring contract.
+Not yet verified on a real server.
+
+## M10 — Calendars (v0.11.0)
+
+**Scope**: compare calendars of several accounts: shares and permissions (who sees or edits
+which calendar), free/busy across people on the same days (find common free slots), and
+event content (duplicates, missing, changed) through delegated access like the mailbox
+(write mode, confirmation, audit). Requests chosen after reading their documentation
+(candidates: `GetShareInfoRequest`, `GetFolderRequest` view=appointment, `GetFreeBusyRequest`,
+`SearchRequest` types=appointment with instance expansion).
+
+## M11 — Who has access + snapshots (v0.12.0)
+
+**Scope**: reverse lookup "who has access to …" for an account, a list or a folder
+(grants, delegated rights, shares, list memberships); snapshots of the objects compared in
+M9 saved locally (JSON, no secrets) and diffed later against the live state ("what
+changed since yesterday"), from the GUI and the CLI.
+
+## M12 — Modern, accessible GUI (PySide6) (v1.0.0)
+
+**Scope**: replace CustomTkinter with PySide6 (Qt, LGPL, dynamically linked): sidebar
+navigation, profile selector with TLS and write-mode badges, light/dark/high-contrast
+themes with WCAG AA contrast checked by a test, follows Windows high contrast and DPI,
+full keyboard use with visible focus, accessible names for screen readers, status shown
+with icon + text. Every module, dialog and safety flow (write mode, confirmation, dry run,
+audit) ported; CLI unchanged and still GUI-free. Packaging spec and docs updated.

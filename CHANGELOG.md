@@ -6,6 +6,29 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-07 — M9 compare
+
+### Added
+- Compare module (read-only, admin profiles): two to four accounts, classes of service or
+  distribution lists side by side, each read from any saved profile, so the same object
+  can be compared between servers (`GetAccount`, `GetAccountMembership`, `GetAllCos`,
+  `GetCos`, `GetDistributionList`).
+- Accounts: every attribute, effective (inherited from the COS) or set on the account
+  only; COS shown by name; aliases and list memberships (direct or via another list).
+  Lists: settings, members (paged) and owners. Classes of service: every setting; values
+  withheld by the server for permission reasons are marked.
+- Identity and bookkeeping attributes (IDs, names, `...Timestamp`) hidden unless asked
+  for; secret attributes (`userPassword`, keys, two-factor secrets…) are replaced by a
+  per-run keyed digest when read, so they are reported only as "same" / "different".
+- GUI tab: one profile per object, differences-only switch, text filter, copy (Ctrl+C),
+  status in words and symbols; export to XLSX/PDF.
+- `diamante compare account|cos|dl` with `--other-profile`, `--set-only`, `--all`,
+  `--show-hidden`, `--json`, `--export`; exit code 0 identical, 1 differences, 2 error.
+- Roadmap: M10 calendars, M11 "who has access" and snapshots, M12 PySide6 GUI.
+
+### Changed
+- Report columns accept a literal header (used for the compared objects' names).
+
 ## [0.9.0] - 2026-12-07 — M8 packaging & release
 
 ### Added

@@ -9,10 +9,10 @@ Carbonio mail servers through their official SOAP API. It works with any Carboni
 installation: nothing about your environment is hardcoded, everything comes from
 connection profiles you create.
 
-> **Status: early development (v0.9.0, milestone M8).** Foundation (profiles, secure
+> **Status: early development (v0.10.0, milestone M9).** Foundation (profiles, secure
 > credential storage, authentication, GUI, CLI) plus the read-only **Health** (dashboard and
 > monitoring checks), **Reports** (audit reports to XLSX/PDF), **Mail queue**, **Accounts** (lifecycle and
-> offboarding), **Signatures**, **Mailbox** (browse and export) and **Watcher** modules. More modules arrive milestone by milestone — see
+> offboarding), **Signatures**, **Mailbox** (browse and export), **Watcher** and **Compare** modules. More modules arrive milestone by milestone — see
 > [docs/ROADMAP.md](docs/ROADMAP.md).
 
 [Italiano](#italiano) below.
@@ -50,6 +50,12 @@ connection profiles you create.
 - **Real-time watcher**: watches a mailbox folder (WaitSet) and runs built-in rules on new
   mail: CSV log, export, Italian certified mail (PEC) receipt register. Checkpointed, so
   no message is processed twice, also after a restart; `--once` for scheduled runs.
+- **Compare** (admin profiles, read-only): two to four accounts, classes of service or
+  distribution lists side by side, also from different servers (e.g. production and test):
+  attributes (effective or set on the account), COS, aliases, list memberships, members and
+  owners. Differences are marked in words and symbols; identity and date attributes are
+  hidden unless asked for; secret attributes are only reported as same/different. Filter,
+  copy and export to XLSX/PDF; `diamante compare` exits 1 when something differs.
 - **Audit reports** (admin profiles, read-only) to XLSX and PDF: inactive accounts,
   administrators and grants, shared folders, distribution lists, mailbox quota.
 
@@ -188,6 +194,16 @@ diamante watch run    --profile NAME --account pec@example.org --rule log --out 
 diamante watch status --profile NAME --account pec@example.org
 ```
 
+Compare (read-only; exit code 0 = identical, 1 = differences, 2 = error):
+
+```
+diamante compare account alice@example.org bob@example.org --profile NAME
+diamante compare account alice@example.org bob@example.org --profile NAME --set-only --all
+diamante compare account alice@example.org --profile prod --other-profile test
+diamante compare cos default vip --profile NAME --json
+diamante compare dl staff@example.org team@example.org --profile NAME --export reports --format xlsx,pdf
+```
+
 Configuration lives in the user config folder (`%LOCALAPPDATA%\Diamante` on Windows).
 Portable mode: put an empty `portable.flag` file next to the executable and data goes to
 `diamante-data\` beside it.
@@ -220,7 +236,7 @@ controllare i server di posta Carbonio tramite le API SOAP ufficiali. Funziona c
 installazione: nulla del tuo ambiente è scritto nel codice, tutto arriva dai profili di
 connessione che crei.
 
-**Stato: sviluppo iniziale (v0.9.0, milestone M8).** Sono pronti profili, salvataggio sicuro
+**Stato: sviluppo iniziale (v0.10.0, milestone M9).** Sono pronti profili, salvataggio sicuro
 delle credenziali, autenticazione, interfaccia grafica, CLI e il modulo **Salute** (sola lettura):
 cruscotto con stato del server, servizi fermi, code di posta e caselle più piene, più i controlli
 `diamante check ...` per gli strumenti di monitoraggio (codici di uscita 0/1/2/3), e il modulo
@@ -251,6 +267,13 @@ sui nuovi messaggi: registro CSV, esportazione, registro delle ricevute PEC (con
 `daticert.xml` e `postacert.eml`). Un checkpoint garantisce che nessun messaggio venga
 elaborato due volte, anche dopo un riavvio; `--once` per le esecuzioni pianificate
 (`diamante watch ...` o scheda Sorveglianza).
+Il modulo **Confronta** (sola lettura) mette affiancati da due a quattro account, classi di
+servizio o liste di distribuzione, anche presi da server diversi (per esempio produzione e
+test): attributi (effettivi o solo quelli impostati sull'account), COS, alias, liste di cui
+fanno parte, membri e proprietari. Le differenze sono indicate a parole e con simboli, non
+solo con il colore; attributi di identità e date sono nascosti salvo richiesta; degli
+attributi segreti si dice solo se sono uguali o diversi. Filtro, copia ed esportazione in
+XLSX/PDF (`diamante compare ...` o scheda Confronta; codice di uscita 1 se ci sono differenze).
 Ogni [release](https://github.com/KonjikiNoYami1991/Diamante/releases) contiene
 `Diamante-<versione>-windows.exe` (interfaccia grafica), `diamante-cli-<versione>-windows.exe`
 (riga di comando) e uno zip "onedir" con entrambi in una cartella, da preferire dove un

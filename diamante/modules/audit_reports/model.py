@@ -20,6 +20,7 @@ class Column:
     header_key: str  # i18n key
     kind: str = "text"  # text | int | float | percent | bytes | datetime | bool
     width: int = 20  # approximate width in characters
+    label: str = ""  # literal header text, used instead of header_key when set
 
 
 @dataclass

@@ -411,6 +411,46 @@ def test_watcher_tab_builds(tk_display, config_dir, user_profile):
         close_app(app)
 
 
+def test_compare_tab_renders_and_filters(tk_display, config_dir, admin_profile):
+    from diamante.core.profiles import ProfileStore
+    from diamante.modules.compare.diff import Entity, compare
+    from diamante.modules.compare.gui import CompareTab
+
+    profile = admin_profile.model_copy(update={"enabled_modules": ["compare"]})
+    ProfileStore().add(profile)
+    app = new_app()
+    try:
+        app.update()
+        tabs = [
+            w
+            for w in app.tabs.winfo_children()
+            for w in w.winfo_children()
+            if isinstance(w, CompareTab)
+        ]
+        assert len(tabs) == 1
+        tab = tabs[0]
+        tab.run()  # no objects yet
+        assert tab.status.cget("text") and not tab._busy
+        tab.slot_names[0].insert(0, "a@example.org")
+        tab.slot_names[1].insert(0, "b@example.org")
+        assert [t.name for t in tab.targets()] == ["a@example.org", "b@example.org"]
+        a = Entity("account", "a@example.org", "p", {"attrs": {"q": ["1"], "z": ["x"]}})
+        b = Entity("account", "b@example.org", "p", {"attrs": {"q": ["2"], "z": ["x"]}})
+        tab._done(compare([a, b]), None)
+        section = tab.tree.get_children()[0]
+        rows = tab.tree.get_children(section)
+        assert [tab.tree.item(r, "text") for r in rows] == ["q"]  # differences only
+        assert "≠" in tab.tree.item(rows[0], "values")[-1]  # status in text, not colour only
+        tab.only_diff.set(False)
+        tab.filter.insert(0, "z")
+        tab.render()
+        rows = tab.tree.get_children(tab.tree.get_children()[0])
+        assert [tab.tree.item(r, "text") for r in rows] == ["z"]
+        assert tab.export_btn.cget("state") == "normal"
+    finally:
+        close_app(app)
+
+
 def test_dialog_closed_immediately_does_not_crash(tk_display, config_dir):
     from diamante.gui.dialog import Dialog
 

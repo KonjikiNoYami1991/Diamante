@@ -56,6 +56,7 @@ def load_builtin_modules() -> list[ModuleInfo]:
     from diamante.modules import (
         accounts,
         audit_reports,
+        compare,
         health,
         mailbox,
         queue,
@@ -63,7 +64,16 @@ def load_builtin_modules() -> list[ModuleInfo]:
         watcher,
     )
 
-    for module in (health, queue, accounts, signatures, mailbox, watcher, audit_reports):
+    for module in (
+        health,
+        queue,
+        accounts,
+        signatures,
+        mailbox,
+        watcher,
+        compare,
+        audit_reports,
+    ):
         if module.MODULE_ID not in _REGISTRY:
             module.register_module()
     return all_modules()
