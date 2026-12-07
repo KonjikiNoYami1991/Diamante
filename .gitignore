@@ -17,6 +17,7 @@ env/
 build/
 dist/
 *.spec
+!packaging/diamante.spec
 version_info.txt
 
 # Local data (never commit real environments)

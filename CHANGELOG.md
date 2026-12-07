@@ -6,6 +6,22 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-07 — M8 packaging & release
+
+### Added
+- Windows executables built with PyInstaller from `packaging/diamante.spec`:
+  `Diamante.exe` (GUI, no console) and `diamante-cli.exe` (console; same commands as
+  `diamante`), each as a single file and, together, as an "onedir" zip that unpacks
+  nothing to `%TEMP%` at start-up (preferred where an EDR runs). UPX is never used.
+- Windows version resources generated from `diamante.__version__` (company and copyright
+  "Diamante contributors", trademark notice) by `tools/version_info.py`.
+- `tools/build.py`: builds both layouts, smoke-runs `diamante-cli version`, writes
+  `SHA256SUMS.txt`.
+- Release workflow: a `v*` tag matching `__version__` runs the tests, builds and smoke
+  tests the executables and publishes them with `SHA256SUMS.txt` in a GitHub Release.
+- CI: a Windows job builds the onedir layout and smoke-tests it on every push.
+- Optional dependency group `build` (`pip install -e .[build]`).
+
 ## [0.8.0] - 2026-12-04 — M7 real-time mailbox watcher
 
 ### Added

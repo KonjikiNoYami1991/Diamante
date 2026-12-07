@@ -27,6 +27,15 @@ Thanks for helping! Please read these rules first: they keep the project safe to
 5. Code, comments, docstrings and commit messages in English; UI text goes in
    `diamante/locales/it.json` **and** `en.json` (a test checks both have the same keys).
 
+## Releasing
+
+1. Bump `__version__` in `diamante/__init__.py` and move the `Unreleased` notes of
+   `CHANGELOG.md` under the new version.
+2. Optionally build locally: `pip install -e .[build]` then `python tools/build.py`.
+3. Commit, then tag and push: `git tag v<version>` and `git push origin v<version>`.
+   The Release workflow refuses a tag that differs from `__version__`, runs the tests,
+   builds and smoke-tests the executables and publishes them with `SHA256SUMS.txt`.
+
 ## Adding a feature module
 
 Create `diamante/modules/<name>/`, register a `ModuleInfo` (title key, required rights,

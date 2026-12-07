@@ -9,7 +9,7 @@ Carbonio mail servers through their official SOAP API. It works with any Carboni
 installation: nothing about your environment is hardcoded, everything comes from
 connection profiles you create.
 
-> **Status: early development (v0.8.0, milestone M7).** Foundation (profiles, secure
+> **Status: early development (v0.9.0, milestone M8).** Foundation (profiles, secure
 > credential storage, authentication, GUI, CLI) plus the read-only **Health** (dashboard and
 > monitoring checks), **Reports** (audit reports to XLSX/PDF), **Mail queue**, **Accounts** (lifecycle and
 > offboarding), **Signatures**, **Mailbox** (browse and export) and **Watcher** modules. More modules arrive milestone by milestone — see
@@ -57,6 +57,21 @@ connection profiles you create.
 
 - Python 3.12 or newer (Windows is the primary target; Linux/macOS run from source).
 - A Carbonio account; admin features need an admin account and the admin port reachable.
+
+## Download (Windows)
+
+Every [release](https://github.com/KonjikiNoYami1991/Diamante/releases) contains:
+
+- `Diamante-<version>-windows.exe`: the graphical interface (single file);
+- `diamante-cli-<version>-windows.exe`: the command line (single file), same commands as
+  `diamante` below;
+- `Diamante-<version>-windows-onedir.zip`: both, in one folder. Single-file executables
+  unpack themselves to `%TEMP%` at every start; the folder version does not, so prefer it
+  where an EDR/antivirus is strict;
+- `SHA256SUMS.txt`: check the download with `Get-FileHash <file>`.
+
+The executables are not code-signed yet: Windows SmartScreen may ask for confirmation.
+For portable use, create an empty `portable.flag` next to the executable.
 
 ## Install from source
 
@@ -185,6 +200,13 @@ ruff format --check .
 pytest
 ```
 
+Build the Windows executables (output in `dist/`):
+
+```
+pip install -e .[build]
+python tools/build.py
+```
+
 See [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md).
 
 ---
@@ -198,7 +220,7 @@ controllare i server di posta Carbonio tramite le API SOAP ufficiali. Funziona c
 installazione: nulla del tuo ambiente è scritto nel codice, tutto arriva dai profili di
 connessione che crei.
 
-**Stato: sviluppo iniziale (v0.8.0, milestone M7).** Sono pronti profili, salvataggio sicuro
+**Stato: sviluppo iniziale (v0.9.0, milestone M8).** Sono pronti profili, salvataggio sicuro
 delle credenziali, autenticazione, interfaccia grafica, CLI e il modulo **Salute** (sola lettura):
 cruscotto con stato del server, servizi fermi, code di posta e caselle più piene, più i controlli
 `diamante check ...` per gli strumenti di monitoraggio (codici di uscita 0/1/2/3), e il modulo
@@ -229,6 +251,12 @@ sui nuovi messaggi: registro CSV, esportazione, registro delle ricevute PEC (con
 `daticert.xml` e `postacert.eml`). Un checkpoint garantisce che nessun messaggio venga
 elaborato due volte, anche dopo un riavvio; `--once` per le esecuzioni pianificate
 (`diamante watch ...` o scheda Sorveglianza).
+Ogni [release](https://github.com/KonjikiNoYami1991/Diamante/releases) contiene
+`Diamante-<versione>-windows.exe` (interfaccia grafica), `diamante-cli-<versione>-windows.exe`
+(riga di comando) e uno zip "onedir" con entrambi in una cartella, da preferire dove un
+EDR/antivirus è severo (non estrae nulla in `%TEMP%` all'avvio); `SHA256SUMS.txt` per
+verificare i download. Gli eseguibili non sono ancora firmati: SmartScreen può chiedere
+conferma. Per l'uso portable crea un file vuoto `portable.flag` accanto all'eseguibile.
 Gli altri moduli arrivano per milestone: vedi [docs/ROADMAP.md](docs/ROADMAP.md).
 
 - Le password stanno solo nel portachiavi del sistema operativo; i token solo in memoria.

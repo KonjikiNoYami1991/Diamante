@@ -31,6 +31,12 @@ Only the latest release receives security fixes while the project is below 1.0.
 - Audit reports (XLSX/PDF) contain personal data and are written only to the folder the user
   chooses. Values read from the server are stored as plain text cells (never as formulas).
 
+## Release integrity
+
+Release executables are built by the public GitHub Actions workflow from the tagged
+commit; `SHA256SUMS.txt` is published with them. They are not code-signed yet. Only
+download them from the project's GitHub Releases page.
+
 ## Scope of delegated access
 
 Some features (signatures, mailbox browser and export, watcher) use administrator delegated

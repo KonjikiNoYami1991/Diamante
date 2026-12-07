@@ -254,7 +254,7 @@ ID lower than the checkpoint are not processed. One watch = one account and one 
 (open point 15). PEC headers and `daticert.xml` fields from the PEC technical rules
 (open point 16). Not yet verified on a real server.
 
-## M8 — Packaging & release
+## M8 — Packaging & release ✅ (v0.9.0)
 
 **Scope**: PyInstaller `--onefile --noconsole` GUI (`Diamante.exe`) and a console CLI build,
 icon from `diamante/assets/diamante.ico`, Windows version info generated from
@@ -265,3 +265,11 @@ release workflow on `v*` tags attaching the executables.
 `portable.flag` mode works next to the exe.
 
 **Tests**: version-info generator unit test; CI build job smoke-runs `diamante.exe version`.
+
+**Done (notes)**: the console build is `diamante-cli.exe` (on Windows `diamante.exe` would
+collide with `Diamante.exe`). Besides the two single-file executables the release has an
+"onedir" zip with both executables sharing one runtime folder: single-file builds unpack
+Python and DLLs to `%TEMP%` at every start, which EDRs often flag (maintainer decision).
+No UPX. The executables are not code-signed, so SmartScreen may warn. Checked locally:
+version resources, `portable.flag`, Windows Credential Manager access from the frozen CLI,
+GUI start-up of both layouts.
