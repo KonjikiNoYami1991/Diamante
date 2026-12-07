@@ -49,7 +49,8 @@ def new_app():
     """Build the main window, skipping when Tcl itself cannot start.
 
     Some hosted CI runners (seen: GitHub windows-latest, Python 3.12 and 3.13)
-    intermittently fail to load Tcl/Tk's own library files (init.tcl, tk.tcl, ttk/*.tcl).
+    intermittently fail to load Tcl/Tk's own library files (init.tcl, tk.tcl, ttk/*.tcl);
+    a partly loaded init.tcl shows up as a missing ``tcl_findLibrary`` command.
     That is an environment problem, not an app bug.
     """
     import tkinter
@@ -81,6 +82,7 @@ TCL_INSTALL_ERRORS = (
     "usable init.tcl",
     "usable tk.tcl",
     "tk wasn't installed properly",
+    'invalid command name "tcl_findLibrary"',  # init.tcl loaded only in part
 )
 
 
