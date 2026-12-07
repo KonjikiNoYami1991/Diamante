@@ -711,3 +711,65 @@ def test_profile_form_keeps_doctor_settings(tk_display, config_dir, admin_profil
             form.build_profile()
     finally:
         root.destroy()
+
+
+def test_nice_ticks_cover_range():
+    from diamante.gui.charts import nice_ticks
+
+    ticks = nice_ticks(0, 87)
+    assert ticks[0] <= 0 and ticks[-1] >= 87 and len(ticks) <= 8
+    assert nice_ticks(5, 5)[-1] >= 5  # flat data still gets an axis
+
+
+def test_history_tab_views_and_chart(tk_display, config_dir, admin_profile):
+    from datetime import UTC, datetime, timedelta
+
+    from diamante.core.profiles import ProfileStore
+    from diamante.modules.history.gui import HistoryTab
+    from diamante.modules.history.store import HistoryStore
+
+    profile = admin_profile.model_copy(update={"enabled_modules": ["history"]})
+    ProfileStore().add(profile)
+    store = HistoryStore(profile)
+    now = datetime.now(UTC)
+    for d in range(5):
+        at = now - timedelta(days=4 - d)
+        store.add(
+            [
+                ("queue", "mta.example.org", 10 + d),
+                ("services_down", "", 0),
+                ("services_total", "", 20),
+                ("quota_used", "alice@example.org", (1 + d) * 1024**3),
+                ("quota_limit", "alice@example.org", 10 * 1024**3),
+            ],
+            at=at,
+        )
+    app = new_app()
+    try:
+        app.update()
+        tabs = [
+            w
+            for w in app.tabs.winfo_children()
+            for w in w.winfo_children()
+            if isinstance(w, HistoryTab)
+        ]
+        assert len(tabs) == 1
+        tab = tabs[0]
+        app.update()
+        rows = [tab.table.item(i, "values") for i in tab.table.get_children()]
+        assert rows[0][0] == "mta.example.org" and rows[0][1] == "14"
+        assert "mta.example.org" in tab.chart.legend.cget("text")
+        assert tab.chart.canvas.find_all()  # something drawn
+        tab.view.set(next(k for k, v in tab.view_names.items() if v == "quota"))
+        tab.render()
+        row = tab.table.item(tab.table.get_children()[0], "values")
+        assert row[0] == "alice@example.org" and row[5] == "5"  # 5 GB of 10, +1 GB/day
+        tab.view.set(next(k for k, v in tab.view_names.items() if v == "services"))
+        tab.render()
+        assert len(tab.table.get_children()) == 2
+        user_tab_profile = profile.model_copy(update={"use_admin": False})
+        tab.profile = user_tab_profile
+        tab.record_now()  # refused: needs an admin profile
+        assert not tab._busy
+    finally:
+        close_app(app)

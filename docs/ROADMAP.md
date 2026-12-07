@@ -372,10 +372,18 @@ small DER reader; trust follows the profile TLS mode. Thresholds (days) are per 
 Not yet verified on a real server (open point 18: `zimbraPrefMailForwardingAddress` may
 hold several comma-separated addresses: both forms accepted).
 
-## M14 — History dashboard (v0.15.0)
+## M14 — History dashboard ✅ (v0.15.0)
 
 **Scope**: health measures (queues, quotas, services) saved locally over time, trend charts,
 estimate of when a mailbox will reach its quota.
+
+**Done (notes)**: one SQLite file per profile (standard library, no new dependency),
+quota kept once per mailbox per day, retention per profile. Recording is explicit: the
+CLI (`history record`, for a scheduled task), "Record now" or automatic recording while
+the History tab is open; the Health dashboard does not record by itself. Charts are drawn
+on the Tk canvas (no plotting library). The forecast is linear over the last 30 days by
+default and says so; a migration or a cleanup breaks it. Not yet verified on a real
+server.
 
 ## M15 — Bulk operations (write mode) (v0.16.0)
 

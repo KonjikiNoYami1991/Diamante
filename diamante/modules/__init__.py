@@ -61,6 +61,7 @@ def load_builtin_modules() -> list[ModuleInfo]:
         doctor,
         finder,
         health,
+        history,
         mailbox,
         queue,
         signatures,
@@ -70,6 +71,7 @@ def load_builtin_modules() -> list[ModuleInfo]:
 
     for module in (
         health,
+        history,
         queue,
         accounts,
         signatures,

@@ -9,10 +9,10 @@ Carbonio mail servers through their official SOAP API. It works with any Carboni
 installation: nothing about your environment is hardcoded, everything comes from
 connection profiles you create.
 
-> **Status: early development (v0.14.0, milestone M13).** Foundation (profiles, secure
+> **Status: early development (v0.15.0, milestone M14).** Foundation (profiles, secure
 > credential storage, authentication, GUI, CLI) plus the read-only **Health** (dashboard and
 > monitoring checks), **Reports** (audit reports to XLSX/PDF), **Mail queue**, **Accounts** (lifecycle and
-> offboarding), **Signatures**, **Mailbox** (browse and export), **Watcher**, **Compare**, **Calendars**, **Who has access**, **Find** and **Doctor** modules. More modules arrive milestone by milestone — see
+> offboarding), **Signatures**, **Mailbox** (browse and export), **Watcher**, **Compare**, **Calendars**, **Who has access**, **Find**, **Doctor** and **History** modules. More modules arrive milestone by milestone — see
 > [docs/ROADMAP.md](docs/ROADMAP.md).
 
 [Italiano](#italiano) below.
@@ -30,7 +30,7 @@ connection profiles you create.
 - GUI in Italian or English, light / dark / high-contrast themes, first-run wizard.
 - **Health dashboard** (admin profiles): server health, stopped services, mail queues of
   every MTA, fullest mailboxes; manual or automatic refresh, thresholds per profile.
-- **Monitoring checks** for Nagios/Icinga/RMM tools: `diamante check health|services|queue|quota|doctor|cert|dns`,
+- **Monitoring checks** for Nagios/Icinga/RMM tools: `diamante check health|services|queue|quota|doctor|cert|dns|forecast`,
   one-line output with perfdata, exit codes 0 OK / 1 WARNING / 2 CRITICAL / 3 UNKNOWN.
 - **Mail queue**: browse, filter and page the queues of every MTA; hold, release, requeue,
   delete and flush only in write mode, after a confirmation listing every message, with
@@ -73,6 +73,8 @@ connection profiles you create.
   auto-replies, never-used accounts, expiring passwords, inactive administrators, the
   server's TLS certificate, and the mail DNS of the domains (MX, SPF, DMARC, DKIM); each
   finding explained, exportable to XLSX/PDF.
+- **History** (admin profiles): queues, services and mailbox quotas recorded over time on
+  your computer, trend charts, and the estimated day each mailbox reaches its quota.
 - **Calendars** (read-only): free/busy of several people side by side, one row per person
   and one character per step (legend in words), and the slots in which everybody is free
   (working hours, weekends, tentative events and shortest slot configurable).
@@ -262,6 +264,19 @@ DKIM keys can only be found with their selector (it is not discoverable from DNS
 give the selectors your server signs with. DNS questions go to the resolver configured
 on this computer.
 
+History (the server is only read; readings stay in a local file per profile):
+
+```
+diamante history record   --profile NAME          # schedule it, e.g. every 30 minutes
+diamante history show     queue mta.example.org --profile NAME --days 7
+diamante history forecast --profile NAME --within 60
+diamante check forecast   --profile NAME --warn 30 --crit 7   # days before a mailbox is full
+```
+
+On Windows, schedule `diamante-cli.exe history record --profile NAME --quiet` with Task
+Scheduler, as the user who owns the profile (the password is read from that user's
+keyring).
+
 Calendars (read-only; exit code 0 = at least one common free slot, 1 = none):
 
 ```
@@ -360,7 +375,10 @@ permessi e condivisioni, risposte automatiche dimenticate, account mai usati, pa
 scadenza, amministratori inattivi, il certificato TLS del server e il DNS di posta dei
 domini (MX, SPF, DMARC, DKIM con i selettori che indichi); ogni risultato ha la sua
 spiegazione ed è esportabile in XLSX/PDF (`diamante doctor ...`, `diamante check
-doctor|cert|dns` o scheda Doctor).
+doctor|cert|dns` o scheda Doctor). Lo **Storico** registra nel tempo, sul tuo PC, code,
+servizi e quote delle caselle, mostra i grafici dell'andamento e stima il giorno in cui
+ogni casella raggiungerà la quota (`diamante history ...` da pianificare, ad esempio con
+l'Utilità di pianificazione di Windows, `diamante check forecast` o scheda Storico).
 Ogni [release](https://github.com/KonjikiNoYami1991/Diamante/releases) contiene
 `Diamante-<versione>-windows.exe` (interfaccia grafica), `diamante-cli-<versione>-windows.exe`
 (riga di comando) e uno zip "onedir" con entrambi in una cartella, da preferire dove un

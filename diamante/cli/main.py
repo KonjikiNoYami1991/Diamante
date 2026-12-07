@@ -23,6 +23,7 @@ from diamante.cli.calendar_cmd import calendar_app
 from diamante.cli.compare_cmd import compare_app
 from diamante.cli.doctor_cmd import doctor_app
 from diamante.cli.find_cmd import find_app
+from diamante.cli.history_cmd import history_app
 from diamante.cli.mailbox_cmd import mailbox_app
 from diamante.cli.signatures_cmd import signature_app
 from diamante.cli.snapshot_cmd import snapshot_app
@@ -80,6 +81,7 @@ app.add_typer(access_app, name="access")
 app.add_typer(snapshot_app, name="snapshot")
 app.add_typer(find_app, name="find")
 app.add_typer(doctor_app, name="doctor")
+app.add_typer(history_app, name="history")
 
 
 def _store() -> ProfileStore:
@@ -398,6 +400,43 @@ def check_dns(
 ) -> None:
     """MX, SPF, DMARC and DKIM (selectors from the profile) of the domains."""
     _run_doctor_check("dns", profile, None, None, as_json, domain)
+
+
+@check_app.command("forecast")
+def check_forecast(
+    profile: ProfileOpt = None,
+    warn: Annotated[
+        float | None, typer.Option("--warn", help="Warning: full within N days (default: profile).")
+    ] = None,
+    crit: Annotated[
+        float | None,
+        typer.Option("--crit", help="Critical: full within N days (default: profile)."),
+    ] = None,
+    record_first: Annotated[
+        bool, typer.Option("--record", help="Record the measures first (reads the server).")
+    ] = False,
+    as_json: JsonOpt = False,
+) -> None:
+    """Mailboxes estimated full within N days, from the local history."""
+    from diamante.modules.history.checks import eval_forecast
+
+    if not profile:
+        result = unknown("forecast", "missing --profile")
+    else:
+        try:
+            prof = ProfileStore().get(profile)
+        except ConfigError as exc:
+            result = unknown("forecast", str(exc))
+        else:
+            result = eval_forecast(
+                prof,
+                lambda: secrets.require_password(prof.id),
+                warn=warn,
+                crit=crit,
+                record_first=record_first,
+            )
+    typer.echo(result.to_json() if as_json else result.line())
+    raise typer.Exit(result.exit_code)
 
 
 # --------------------------------------------------------------------------- reports

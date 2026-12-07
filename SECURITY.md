@@ -48,6 +48,10 @@ Only the latest release receives security fixes while the project is below 1.0.
   checks trust separately with the profile's TLS settings. Its DNS checks send the names
   of your domains (and DKIM selectors) to the DNS resolver configured on this computer;
   no public resolver is built in.
+- The History module stores, in `<config>/history/<profile id>.sqlite3`, queue sizes,
+  service counts and the used / quota bytes of each mailbox (account names included): no
+  secret and no mail content, but personal data, kept under the same policy as reports
+  and pruned after the profile's retention.
 
 ## Release integrity
 

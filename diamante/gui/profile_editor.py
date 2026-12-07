@@ -47,6 +47,8 @@ DOCTOR_DAYS = (
     "autoreply_days",
     "never_used_days",
     "admin_inactive_days",
+    "forecast_warn_days",
+    "forecast_crit_days",
 )
 
 
@@ -138,11 +140,13 @@ class ProfileForm(ctk.CTkFrame):
         # Doctor: days, and the DKIM selectors to check
         self.doctor_days = {key: self._entry(f"form.{key}") for key in DOCTOR_DAYS}
         self.dkim = self._entry("form.dkim_selectors")
+        self.history_days = self._entry("form.history_days")
         if profile is None:
             self.user_port.insert(0, str(SUGGESTED_USER_PORT))
             self.admin_port.insert(0, str(SUGGESTED_ADMIN_PORT))
             self.timeout.insert(0, str(int(SUGGESTED_TIMEOUT)))
             self._load_thresholds(Thresholds())
+            self.history_days.insert(0, str(Profile.model_fields["history_days"].default))
         else:
             self._load(profile)
             self.password.configure(placeholder_text=t("form.password_keep_hint"))
@@ -229,6 +233,7 @@ class ProfileForm(ctk.CTkFrame):
             var.set(module_id in p.enabled_modules)
         self._load_thresholds(p.thresholds)
         self._set(self.dkim, ", ".join(p.dkim_selectors))
+        self._set(self.history_days, p.history_days)
 
     def _load_thresholds(self, th: Thresholds) -> None:
         self._set(self.quota_warn, f"{th.quota_warn_pct:g}")
@@ -286,6 +291,7 @@ class ProfileForm(ctk.CTkFrame):
             "enabled_modules": enabled,
             "thresholds": thresholds,
             "dkim_selectors": [s.strip() for s in self.dkim.get().split(",") if s.strip()],
+            "history_days": as_int(self.history_days, "form.history_days"),
         }
         try:
             if self._profile is not None:

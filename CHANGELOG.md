@@ -6,6 +6,25 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.15.0] - 2026-12-07 — M14 history dashboard
+
+### Added
+- History module (admin profiles; the server is only read): services, mail queues (per
+  MTA and per queue) and the quota of every mailbox with a finite quota recorded in a
+  local SQLite file per profile (`<config>/history/<profile id>.sqlite3`; quota once per
+  mailbox per day), pruned after the profile's retention (default 400 days).
+  `GetServiceStatus`, `GetAllServers`, `GetMailQueueInfo`, `GetAllDomains`,
+  `GetQuotaUsage` (every page, `sortBy=totalUsed`).
+- Quota forecast: a least-squares line through the recent readings (at least 3 over 2
+  days) gives the growth per day and the estimated day each mailbox reaches its quota.
+- `diamante history record|show|forecast|prune|info` (`record` is meant for a scheduled
+  task) and `diamante check forecast` (mailboxes full within N days, from the local
+  history; `--record` reads the server first; stale history is UNKNOWN).
+- "History" GUI tab: queues, services and quotas over 1–365 days, line charts drawn on
+  the canvas (series told apart by dash pattern and legend, not only colour), the same
+  numbers in a table, "Record now" and automatic recording while the tab is open.
+- Profile: history retention and forecast thresholds (days), also in the profile form.
+
 ## [0.14.0] - 2026-12-07 — M13 Doctor
 
 ### Added

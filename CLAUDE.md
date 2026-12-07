@@ -43,7 +43,8 @@ It is published on GitHub, so everything must be generic, configurable and safe 
 
 - Python 3.12+, `requests`, `customtkinter` (GUI), `keyring`, `platformdirs`, `pydantic` (config
   models), `typer` (CLI), `openpyxl` + `reportlab` (reports), `dnspython` (Doctor DNS checks,
-  system resolver), `pytest` + `responses` (tests).
+  system resolver), `sqlite3` from the standard library (local history), `pytest` + `responses`
+  (tests). Charts are drawn on the Tk canvas (no plotting library).
 - Packaging: PyInstaller `--onefile --noconsole` (GUI) + a console build for the CLI,
   with icon and Windows version info generated from `diamante/__init__.py::__version__`.
 - Cross-platform where cheap (Windows is the primary target, Linux/macOS must at least run from source).
@@ -150,13 +151,14 @@ When a request is added or removed, update this list in the same commit.
   (portable mode: `./diamante-data/` next to the exe if a `portable.flag` file exists).
 - Profile fields: name, host, user_port, admin_port, use_admin, username, tls_mode,
   ca_bundle_path, timeout, write_mode_enabled, enabled_modules, language, theme,
-  thresholds (quota %, queue length, Doctor days…), report output folder, DKIM selectors.
+  thresholds (quota %, queue length, Doctor and forecast days…), report output folder, DKIM
+  selectors, history retention (days).
 - Import/export profiles as JSON **without** secrets, so they can be shared.
 - First run: wizard → create profile → "Test connection" (auth + GetVersionInfo) → save.
 
 ## Monitoring CLI contract
 
-`diamante check <health|queue|quota|services|doctor|cert|dns> --profile NAME [--warn N --crit N] [--json]`
+`diamante check <health|queue|quota|services|doctor|cert|dns|forecast> --profile NAME [--warn N --crit N] [--json]`
 Exit codes: 0 OK, 1 WARNING, 2 CRITICAL, 3 UNKNOWN; one-line summary on stdout
 (Nagios-style, works with RMM/monitoring tools). No GUI imports in the CLI path.
 

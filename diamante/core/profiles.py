@@ -48,6 +48,9 @@ class Thresholds(BaseModel):
     autoreply_days: int = Field(60, ge=1, le=3650)
     never_used_days: int = Field(30, ge=1, le=3650)
     admin_inactive_days: int = Field(90, ge=1, le=3650)
+    # History (M14): days before a mailbox is estimated full
+    forecast_warn_days: int = Field(30, ge=0, le=3650)
+    forecast_crit_days: int = Field(7, ge=0, le=3650)
 
     @model_validator(mode="after")
     def _ordered(self) -> Thresholds:
@@ -57,6 +60,8 @@ class Thresholds(BaseModel):
             raise ValueError("queue_warn must be <= queue_crit")
         if self.cert_crit_days > self.cert_warn_days:
             raise ValueError("cert_crit_days must be <= cert_warn_days")
+        if self.forecast_crit_days > self.forecast_warn_days:
+            raise ValueError("forecast_crit_days must be <= forecast_warn_days")
         return self
 
 
@@ -83,6 +88,8 @@ class Profile(BaseModel):
     report_output_folder: str | None = None
     # DKIM selectors to check: "selector" (every domain) or "domain:selector"
     dkim_selectors: list[str] = Field(default_factory=list)
+    # local history of health measures: rows older than this are pruned
+    history_days: int = Field(400, ge=1, le=3660)
 
     @field_validator("name", "username")
     @classmethod
