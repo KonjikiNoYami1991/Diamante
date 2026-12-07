@@ -43,6 +43,11 @@ Only the latest release receives security fixes while the project is below 1.0.
 - The Find module only reads the directory. Text typed by the user is escaped before it is
   placed in an LDAP filter, so it cannot change the filter (no wildcard or filter
   injection).
+- The Doctor only reads. Its certificate check opens a TLS connection to the profile's
+  host and ports without validation only to read the certificate, sends nothing on it, and
+  checks trust separately with the profile's TLS settings. Its DNS checks send the names
+  of your domains (and DKIM selectors) to the DNS resolver configured on this computer;
+  no public resolver is built in.
 
 ## Release integrity
 

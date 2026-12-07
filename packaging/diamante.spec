@@ -10,7 +10,7 @@ import os
 import sys
 from pathlib import Path
 
-from PyInstaller.utils.hooks import collect_data_files
+from PyInstaller.utils.hooks import collect_data_files, collect_submodules
 
 ROOT = Path(SPECPATH).resolve().parent
 sys.path.insert(0, str(ROOT))
@@ -33,8 +33,8 @@ GUI_ONLY = [
     "darkdetect",
     "diamante.gui",
     *(f"diamante.modules.{m}.gui" for m in
-      ("accounts", "audit_reports", "calendar", "compare", "finder", "health", "mailbox", "queue",
-       "signatures", "watcher", "whohas")),
+      ("accounts", "audit_reports", "calendar", "compare", "doctor", "finder", "health",
+       "mailbox", "queue", "signatures", "watcher", "whohas")),
 ]
 COMMON_EXCLUDES = ["pytest", "responses", "ruff", "IPython", "matplotlib", "numpy"]
 
@@ -47,6 +47,8 @@ def analysis(script, datas, excludes):
         [str(ROOT / "packaging" / script)],
         pathex=[str(ROOT)],
         datas=datas,
+        # dnspython loads its record-type modules by name: ship them all (build time only)
+        hiddenimports=collect_submodules("dns.rdtypes"),
         excludes=[*COMMON_EXCLUDES, *excludes],
         noarchive=False,
     )

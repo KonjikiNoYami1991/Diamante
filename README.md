@@ -9,10 +9,10 @@ Carbonio mail servers through their official SOAP API. It works with any Carboni
 installation: nothing about your environment is hardcoded, everything comes from
 connection profiles you create.
 
-> **Status: early development (v0.13.0, milestone M12).** Foundation (profiles, secure
+> **Status: early development (v0.14.0, milestone M13).** Foundation (profiles, secure
 > credential storage, authentication, GUI, CLI) plus the read-only **Health** (dashboard and
 > monitoring checks), **Reports** (audit reports to XLSX/PDF), **Mail queue**, **Accounts** (lifecycle and
-> offboarding), **Signatures**, **Mailbox** (browse and export), **Watcher**, **Compare**, **Calendars**, **Who has access** and **Find** modules. More modules arrive milestone by milestone — see
+> offboarding), **Signatures**, **Mailbox** (browse and export), **Watcher**, **Compare**, **Calendars**, **Who has access**, **Find** and **Doctor** modules. More modules arrive milestone by milestone — see
 > [docs/ROADMAP.md](docs/ROADMAP.md).
 
 [Italiano](#italiano) below.
@@ -30,7 +30,7 @@ connection profiles you create.
 - GUI in Italian or English, light / dark / high-contrast themes, first-run wizard.
 - **Health dashboard** (admin profiles): server health, stopped services, mail queues of
   every MTA, fullest mailboxes; manual or automatic refresh, thresholds per profile.
-- **Monitoring checks** for Nagios/Icinga/RMM tools: `diamante check health|services|queue|quota`,
+- **Monitoring checks** for Nagios/Icinga/RMM tools: `diamante check health|services|queue|quota|doctor|cert|dns`,
   one-line output with perfdata, exit codes 0 OK / 1 WARNING / 2 CRITICAL / 3 UNKNOWN.
 - **Mail queue**: browse, filter and page the queues of every MTA; hold, release, requeue,
   delete and flush only in write mode, after a confirmation listing every message, with
@@ -68,6 +68,11 @@ connection profiles you create.
 - **Find** (admin profiles, read-only): one search over accounts, lists, aliases and
   resources; whose an address is; addresses used twice and aliases pointing nowhere; the
   tree of a nested distribution list with cycles and its actual recipients.
+- **Doctor** (read-only): forwarding outside or in loops, empty or ownerless lists,
+  closed accounts still in lists or still holding rights and shares, forgotten
+  auto-replies, never-used accounts, expiring passwords, inactive administrators, the
+  server's TLS certificate, and the mail DNS of the domains (MX, SPF, DMARC, DKIM); each
+  finding explained, exportable to XLSX/PDF.
 - **Calendars** (read-only): free/busy of several people side by side, one row per person
   and one character per step (legend in words), and the slots in which everybody is free
   (working hours, weekends, tentative events and shortest slot configurable).
@@ -241,6 +246,22 @@ diamante find conflicts --profile NAME --domain example.org
 diamante find tree staff@example.org --profile NAME --recipients
 ```
 
+Doctor (read-only; `doctor run` exits 1 when it finds a warning or a critical problem):
+
+```
+diamante doctor run --profile NAME --problems --explain
+diamante doctor run --profile NAME --section dns --domain example.org --dkim-selector sel1
+diamante doctor run --profile NAME --export reports --format xlsx,pdf
+diamante doctor selectors sel1 example.org:sel2 --profile NAME   # saved in the profile
+diamante check doctor --profile NAME
+diamante check cert   --profile NAME --warn 30 --crit 7          # days left
+diamante check dns    --profile NAME --domain example.org
+```
+
+DKIM keys can only be found with their selector (it is not discoverable from DNS):
+give the selectors your server signs with. DNS questions go to the resolver configured
+on this computer.
+
 Calendars (read-only; exit code 0 = at least one common free slot, 1 = none):
 
 ```
@@ -333,7 +354,13 @@ singole persone, con la catena delle liste annidate (`diamante access ...` o sch
 accesso). Il modulo **Trova** (sola lettura) cerca in un colpo solo tra account, liste,
 alias e risorse, dice di chi è un indirizzo, segnala indirizzi usati due volte e alias
 orfani e mostra l'albero di una lista annidata con i cicli e i destinatari effettivi
-(`diamante find ...` o scheda Trova).
+(`diamante find ...` o scheda Trova). Il **Doctor** (sola lettura) segnala inoltri verso
+l'esterno o in ciclo, liste vuote o senza proprietari, account chiusi ancora in liste o con
+permessi e condivisioni, risposte automatiche dimenticate, account mai usati, password in
+scadenza, amministratori inattivi, il certificato TLS del server e il DNS di posta dei
+domini (MX, SPF, DMARC, DKIM con i selettori che indichi); ogni risultato ha la sua
+spiegazione ed è esportabile in XLSX/PDF (`diamante doctor ...`, `diamante check
+doctor|cert|dns` o scheda Doctor).
 Ogni [release](https://github.com/KonjikiNoYami1991/Diamante/releases) contiene
 `Diamante-<versione>-windows.exe` (interfaccia grafica), `diamante-cli-<versione>-windows.exe`
 (riga di comando) e uno zip "onedir" con entrambi in una cartella, da preferire dove un

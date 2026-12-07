@@ -78,8 +78,12 @@ def search_accounts(
     domain: str | None = None,
     query: str | None = None,
     attrs: tuple[str, ...] = ACCOUNT_ATTRS,
+    apply_cos: bool = False,
 ) -> Iterator[DirAccount]:
-    """All accounts (optionally of one domain / matching an LDAP filter), paged."""
+    """All accounts (optionally of one domain / matching an LDAP filter), paged.
+
+    ``apply_cos`` also returns the values inherited from the class of service.
+    """
     offset = 0
     while True:
         req: dict[str, Any] = {
@@ -87,7 +91,7 @@ def search_accounts(
             "attrs": ",".join(attrs),
             "limit": PAGE_SIZE,
             "offset": offset,
-            "applyCos": 0,
+            "applyCos": 1 if apply_cos else 0,
         }
         if domain:
             req["domain"] = domain

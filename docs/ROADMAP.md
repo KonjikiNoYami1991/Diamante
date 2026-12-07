@@ -44,6 +44,7 @@ References:
 | 15 | Unit of `WaitSetRequest@timeout` is not documented | Seconds (60), HTTP timeout 30 s longer; an expired long-poll counts as "nothing new", maintainer-approved → verify |
 | 16 | PEC headers / `daticert.xml` layout come from the PEC technical rules, not from Carbonio | Implemented as specified there → verify with real messages of several providers |
 | 17 | Free/busy with an admin profile | `GetFreeBusy` is a mail request: Diamante logs in as the admin's own account on the user endpoint (same keyring password) instead of using delegated access; needs an admin account with a mailbox → verify |
+| 18 | `zimbraPrefMailForwardingAddress` with several addresses | Split on commas as well as multiple values → verify |
 
 ---
 
@@ -352,13 +353,24 @@ each list is read once, depth max 10, 5000 nodes. Dynamic lists are shown with t
 `GetDistributionList` returns. Not yet verified on a real server (open point: whether
 alias entries carry `targetName` when the target was deleted).
 
-## M13 — Doctor: consistency, expirations, DNS (v0.14.0)
+## M13 — Doctor: consistency, expirations, DNS ✅ (v0.14.0)
 
 **Scope**: read-only checks with an explanation per finding: forwarding to external domains
 or in loops, empty lists or lists without owners, locked accounts still in lists, automatic
 replies active for months, never-used accounts; expiring passwords, delegated access still
 active, server TLS certificate close to expiry; domain DNS (MX, SPF, DKIM, DMARC) read and
 explained (needs a DNS library: dependency to be agreed). Also as `diamante check` items.
+
+**Done (notes)**: DNS library agreed with the maintainer: `dnspython`, system resolver.
+DKIM selectors are given by the user (profile or CLI): the attribute table has no
+selector attribute and selectors cannot be discovered from DNS. "Delegated access still
+active" = rights held by / given on closed or locked accounts and their shares (capped at
+200 accounts), plus inactive administrators and forwarding outside. Accounts are read with
+`applyCos=1` so the password policy inherited from the COS is seen. Dynamic lists are not
+reported as empty. The certificate is read with a TLS handshake (no request sent) and a
+small DER reader; trust follows the profile TLS mode. Thresholds (days) are per profile.
+Not yet verified on a real server (open point 18: `zimbraPrefMailForwardingAddress` may
+hold several comma-separated addresses: both forms accepted).
 
 ## M14 — History dashboard (v0.15.0)
 

@@ -21,6 +21,7 @@ from diamante.cli.access_cmd import access_app
 from diamante.cli.accounts_cmd import account_app
 from diamante.cli.calendar_cmd import calendar_app
 from diamante.cli.compare_cmd import compare_app
+from diamante.cli.doctor_cmd import doctor_app
 from diamante.cli.find_cmd import find_app
 from diamante.cli.mailbox_cmd import mailbox_app
 from diamante.cli.signatures_cmd import signature_app
@@ -78,6 +79,7 @@ app.add_typer(calendar_app, name="calendar")
 app.add_typer(access_app, name="access")
 app.add_typer(snapshot_app, name="snapshot")
 app.add_typer(find_app, name="find")
+app.add_typer(doctor_app, name="doctor")
 
 
 def _store() -> ProfileStore:
@@ -333,6 +335,69 @@ def check_services(
 ) -> None:
     """Services (GetServiceStatus): thresholds on the number of stopped services (1/1)."""
     _run_check("services", profile, warn, crit, as_json)
+
+
+def _run_doctor_check(
+    check: str,
+    profile_name: str | None,
+    warn: float | None,
+    crit: float | None,
+    as_json: bool,
+    domains: list[str] | None = None,
+) -> None:
+    from diamante.modules.doctor.checks import run_doctor_check
+
+    if not profile_name:
+        result = unknown(check, "missing --profile")
+    else:
+        try:
+            profile = ProfileStore().get(profile_name)
+        except ConfigError as exc:
+            result = unknown(check, str(exc))
+        else:
+            result = run_doctor_check(
+                check,
+                profile,
+                lambda: secrets.require_password(profile.id),
+                warn=warn,
+                crit=crit,
+                domains=domains,
+            )
+    typer.echo(result.to_json() if as_json else result.line())
+    raise typer.Exit(result.exit_code)
+
+
+@check_app.command("doctor")
+def check_doctor(profile: ProfileOpt = None, as_json: JsonOpt = False) -> None:
+    """Directory consistency and leftover access (admin): worst finding sets the status."""
+    _run_doctor_check("doctor", profile, None, None, as_json)
+
+
+@check_app.command("cert")
+def check_cert(
+    profile: ProfileOpt = None,
+    warn: Annotated[
+        float | None, typer.Option("--warn", help="Warning: days left (default: profile).")
+    ] = None,
+    crit: Annotated[
+        float | None, typer.Option("--crit", help="Critical: days left (default: profile).")
+    ] = None,
+    as_json: JsonOpt = False,
+) -> None:
+    """TLS certificate on the profile's user and admin ports: days before expiry, trust."""
+    _run_doctor_check("cert", profile, warn, crit, as_json)
+
+
+@check_app.command("dns")
+def check_dns(
+    profile: ProfileOpt = None,
+    domain: Annotated[
+        list[str] | None, typer.Option("--domain", "-d", help="Only these domains.")
+    ] = None,
+    as_json: JsonOpt = False,
+) -> None:
+    """MX, SPF, DMARC and DKIM (selectors from the profile) of the domains."""
+    _run_doctor_check("dns", profile, None, None, as_json, domain)
 
 
 # --------------------------------------------------------------------------- reports

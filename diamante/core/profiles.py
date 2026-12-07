@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import tempfile
 import uuid
 from pathlib import Path
@@ -27,6 +28,8 @@ SUGGESTED_TIMEOUT = 30.0
 
 LANGUAGES = ("it", "en")
 THEMES = ("light", "dark", "high_contrast")
+_SELECTOR = re.compile(r"^[a-z0-9]([a-z0-9_-]{0,62})(\.[a-z0-9_-]{1,63})*$")
+_DOMAIN = re.compile(r"^[a-z0-9]([a-z0-9-]{0,62})(\.[a-z0-9-]{1,63})+$")
 
 
 class Thresholds(BaseModel):
@@ -38,6 +41,13 @@ class Thresholds(BaseModel):
     quota_crit_pct: float = Field(95.0, ge=0, le=100)
     queue_warn: int = Field(100, ge=0)
     queue_crit: int = Field(500, ge=0)
+    # Doctor (M13): days
+    cert_warn_days: int = Field(30, ge=0, le=3650)
+    cert_crit_days: int = Field(7, ge=0, le=3650)
+    expiry_warn_days: int = Field(14, ge=0, le=3650)
+    autoreply_days: int = Field(60, ge=1, le=3650)
+    never_used_days: int = Field(30, ge=1, le=3650)
+    admin_inactive_days: int = Field(90, ge=1, le=3650)
 
     @model_validator(mode="after")
     def _ordered(self) -> Thresholds:
@@ -45,6 +55,8 @@ class Thresholds(BaseModel):
             raise ValueError("quota_warn_pct must be <= quota_crit_pct")
         if self.queue_warn > self.queue_crit:
             raise ValueError("queue_warn must be <= queue_crit")
+        if self.cert_crit_days > self.cert_warn_days:
+            raise ValueError("cert_crit_days must be <= cert_warn_days")
         return self
 
 
@@ -69,6 +81,8 @@ class Profile(BaseModel):
     theme: str = "dark"
     thresholds: Thresholds = Field(default_factory=Thresholds)
     report_output_folder: str | None = None
+    # DKIM selectors to check: "selector" (every domain) or "domain:selector"
+    dkim_selectors: list[str] = Field(default_factory=list)
 
     @field_validator("name", "username")
     @classmethod
@@ -90,6 +104,23 @@ class Profile(BaseModel):
         if not value or "/" in value or " " in value or (":" in value and not bracketed_ipv6):
             raise ValueError("host must be a bare hostname or IP (no scheme, port or path)")
         return value
+
+    @field_validator("dkim_selectors")
+    @classmethod
+    def _selectors(cls, values: list[str]) -> list[str]:
+        out = []
+        for raw in values:
+            value = raw.strip().lower()
+            if not value:
+                continue
+            domain, _, selector = value.rpartition(":")
+            if not _SELECTOR.match(selector) or (domain and not _DOMAIN.match(domain)):
+                raise ValueError(
+                    f"invalid DKIM selector: {raw!r} (use selector or domain:selector)"
+                )
+            if value not in out:
+                out.append(value)
+        return out
 
     @field_validator("language")
     @classmethod

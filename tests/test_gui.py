@@ -539,6 +539,59 @@ def test_whohas_tab_renders_and_filters(tk_display, config_dir, admin_profile):
         close_app(app)
 
 
+def test_doctor_tab_renders_explains_and_saves_selectors(tk_display, config_dir, admin_profile):
+    from diamante.core.profiles import ProfileStore
+    from diamante.modules.doctor.gui import DoctorTab
+    from diamante.modules.doctor.model import DoctorReport, Finding, Severity
+
+    profile = admin_profile.model_copy(update={"enabled_modules": ["doctor"]})
+    ProfileStore().add(profile)
+    app = new_app()
+    try:
+        app.update()
+        tabs = [
+            w
+            for w in app.tabs.winfo_children()
+            for w in w.winfo_children()
+            if isinstance(w, DoctorTab)
+        ]
+        assert len(tabs) == 1
+        tab = tabs[0]
+        for var in tab.section_vars.values():
+            var.set(False)
+        tab.run()  # no section chosen
+        assert tab.status.cget("text") and not tab._busy
+        report = DoctorReport(
+            findings=[
+                Finding("dns_mx", Severity.CRITICAL, "example.org", "doc.f.mx_missing"),
+                Finding(
+                    "dns_spf", Severity.OK, "example.org", "doc.f.spf_ok", {"record": "v=spf1 -all"}
+                ),
+            ],
+            sections=("dns",),
+        )
+        tab._done(report, None)
+        groups = tab.tree.get_children()
+        assert len(groups) == 2
+        first = tab.tree.get_children(groups[0])[0]
+        assert tab.tree.item(first, "text") == Severity.CRITICAL.label  # severity in words
+        tab.tree.selection_set(first)
+        tab._explain()
+        assert "MX" in tab.why.get("1.0", "end")
+        tab.problems_only.set(True)
+        tab.render()
+        assert len(tab.tree.get_children()) == 1
+        tab.selectors.delete(0, "end")
+        tab.selectors.insert(0, "sel1, example.org:s2")
+        tab.save_selectors()
+        assert ProfileStore().get(profile.name).dkim_selectors == ["sel1", "example.org:s2"]
+        tab.selectors.insert(0, "bad sel,")
+        tab.save_selectors()  # invalid: refused with a message, profile unchanged
+        assert ProfileStore().get(profile.name).dkim_selectors == ["sel1", "example.org:s2"]
+    finally:
+        close_app(app)
+
+
 def test_finder_tab_modes_render(tk_display, config_dir, admin_profile):
     from diamante.core.profiles import ProfileStore
     from diamante.modules.finder import api
@@ -630,3 +683,31 @@ def test_dialog_closed_immediately_does_not_crash(tk_display, config_dir):
         assert dialog.winfo_exists() and not dialog.winfo_viewable()
     finally:
         close_app(app)
+
+
+def test_profile_form_keeps_doctor_settings(tk_display, config_dir, admin_profile):
+    import customtkinter as ctk
+
+    from diamante.gui.profile_editor import ProfileForm
+
+    profile = admin_profile.model_copy(
+        update={
+            "thresholds": admin_profile.thresholds.model_copy(
+                update={"cert_warn_days": 45, "admin_inactive_days": 120}
+            ),
+            "dkim_selectors": ["sel1", "example.org:s2"],
+        }
+    )
+    root = ctk.CTk()
+    try:
+        form = ProfileForm(root, profile)
+        built = form.build_profile()
+        assert built.thresholds.cert_warn_days == 45
+        assert built.thresholds.admin_inactive_days == 120
+        assert built.dkim_selectors == ["sel1", "example.org:s2"]
+        form.dkim.delete(0, "end")
+        form.dkim.insert(0, "bad sel")
+        with pytest.raises(ValueError):
+            form.build_profile()
+    finally:
+        root.destroy()

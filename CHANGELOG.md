@@ -6,6 +6,33 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.14.0] - 2026-12-07 — M13 Doctor
+
+### Added
+- Doctor module (read-only): every finding has a severity in words (OK, INFO, WARNING,
+  CRITICAL), a one-line detail and an explanation of why it matters.
+  - Directory (admin): forwarding to domains not on the server (and without a local
+    copy), forwarding loops, forwarding to addresses nobody uses, empty lists, lists
+    without owners, closed or locked accounts still in lists, auto-replies active for
+    long, accounts never used, passwords expiring or expired (`zimbraPasswordMaxAge`
+    inherited from the COS), administrators not logging in for long.
+  - Access (admin): rights held by, or given on, closed / locked accounts, and folders
+    they still share.
+  - TLS certificate on the profile's user and admin ports: days before expiry and trust
+    with the profile's TLS settings (read with a short handshake, nothing sent).
+  - Mail DNS of the domains with the computer's resolver: MX (and their addresses), SPF
+    (one record, final `all`, DNS-lookup limit), DMARC (policy, reports), DKIM for the
+    selectors saved in the profile or given on the command line.
+  - `diamante doctor run` (`--section`, `--domain`, `--dkim-selector`, `--problems`,
+    `--explain`, `--json`, `--export` XLSX/PDF), `diamante doctor selectors`, and the
+    monitoring checks `diamante check doctor|cert|dns`.
+  - "Doctor" GUI tab: sections, domains, DKIM selectors (saved in the profile), problems
+    only, explanation of the selected finding, export.
+- Profile: Doctor thresholds in days (certificate warning/critical, password expiry,
+  auto-reply, never-used accounts, inactive administrators) and DKIM selectors, also in
+  the profile form.
+- Dependency: `dnspython` (ISC licence) for the DNS checks.
+
 ## [0.13.0] - 2026-12-07 — M12 search everywhere + nested lists
 
 ### Added

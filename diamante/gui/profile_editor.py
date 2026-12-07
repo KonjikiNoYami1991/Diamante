@@ -40,6 +40,16 @@ def _validation_message(exc: ValidationError) -> str:
     return "\n".join(lines)
 
 
+DOCTOR_DAYS = (
+    "cert_warn_days",
+    "cert_crit_days",
+    "expiry_warn_days",
+    "autoreply_days",
+    "never_used_days",
+    "admin_inactive_days",
+)
+
+
 class ProfileForm(ctk.CTkFrame):
     """Editable form for a :class:`Profile` plus its password (kept only in memory)."""
 
@@ -125,6 +135,9 @@ class ProfileForm(ctk.CTkFrame):
         self.quota_crit = self._entry("form.quota_crit_pct")
         self.queue_warn = self._entry("form.queue_warn")
         self.queue_crit = self._entry("form.queue_crit")
+        # Doctor: days, and the DKIM selectors to check
+        self.doctor_days = {key: self._entry(f"form.{key}") for key in DOCTOR_DAYS}
+        self.dkim = self._entry("form.dkim_selectors")
         if profile is None:
             self.user_port.insert(0, str(SUGGESTED_USER_PORT))
             self.admin_port.insert(0, str(SUGGESTED_ADMIN_PORT))
@@ -215,12 +228,15 @@ class ProfileForm(ctk.CTkFrame):
         for module_id, var in self.module_vars.items():
             var.set(module_id in p.enabled_modules)
         self._load_thresholds(p.thresholds)
+        self._set(self.dkim, ", ".join(p.dkim_selectors))
 
     def _load_thresholds(self, th: Thresholds) -> None:
         self._set(self.quota_warn, f"{th.quota_warn_pct:g}")
         self._set(self.quota_crit, f"{th.quota_crit_pct:g}")
         self._set(self.queue_warn, th.queue_warn)
         self._set(self.queue_crit, th.queue_crit)
+        for key, entry in self.doctor_days.items():
+            self._set(entry, getattr(th, key))
 
     # -- values ----------------------------------------------------------
     def build_profile(self) -> Profile:
@@ -245,6 +261,8 @@ class ProfileForm(ctk.CTkFrame):
             "queue_warn": as_int(self.queue_warn, "form.queue_warn"),
             "queue_crit": as_int(self.queue_crit, "form.queue_crit"),
         }
+        for key, entry in self.doctor_days.items():
+            thresholds[key] = as_int(entry, f"form.{key}")
         enabled = [m for m, var in self.module_vars.items() if var.get()]
         if self._profile is not None:  # keep ids of modules not shipped in this version
             known = set(self.module_vars)
@@ -267,6 +285,7 @@ class ProfileForm(ctk.CTkFrame):
             "theme": theme,
             "enabled_modules": enabled,
             "thresholds": thresholds,
+            "dkim_selectors": [s.strip() for s in self.dkim.get().split(",") if s.strip()],
         }
         try:
             if self._profile is not None:
