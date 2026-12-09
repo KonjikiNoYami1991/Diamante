@@ -35,6 +35,12 @@ uses [Semantic Versioning](https://semver.org/).
   closes or the profile changes. Calendars: date and time pickers, the free/busy grid
   next to a copyable table of common free slots. Opening another person's mailbox and
   every signature change still ask for confirmation and are audited.
+- M16, step 16c3 — who has access, find, Doctor and audit reports in the Qt interface:
+  every section now works there. Results are grouped in expandable rows; problems
+  (denied rights, conflicts, cycles, critical findings) are written in words and
+  coloured. Right-click connects the sections: open a person's account card, see who
+  has access to them, show the tree of a list. Reports show progress, can be
+  cancelled, list the files written and open their folder.
 - M16, second step: health, mail queue, accounts, bulk, compare and history now work in
   the Qt interface, with the same safety flow as the classic one (write mode, a
   confirmation listing every change, dry run forced on read-only profiles, audit log,

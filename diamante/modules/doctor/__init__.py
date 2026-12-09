@@ -19,6 +19,12 @@ def _gui_factory(parent: Any, app: Any) -> Any:
     return tab
 
 
+def _qt_factory(parent: Any, app: Any) -> Any:
+    from diamante.modules.doctor.qt import DoctorPage
+
+    return DoctorPage(app)
+
+
 INFO = ModuleInfo(
     id=MODULE_ID,
     title_key="doc.title",
@@ -29,6 +35,7 @@ INFO = ModuleInfo(
     ),
     writes=False,
     gui_factory=_gui_factory,
+    qt_factory=_qt_factory,
 )
 
 

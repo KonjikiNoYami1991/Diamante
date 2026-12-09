@@ -28,6 +28,12 @@ def _gui_factory(parent: Any, app: Any) -> Any:
     return tab
 
 
+def _qt_factory(parent: Any, app: Any) -> Any:
+    from diamante.modules.audit_reports.qt import ReportsPage
+
+    return ReportsPage(app)
+
+
 INFO = ModuleInfo(
     id=MODULE_ID,
     title_key="report.module_title",
@@ -36,6 +42,7 @@ INFO = ModuleInfo(
     required_rights=("global admin (domain admin: limited to own domains)",),
     writes=False,
     gui_factory=_gui_factory,
+    qt_factory=_qt_factory,
 )
 
 

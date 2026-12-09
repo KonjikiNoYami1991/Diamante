@@ -6,7 +6,7 @@ from collections.abc import Callable, Iterable
 from typing import Any
 
 from PySide6.QtCore import QPoint, Qt
-from PySide6.QtGui import QKeySequence, QShortcut
+from PySide6.QtGui import QBrush, QColor, QFont, QKeySequence, QShortcut
 from PySide6.QtWidgets import (
     QAbstractItemView,
     QApplication,
@@ -28,7 +28,7 @@ from diamante.core.profiles import Profile
 from diamante.core.redact import redact
 from diamante.core.soap import SoapClient
 from diamante.core.writes import PlannedChange
-from diamante.qt import confirm
+from diamante.qt import confirm, theme
 from diamante.qt.widgets import StatusLabel, title_label
 from diamante.qt.worker import run_in_background
 
@@ -300,3 +300,47 @@ def fit_columns(tree: QTreeWidget, max_width: int = 420) -> None:
         tree.resizeColumnToContents(c)
         if tree.columnWidth(c) > max_width:
             tree.setColumnWidth(c, max_width)
+
+
+def text_brush(kind: str) -> QBrush:
+    """Text colour of a problem row ("danger" or "warning"), from the current theme (the
+    pairs are WCAG AA tested). Always pair it with words: colour is never the only cue."""
+    palette = theme.current()
+    return QBrush(QColor(palette.danger_text if kind == "danger" else palette.warning_text))
+
+
+def mark(item: QTreeWidgetItem, kind: str | None) -> QTreeWidgetItem:
+    if kind:
+        brush = text_brush(kind)
+        for c in range(item.columnCount()):
+            item.setForeground(c, brush)
+    return item
+
+
+def add_group(
+    tree: QTreeWidget,
+    title: str,
+    rows: Iterable[tuple[Iterable[object], object, str | None]],
+    *,
+    expanded: bool = True,
+    needle: str = "",
+) -> int:
+    """A bold parent row "title (n)" with one child per row (values, data, mark kind);
+    rows not containing ``needle`` (lowercase) are left out. Returns how many were added."""
+    kept = [
+        (list(values), data, kind)
+        for values, data, kind in rows
+        if not needle or needle in " ".join(str(v) for v in values).lower()
+    ]
+    if not kept:
+        return 0
+    parent = QTreeWidgetItem([f"{title} ({len(kept)})"])
+    font = QFont(tree.font())
+    font.setBold(True)
+    parent.setFont(0, font)
+    tree.addTopLevelItem(parent)
+    parent.setFirstColumnSpanned(True)
+    for values, data, kind in kept:
+        parent.addChild(mark(tree_item(values, data), kind))
+    parent.setExpanded(expanded)
+    return len(kept)

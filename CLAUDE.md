@@ -100,7 +100,8 @@ docs/
   `confirm_and_run()`; account plans via `diamante.qt.plans.PlanRunner`). Pages call
   `app.remember(kind, name)` / `app.register_opener(...)` for "recently used". Port a
   module by mirroring its `gui.py` behaviour (then improving it: card, right-click
-  menu via `set_tree_menu`, `quick_actions()`), with a headless test in
+  menu via `set_tree_menu`, `quick_actions()`, grouped results via `add_group` with
+  problems marked by `mark` — always words too, never colour alone), with a headless test in
   `tests/test_qt_modules.py`; examples: `health`, `queue`, `accounts`, `bulk`,
   `mailbox`. A page with long-running work (e.g. `watcher`) stops it in `shutdown()`,
   called when the window closes or is rebuilt.

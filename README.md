@@ -127,7 +127,8 @@ On first run a wizard creates a profile, tests the connection and saves it.
 
 Preview of the new Qt interface (being ported, see M16 in the roadmap): `diamante-qt`.
 Already available there: health, mail queue, accounts, bulk operations, compare,
-history, mailbox, calendars, signatures and watcher; the other sections still need the classic `diamante-gui`. Sections are grouped
+history, mailbox, calendars, signatures, watcher, who has access, find, Doctor and
+reports, i.e. every section; the classic `diamante-gui` is removed in the next step. Sections are grouped
 (Monitoring, Users and groups, Mailboxes and calendars, Administration), the Overview
 shows the state of the servers at a glance, Ctrl+F searches, and every list has a
 right-click menu. Sidebar navigation, Ctrl+K command palette, Ctrl+1…9 to jump to a section, favourites
@@ -434,8 +435,8 @@ Gli altri moduli arrivano per milestone: vedi [docs/ROADMAP.md](docs/ROADMAP.md)
 Avvio: `diamante-gui` (interfaccia grafica) oppure `diamante --help` (riga di comando).
 Anteprima della nuova interfaccia Qt (in porting, M16): `diamante-qt`. Vi funzionano già
 salute, code di posta, account, operazioni massive, confronto, storico, casella,
-agende, firme e sorveglianza; per le altre
-sezioni serve ancora la classica `diamante-gui`. Le sezioni sono raggruppate
+agende, firme, sorveglianza, chi ha accesso, trova, Doctor e report, cioè tutte le
+sezioni; la classica `diamante-gui` verrà rimossa nel prossimo passo. Le sezioni sono raggruppate
 (Monitoraggio, Utenti e gruppi, Caselle e calendari, Amministrazione), la Panoramica
 mostra a colpo d'occhio lo stato dei server, Ctrl+F cerca e ogni elenco ha il menu del
 tasto destro. Barra laterale,

@@ -633,3 +633,146 @@ def test_calendar_page(window_for, user_profile):
     page.day_end.setTime(QTime(8, 0))  # end before start
     with pytest.raises(ValueError):
         page.window()
+
+
+# --------------------------------------------------------------------------- 16c3
+def test_whohas_page(window_for, admin_profile):
+    from diamante.modules.whohas.api import AccessEntry
+
+    window = window_for(
+        admin_profile.model_copy(update={"enabled_modules": ["accounts", "whohas"]})
+    )
+    page = page_of(window, "whohas")
+    page.run()  # nothing entered
+    assert page.status.kind == "warning" and not page.busy
+    assert not page.folder.isEnabled()
+    entries = [
+        AccessEntry("bob@example.org", "usr", "grant", "a@example.org", "sendAs"),
+        AccessEntry("all", "all", "grant", "a@example.org", "sendToDistList", deny=True),
+        AccessEntry("carol@example.org", "usr", "share", "/Calendar", "r", via="staff"),
+    ]
+    page.entries = entries
+    page.render()
+    assert page.tree.topLevelItemCount() == 2
+    grants = page.tree.topLevelItem(0)
+    rows = [grants.child(i) for i in range(grants.childCount())]
+    assert any(r.text(2).startswith("DENY") for r in rows)  # deny in words
+    deny = next(r for r in rows if r.text(2).startswith("DENY"))
+    from diamante.qt.page import text_brush
+
+    assert deny.foreground(0).color() == text_brush("danger").color()  # and in colour
+    bob = next(r for r in rows if r.text(0) == "bob@example.org")
+    page.tree.clearSelection()
+    bob.setSelected(True)
+    labels = [label for label, _slot, changes in page._menu() if not changes]
+    assert len(labels) == 2  # open the account card, who has access to bob
+    page.filter.setText("carol")
+    assert page.tree.topLevelItemCount() == 1
+
+
+def test_finder_page(window_for, admin_profile):
+    from diamante.modules.finder import api
+
+    window = window_for(
+        admin_profile.model_copy(update={"enabled_modules": ["accounts", "whohas", "finder"]})
+    )
+    page = page_of(window, "finder")
+    page.run()  # nothing entered
+    assert page.status.kind == "warning" and not page.busy
+    found = [
+        api.DirEntry("account", "alice@example.org", "1", "Alice", "active"),
+        api.DirEntry("alias", "boss@example.org", "2", target="alice@example.org"),
+    ]
+    page.show(("text", found))
+    assert page.tree.topLevelItemCount() == 2
+    alias = page.tree.topLevelItem(1).child(0)
+    page.tree.clearSelection()
+    alias.setSelected(True)
+    assert page._selected() == ("account", "alice@example.org")  # the alias' target
+    assert len(page._menu()) == 2
+    owners = api.Owners(
+        "x@example.org", [found[0], api.DirEntry("dl", "staff@example.org", "3")], []
+    )
+    page.show(("owner", owners))
+    assert page.status.kind == "danger" and "CONFL" in page.status.text()  # in words
+    root = api.Node(
+        "staff@example.org",
+        "list",
+        [api.Node("alice@example.org", "member"), api.Node("staff@example.org", "cycle")],
+    )
+    tree = api.ListTree(root, ["alice@example.org"], ["staff → staff"], 1, False)
+    page.show(("tree", tree))
+    assert page.tree.topLevelItemCount() == 3  # hierarchy, recipients, cycles
+    assert page.tree.topLevelItem(0).childCount() == 2
+    assert page.tree.topLevelItem(0).isExpanded()  # first level open
+    page.filter.setText("alice")
+    assert page.tree.topLevelItemCount() == 1  # filtered: recipients only
+    page.filter.clear()
+    page.show(("conflicts", []))
+    assert page.tree.topLevelItemCount() == 0 and page.status.kind == "ok"
+
+
+def test_doctor_page(window_for, admin_profile, tmp_path):
+    from diamante.core.profiles import ProfileStore
+    from diamante.modules.doctor.model import DoctorReport, Finding, Severity
+
+    profile = admin_profile.model_copy(update={"enabled_modules": ["doctor"]})
+    window = window_for(profile)
+    page = page_of(window, "doctor")
+    assert not page.export_btn.isEnabled()
+    for box in page.section_boxes.values():
+        box.setChecked(False)
+    page.run()  # no section chosen
+    assert page.status.kind == "warning" and not page.busy
+    report = DoctorReport(
+        findings=[
+            Finding("dns_mx", Severity.CRITICAL, "example.org", "doc.f.mx_missing"),
+            Finding(
+                "dns_spf", Severity.OK, "example.org", "doc.f.spf_ok", {"record": "v=spf1 -all"}
+            ),
+        ],
+        sections=("dns",),
+    )
+    page.show(report)
+    assert page.export_btn.isEnabled() and page.status.kind == "danger"
+    assert page.tree.topLevelItemCount() == 2
+    first = page.tree.topLevelItem(0).child(0)
+    assert first.text(0) == Severity.CRITICAL.label  # severity in words
+    first.setSelected(True)
+    assert "MX" in page.why.toPlainText()
+    page.problems_only.setChecked(True)
+    assert page.tree.topLevelItemCount() == 1
+    page.selectors.setText("sel1, example.org:s2")
+    page.save_selectors()
+    assert ProfileStore().get(profile.name).dkim_selectors == ["sel1", "example.org:s2"]
+    page.selectors.setText("bad sel,")
+    page.save_selectors()  # invalid: refused with a message, profile unchanged
+    assert page.status.kind == "danger"
+    assert ProfileStore().get(profile.name).dkim_selectors == ["sel1", "example.org:s2"]
+    assert page.export_to(tmp_path) and any(tmp_path.iterdir())
+
+
+def test_reports_page(window_for, admin_profile, tmp_path):
+    from diamante.modules.audit_reports.model import Cancelled, Report
+
+    window = window_for(admin_profile.model_copy(update={"enabled_modules": ["audit_reports"]}))
+    page = page_of(window, "audit_reports")
+    assert window.page_group("audit_reports") == "admin"
+    for i in range(page.kind.count()):
+        page.kind.setCurrentIndex(i)
+        assert page.days.isEnabled() == (page.report_id == "inactive")
+    page.xlsx.setChecked(False)
+    page.pdf.setChecked(False)
+    page.generate()  # no format
+    assert page.status.kind == "warning" and page.control is None
+    assert not page.cancel_btn.isEnabled() and not page.open_btn.isEnabled()
+    page.events.put((3, 10, "a@example.org"))
+    page.poll()
+    assert page.progress.value() == 300
+    page.finished((Report("quota", "report.quota.title", "p", "h"), [tmp_path / "r.xlsx"]), None)
+    assert page.status.kind == "ok" and page.open_btn.isEnabled()
+    assert page.result.topLevelItem(0).text(1).endswith("r.xlsx")
+    page.finished(None, Cancelled())
+    assert page.status.kind == "info"
+    page.finished(None, RuntimeError("authToken=abc boom"))
+    assert page.status.kind == "danger" and "abc" not in page.status.text()

@@ -469,8 +469,15 @@ only); GUI tests headless on Qt's `offscreen` platform, no new test dependency.
     chosen (`ModulePage.shutdown`). Calendar: date/time pickers, text grid (screen
     readers) next to a table of common free slots (copyable), people in "recently
     used". Not yet verified on a real server.
-  - 16c3 **next**: port who has access, find, doctor, reports.
-  - 16c4: Qt becomes `diamante-gui`, CustomTkinter and `diamante/gui/` removed,
+  - 16c3 ✅ who has access, find, Doctor and reports ported: every module now has a Qt
+    page. Results grouped in expandable rows (`page.add_group`), problems in words and
+    in the theme's tested danger/warning text colours (`page.mark`). Right-click links
+    the pages: a person opens their account card or "who has access" to them, a list
+    shows its tree, a Doctor finding about an account opens it. Find shows the list
+    tree with the first level open; Doctor explains the selected finding under the
+    table; reports show progress, cancel, the tables and files written and an "Open
+    folder" button. Not yet verified on a real server.
+  - 16c4 **next**: Qt becomes `diamante-gui`, CustomTkinter and `diamante/gui/` removed,
     packaging (PySide6 in the GUI build, spec and `tools/build.py`), docs and
     screenshots without real data. Version 0.17.0 (no tag unless asked).
 
