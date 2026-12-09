@@ -36,8 +36,9 @@ connection profiles you create.
   delete and flush only in write mode, after a confirmation listing every message, with
   dry run and a local audit log.
 - **Accounts**: look up, create, modify, lock/unlock, aliases, distribution lists, password
-  reset and an **offboarding wizard** (lock, hide from the GAL, forwarding, automatic reply,
-  removal from lists and aliases). Every change is a plan shown in full, with dry run,
+  reset, automatic reply with dates, forwarding (also hidden), "send as" / "send on behalf
+  of" rights and an **offboarding wizard** (lock, hide from the GAL, forwarding, automatic
+  reply, removal from lists and aliases). Every change is a plan shown in full, with dry run,
   confirmation, write mode, per-step results and rollback notes.
 - **Distribution lists**: a list card with members (paste many addresses at once to add
   or remove them), aliases, properties, owners (shown only) and every attribute; create
@@ -368,7 +369,8 @@ coda, elimina e flush funzionano solo con la modalità scrittura del profilo, do
 che elenca ogni messaggio, con simulazione e registrazione nel log di audit
 (`diamante queue ...` o scheda Code di posta).
 Il modulo **Account** permette di cercare, creare e modificare account, bloccarli, gestire
-alias, liste di distribuzione e reset password, e offre una procedura di **offboarding**
+alias, liste di distribuzione e reset password, la risposta automatica con date, l'inoltro
+(anche nascosto) e le deleghe "invia come" / "invia per conto di", e offre una procedura di **offboarding**
 (blocco, rubrica, inoltro, risposta automatica, rimozione da liste e alias): ogni modifica è
 un piano mostrato per intero, con simulazione, conferma e note per annullarla
 (`diamante account ...` o scheda Account).

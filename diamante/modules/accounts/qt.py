@@ -28,8 +28,10 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from diamante.core.errors import DiamanteError
 from diamante.core.i18n import t
 from diamante.modules.accounts import MODULE_ID, api, plans
+from diamante.modules.accounts.qt_mail import ForwardingTab, OutOfOfficeTab, SendRightsTab
 from diamante.qt.card import AttributeTable, ObjectCard
 from diamante.qt.page import (
     MenuEntry,
@@ -100,6 +102,8 @@ def status_badges(account: api.Account) -> list[tuple[str, str]]:
         badges.append(("warning", t("account.badge.must_change")))
     if account.get("zimbraPrefMailForwardingAddress") or account.get("zimbraMailForwardingAddress"):
         badges.append(("warning", t("account.badge.forwarding")))
+    if account.get("zimbraPrefOutOfOfficeReplyEnabled") == "TRUE":
+        badges.append(("info", t("account.badge.ooo")))
     return badges
 
 
@@ -153,6 +157,21 @@ class AccountsPage(ModulePage):
         self.card.add_tab(self.general, t("account.tab.general"))
         self.card.add_tab(self._aliases_tab(), t("account.aliases"))
         self.card.add_tab(self._lists_tab(), t("account.tab.lists"))
+        self.ooo = OutOfOfficeTab(
+            self.row(self.button("account.ooo.save", self.save_out_of_office))
+        )
+        self.card.add_tab(self.ooo, t("account.tab.ooo"))
+        self.forwarding = ForwardingTab(
+            self.row(self.button("account.fwd.save", self.save_forwarding))
+        )
+        self.card.add_tab(self.forwarding, t("account.tab.forwarding"))
+        self.rights = SendRightsTab(
+            self.button("account.rights.grant", self.grant_rights),
+            self.button("account.rights.remove_selected", self.revoke_selected),
+            self.revoke_selected,
+        )
+        self.rights_index = self.card.tabs.count()
+        self.card.add_tab(self.rights, t("account.tab.rights"))
         self.state = AttributeTable()
         self.card.add_tab(self.state, t("account.tab.state"))
 
@@ -233,14 +252,21 @@ class AccountsPage(ModulePage):
             return
         self.name.setText(name)
 
-        def work() -> tuple[api.Account, list[api.Membership], list[api.Cos]]:
+        def work() -> tuple[Any, ...]:
             try:
                 client = self.client()
                 account = api.get_account(client, name)
-                return account, api.account_membership(client, account.name), api.all_cos(client)
+                lists = api.account_membership(client, account.name)
+                cos = api.all_cos(client)
             except Exception:
                 self.drop_client()
                 raise
+            try:  # GetGrants may need more rights than the rest of the card
+                grants: list[api.SendGrant] | None = api.send_grants(client, account.name)
+                error = ""
+            except DiamanteError as exc:
+                grants, error = None, str(exc)
+            return account, lists, cos, grants, error
 
         self.start(work, self.loaded, text=t("queue.loading"), failed_key="queue.error")
 
@@ -248,8 +274,9 @@ class AccountsPage(ModulePage):
         if self.account is not None:
             self.load(self.account.name)
 
-    def loaded(self, result: tuple[api.Account, list[api.Membership], list[api.Cos]]) -> None:
-        self.account, self.lists, self.cos = result
+    def loaded(self, result: tuple[Any, ...]) -> None:
+        self.account, self.lists, self.cos = result[:3]
+        grants, error = (result[3], result[4]) if len(result) > 3 else ([], "")
         a = self.account
         cos_names = {c.id: c.name for c in self.cos}
         sub = [
@@ -269,6 +296,11 @@ class AccountsPage(ModulePage):
         fit_columns(self.list_tree)
         self.card.tabs.setTabText(2, f"{t('account.tab.lists')} ({len(self.lists)})")
         self.card.tabs.setTabText(1, f"{t('account.aliases')} ({len(a.aliases)})")
+        self.ooo.show_account(a)
+        self.forwarding.show_account(a)
+        self.rights.show_grants(grants, error)
+        count = f" ({len(grants)})" if grants is not None else ""
+        self.card.tabs.setTabText(self.rights_index, t("account.tab.rights") + count)
         self.reload_btn.setEnabled(True)
         self.status.set("ok", t("account.loaded", name=a.name))
         if hasattr(self.app, "remember"):
@@ -335,6 +367,32 @@ class AccountsPage(ModulePage):
         chosen = [str(item_data(i)) for i in self.list_tree.selectedItems() if not i.text(1)]
         if chosen:
             self.plan(lambda c, a: plans.plan_lists(c, a, [], chosen))
+
+    def save_out_of_office(self) -> None:
+        wanted = self.ooo.collect()
+        self.plan(lambda _c, a: plans.plan_out_of_office(a, wanted))
+
+    def save_forwarding(self) -> None:
+        forward_to, keep, hidden = self.forwarding.collect()
+        self.plan(lambda _c, a: plans.plan_forwarding(a, forward_to, keep_copy=keep, hidden=hidden))
+
+    def grant_rights(self) -> None:
+        grantee, rights = self.rights.grantee.text().strip(), self.rights.chosen_rights()
+        if not grantee:
+            self.status.set("warning", t("account.rights.need_delegate"))
+            return
+        self.plan(
+            lambda c, a: plans.plan_send_rights(
+                a, api.send_grants(c, a.name), grant_to=grantee, rights=rights
+            )
+        )
+
+    def revoke_selected(self) -> None:
+        chosen = self.rights.selected()
+        if not chosen:
+            self.status.set("warning", t("account.rights.select_first"))
+            return
+        self.plan(lambda c, a: plans.plan_send_rights(a, api.send_grants(c, a.name), revoke=chosen))
 
     def offboard(self) -> None:
         account = self._need_account()

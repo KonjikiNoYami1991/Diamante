@@ -33,6 +33,10 @@ Only the latest release receives security fixes while the project is below 1.0.
 - Deleting a distribution list cannot be undone by Diamante: the audit log entry keeps the
   list's members, aliases and owners (personal data, same policy as reports) so it can be
   recreated by hand.
+- "Send as" / "send on behalf of" rights let another person send mail with the account's
+  address: they are granted only by name to a single user, after the usual confirmation,
+  and every grant and removal is in the audit log. Hidden forwarding
+  (`zimbraMailForwardingAddress`) is not shown to the user: the account card shows it.
 - Table exports (right-click → Excel / CSV) follow the same rules: written only where the
   user chooses, every cell plain text (CSV cells that could start a formula are prefixed
   with `'`); they hold whatever the table shows, so treat them like reports.

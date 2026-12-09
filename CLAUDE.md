@@ -69,7 +69,8 @@ diamante/
   modules/           # one package per feature, each exposes: info, required rights, GUI tab, CLI cmds
     health/          # CheckHealth, GetServiceStatus, GetServerStats, GetMailQueueInfo, GetQuotaUsage
     audit_reports/   # inactive accounts, delegations/grants, shares, DL membership → XLSX/PDF
-    accounts/        # lifecycle: create, modify, aliases, COS, DLs, lock, offboarding wizard
+    accounts/        # lifecycle: create, modify, aliases, COS, DLs, lock, offboarding wizard,
+                     # automatic reply, forwarding, send rights (qt_mail.py: card tabs)
     lists/           # distribution list card: create/delete, members, aliases, properties
     signatures/      # templated institutional signatures pushed to many accounts
     queue/           # GetMailQueue / MailQueueAction / MailQueueFlush
@@ -161,10 +162,10 @@ Requests currently used (re-check each page when it changes or before touching i
   DelegateAuth, DeleteDistributionList, GetAccount, GetAccountMembership, GetAllCos,
   GetAllDistributionLists, GetAllDomains, GetAllServers, GetCos, GetDistributionList,
   GetGrants, GetMailQueue, GetMailQueueInfo, GetQuotaUsage, GetServerStats,
-  GetServiceStatus, GetShareInfo, GetVersionInfo, MailQueueAction, MailQueueFlush,
-  ModifyAccount, ModifyCos, ModifyDistributionList, RemoveAccountAlias,
-  RemoveDistributionListAlias, RemoveDistributionListMember, SearchDirectory,
-  SetPassword.
+  GetServiceStatus, GetShareInfo, GetVersionInfo, GrantRight, MailQueueAction,
+  MailQueueFlush, ModifyAccount, ModifyCos, ModifyDistributionList, RemoveAccountAlias,
+  RemoveDistributionListAlias, RemoveDistributionListMember, RevokeRight,
+  SearchDirectory, SetPassword.
 - `urn:zimbraAccount`: Auth, CreateSignature, GetInfo, GetPrefs, GetSignatures,
   GetVersionInfo, ModifyPrefs, ModifySignature.
 - `urn:zimbraMail`: CreateWaitSet, DestroyWaitSet, FolderAction (grant / !grant only),

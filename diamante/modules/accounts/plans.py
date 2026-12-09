@@ -13,6 +13,7 @@ import secrets as pysecrets
 import string
 from collections.abc import Callable
 from dataclasses import dataclass, field
+from datetime import UTC, datetime
 
 from diamante.core.audit import AuditLog
 from diamante.core.errors import DiamanteError
@@ -414,5 +415,175 @@ def plan_offboarding(client: SoapClient, account: api.Account, options: Offboard
     if options.remove_aliases:
         plan.steps += plan_aliases(account, [], account.aliases).steps
     if not plan.steps:
+        plan.notes.append("nothing to change")
+    return plan
+
+
+# --------------------------------------------------------------------------- mail handling
+# Booleans the server treats as FALSE when the attribute is not set.
+_FALSE_WHEN_UNSET = frozenset(
+    {
+        "zimbraPrefOutOfOfficeReplyEnabled",
+        "zimbraPrefOutOfOfficeExternalReplyEnabled",
+        "zimbraPrefMailLocalDeliveryDisabled",
+    }
+)
+
+
+def _bool(value: bool) -> str:
+    return "TRUE" if value else "FALSE"
+
+
+def to_gentime(when: datetime) -> str:
+    """Aware or naive (local) datetime -> LDAP generalized time in UTC."""
+    if when.tzinfo is None:
+        when = when.astimezone()
+    return when.astimezone(UTC).strftime("%Y%m%d%H%M%SZ")
+
+
+def _changed(account: api.Account, attrs: dict[str, api.AttrValue]) -> dict[str, api.AttrValue]:
+    out: dict[str, api.AttrValue] = {}
+    for name, value in attrs.items():
+        wanted = value if isinstance(value, list) else ([value] if value else [])
+        current = account.values(name)
+        if name in _FALSE_WHEN_UNSET and not current:
+            current = ["FALSE"]
+        if wanted != current:
+            out[name] = value
+    return out
+
+
+def _single_modify(account: api.Account, action: str, title: str, attrs: dict) -> Plan:
+    plan = Plan(title=f"{title}: {account.name}", account=account.name)
+    changed = _changed(account, attrs)
+    if changed:
+        plan.steps.append(_modify_step(account, action, title, changed))
+    else:
+        plan.notes.append("nothing to change: the values are already set")
+    return plan
+
+
+@dataclass(frozen=True)
+class OutOfOffice:
+    enabled: bool
+    reply: str = ""
+    start: datetime | None = None  # replies only after this moment
+    end: datetime | None = None  # replies only before this moment
+    external_enabled: bool = False
+    external_reply: str = ""
+
+
+def plan_out_of_office(account: api.Account, ooo: OutOfOffice) -> Plan:
+    """Automatic reply with optional dates (zimbraPrefOutOfOffice* attributes)."""
+    if ooo.enabled and not ooo.reply.strip():
+        raise ValueError("Write the automatic reply before turning it on.")
+    if ooo.external_enabled and not ooo.external_reply.strip():
+        raise ValueError("Write the reply for external senders before turning it on.")
+    if ooo.start and ooo.end and ooo.end <= ooo.start:
+        raise ValueError("The end of the absence must come after its start.")
+    attrs: dict[str, api.AttrValue] = {
+        "zimbraPrefOutOfOfficeReplyEnabled": _bool(ooo.enabled),
+        "zimbraPrefOutOfOfficeReply": ooo.reply.strip(),
+        "zimbraPrefOutOfOfficeFromDate": to_gentime(ooo.start) if ooo.start else "",
+        "zimbraPrefOutOfOfficeUntilDate": to_gentime(ooo.end) if ooo.end else "",
+        "zimbraPrefOutOfOfficeExternalReplyEnabled": _bool(ooo.external_enabled),
+        "zimbraPrefOutOfOfficeExternalReply": ooo.external_reply.strip(),
+    }
+    return _single_modify(account, "account.out_of_office", "automatic reply", attrs)
+
+
+def plan_forwarding(
+    account: api.Account, forward_to: list[str], *, keep_copy: bool, hidden: list[str]
+) -> Plan:
+    """User forwarding (shown in the user's settings), local copy and hidden forwarding
+    (zimbraMailForwardingAddress, set by administrators, not shown to the user)."""
+    own = account.addresses
+    targets = [api.validate_email(a, "forwarding address") for a in forward_to]
+    hidden_targets = [api.validate_email(a, "forwarding address") for a in hidden]
+    for address in targets + hidden_targets:
+        if address.lower() in own:
+            raise ValueError(f"The account cannot forward to its own address: {address}")
+    if not keep_copy and not targets and not hidden_targets:
+        raise ValueError("Without a forwarding address the local copy must be kept.")
+    attrs: dict[str, api.AttrValue] = {
+        # cs_emailp: one value, addresses separated by commas
+        "zimbraPrefMailForwardingAddress": ",".join(targets),
+        "zimbraPrefMailLocalDeliveryDisabled": _bool(not keep_copy),
+        "zimbraMailForwardingAddress": hidden_targets,
+    }
+    return _single_modify(account, "account.forwarding", "mail forwarding", attrs)
+
+
+def _grant_step(account: str, grantee: str, right: str) -> Step:
+    return Step(
+        change=PlannedChange(
+            action="account.send_right.grant",
+            target=account,
+            summary=f"allow {grantee} to {right}",
+            lines=(f"GrantRight {right}: target account {account}, grantee usr {grantee}",),
+            details={"grantee": grantee, "grantee_type": "usr", "right": right},
+        ),
+        run=lambda c: api.grant_send_right(c, account, grantee, right),
+        rollback=f"revoke {right} from {grantee}",
+    )
+
+
+def _revoke_step(account: str, grant: api.SendGrant) -> Step:
+    kind = "deny " if grant.deny else ""
+    return Step(
+        change=PlannedChange(
+            action="account.send_right.revoke",
+            target=account,
+            summary=f"remove the {kind}{grant.right} grant of {grant.grantee}",
+            lines=(
+                f"RevokeRight {grant.right}: target account {account}, "
+                f"grantee {grant.grantee_type} {grant.grantee}" + (" (deny)" if grant.deny else ""),
+            ),
+            details={
+                "grantee": grant.grantee,
+                "grantee_type": grant.grantee_type,
+                "right": grant.right,
+                "deny": grant.deny,
+            },
+        ),
+        run=lambda c: api.revoke_send_right(
+            c, account, grant.grantee, grant.right, grant.grantee_type, deny=grant.deny
+        ),
+        rollback=f"grant {kind}{grant.right} to {grant.grantee} again",
+    )
+
+
+def plan_send_rights(
+    account: api.Account,
+    current: list[api.SendGrant],
+    *,
+    grant_to: str = "",
+    rights: tuple[str, ...] = (),
+    revoke: tuple[api.SendGrant, ...] = (),
+) -> Plan:
+    """Grant ``rights`` to ``grant_to`` and/or revoke the given grants, compared with the
+    grants on the server (``current``, read just before)."""
+    plan = Plan(title=f"Send rights of {account.name}", account=account.name)
+    if grant_to:
+        grantee = api.validate_email(grant_to, "delegate")
+        if grantee.lower() in account.addresses:
+            raise ValueError("An account cannot be its own delegate.")
+        if not rights:
+            raise ValueError("Choose at least one right to grant.")
+        for right in rights:
+            held = any(
+                g.grantee.lower() == grantee.lower() and g.right == right and not g.deny
+                for g in current
+            )
+            if held:
+                plan.notes.append(f"{grantee} already has {right}")
+            else:
+                plan.steps.append(_grant_step(account.name, grantee, right))
+    for grant in revoke:
+        if grant in current:
+            plan.steps.append(_revoke_step(account.name, grant))
+        else:
+            plan.notes.append(f"{grant.grantee} no longer has {grant.right}: nothing to remove")
+    if not plan.steps and not plan.notes:
         plan.notes.append("nothing to change")
     return plan

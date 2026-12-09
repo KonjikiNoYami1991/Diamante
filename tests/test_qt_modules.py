@@ -240,6 +240,62 @@ def test_accounts_page_and_dialogs(window_for, admin_profile, confirmations, mon
         d.deleteLater()
 
 
+def test_accounts_page_mail_tabs(window_for, admin_profile, confirmations, monkeypatch):
+    from diamante.modules.accounts import api
+
+    window = window_for(admin_profile.model_copy(update={"enabled_modules": ["accounts"]}))
+    page = page_of(window, "accounts")
+    account = api.Account(
+        "u@example.org",
+        "id1",
+        {
+            "zimbraPrefOutOfOfficeReplyEnabled": ["TRUE"],
+            "zimbraPrefOutOfOfficeReply": ["Away"],
+            "zimbraPrefOutOfOfficeUntilDate": ["20261231230000Z"],
+            "zimbraPrefMailForwardingAddress": ["a@example.org"],
+            "zimbraPrefMailLocalDeliveryDisabled": ["TRUE"],
+        },
+    )
+    held = api.SendGrant("boss@example.org", "usr", "sendAs")
+    page.loaded((account, [], [], [held], ""))
+    assert page.ooo.enabled.isChecked() and page.ooo.reply.toPlainText() == "Away"
+    assert page.ooo.end.use.isChecked() and not page.ooo.start.use.isChecked()
+    assert page.forwarding.forward.text() == "a@example.org"
+    assert not page.forwarding.keep.isChecked()
+    assert page.rights.tree.topLevelItem(0).text(0) == "boss@example.org"
+    assert page.card.tabs.tabText(page.rights_index).endswith("(1)")
+
+    monkeypatch.setattr(page, "client", lambda: None)
+    monkeypatch.setattr(api, "send_grants", lambda _c, _name: [held])
+    page.ooo.enabled.setChecked(False)
+    page.save_out_of_office()
+    wait_idle(page)
+    change, dry_run = confirmations[-1]
+    assert dry_run and "zimbraPrefOutOfOfficeReplyEnabled: TRUE -> FALSE" in "\n".join(change.lines)
+
+    page.forwarding.keep.setChecked(True)
+    page.save_forwarding()
+    wait_idle(page)
+    assert "zimbraPrefMailLocalDeliveryDisabled" in "\n".join(confirmations[-1][0].lines)
+
+    page.grant_rights()  # no delegate written
+    assert page.status.kind == "warning"
+    page.rights.grantee.setText("helper@example.org")
+    page.grant_rights()
+    wait_idle(page)
+    assert "allow helper@example.org to sendOnBehalfOf" in "\n".join(confirmations[-1][0].lines)
+
+    page.rights.tree.topLevelItem(0).setSelected(True)
+    assert page.rights._menu()[0][2] is True  # removing changes Carbonio
+    page.revoke_selected()
+    wait_idle(page)
+    assert "sendAs grant of boss@example.org" in "\n".join(confirmations[-1][0].lines)
+
+    page.loaded((account, [], [], None, "permission denied"))
+    assert page.rights.error.isVisibleTo(page.rights)
+    assert "(" not in page.card.tabs.tabText(page.rights_index)  # count unknown
+
+
 # --------------------------------------------------------------------------- bulk
 def test_bulk_page_picks_and_plans(window_for, admin_profile):
     from diamante.modules.accounts.plans import Plan, Step

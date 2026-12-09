@@ -24,6 +24,13 @@ uses [Semantic Versioning](https://semver.org/).
   dry run, write mode and audit log (a deleted list's members and aliases stay in the
   audit log). Lists opened anywhere in Diamante open in their card. Enable it in the
   profile. Not yet verified on a real server.
+- M17, step 17d — three new tabs in the account card: **Automatic reply** (on/off, optional
+  start and end dates, a different reply for external senders), **Forwarding** (the user's
+  forwarding, keep a local copy, hidden forwarding set by administrators) and **Send
+  rights** (who may send as / on behalf of the account; grant and remove). New requests
+  `GrantRight` and `RevokeRight`. A badge shows when the automatic reply is on. Every
+  change is a plan with confirmation, dry run, write mode and audit log. The right names
+  follow Zimbra and are not yet verified on a real server (open point 22).
 
 ## [0.17.0] - 2026-12-09 — M16 modern, accessible interface (Qt)
 

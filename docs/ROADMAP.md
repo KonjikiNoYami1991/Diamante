@@ -47,6 +47,7 @@ References:
 | 18 | `zimbraPrefMailForwardingAddress` with several addresses | Split on commas as well as multiple values → verify |
 | 19 | Changing list owners as an administrator | Not documented (no admin request, no right name in the reference; `DistributionListAction` is for owners themselves) → owners are shown (list card, 17c), not changed; ask before adding |
 | 21 | `zimbraHideInGal` / `zimbraMailStatus` on distribution lists | The attribute reference lists them for `mailRecipient` and `group`, not for class `distributionList` → the list card shows them when the server returns them, does not change them; ask before adding |
+| 22 | Names of the "send as" / "send on behalf of" rights | `GrantRight` / `RevokeRight` take "a system defined right name" but the reference lists none; `sendAs` / `SendOnBehalfOf` appear only in release notes (23.4.0) → `sendAs` / `sendOnBehalfOf` as in Zimbra on target `account`, grantee `usr` (maintainer decision, 17d) → verify |
 | 20 | `FolderAction op="grant"` on a grantee that already has a grant | Not documented whether it replaces the right → a different right is revoked (`!grant`) and given again → verify |
 
 ---
@@ -530,11 +531,26 @@ currently used" in CLAUDE.md, and stop and ask where the docs are unclear. Versi
   opened from the search box, recents or Find open in the card; Find stays the fallback
   when the page is not enabled. Requests checked on the reference 4.36.3 ("domain admin
   sufficient"); not yet verified on a real server.
-- 17d **next** Out of office, forwarding, delegations for a user, without opening their webmail:
-  auto-reply with dates, forwarding, "send as" / "send on behalf of". Candidates:
-  `ModifyAccount` with `zimbraPrefOutOfOffice*` / forwarding attributes (already used
-  by offboarding), `GrantRight` / `RevokeRight` / `GetGrants` for the send rights.
-- 17e Resources and shared mailboxes: rooms and equipment (create, modify, who can book)
+- 17d ✅ Out of office, forwarding and send rights, in three new tabs of the account card
+  (without opening the user's webmail). **Automatic reply**: on/off, optional start and
+  end (local time, saved as UTC generalized time in `zimbraPrefOutOfOfficeFromDate` /
+  `UntilDate`), reply text, a different reply for external senders
+  (`zimbraPrefOutOfOfficeExternalReply*`, not flagged `domainAdminModifiable`: a domain
+  admin may be refused); a badge shows when it is on. **Forwarding**: the user's
+  forwarding (`zimbraPrefMailForwardingAddress`, comma-separated, open point 18), keep a
+  local copy (`zimbraPrefMailLocalDeliveryDisabled`; turning it off without a forwarding
+  address is refused) and hidden forwarding set by administrators
+  (`zimbraMailForwardingAddress`); forwarding to the account's own addresses is refused.
+  Both through `ModifyAccount`, only the attributes that change (an unset boolean counts
+  as FALSE). **Send rights**: who may send as / on behalf of the account (`GetGrants` on
+  the account target; a failure, e.g. missing rights, is shown in the tab, the rest of
+  the card still loads); grant to a user (`GrantRight`, grantee `usr` by name) and
+  remove selected grants (`RevokeRight`, deny grants with `deny=1`), compared with the
+  grants read again just before planning; an account cannot be its own delegate. Right
+  names `sendAs` / `sendOnBehalfOf` as in Zimbra (maintainer decision, open point 22).
+  Every change is a plan with confirmation, dry run, write mode and audit log. Requests
+  checked on the reference 4.36.3; not yet verified on a real server.
+- 17e **next** Resources and shared mailboxes: rooms and equipment (create, modify, who can book)
   and shared mailboxes (e.g. office@) with who can access them. Candidates:
   `CreateCalendarResource`, `ModifyCalendarResource`, `GetAllCalendarResources`,
   `GetCalendarResource`; folder grants already used (`FolderAction`).

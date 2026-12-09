@@ -40,6 +40,8 @@ ACCOUNT_ATTRS = (
     "zimbraPrefOutOfOfficeReply",
     "zimbraPrefOutOfOfficeExternalReplyEnabled",
     "zimbraPrefOutOfOfficeExternalReply",
+    "zimbraPrefOutOfOfficeFromDate",
+    "zimbraPrefOutOfOfficeUntilDate",
     "zimbraPasswordMustChange",
     "zimbraLastLogonTimestamp",
     "zimbraCreateTimestamp",
@@ -62,6 +64,11 @@ EDITABLE_ATTRS = frozenset(
         "zimbraPrefMailLocalDeliveryDisabled",
         "zimbraPrefOutOfOfficeReplyEnabled",
         "zimbraPrefOutOfOfficeReply",
+        "zimbraPrefOutOfOfficeFromDate",
+        "zimbraPrefOutOfOfficeUntilDate",
+        # Not flagged domainAdminModifiable: a domain admin may be refused.
+        "zimbraPrefOutOfOfficeExternalReplyEnabled",
+        "zimbraPrefOutOfOfficeExternalReply",
         "zimbraPasswordMustChange",
     }
 )
@@ -271,6 +278,96 @@ def remove_dl_members(client: SoapClient, dl_id: str, members: list[str]) -> Non
         "RemoveDistributionListMemberRequest",
         NS_ADMIN,
         {"id": dl_id, "dlm": [{"_content": m} for m in members]},
+        idempotent=False,
+    )
+
+
+# --------------------------------------------------------------------------- send rights
+# Right names used by Zimbra, from which Carbonio derives. The 4.36.3 reference does not
+# list system right names (GrantRight: "a system defined right name"): open point 22,
+# not yet verified on a real server.
+SEND_RIGHTS = ("sendAs", "sendOnBehalfOf")
+
+
+@dataclass(frozen=True)
+class SendGrant:
+    grantee: str
+    grantee_type: str  # usr, grp, ...
+    right: str
+    deny: bool = False
+
+
+def send_grants(client: SoapClient, account: str) -> list[SendGrant]:
+    """Who may send as / on behalf of ``account`` (GetGrants on the account target)."""
+    resp = client.call(
+        "GetGrantsRequest",
+        NS_ADMIN,
+        {"target": {"type": "account", "by": "name", "_content": account}},
+    )
+    out = []
+    for g in as_list(resp.get("grant")):
+        if not isinstance(g, dict):
+            continue
+        grantee = next((x for x in as_list(g.get("grantee")) if isinstance(x, dict)), {})
+        right_node = next((x for x in as_list(g.get("right")) if isinstance(x, dict)), {})
+        right = str(scalar(right_node) or "")
+        if right not in SEND_RIGHTS:
+            continue
+        out.append(
+            SendGrant(
+                grantee=str(grantee.get("name", "")),
+                grantee_type=str(grantee.get("type", "")),
+                right=right,
+                deny=as_bool(right_node.get("deny")),
+            )
+        )
+    return sorted(out, key=lambda g: (g.grantee.lower(), g.right))
+
+
+def _right_body(
+    account: str, grantee: str, grantee_type: str, right: str, deny: bool = False
+) -> dict[str, Any]:
+    if right not in SEND_RIGHTS:
+        raise ValueError(f"Right not managed by Diamante: {right}")
+    right_node: dict[str, Any] = {"_content": right}
+    if deny:
+        right_node["deny"] = 1
+    return {
+        "target": {"type": "account", "by": "name", "_content": account},
+        "grantee": {
+            "type": grantee_type,
+            "by": "name",
+            "_content": validate_email(grantee, "delegate"),
+        },
+        "right": right_node,
+    }
+
+
+def grant_send_right(
+    client: SoapClient, account: str, grantee: str, right: str, grantee_type: str = "usr"
+) -> None:
+    client.call(
+        "GrantRightRequest",
+        NS_ADMIN,
+        _right_body(account, grantee, grantee_type, right),
+        idempotent=False,
+    )
+
+
+def revoke_send_right(
+    client: SoapClient,
+    account: str,
+    grantee: str,
+    right: str,
+    grantee_type: str = "usr",
+    *,
+    deny: bool = False,
+) -> None:
+    """Remove a grant; a deny grant is removed with ``deny=1`` as it was granted."""
+    client.call(
+        "RevokeRightRequest",
+        NS_ADMIN,
+        _right_body(account, grantee, grantee_type, right, deny),
         idempotent=False,
     )
 
