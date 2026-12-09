@@ -45,7 +45,8 @@ References:
 | 16 | PEC headers / `daticert.xml` layout come from the PEC technical rules, not from Carbonio | Implemented as specified there → verify with real messages of several providers |
 | 17 | Free/busy with an admin profile | `GetFreeBusy` is a mail request: Diamante logs in as the admin's own account on the user endpoint (same keyring password) instead of using delegated access; needs an admin account with a mailbox → verify |
 | 18 | `zimbraPrefMailForwardingAddress` with several addresses | Split on commas as well as multiple values → verify |
-| 19 | Changing list owners as an administrator | Not documented (no admin request, no right name in the reference; `DistributionListAction` is for owners themselves) → owners are shown, not aligned; ask before adding |
+| 19 | Changing list owners as an administrator | Not documented (no admin request, no right name in the reference; `DistributionListAction` is for owners themselves) → owners are shown (list card, 17c), not changed; ask before adding |
+| 21 | `zimbraHideInGal` / `zimbraMailStatus` on distribution lists | The attribute reference lists them for `mailRecipient` and `group`, not for class `distributionList` → the list card shows them when the server returns them, does not change them; ask before adding |
 | 20 | `FolderAction op="grant"` on a grantee that already has a grant | Not documented whether it replaces the right → a different right is revoked (`!grant`) and given again → verify |
 
 ---
@@ -514,11 +515,22 @@ currently used" in CLAUDE.md, and stop and ask where the docs are unclear. Versi
   Every cell is text, never a formula (`core/tables.py`, `csv_safe` shared with the
   watcher). Suggested name "<table> <date time>" in Documents/Diamante exports
   (`paths.exports_dir`); the result or error is shown on the page. Local only.
-- 17c **next** Distribution lists page/card: create, members add/remove (also by pasting a
-  list), list aliases, properties; owners shown (open point 19). Candidates:
-  `CreateDistributionList`, `DeleteDistributionList`, `AddDistributionListAlias`,
-  `RemoveDistributionListAlias` (plus requests already used).
-- 17d Out of office, forwarding, delegations for a user, without opening their webmail:
+- 17c ✅ Distribution lists: a new **Lists** page (group "Users and groups") with a list
+  card. Header with badges (dynamic, delivery disabled, hidden from the GAL, no owner);
+  tabs Members (filter; paste addresses in any common form, "Name <address>" too, one
+  `AddDistributionListMember` / `RemoveDistributionListMember` per 100 addresses; invalid
+  addresses stop the plan; dynamic lists are not edited), Aliases
+  (`Add`/`RemoveDistributionListAlias`), Properties (`ModifyDistributionList`, only the
+  attributes the reference lists for class `distributionList`, only those that change),
+  Owners (shown only, open point 19) and General (every attribute). "New list…"
+  (`CreateDistributionList`, static, name + display name + description) and "Delete
+  list…" (`DeleteDistributionList`, no `cascadeDelete`; members, aliases and owners kept
+  in the audit log to recreate it by hand). Every change is a plan built from the list
+  as it is on the server, confirmed step by step, dry run, write mode, audit log. Lists
+  opened from the search box, recents or Find open in the card; Find stays the fallback
+  when the page is not enabled. Requests checked on the reference 4.36.3 ("domain admin
+  sufficient"); not yet verified on a real server.
+- 17d **next** Out of office, forwarding, delegations for a user, without opening their webmail:
   auto-reply with dates, forwarding, "send as" / "send on behalf of". Candidates:
   `ModifyAccount` with `zimbraPrefOutOfOffice*` / forwarding attributes (already used
   by offboarding), `GrantRight` / `RevokeRight` / `GetGrants` for the send rights.

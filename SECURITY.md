@@ -30,6 +30,9 @@ Only the latest release receives security fixes while the project is below 1.0.
   from logs), never stored, and a generated one is shown once to the operator.
 - Audit reports (XLSX/PDF) contain personal data and are written only to the folder the user
   chooses. Values read from the server are stored as plain text cells (never as formulas).
+- Deleting a distribution list cannot be undone by Diamante: the audit log entry keeps the
+  list's members, aliases and owners (personal data, same policy as reports) so it can be
+  recreated by hand.
 - Table exports (right-click → Excel / CSV) follow the same rules: written only where the
   user chooses, every cell plain text (CSV cells that could start a formula are prefixed
   with `'`); they hold whatever the table shows, so treat them like reports.

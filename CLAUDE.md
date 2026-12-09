@@ -70,6 +70,7 @@ diamante/
     health/          # CheckHealth, GetServiceStatus, GetServerStats, GetMailQueueInfo, GetQuotaUsage
     audit_reports/   # inactive accounts, delegations/grants, shares, DL membership → XLSX/PDF
     accounts/        # lifecycle: create, modify, aliases, COS, DLs, lock, offboarding wizard
+    lists/           # distribution list card: create/delete, members, aliases, properties
     signatures/      # templated institutional signatures pushed to many accounts
     queue/           # GetMailQueue / MailQueueAction / MailQueueFlush
     mailbox/         # browse/search/export a mailbox (Search, GetMsg, GetFolder)
@@ -155,13 +156,15 @@ if a change breaks an existing feature, stop and ask before adapting it.
 
 Requests currently used (re-check each page when it changes or before touching its code):
 
-- `urn:zimbraAdmin`: AddAccountAlias, AddDistributionListMember, Auth, CheckHealth,
-  CreateAccount, DelegateAuth, GetAccount, GetAccountMembership, GetAllCos,
+- `urn:zimbraAdmin`: AddAccountAlias, AddDistributionListAlias,
+  AddDistributionListMember, Auth, CheckHealth, CreateAccount, CreateDistributionList,
+  DelegateAuth, DeleteDistributionList, GetAccount, GetAccountMembership, GetAllCos,
   GetAllDistributionLists, GetAllDomains, GetAllServers, GetCos, GetDistributionList,
   GetGrants, GetMailQueue, GetMailQueueInfo, GetQuotaUsage, GetServerStats,
   GetServiceStatus, GetShareInfo, GetVersionInfo, MailQueueAction, MailQueueFlush,
   ModifyAccount, ModifyCos, ModifyDistributionList, RemoveAccountAlias,
-  RemoveDistributionListMember, SearchDirectory, SetPassword.
+  RemoveDistributionListAlias, RemoveDistributionListMember, SearchDirectory,
+  SetPassword.
 - `urn:zimbraAccount`: Auth, CreateSignature, GetInfo, GetPrefs, GetSignatures,
   GetVersionInfo, ModifyPrefs, ModifySignature.
 - `urn:zimbraMail`: CreateWaitSet, DestroyWaitSet, FolderAction (grant / !grant only),

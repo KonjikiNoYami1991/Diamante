@@ -8,7 +8,7 @@ from __future__ import annotations
 
 GROUPS: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("monitoring", ("health", "history", "queue", "doctor")),
-    ("users", ("accounts", "finder", "whohas")),
+    ("users", ("accounts", "lists", "finder", "whohas")),
     ("mailboxes", ("mailbox", "calendar", "signatures", "watcher")),
     ("admin", ("bulk", "compare", "audit_reports")),
 )

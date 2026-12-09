@@ -74,8 +74,9 @@ class FinderPage(ModulePage):
         self.root.addWidget(self.status)
         self.on_mode()
         if hasattr(app, "register_opener"):
-            # Objects without a page of their own yet open here (lists: 17c, domains: 17h).
-            app.register_opener("dl", MODULE_ID, self.show_tree_of)
+            # Lists open here only when the Lists page is not enabled; domains until
+            # they have a page of their own (17h).
+            app.register_opener("dl", MODULE_ID, self.show_tree_of, fallback=True)
             app.register_opener("domain", MODULE_ID, self.search_domain)
             app.register_opener("find", MODULE_ID, self.search_text)
 
@@ -268,6 +269,8 @@ class FinderPage(ModulePage):
             entries.append(
                 (t("find.who_has_access"), lambda: self.app.open_object("whohas", name), False)
             )
+        if kind == "dl" and openers.get("dl", (MODULE_ID,))[0] != MODULE_ID:
+            entries.append((t("find.open_list"), lambda: self.app.open_object("dl", name), False))
         if kind in ("dl", "member"):
             entries.append((t("find.show_tree"), lambda: self.show_tree_of(name), False))
         return entries

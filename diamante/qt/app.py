@@ -502,7 +502,14 @@ class MainWindow(QMainWindow):
             return
         self._refresh_home_lists()
 
-    def register_opener(self, kind: str, page_id: str, open_fn: Callable[[str], None]) -> None:
+    def register_opener(
+        self, kind: str, page_id: str, open_fn: Callable[[str], None], *, fallback: bool = False
+    ) -> None:
+        """``fallback``: used only while no page of that kind registers its own opener
+        (e.g. Find opens lists when the Lists page is not enabled)."""
+        if fallback:
+            self.openers.setdefault(kind, (page_id, open_fn))
+            return
         self.openers[kind] = (page_id, open_fn)
 
     def open_object(self, kind: str, name: str) -> bool:

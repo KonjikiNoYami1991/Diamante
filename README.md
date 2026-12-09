@@ -12,7 +12,7 @@ connection profiles you create.
 > **Status: early development (v0.17.0, milestone M16).** Foundation (profiles, secure
 > credential storage, authentication, Qt GUI, CLI) plus the read-only **Health** (dashboard and
 > monitoring checks), **Reports** (audit reports to XLSX/PDF), **Mail queue**, **Accounts** (lifecycle and
-> offboarding), **Signatures**, **Mailbox** (browse and export), **Watcher**, **Compare**, **Calendars**, **Who has access**, **Find**, **Doctor**, **History** and **Bulk** modules. More modules arrive milestone by milestone — see
+> offboarding), **Distribution lists**, **Signatures**, **Mailbox** (browse and export), **Watcher**, **Compare**, **Calendars**, **Who has access**, **Find**, **Doctor**, **History** and **Bulk** modules. More modules arrive milestone by milestone — see
 > [docs/ROADMAP.md](docs/ROADMAP.md).
 
 [Italiano](#italiano) below.
@@ -39,6 +39,10 @@ connection profiles you create.
   reset and an **offboarding wizard** (lock, hide from the GAL, forwarding, automatic reply,
   removal from lists and aliases). Every change is a plan shown in full, with dry run,
   confirmation, write mode, per-step results and rollback notes.
+- **Distribution lists**: a list card with members (paste many addresses at once to add
+  or remove them), aliases, properties, owners (shown only) and every attribute; create
+  and delete lists. Same plan flow as accounts: confirmation of every step, dry run,
+  write mode, audit log.
 - **Institutional signatures**: HTML/text templates filled from directory attributes
   (`{{displayName}}`, `{{title}}`, `{{telephoneNumber}}`…), read-only preview per account,
   then a per-mailbox diff and push through audited delegated access (write mode), never
@@ -368,6 +372,10 @@ alias, liste di distribuzione e reset password, e offre una procedura di **offbo
 (blocco, rubrica, inoltro, risposta automatica, rimozione da liste e alias): ogni modifica è
 un piano mostrato per intero, con simulazione, conferma e note per annullarla
 (`diamante account ...` o scheda Account).
+Il modulo **Liste di distribuzione** apre la scheda di una lista: membri (incollando molti
+indirizzi insieme per aggiungerli o toglierli), alias, proprietà, proprietari (solo
+mostrati) e tutti gli attributi; crea ed elimina liste. Ogni modifica è un piano confermato
+passo per passo, con simulazione, modalità scrittura e log di audit.
 Il modulo **Firme** genera firme istituzionali da un modello HTML e/o testo con segnaposto
 presi dagli attributi dell'account (`{{displayName}}`, `{{title}}`…): l'anteprima legge solo
 la directory; il controllo delle caselle e l'invio usano l'accesso delegato (modalità

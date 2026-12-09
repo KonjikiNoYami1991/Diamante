@@ -952,3 +952,114 @@ def test_export_disabled_on_empty_table(qapp):
     menu = tree_menu(make_tree(["A"]))
     exports = [a for a in menu.actions() if a.text() in (t("qt.export_xlsx"), t("qt.export_csv"))]
     assert len(exports) == 2 and not any(a.isEnabled() for a in exports)
+
+
+# --------------------------------------------------------------------------- 17c
+def _a_list(**kw):
+    from diamante.modules.lists.api import DistList, Owner
+
+    return DistList(
+        "staff@example.org",
+        "dl-1",
+        members=["a@example.org", "b@example.org"],
+        owners=[Owner("boss@example.org", "o1", "usr")],
+        attrs={
+            "zimbraMailAlias": ["staff@example.org", "team@example.org"],
+            "displayName": ["Staff"],
+            "zimbraMailStatus": ["disabled"],
+        },
+        **kw,
+    )
+
+
+def test_lists_page_card_and_confirmed_plans(window_for, admin_profile, confirmations, monkeypatch):
+    from diamante.modules.lists import api as dl_api
+
+    window = window_for(admin_profile.model_copy(update={"enabled_modules": ["lists"]}))
+    page = page_of(window, "lists")
+    dl = _a_list()
+    page.loaded(dl)
+    assert page.card.title.text() == "staff@example.org" and "Staff" in page.card.subtitle.text()
+    assert any(b.startswith("✖") for b in page.card.badge_texts())  # delivery disabled
+    assert page.card.tabs.tabText(0).endswith("(2)") and page.alias_tree.topLevelItemCount() == 1
+    assert page.owner_tree.topLevelItem(0).text(0) == "boss@example.org"
+    assert page.paste.isEnabled() and not page.dynamic_note.isVisibleTo(page)
+    page.member_filter.setText("b@")
+    assert page.member_tree.topLevelItem(0).isHidden()
+
+    monkeypatch.setattr(page, "client", lambda: None)
+    monkeypatch.setattr(dl_api, "get_list", lambda _c, _name: dl)  # read again before planning
+
+    page.paste.setPlainText("c@example.org; not-an-address")
+    page.members(add=True)
+    assert page.status.kind == "warning" and "not-an-address" in page.status.text()
+    assert confirmations == []
+
+    page.paste.setPlainText("Carl <c@example.org>\nd@example.org, a@example.org")
+    page.members(add=True)
+    wait_idle(page)
+    change, dry_run = confirmations[-1]
+    assert dry_run and "c@example.org" in "\n".join(change.lines)
+    assert "already a member: a@example.org" in "\n".join(change.lines)
+    assert page.paste.toPlainText()  # a dry run keeps the pasted text
+
+    page.member_filter.clear()
+    page.member_tree.topLevelItem(0).setSelected(True)
+    entries = page._member_menu()
+    assert entries[-1][2] is True  # removing changes Carbonio
+    page.remove_selected_members()
+    wait_idle(page)
+    assert "a@example.org" in "\n".join(confirmations[-1][0].lines)
+
+    page.props["displayName"].setText("All staff")
+    assert "zimbraPrefReplyToEnabled" not in page.wanted_properties()  # default, unset
+    page.save_properties()
+    wait_idle(page)
+    assert "displayName: Staff → All staff" in "\n".join(confirmations[-1][0].lines)
+
+    page.delete()
+    wait_idle(page)
+    assert "delete distribution list staff@example.org" in "\n".join(confirmations[-1][0].lines)
+    assert page.dl is dl  # dry run: the card stays
+
+
+def test_lists_page_dynamic_and_new_list(window_for, admin_profile):
+    from diamante.modules.lists.qt import NewListDialog
+
+    window = window_for(admin_profile.model_copy(update={"enabled_modules": ["lists"]}))
+    page = page_of(window, "lists")
+    page.loaded(_a_list(dynamic=True))
+    assert not page.paste.isEnabled() and page.dynamic_note.isVisibleTo(page)
+    page.member_tree.topLevelItem(0).setSelected(True)
+    assert all(not changes for _label, _slot, changes in page._member_menu())
+
+    dialog = NewListDialog(page)
+    dialog.entries["name"].setText("bad name")
+    dialog.collect()
+    assert dialog.values is None and dialog.error.kind == "danger"
+    dialog.entries["name"].setText("new@example.org")
+    dialog.entries["displayName"].setText("New")
+    dialog.collect()
+    assert dialog.values == ("new@example.org", {"displayName": "New"})
+
+
+def test_lists_fall_back_to_find(window_for, admin_profile):
+    window = window_for(admin_profile.model_copy(update={"enabled_modules": ["finder"]}))
+    assert window.openers["dl"][0] == "finder"
+
+
+def test_lists_open_in_their_card(window_for, admin_profile):
+    window = window_for(admin_profile.model_copy(update={"enabled_modules": ["finder", "lists"]}))
+    assert window.openers["dl"][0] == "lists"  # whatever the order the pages were built in
+    from diamante.modules.finder.api import DirEntry
+
+    finder = page_of(window, "finder")
+    finder.show(("text", [DirEntry("dl", "staff@example.org", "1")]))
+    item = finder.tree.topLevelItem(0)
+    item = item.child(0) if item.childCount() else item
+    item.setSelected(True)
+    assert t("find.open_list") in [label for label, _slot, _w in finder._menu()]
+    opened = []
+    window.openers["dl"] = ("lists", opened.append)
+    assert window.open_object("dl", "staff@example.org")
+    assert window.current_page() == "lists" and opened == ["staff@example.org"]

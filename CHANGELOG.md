@@ -17,6 +17,13 @@ uses [Semantic Versioning](https://semver.org/).
   (XLSX) or CSV, exactly as shown: only the rows that pass the filter, groups kept
   (collapsible in Excel). Cells are always text, so data from the server can never run
   as a spreadsheet formula. Local only.
+- M17, step 17c — new **Distribution lists** page: a list card with members (filter;
+  paste many addresses at once to add or remove them), aliases, properties (display name,
+  description, notes, Reply-To, share message to new members), owners (shown only) and
+  every attribute; create and delete lists. Every change is confirmed step by step, with
+  dry run, write mode and audit log (a deleted list's members and aliases stay in the
+  audit log). Lists opened anywhere in Diamante open in their card. Enable it in the
+  profile. Not yet verified on a real server.
 
 ## [0.17.0] - 2026-12-09 — M16 modern, accessible interface (Qt)
 
