@@ -18,6 +18,12 @@ def _gui_factory(parent: Any, app: Any) -> Any:
     return tab
 
 
+def _qt_factory(parent: Any, app: Any) -> Any:
+    from diamante.modules.bulk.qt import BulkPage
+
+    return BulkPage(app)
+
+
 INFO = ModuleInfo(
     id=MODULE_ID,
     title_key="bulk.title",
@@ -29,6 +35,7 @@ INFO = ModuleInfo(
     ),
     writes=True,
     gui_factory=_gui_factory,
+    qt_factory=_qt_factory,
 )
 
 

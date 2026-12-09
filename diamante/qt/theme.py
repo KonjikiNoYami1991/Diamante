@@ -121,6 +121,7 @@ TEXT_PAIRS = (
     ("link", "base"),
     ("danger_text", "window"),
     ("danger_text", "base"),
+    ("danger_text", "button"),
     ("warning_text", "window"),
     ("warning_text", "base"),
     ("ok_text", "window"),
@@ -199,6 +200,8 @@ QRadioButton:focus, QTabBar::tab:focus {{
 }}
 QCheckBox:focus, QRadioButton:focus {{ padding: 1px; }}
 QLabel[role="danger"] {{ color: {p.danger_text}; }}
+QPushButton[role="danger"] {{ color: {p.danger_text}; font-weight: bold; }}
+QPushButton[role="danger"]:disabled {{ color: {p.muted}; }}
 QLabel[role="warning"] {{ color: {p.warning_text}; }}
 QLabel[role="ok"] {{ color: {p.ok_text}; }}
 QLabel[role="muted"] {{ color: {p.muted}; }}

@@ -1,0 +1,260 @@
+"""Mail queue page (Qt).
+
+Browsing is read-only. Actions (hold / release / requeue / delete / flush) need the
+profile's write mode, go through a confirmation dialog listing every message, support a
+dry run and are recorded in the audit log (diamante.core.writes).
+"""
+
+from __future__ import annotations
+
+from datetime import datetime
+from typing import Any
+
+from PySide6.QtCore import Qt
+from PySide6.QtWidgets import QComboBox, QLabel, QLineEdit, QSplitter
+
+from diamante.core.i18n import t
+from diamante.core.writes import PlannedChange
+from diamante.modules.health import api as health_api
+from diamante.modules.queue import actions, api
+from diamante.qt.page import ModulePage, fit_columns, item_data, make_tree, tree_item
+from diamante.qt.widgets import ReadOnlyText
+
+COLUMNS = ("id", "time", "size", "from", "to", "reason")
+
+
+def fmt_time(dt: datetime | None) -> str:
+    return dt.astimezone().strftime("%Y-%m-%d %H:%M") if dt else ""
+
+
+class QueuePage(ModulePage):
+    def __init__(self, app: Any) -> None:
+        super().__init__(app, "queue.title")
+        self.offset = 0
+        self.page: api.QueuePage | None = None
+        self.items: dict[str, api.QueueItem] = {}
+
+        self.server = QComboBox()
+        self.server.setMinimumWidth(220)
+        self.server.setAccessibleName(t("queue.server").rstrip(":"))
+        self.queue = QComboBox()
+        self.queue.addItems(list(api.QUEUES))
+        self.queue.setAccessibleName(t("queue.queue").rstrip(":"))
+        self.load_btn = self.button("queue.load", self.load)
+        self.scan_btn = self.button("queue.rescan", lambda: self.load(scan=True))
+        self.state = QLabel(t("queue.press_load"))
+        self.root.addLayout(
+            self.row(
+                self._label("queue.server", self.server),
+                self.server,
+                self._label("queue.queue", self.queue),
+                self.queue,
+                self.load_btn,
+                self.scan_btn,
+                self.state,
+            )
+        )
+
+        self.filter_field = QComboBox()
+        self.filter_field.addItems(list(api.FILTER_FIELDS))
+        self.filter_field.setAccessibleName(t("queue.filter").rstrip(":"))
+        self.filter_value = QLineEdit()
+        self.filter_value.setPlaceholderText(t("queue.filter_hint"))
+        self.filter_value.setAccessibleName(t("queue.filter_hint"))
+        self.filter_value.setMinimumWidth(260)
+        self.filter_value.returnPressed.connect(self.load)
+        self.root.addLayout(
+            self.row(
+                self._label("queue.filter", self.filter_field),
+                self.filter_field,
+                self.filter_value,
+                self.button("queue.clear", self.clear_filter),
+            )
+        )
+
+        split = QSplitter(Qt.Orientation.Horizontal)
+        self.summary = ReadOnlyText(wrap=True)
+        self.summary.setAccessibleName(t("queue.total", total="").strip(": "))
+        self.tree = make_tree([t(f"queue.col.{c}") for c in COLUMNS], multi=True)
+        self.tree.setAccessibleName(t("queue.title"))
+        split.addWidget(self.summary)
+        split.addWidget(self.tree)
+        split.setSizes([280, 900])
+        self.root.addWidget(split, 1)
+
+        self.prev_btn = self.button("queue.prev", self.prev_page)
+        self.next_btn = self.button("queue.next", self.next_page)
+        self.page_label = QLabel("")
+        self.root.addLayout(self.row(self.prev_btn, self.next_btn, self.page_label))
+
+        self.action_btns = {}
+        for op in api.OPERATIONS:
+            btn = self.button(f"queue.op.{op}", lambda op=op: self.action(op))
+            if op == "delete":
+                self.danger(btn)
+            self.action_btns[op] = btn
+        self.flush_btn = self.button("queue.op.flush", self.flush)
+        self.root.addLayout(
+            self.row(
+                self.make_dry_run(),
+                *self.action_btns.values(),
+                self.flush_btn,
+                self.read_only_hint("queue.read_only_hint"),
+            )
+        )
+        self.root.addWidget(self.status)
+        self.update_paging()
+
+    def _label(self, key: str, buddy: Any) -> QLabel:
+        lab = QLabel(t(key))
+        lab.setBuddy(buddy)
+        return lab
+
+    def set_busy(self, busy: bool, text: str = "") -> None:
+        super().set_busy(busy, text)
+        if not busy:
+            self.update_paging()
+
+    def filters(self) -> dict[str, list[str]]:
+        value = self.filter_value.text().strip()
+        return {self.filter_field.currentText(): [value]} if value else {}
+
+    def clear_filter(self) -> None:
+        self.filter_value.clear()
+        self.load()
+
+    # -- loading -----------------------------------------------------------------
+    def load(self, *, scan: bool = False, keep_offset: bool = False) -> None:
+        if self.busy or self.profile is None:
+            return
+        if not keep_offset:
+            self.offset = 0
+        server, queue = self.server.currentText(), self.queue.currentText()
+        filters, offset = self.filters(), self.offset
+
+        def work() -> tuple[list[str], api.QueuePage | None]:
+            try:
+                client = self.client()
+                servers = health_api.server_names(client, "mta")
+                target = server if server in servers else (servers[0] if servers else "")
+                if not target:
+                    return servers, None
+                page = api.get_queue(
+                    client, target, queue, offset=offset, filters=filters, scan=scan
+                )
+            except Exception:
+                self.drop_client()
+                raise
+            return servers, page
+
+        self.state.setText(t("queue.loading"))
+        self.start(work, self.loaded, text=t("queue.loading"), failed_key="queue.error")
+
+    def loaded(self, result: tuple[list[str], api.QueuePage | None]) -> None:
+        servers, page = result
+        current = self.server.currentText()
+        self.server.blockSignals(True)
+        self.server.clear()
+        self.server.addItems(servers)
+        self.server.blockSignals(False)
+        if page is None:
+            self.state.setText(t("queue.no_mta"))
+            return
+        self.server.setCurrentText(page.server or current)
+        self.page = page
+        self.items = {i.id: i for i in page.items}
+        self.tree.clear()
+        for item in page.items:
+            self.tree.addTopLevelItem(
+                tree_item(
+                    (
+                        item.id,
+                        fmt_time(item.time),
+                        item.size,
+                        item.sender,
+                        item.recipients,
+                        item.reason,
+                    ),
+                    item.id,
+                )
+            )
+        fit_columns(self.tree)
+        self.show_summary(page)
+        if page.scanning:
+            self.state.setText(t("queue.scanning"))
+        else:
+            self.state.setText(
+                t(
+                    "queue.updated",
+                    time=datetime.now().strftime("%H:%M:%S"),
+                    scan=fmt_time(page.scan_time) or "-",
+                )
+            )
+        self.update_paging()
+
+    def show_summary(self, page: api.QueuePage) -> None:
+        lines = [t("queue.total", total=page.total), ""]
+        for kind, entries in sorted(page.summaries.items()):
+            lines.append(f"[{t('queue.summary.' + kind)}]")
+            lines += [f"  {e.count:>5}  {e.text}" for e in entries[:10]]
+            lines.append("")
+        self.summary.set_lines(lines)
+
+    # -- paging ------------------------------------------------------------------
+    def update_paging(self) -> None:
+        page = self.page
+        if page is None or not page.items:
+            self.page_label.setText("")
+            self.prev_btn.setEnabled(False)
+            self.next_btn.setEnabled(False)
+            return
+        first, last = page.offset + 1, page.offset + len(page.items)
+        self.page_label.setText(t("queue.range", first=first, last=last, total=page.total))
+        self.prev_btn.setEnabled(page.offset > 0 and not self.busy)
+        self.next_btn.setEnabled(page.more and not self.busy)
+
+    def prev_page(self) -> None:
+        self.offset = max(0, self.offset - api.DEFAULT_LIMIT)
+        self.load(keep_offset=True)
+
+    def next_page(self) -> None:
+        if self.page is not None:
+            self.offset = self.page.offset + len(self.page.items)
+            self.load(keep_offset=True)
+
+    # -- actions -----------------------------------------------------------------
+    def selected_ids(self) -> list[str]:
+        return [str(item_data(i)) for i in self.tree.selectedItems()]
+
+    def action(self, op: str) -> None:
+        ids = self.selected_ids()
+        if not ids or self.page is None:
+            self.status.set("warning", t("queue.select_first"))
+            return
+        page = self.page
+        change = self.guard(
+            lambda: actions.plan_action(page.server, page.queue, op, ids, self.items)
+        )
+        if change is not None:
+            self.run_change(change)
+
+    def flush(self) -> None:
+        server = self.server.currentText()
+        if not server:
+            self.status.set("warning", t("queue.press_load"))
+            return
+        self.run_change(actions.plan_flush(server))
+
+    def run_change(self, change: PlannedChange) -> None:
+        profile = self.profile
+
+        def work(dry_run: bool) -> str:
+            client = None if dry_run else self.client()
+            return actions.run_action(client, profile, change, dry_run=dry_run)
+
+        def done(result: str, dry_run: bool) -> None:
+            self.status.set("ok", t(f"write.result.{result}"))
+            if not dry_run:
+                self.load(scan=True, keep_offset=True)  # the cached scan is stale
+
+        self.confirm_and_run(change, work, done)

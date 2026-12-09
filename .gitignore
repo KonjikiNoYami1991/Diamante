@@ -37,3 +37,6 @@ audit*.jsonl
 .idea/
 Thumbs.db
 .DS_Store
+
+# Local bootstrap prompt of the maintainer (not part of the project)
+PROMPT_AVVIO.md

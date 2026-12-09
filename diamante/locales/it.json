@@ -771,5 +771,10 @@
   "qt.cmd.reopen": "Riapri",
   "qt.cmd.action": "Azione",
   "qt.clear_recent": "Svuota l'elenco dei recenti",
-  "qt.new_profile": "Nuovo profilo (procedura guidata)"
+  "qt.new_profile": "Nuovo profilo (procedura guidata)",
+  "qt.working": "In corso…",
+  "qt.failed": "Operazione non riuscita: {detail}",
+  "qt.results": "Risultati",
+  "queue.prev": "◀ Precedenti",
+  "queue.next": "Successivi ▶"
 }

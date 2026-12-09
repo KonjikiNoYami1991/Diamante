@@ -771,5 +771,10 @@
   "qt.cmd.reopen": "Reopen",
   "qt.cmd.action": "Action",
   "qt.clear_recent": "Clear the recently used list",
-  "qt.new_profile": "New profile (wizard)"
+  "qt.new_profile": "New profile (wizard)",
+  "qt.working": "Working…",
+  "qt.failed": "Operation failed: {detail}",
+  "qt.results": "Results",
+  "queue.prev": "◀ Previous",
+  "queue.next": "Next ▶"
 }

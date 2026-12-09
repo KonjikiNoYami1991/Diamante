@@ -17,6 +17,13 @@ uses [Semantic Versioning](https://semver.org/).
   favourite sections (shown first) and recently used objects per profile (names only,
   `<config>/recents/<profile id>.json`).
 - Theme "system" (follow the operating system) for profiles and settings.
+- M16, second step: health, mail queue, accounts, bulk, compare and history now work in
+  the Qt interface, with the same safety flow as the classic one (write mode, a
+  confirmation listing every change, dry run forced on read-only profiles, audit log,
+  secrets redacted from errors). History charts are drawn with QPainter: series differ
+  by colour and dash pattern, are named in a legend, and the same numbers are in the
+  table and in the chart's accessible description. Accounts opened and objects compared
+  are added to "recently used".
 
 ## [0.16.0] - 2026-12-07 — M15 bulk operations
 

@@ -1,0 +1,105 @@
+"""Plan flow shared by pages that change accounts: build in the background (read-only
+calls), confirm every step, run or dry-run in the background, show per-step results."""
+
+from __future__ import annotations
+
+from collections.abc import Callable
+
+from diamante.core.i18n import t
+from diamante.core.soap import SoapClient
+from diamante.modules.accounts import plans
+from diamante.qt import confirm
+from diamante.qt.page import ModulePage
+from diamante.qt.widgets import ReadOnlyText
+
+
+def result_lines(plan: plans.Plan, results: list[plans.StepResult], indent: str = "") -> list[str]:
+    lines = [plan.title]
+    for i, r in enumerate(results, start=1):
+        lines.append(f"{indent}{i}. [{r.result}] {r.summary}")
+        if r.message:
+            lines.append(f"{indent}     {r.message}")
+        if r.result not in ("ok", "dry-run") and r.rollback:
+            lines.append(f"{indent}     undo: {r.rollback}")
+    lines += [f"{indent}note: {n}" for n in plan.notes]
+    return lines
+
+
+class PlanRunner:
+    """Owned by a page; ``results`` shows what happened."""
+
+    def __init__(self, page: ModulePage, results: ReadOnlyText) -> None:
+        self.page = page
+        self.results = results
+
+    def build(
+        self,
+        build: Callable[[SoapClient], plans.Plan],
+        *,
+        after: Callable[[], None] | None = None,
+        reload: Callable[[str], None] | None = None,
+    ) -> None:
+        page = self.page
+        if page.busy or page.profile is None:
+            return
+
+        def work() -> plans.Plan:
+            try:
+                return build(page.client())
+            except ValueError:
+                raise
+            except Exception:
+                page.drop_client()
+                raise
+
+        page.start(
+            work,
+            lambda plan: self.confirm_and_run(plan, after=after, reload=reload),
+            text=t("account.planning"),
+            failed_key="queue.error",
+        )
+
+    def confirm_and_run(
+        self,
+        plan: plans.Plan,
+        *,
+        after: Callable[[], None] | None = None,
+        reload: Callable[[str], None] | None = None,
+    ) -> None:
+        page = self.page
+        if not plan.steps:
+            self.results.set_lines([plan.title, *plan.notes])
+            page.status.set("info", t("account.nothing_to_do"))
+            return
+        profile = page.profile
+        if profile is None:
+            return
+        dry_run = page.is_dry_run()
+        if not confirm.ask_confirmation(page, plan.as_change(), dry_run=dry_run):
+            return
+
+        def work() -> list[plans.StepResult]:
+            try:
+                client = None if dry_run else page.client()
+                return plans.run_plan(client, profile, plan, dry_run=dry_run)
+            except Exception:
+                page.drop_client()
+                raise
+
+        def done(results: list[plans.StepResult]) -> None:
+            self.results.set_lines(result_lines(plan, results))
+            ok = plans.plan_succeeded(results)
+            if ok:
+                page.status.set("ok", t("account.done"))
+            else:
+                page.status.set("danger", t("account.partial_failure"))
+            page.log(
+                f"[{profile.name}] {plan.title}: "
+                f"{'ok' if ok else 'failed'}{' (dry run)' if dry_run else ''}"
+            )
+            if ok and not dry_run and after is not None:
+                after()
+            if not dry_run and reload is not None and plan.account and "@" in plan.account:
+                reload(plan.account)
+
+        page.start(work, done, text=t("qt.working"), failed_key="queue.error")

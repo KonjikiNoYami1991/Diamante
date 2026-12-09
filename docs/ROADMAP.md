@@ -426,8 +426,16 @@ only); GUI tests headless on Qt's `offscreen` platform, no new test dependency.
   every text pair), visible focus, accessible names, worker threads, confirmation dialog,
   profile form / wizard / manager, settings, about, command palette (Ctrl+K), Ctrl+1…9,
   recently used objects and favourites. Modules not yet ported show a notice.
-- 16b Modules, first group (health, queue, accounts, bulk, compare, history charts).
-- 16c Modules, second group (signatures, mailbox, watcher, calendar, who has access,
+- 16b ✅ Modules, first group ported to Qt pages (`diamante/modules/<id>/qt.py`, each
+  registered as `ModuleInfo.qt_factory`): health, mail queue, accounts (offboarding /
+  new account / one-time password dialogs), bulk (align, clone, CSV), compare (with
+  snapshots and export), history with a QPainter line chart (`diamante/qt/charts.py`:
+  colour + dash pattern + legend, theme colours with ≥ 3:1 contrast checked by a test,
+  values also in the table and in the chart's accessible description). Shared page base
+  (`diamante/qt/page.py`: background work, redacted errors, one reused login, dry-run
+  switch forced on for read-only profiles, confirm-and-run) and plan runner
+  (`diamante/qt/plans.py`). Opened accounts and compared objects go to "recently used".
+- 16c **next**: modules, second group (signatures, mailbox, watcher, calendar, who has access,
   find, doctor, reports); Qt becomes `diamante-gui`, CustomTkinter removed, packaging.
 
 ## M17 — Releases for every operating system, portable (v1.x)

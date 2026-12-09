@@ -1,0 +1,389 @@
+"""Qt pages of the modules ported in M16 step 16b (headless, Qt "offscreen" platform).
+
+Server calls are never made: results are fed to the pages' callbacks directly, and the
+confirmation dialog is replaced by a stub that records what it was shown.
+"""
+
+from __future__ import annotations
+
+import os
+import time
+from datetime import UTC, datetime, timedelta
+
+os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+
+import pytest
+
+pytest.importorskip("PySide6.QtWidgets")
+
+from PySide6.QtWidgets import QApplication
+
+from diamante.core.profiles import ProfileStore
+from diamante.core.writes import PlannedChange
+
+
+@pytest.fixture(scope="module")
+def qapp():
+    from diamante.qt.app import create_app
+
+    return create_app([])
+
+
+@pytest.fixture
+def window_for(qapp, config_dir):
+    from diamante.qt.app import MainWindow
+
+    windows = []
+
+    def make(profile):
+        ProfileStore().add(profile)
+        window = MainWindow(open_wizard=False)
+        windows.append(window)
+        return window
+
+    yield make
+    for window in windows:
+        window.close()
+        window.deleteLater()
+    QApplication.processEvents()
+
+
+@pytest.fixture
+def confirmations(monkeypatch):
+    """Answer every confirmation dialog with yes, recording the change and dry-run flag."""
+    from diamante.qt import confirm
+
+    seen: list[tuple[PlannedChange, bool]] = []
+
+    def fake(_parent, change, *, dry_run):
+        seen.append((change, dry_run))
+        return True
+
+    monkeypatch.setattr(confirm, "ask_confirmation", fake)
+    return seen
+
+
+def wait_idle(page, timeout=5.0):
+    deadline = time.monotonic() + timeout
+    while page.busy:
+        if time.monotonic() > deadline:
+            raise AssertionError("page still busy")
+        QApplication.processEvents()
+        time.sleep(0.01)
+    QApplication.processEvents()
+
+
+def page_of(window, module_id):
+    window.show_page(module_id)
+    return window.pages[module_id]
+
+
+# --------------------------------------------------------------------------- health
+def test_health_page(window_for, admin_profile):
+    from diamante.modules.health.checks import CheckResult, Status
+    from diamante.modules.health.qt import HealthPage
+
+    window = window_for(admin_profile.model_copy(update={"enabled_modules": ["health"]}))
+    page = page_of(window, "health")
+    assert isinstance(page, HealthPage)
+    results = {
+        "health": CheckResult("health", Status.OK, "ok", details={"healthy": True}),
+        "services": CheckResult(
+            "services",
+            Status.CRITICAL,
+            "1 down",
+            details={
+                "total": 2,
+                "services": [
+                    {"server": "mta1.example.org", "service": "mta", "running": False, "t": 0},
+                    {"server": "mta1.example.org", "service": "proxy", "running": True, "t": 0},
+                ],
+            },
+        ),
+        "queue": CheckResult(
+            "queue",
+            Status.WARNING,
+            "q",
+            details={
+                "servers": [
+                    {
+                        "server": "mta1.example.org",
+                        "queues": {"deferred": 150},
+                        "error": None,
+                        "total": 150,
+                    }
+                ]
+            },
+        ),
+        "quota": CheckResult("quota", Status.UNKNOWN, "login failed"),
+    }
+    page.show_results(results)
+    assert "mta @ mta1.example.org" in page.sections["services"].text.toPlainText()
+    assert "login failed" in page.sections["quota"].text.toPlainText()
+    assert "150" in page.sections["queue"].text.toPlainText()
+    badge = page.sections["services"].badge
+    assert badge is not None and badge.text().startswith("✖")  # icon + words
+
+
+def test_page_errors_are_redacted(window_for, admin_profile):
+    window = window_for(admin_profile.model_copy(update={"enabled_modules": ["health"]}))
+    page = page_of(window, "health")
+
+    def boom():
+        raise RuntimeError("authToken=abc123 down")
+
+    page.start(boom, lambda _r: None)
+    wait_idle(page)
+    assert page.status.kind == "danger" and "abc123" not in page.status.text()
+
+
+# --------------------------------------------------------------------------- queue
+def test_queue_page_and_actions(window_for, admin_profile, confirmations, monkeypatch):
+    from diamante.modules.queue import actions
+    from diamante.modules.queue.api import QueueItem, QueuePage, SummaryItem
+
+    window = window_for(admin_profile.model_copy(update={"enabled_modules": ["queue"]}))
+    page = page_of(window, "queue")
+    assert page.dry_run.isChecked() and not page.dry_run.isEnabled()  # read-only profile
+    assert page.action_btns["delete"].property("role") == "danger"
+    item = QueueItem(
+        "4F2A1B3C9D",
+        None,
+        "a@example.org",
+        "b@example.net",
+        "example.org",
+        "example.net",
+        10,
+        "h",
+        "192.0.2.1",
+        "timeout",
+        "",
+        "",
+    )
+    data = QueuePage(
+        "mta1.example.org",
+        "deferred",
+        None,
+        False,
+        120,
+        True,
+        0,
+        {"reason": [SummaryItem("timeout", 1)]},
+        [item],
+    )
+    page.loaded((["mta1.example.org"], data))
+    assert page.tree.topLevelItemCount() == 1
+    assert page.next_btn.isEnabled() and not page.prev_btn.isEnabled()
+    assert "timeout" in page.summary.toPlainText()
+    page.action("hold")  # nothing selected
+    assert page.status.kind == "warning" and not confirmations
+
+    ran = []
+    monkeypatch.setattr(
+        actions,
+        "run_action",
+        lambda client, profile, change, *, dry_run: ran.append((client, dry_run)) or "dry-run",
+    )
+    page.tree.topLevelItem(0).setSelected(True)
+    page.action("hold")
+    wait_idle(page)
+    change, dry_run = confirmations[0]
+    assert dry_run and "4F2A1B3C9D" in "\n".join(change.lines)
+    assert ran == [(None, True)]  # dry run: no server session
+    assert page.status.kind == "ok"
+
+
+# --------------------------------------------------------------------------- accounts
+def test_accounts_page_and_dialogs(window_for, admin_profile, confirmations, monkeypatch):
+    from diamante.modules.accounts import api, plans
+    from diamante.modules.accounts.qt import NewAccountDialog, OffboardingDialog, PasswordDialog
+
+    window = window_for(admin_profile.model_copy(update={"enabled_modules": ["accounts"]}))
+    page = page_of(window, "accounts")
+    assert page.dry_run.isChecked()
+    page.lock()  # nothing loaded
+    assert page.status.kind == "warning"
+
+    account = api.Account("u@example.org", "id1", {"zimbraAccountStatus": ["active"]})
+    page.loaded((account, [api.Membership("l@example.org", "d1", "", False)], []))
+    assert "l@example.org" in page.info.toPlainText()
+    assert window.recent_list.item(0).text().endswith("u@example.org")  # remembered
+
+    page.runner.confirm_and_run(plans.Plan("nothing", "u@example.org", notes=["n"]))
+    assert "nothing" in page.results.toPlainText() and not confirmations
+
+    plan = plans.plan_status(account, "locked")
+    monkeypatch.setattr(page, "client", lambda: pytest.fail("no session in a dry run"))
+    page.runner.confirm_and_run(plan)
+    wait_idle(page)
+    assert confirmations and confirmations[0][1] is True
+    assert "[dry-run]" in page.results.toPlainText()
+    assert page.status.kind == "ok"
+
+    off = OffboardingDialog(page, "u@example.org")
+    off.forward.setText("boss@example.org")
+    off.collect()
+    assert off.options.forward_to == "boss@example.org" and off.options.status == "locked"
+    new = NewAccountDialog(page)
+    new.entries["name"].setText("not-an-address")
+    new.collect()
+    assert new.values is None and new.error.kind == "danger"
+    new.entries["name"].setText("new@example.org")
+    new.collect()
+    assert new.values == ("new@example.org", {}, None)
+    dialog = PasswordDialog(page, "Secret-1")
+    assert dialog.field.isReadOnly() and dialog.field.text() == "Secret-1"
+    for d in (off, new, dialog):
+        d.deleteLater()
+
+
+# --------------------------------------------------------------------------- bulk
+def test_bulk_page_picks_and_plans(window_for, admin_profile):
+    from diamante.modules.accounts.plans import Plan, Step
+    from diamante.modules.bulk.align import ALL, Pick, Snapshot
+    from diamante.modules.bulk.qt import combined_change
+
+    profile = admin_profile.model_copy(update={"enabled_modules": ["bulk"]})
+    window = window_for(profile)
+    page = page_of(window, "bulk")
+    page.read_align()  # nothing entered
+    assert page.align_status.kind == "warning" and not page.busy
+    page.plan_align()
+    assert page.align_status.kind == "warning"
+
+    def snap(name, attrs, aliases):
+        return Snapshot(
+            "account",
+            name,
+            profile,
+            "id-" + name,
+            {"attrs": attrs, "aliases": {a: [] for a in aliases}, "memberships": {}},
+        )
+
+    page.source = snap(
+        "a@example.org", {"zimbraZimletAvailableZimlets": ["z1", "z2"]}, ["x@example.org"]
+    )
+    page.receivers = [snap("b@example.org", {"zimbraZimletAvailableZimlets": ["z1"]}, [])]
+    page.render_align()
+    assert page.tree.topLevelItemCount() == 2
+    attrs, aliases = page.tree.topLevelItem(0), page.tree.topLevelItem(1)
+    attr_row = attrs.child(0)
+    assert attr_row.childCount() == 2  # one child per value: granular choice
+    assert "≠" in attr_row.text(attr_row.columnCount() - 1)  # status in words + symbol
+    attr_row.child(1).setSelected(True)
+    aliases.setSelected(True)
+    assert set(page.selected_picks()) == {
+        Pick("attrs", "zimbraZimletAvailableZimlets", "z2"),
+        Pick("aliases", ALL),
+    }
+    plan = Plan("Align b", "b@example.org")
+    plan.steps.append(
+        Step(PlannedChange("x", "b@example.org", "set 1 attribute(s)", ("a: 1 -> 2",)), run=print)
+    )
+    empty = Plan("Align c", "c@example.org")
+    page.align_panel.show_plans([(profile, plan), (profile, empty)], ["d@example.org: not found"])
+    assert page.align_panel.apply_btn.isEnabled()
+    text = page.align_panel.box.toPlainText()
+    assert "a: 1 -> 2" in text and "not found" in text
+    change = combined_change(page.align_panel.pending)
+    assert change.target == "b@example.org" and "a: 1 -> 2" in "\n".join(change.lines)
+    page.align_panel.dry_run.setChecked(False)
+    page.align_panel.apply()  # read-only profile: refused before any dialog
+    assert page.align_panel.status.kind == "warning"
+
+
+# --------------------------------------------------------------------------- compare
+def test_compare_page_renders_filters_and_saves(window_for, admin_profile):
+    from diamante.modules.compare import snapshots
+    from diamante.modules.compare.diff import Entity, compare
+
+    profile = admin_profile.model_copy(update={"enabled_modules": ["compare"]})
+    window = window_for(profile)
+    page = page_of(window, "compare")
+    page.run()  # no objects yet
+    assert page.status.kind == "warning" and not page.busy
+    page.slot_names[0].setText("a@example.org")
+    page.slot_names[1].setText("b@example.org")
+    assert [x.name for x in page.targets()] == ["a@example.org", "b@example.org"]
+    a = Entity("account", "a@example.org", "p", {"attrs": {"q": ["1"], "z": ["x"]}})
+    b = Entity("account", "b@example.org", "p", {"attrs": {"q": ["2"], "z": ["x"]}})
+    page.done(compare([a, b]))
+    section = page.tree.topLevelItem(0)
+    assert [section.child(i).text(0) for i in range(section.childCount())] == ["q"]
+    assert "≠" in section.child(0).text(3)
+    page.only_diff.setChecked(False)
+    page.filter.setText("z")
+    section = page.tree.topLevelItem(0)
+    assert [section.child(i).text(0) for i in range(section.childCount())] == ["z"]
+    assert page.export_btn.isEnabled()
+
+    c1 = Entity("cos", "a", profile.name, {"attrs": {"q": ["1"]}})
+    c2 = Entity("cos", "b", profile.name, {"attrs": {"q": ["2"]}})
+    page.done(compare([c1, c2]))
+    assert page.save_btn.isEnabled()
+    page.save_snapshots()
+    assert len(snapshots.list_snapshots(profile, "cos")) == 2
+
+
+# --------------------------------------------------------------------------- history
+def test_history_page_views_and_chart(window_for, admin_profile):
+    from diamante.modules.history.store import HistoryStore
+    from diamante.qt.charts import nice_ticks
+
+    assert nice_ticks(0, 87)[-1] >= 87 and nice_ticks(5, 5)[-1] >= 5
+    profile = admin_profile.model_copy(update={"enabled_modules": ["history"]})
+    store = HistoryStore(profile)
+    now = datetime.now(UTC)
+    for d in range(5):
+        store.add(
+            [
+                ("queue", "mta.example.org", 10 + d),
+                ("services_down", "", 0),
+                ("services_total", "", 20),
+                ("quota_used", "alice@example.org", (1 + d) * 1024**3),
+                ("quota_limit", "alice@example.org", 10 * 1024**3),
+            ],
+            at=now - timedelta(days=4 - d),
+        )
+    window = window_for(profile)
+    page = page_of(window, "history")
+    row = page.table.topLevelItem(0)
+    assert row.text(0) == "mta.example.org" and row.text(1) == "14"
+    assert any("mta.example.org" in line for line in page.chart.legend())
+
+    image = page.chart.grab().toImage()
+    assert not image.isNull() and image.width() > 200  # painted without errors
+    assert "mta.example.org" in page.chart.accessibleDescription()
+
+    page.view_group.button(2).setChecked(True)
+    page.render()
+    row = page.table.topLevelItem(0)
+    assert row.text(0) == "alice@example.org" and row.text(5) == "5"  # 5 GB of 10, +1 GB/day
+    assert page.chart.limit is not None and page.chart.binary
+    page.view_group.button(1).setChecked(True)
+    page.render()
+    assert page.table.topLevelItemCount() == 2
+    page.profile = profile.model_copy(update={"use_admin": False})
+    page.record_now()  # refused: needs an admin profile
+    assert not page.busy and page.status.kind == "warning"
+
+
+def test_ported_modules_have_qt_pages():
+    from diamante.modules import load_builtin_modules
+
+    ported = {m.id for m in load_builtin_modules() if m.qt_factory is not None}
+    assert {"health", "queue", "accounts", "bulk", "compare", "history"} <= ported
+
+
+@pytest.mark.parametrize("name", ["light", "dark", "high_contrast"])
+def test_chart_colours_contrast(qapp, name):
+    """Lines are graphics: WCAG asks for at least 3:1 against the chart background."""
+    from diamante.qt import charts, theme
+
+    theme.CURRENT["palette"] = theme.PALETTES[name]
+    try:
+        base = theme.PALETTES[name].base
+        for colour in charts.series_colours():
+            assert theme.contrast(colour, base) >= 3.0, (name, colour)
+    finally:
+        theme.CURRENT["palette"] = theme.PALETTES["dark"]

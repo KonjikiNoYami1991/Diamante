@@ -18,6 +18,12 @@ def _gui_factory(parent: Any, app: Any) -> Any:
     return tab
 
 
+def _qt_factory(parent: Any, app: Any) -> Any:
+    from diamante.modules.health.qt import HealthPage
+
+    return HealthPage(app)
+
+
 INFO = ModuleInfo(
     id=MODULE_ID,
     title_key="health.title",
@@ -26,6 +32,7 @@ INFO = ModuleInfo(
     required_rights=("global admin",),
     writes=False,
     gui_factory=_gui_factory,
+    qt_factory=_qt_factory,
 )
 
 

@@ -45,7 +45,8 @@ It is published on GitHub, so everything must be generic, configurable and safe 
   (Qt GUI, M16; no QtCharts/WebEngine), `keyring`, `platformdirs`, `pydantic` (config
   models), `typer` (CLI), `openpyxl` + `reportlab` (reports), `dnspython` (Doctor DNS checks,
   system resolver), `sqlite3` from the standard library (local history), `pytest` + `responses`
-  (tests). Charts are drawn on the Tk canvas (no plotting library).
+  (tests). Charts are drawn on the Tk canvas (classic GUI) and with QPainter (Qt GUI,
+  `diamante/qt/charts.py`); no plotting library.
 - Packaging: PyInstaller `--onefile --noconsole` (GUI) + a console build for the CLI,
   with icon and Windows version info generated from `diamante/__init__.py::__version__`.
 - Cross-platform where cheap (Windows is the primary target, Linux/macOS must at least run from source).
@@ -74,7 +75,8 @@ diamante/
     mailbox/         # browse/search/export a mailbox (Search, GetMsg, GetFolder)
     watcher/         # WaitSet-based real-time processing of a mailbox (e.g. certified mail)
   gui/               # CustomTkinter app shell (classic, removed at the end of M16)
-  qt/                # PySide6 app shell: sidebar, themes (WCAG AA tested), palette, dialogs
+  qt/                # PySide6 app shell: sidebar, themes (WCAG AA tested), palette, dialogs,
+                     # page.py (module page base), plans.py, charts.py (QPainter)
   cli/               # `diamante` CLI; check commands return monitoring exit codes
 tests/
 docs/
@@ -83,6 +85,13 @@ docs/
 - Modules are discovered from a registry; the GUI shows a tab only if the module is enabled
   in the profile and the logged-in account has the needed rights.
 - All SOAP calls go through `SoapClient`; no module builds HTTP requests by itself.
+- GUI of a module (M16): `gui.py` is the classic CustomTkinter tab (`gui_factory`);
+  `qt.py` is its Qt page (`qt_factory`), a subclass of `diamante.qt.page.ModulePage`
+  (background work via `start`, one reused login via `client()`, `make_dry_run()`,
+  `confirm_and_run()`; account plans via `diamante.qt.plans.PlanRunner`). Pages call
+  `app.remember(kind, name)` / `app.register_opener(...)` for "recently used". Port a
+  module by mirroring its `gui.py` behaviour one-to-one, with a headless test in
+  `tests/test_qt_modules.py`; examples: `health`, `queue`, `accounts`, `bulk`.
 
 ## Carbonio SOAP facts (verify details against the official docs before relying on them)
 
@@ -182,3 +191,44 @@ Exit codes: 0 OK, 1 WARNING, 2 CRITICAL, 3 UNKNOWN; one-line summary on stdout
   requests and attributes involved, before writing code.
 - After each milestone: tests green, ruff clean, update CHANGELOG + README, propose a commit.
 - When the docs are unclear about a request/attribute: stop and ask, don't guess.
+
+## Working agreements (every session, local or cloud)
+
+This repository is the only shared state: a new session (on another PC or in the cloud)
+must be able to continue from it alone. Keep it that way.
+
+- **Where we are**: `docs/ROADMAP.md`. The current milestone has a **Progress** list
+  (done ✅ / next steps) and its agreed **Decisions**; open questions are in the "Open
+  points" table. Update them in the same commit as the work. `CHANGELOG.md`
+  `[Unreleased]` lists what is done but not yet released.
+- **Language**: talk to the maintainer in **Italian**; everything in the repository
+  (code, comments, docs, commit messages) in English, except the Italian README section
+  and `locales/it.json`.
+- **Per step**: plan (ask the maintainer with concrete options when a choice is theirs) →
+  read the official doc pages involved → implement → `ruff check .`, `ruff format --check .`,
+  `pytest -q` all green → update CHANGELOG, README (EN + IT), ROADMAP, SECURITY and this
+  file when relevant → propose the commit message and **wait for the maintainer's
+  "Commit e push"** → commit, push to `main`, check CI, report.
+- **Commits**: `git add -A`, English message, ending with the trailer
+  `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`. Never create release tags
+  unless the maintainer asks.
+- **CI**: GitHub Actions "CI" (lint, tests on Windows + Ubuntu with Python 3.12/3.13,
+  Windows onedir build). Check it after each push, e.g. `gh run list --commit <sha>` or
+  `https://api.github.com/repos/KonjikiNoYami1991/Diamante/actions/runs?head_sha=<sha>`.
+- **No real server**: nothing is tested against a real Carbonio server; every request is
+  mocked from its documentation page. Say "not yet verified on a real server" in notes.
+
+### Setting up a session
+
+```
+python -m venv .venv && . .venv/bin/activate      # Windows: .venv\Scripts\activate
+pip install -e ".[dev]"
+# Linux without a display: Qt system libraries, then run Qt headless
+sudo apt-get install -y libegl1 libgl1 libxkbcommon0 libfontconfig1 libdbus-1-3
+export QT_QPA_PLATFORM=offscreen
+ruff check . && ruff format --check . && pytest -q
+```
+
+Tests of the classic Tk GUI skip themselves where Tk cannot open a window. The Windows
+executables are built by CI (`python tools/build.py --mode onedir` on Windows only).
+To look at a Qt window headless, render it to a PNG with `widget.grab().save(path)`.
