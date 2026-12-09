@@ -22,7 +22,6 @@ class ModuleInfo:
     requires_admin: bool = True
     required_rights: tuple[str, ...] = ()
     writes: bool = False  # True if the module can change server state
-    gui_factory: Callable[..., Any] | None = None  # (parent, context) -> widget
     qt_factory: Callable[..., Any] | None = None  # (parent, main window) -> QWidget
     cli_factory: Callable[[], Any] | None = None  # () -> typer.Typer
     extra: dict[str, Any] = field(default_factory=dict)

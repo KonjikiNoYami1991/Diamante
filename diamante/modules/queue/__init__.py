@@ -10,14 +10,6 @@ from diamante.modules import ModuleInfo, register
 MODULE_ID = "queue"
 
 
-def _gui_factory(parent: Any, app: Any) -> Any:
-    from diamante.modules.queue.gui import QueueTab
-
-    tab = QueueTab(parent, app)
-    tab.pack(fill="both", expand=True)
-    return tab
-
-
 def _qt_factory(parent: Any, app: Any) -> Any:
     from diamante.modules.queue.qt import QueuePage
 
@@ -31,7 +23,6 @@ INFO = ModuleInfo(
     requires_admin=True,
     required_rights=("global admin",),
     writes=True,
-    gui_factory=_gui_factory,
     qt_factory=_qt_factory,
 )
 

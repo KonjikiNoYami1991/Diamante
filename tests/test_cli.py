@@ -117,7 +117,8 @@ def test_check_missing_profile_returns_unknown():
 
 def test_cli_does_not_import_gui():
     code = (
-        "import sys, diamante.cli.main; sys.exit(1 if 'customtkinter' in sys.modules "
-        "or 'tkinter' in sys.modules else 0)"
+        "import sys, diamante.cli.main; "
+        "sys.exit(1 if any(m.startswith(('PySide6', 'shiboken6', 'diamante.qt')) "
+        "for m in sys.modules) else 0)"
     )
     assert subprocess.run([sys.executable, "-c", code], check=False).returncode == 0

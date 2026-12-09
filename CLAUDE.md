@@ -41,12 +41,11 @@ It is published on GitHub, so everything must be generic, configurable and safe 
 
 ## Tech stack
 
-- Python 3.12+, `requests`, `customtkinter` (classic GUI, being replaced), `PySide6-Essentials`
-  (Qt GUI, M16; no QtCharts/WebEngine), `keyring`, `platformdirs`, `pydantic` (config
+- Python 3.12+, `requests`, `PySide6-Essentials` (Qt GUI; no QtCharts/WebEngine), `keyring`, `platformdirs`, `pydantic` (config
   models), `typer` (CLI), `openpyxl` + `reportlab` (reports), `dnspython` (Doctor DNS checks,
   system resolver), `sqlite3` from the standard library (local history), `pytest` + `responses`
-  (tests). Charts are drawn on the Tk canvas (classic GUI) and with QPainter (Qt GUI,
-  `diamante/qt/charts.py`); no plotting library.
+  (tests). Charts are drawn with QPainter (`diamante/qt/charts.py`); no plotting
+  library.
 - Packaging: PyInstaller `--onefile --noconsole` (GUI) + a console build for the CLI,
   with icon and Windows version info generated from `diamante/__init__.py::__version__`.
 - Cross-platform where cheap (Windows is the primary target, Linux/macOS must at least run from source).
@@ -74,7 +73,6 @@ diamante/
     queue/           # GetMailQueue / MailQueueAction / MailQueueFlush
     mailbox/         # browse/search/export a mailbox (Search, GetMsg, GetFolder)
     watcher/         # WaitSet-based real-time processing of a mailbox (e.g. certified mail)
-  gui/               # CustomTkinter app shell (classic, removed at the end of M16)
   qt/                # PySide6 app shell: sidebar, themes (WCAG AA tested), palette, dialogs,
                      # page.py (module page base, tables + right-click menu), plans.py,
                      # charts.py (QPainter), navigation.py (sidebar groups), home.py
@@ -94,14 +92,14 @@ docs/
   context menu, shortcut, palette), with dry run, write mode and audit log. Status is
   always icon + words; contrast WCAG AA (tested); every control keyboard-reachable
   with an accessible name.
-- GUI of a module (M16): `gui.py` is the classic CustomTkinter tab (`gui_factory`);
-  `qt.py` is its Qt page (`qt_factory`), a subclass of `diamante.qt.page.ModulePage`
+- GUI of a module: `qt.py` is its page (`qt_factory`), a subclass of
+  `diamante.qt.page.ModulePage`
   (background work via `start`, one reused login via `client()`, `make_dry_run()`,
   `confirm_and_run()`; account plans via `diamante.qt.plans.PlanRunner`). Pages call
-  `app.remember(kind, name)` / `app.register_opener(...)` for "recently used". Port a
-  module by mirroring its `gui.py` behaviour (then improving it: card, right-click
-  menu via `set_tree_menu`, `quick_actions()`, grouped results via `add_group` with
-  problems marked by `mark` — always words too, never colour alone), with a headless test in
+  `app.remember(kind, name)` / `app.register_opener(...)` for "recently used". Use
+  an object card where an object is shown, right-click menus via `set_tree_menu`,
+  `quick_actions()`, grouped results via `add_group` with problems marked by `mark`
+  (always words too, never colour alone), and write a headless test in
   `tests/test_qt_modules.py`; examples: `health`, `queue`, `accounts`, `bulk`,
   `mailbox`. A page with long-running work (e.g. `watcher`) stops it in `shutdown()`,
   called when the window closes or is rebuilt.
@@ -242,6 +240,6 @@ export QT_QPA_PLATFORM=offscreen
 ruff check . && ruff format --check . && pytest -q
 ```
 
-Tests of the classic Tk GUI skip themselves where Tk cannot open a window. The Windows
-executables are built by CI (`python tools/build.py --mode onedir` on Windows only).
+The Windows executables are built by CI (`python tools/build.py --mode onedir` on
+Windows only; it smoke-tests `diamante-cli version` and `Diamante --smoke-test`).
 To look at a Qt window headless, render it to a PNG with `widget.grab().save(path)`.

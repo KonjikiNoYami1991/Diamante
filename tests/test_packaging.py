@@ -66,8 +66,8 @@ def test_cli_entry_does_not_import_the_gui():
         "import sys, runpy; sys.argv=['x','version']\n"
         "try:\n runpy.run_path(r'%s', run_name='__main__')\n"
         "except SystemExit: pass\n"
-        "bad=[m for m in sys.modules if m.startswith(('customtkinter','tkinter','diamante.gui'))"
-        " or m.endswith('.gui')]\n"
+        "bad=[m for m in sys.modules if m.startswith(('PySide6','shiboken6','diamante.qt'))"
+        " or m.endswith('.qt')]\n"
         "print('GUI:'+','.join(bad))\n"
     ) % (ROOT / "packaging" / "cli_entry.py")
     result = subprocess.run(
@@ -76,7 +76,15 @@ def test_cli_entry_does_not_import_the_gui():
     assert "GUI:\n" in result.stdout or result.stdout.strip().endswith("GUI:"), result.stdout
 
 
-def test_cli_build_excludes_every_module_gui():
+def test_cli_build_excludes_every_module_page():
     spec = (ROOT / "packaging" / "diamante.spec").read_text(encoding="utf-8")
-    for gui in sorted((ROOT / "diamante" / "modules").glob("*/gui.py")):
-        assert f'"{gui.parent.name}"' in spec, gui.parent.name
+    pages = sorted((ROOT / "diamante" / "modules").glob("*/qt.py"))
+    assert pages
+    for page in pages:
+        assert f'"{page.parent.name}"' in spec, page.parent.name
+
+
+def test_assets_present():
+    assets = ROOT / "diamante" / "assets"
+    assert (assets / "diamante.ico").read_bytes()[:4] == b"\x00\x00\x01\x00"
+    assert (assets / "diamante.png").read_bytes()[:8] == b"\x89PNG\r\n\x1a\n"

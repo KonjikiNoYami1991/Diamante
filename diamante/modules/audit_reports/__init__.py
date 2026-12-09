@@ -20,14 +20,6 @@ def default_output_folder(profile: Any) -> Path:
     return Path(platformdirs.user_documents_dir()) / "Diamante reports"
 
 
-def _gui_factory(parent: Any, app: Any) -> Any:
-    from diamante.modules.audit_reports.gui import ReportsTab
-
-    tab = ReportsTab(parent, app)
-    tab.pack(fill="both", expand=True)
-    return tab
-
-
 def _qt_factory(parent: Any, app: Any) -> Any:
     from diamante.modules.audit_reports.qt import ReportsPage
 
@@ -41,7 +33,6 @@ INFO = ModuleInfo(
     requires_admin=True,
     required_rights=("global admin (domain admin: limited to own domains)",),
     writes=False,
-    gui_factory=_gui_factory,
     qt_factory=_qt_factory,
 )
 

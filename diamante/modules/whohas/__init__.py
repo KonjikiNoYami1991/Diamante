@@ -10,14 +10,6 @@ from diamante.modules import ModuleInfo, register
 MODULE_ID = "whohas"
 
 
-def _gui_factory(parent: Any, app: Any) -> Any:
-    from diamante.modules.whohas.gui import WhoHasTab
-
-    tab = WhoHasTab(parent, app)
-    tab.pack(fill="both", expand=True)
-    return tab
-
-
 def _qt_factory(parent: Any, app: Any) -> Any:
     from diamante.modules.whohas.qt import WhoHasPage
 
@@ -31,7 +23,6 @@ INFO = ModuleInfo(
     requires_admin=True,
     required_rights=("global admin (GetGrants needs the right to view grants)",),
     writes=False,
-    gui_factory=_gui_factory,
     qt_factory=_qt_factory,
 )
 

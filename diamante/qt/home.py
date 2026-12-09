@@ -35,6 +35,8 @@ from diamante.qt.page import STATUS_KIND
 from diamante.qt.widgets import Badge, ReadOnlyText, StatusLabel, muted, title_label
 from diamante.qt.worker import run_in_background
 
+QUICK_COLUMNS = 4
+
 TILE_PAGE = {"health": "health", "services": "health", "queue": "queue", "quota": "health"}
 
 
@@ -131,7 +133,9 @@ class HomePage(QWidget):
         root.addWidget(self.tiles_note)
 
         root.addWidget(QLabel(f"<b>{t('qt.home.quick')}</b>"))
-        self.quick = QHBoxLayout()
+        self.quick = QGridLayout()  # wraps: labels are never cut, however many modules
+        for column in range(QUICK_COLUMNS):
+            self.quick.setColumnStretch(column, 1)
         root.addLayout(self.quick)
 
         split = QSplitter(Qt.Orientation.Horizontal)
@@ -214,13 +218,13 @@ class HomePage(QWidget):
             item = self.quick.takeAt(0)
             if item.widget() is not None:
                 item.widget().deleteLater()
-        for label, slot in actions:
+        for index, (label, slot) in enumerate(actions):
             button = QPushButton(label)
+            button.setToolTip(label)
             button.clicked.connect(lambda _c=False, s=slot: s())
-            self.quick.addWidget(button)
+            self.quick.addWidget(button, index // QUICK_COLUMNS, index % QUICK_COLUMNS)
         if not actions:
-            self.quick.addWidget(muted(t("qt.empty_list")))
-        self.quick.addStretch(1)
+            self.quick.addWidget(muted(t("qt.empty_list")), 0, 0)
 
     def quick_labels(self) -> list[str]:
         out = []

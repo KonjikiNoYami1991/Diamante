@@ -10,7 +10,7 @@ import os
 import sys
 from pathlib import Path
 
-from PyInstaller.utils.hooks import collect_data_files, collect_submodules
+from PyInstaller.utils.hooks import collect_submodules
 
 ROOT = Path(SPECPATH).resolve().parent
 sys.path.insert(0, str(ROOT))
@@ -24,18 +24,14 @@ ICON = str(ROOT / "diamante" / "assets" / "diamante.ico")
 DATAS = [
     (str(ROOT / "diamante" / "locales"), "diamante/locales"),
     (str(ROOT / "diamante" / "assets"), "diamante/assets"),
-    (str(ROOT / "diamante" / "gui" / "themes"), "diamante/gui/themes"),
 ]
-# Qt interface (M16, being ported): not shipped until it replaces the classic one.
-QT = ["PySide6", "shiboken6", "diamante.qt"]
+# The GUI is Qt (PySide6-Essentials, M16); Tk is never shipped.
+NOT_SHIPPED = ["tkinter", "_tkinter"]
 GUI_ONLY = [
-    "tkinter",
-    "_tkinter",
-    "customtkinter",
-    "darkdetect",
-    "diamante.gui",
-    *QT,
-    *(f"diamante.modules.{m}.gui" for m in
+    "PySide6",
+    "shiboken6",
+    "diamante.qt",
+    *(f"diamante.modules.{m}.qt" for m in
       ("accounts", "audit_reports", "bulk", "calendar", "compare", "doctor", "finder", "health",
        "history", "mailbox", "queue", "signatures", "watcher", "whohas")),
 ]
@@ -57,8 +53,8 @@ def analysis(script, datas, excludes):
     )
 
 
-gui_a = analysis("gui_entry.py", DATAS + collect_data_files("customtkinter"), QT)
-cli_a = analysis("cli_entry.py", [DATAS[0]], GUI_ONLY)
+gui_a = analysis("gui_entry.py", DATAS, NOT_SHIPPED)
+cli_a = analysis("cli_entry.py", [DATAS[0]], [*NOT_SHIPPED, *GUI_ONLY])
 gui_pyz = PYZ(gui_a.pure)
 cli_pyz = PYZ(cli_a.pure)
 

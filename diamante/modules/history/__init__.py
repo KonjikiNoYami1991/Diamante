@@ -11,14 +11,6 @@ from diamante.modules import ModuleInfo, register
 MODULE_ID = "history"
 
 
-def _gui_factory(parent: Any, app: Any) -> Any:
-    from diamante.modules.history.gui import HistoryTab
-
-    tab = HistoryTab(parent, app)
-    tab.pack(fill="both", expand=True)
-    return tab
-
-
 def _qt_factory(parent: Any, app: Any) -> Any:
     from diamante.modules.history.qt import HistoryPage
 
@@ -34,7 +26,6 @@ INFO = ModuleInfo(
         "admin (GetServiceStatus, GetMailQueueInfo, GetQuotaUsage, as the Health module)",
     ),
     writes=False,
-    gui_factory=_gui_factory,
     qt_factory=_qt_factory,
 )
 

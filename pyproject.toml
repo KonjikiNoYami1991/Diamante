@@ -27,7 +27,6 @@ classifiers = [
 ]
 dependencies = [
     "requests>=2.31",
-    "customtkinter>=5.2",
     "PySide6-Essentials>=6.7",
     "keyring>=24",
     "platformdirs>=4",
@@ -46,8 +45,7 @@ build = ["pyinstaller>=6.10"]
 diamante = "diamante.cli.main:run"
 
 [project.gui-scripts]
-diamante-gui = "diamante.gui.app:main"
-diamante-qt = "diamante.qt.app:main"
+diamante-gui = "diamante.qt.app:main"
 
 [tool.hatch.version]
 path = "diamante/__init__.py"

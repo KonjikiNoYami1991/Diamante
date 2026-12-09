@@ -11,14 +11,6 @@ from diamante.modules import ModuleInfo, register
 MODULE_ID = "signatures"
 
 
-def _gui_factory(parent: Any, app: Any) -> Any:
-    from diamante.modules.signatures.gui import SignaturesTab
-
-    tab = SignaturesTab(parent, app)
-    tab.pack(fill="both", expand=True)
-    return tab
-
-
 def _qt_factory(parent: Any, app: Any) -> Any:
     from diamante.modules.signatures.qt import SignaturesPage
 
@@ -32,7 +24,6 @@ INFO = ModuleInfo(
     requires_admin=True,
     required_rights=("global admin (delegated authentication)",),
     writes=True,
-    gui_factory=_gui_factory,
     qt_factory=_qt_factory,
 )
 

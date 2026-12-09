@@ -10,7 +10,9 @@ Outputs in ``dist/``:
 * ``Diamante-<version>-windows-onedir.zip`` (both executables in one folder);
 * ``SHA256SUMS.txt``.
 
-The smoke test runs ``diamante-cli version`` from each layout and checks the version.
+The smoke test runs ``diamante-cli version`` from each layout and checks the version,
+then ``Diamante --smoke-test`` (Qt starts offscreen, builds the window and imports every
+page, with an empty temporary configuration; no server is contacted).
 """
 
 from __future__ import annotations
@@ -21,6 +23,7 @@ import os
 import shutil
 import subprocess
 import sys
+import tempfile
 import zipfile
 from pathlib import Path
 
@@ -64,6 +67,17 @@ def smoke(cli: Path) -> None:
     print(f"smoke ok: {cli.name} -> {result.stdout.splitlines()[0]}")
 
 
+def smoke_gui(gui: Path) -> None:
+    with tempfile.TemporaryDirectory() as config:
+        env = {**os.environ, "QT_QPA_PLATFORM": "offscreen", "DIAMANTE_CONFIG_DIR": config}
+        result = subprocess.run(  # noqa: S603 - our own freshly built executable
+            [str(gui), "--smoke-test"], env=env, timeout=180, check=False
+        )
+    if result.returncode != 0:
+        raise SystemExit(f"GUI smoke test failed for {gui}: exit code {result.returncode}")
+    print(f"smoke ok: {gui.name} --smoke-test")
+
+
 def zip_dir(folder: Path, target: Path) -> Path:
     with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED) as zf:
         for path in sorted(folder.rglob("*")):
@@ -95,6 +109,7 @@ def main() -> None:
             cli = out / f"diamante-cli{EXE}"
             if not args.no_smoke:
                 smoke(cli)
+                smoke_gui(out / f"Diamante{EXE}")
             for name in ("Diamante", "diamante-cli"):
                 src = out / f"{name}{EXE}"
                 dst = DIST / f"{name}-{__version__}-windows{EXE}"
@@ -104,6 +119,7 @@ def main() -> None:
             folder = out / "Diamante"
             if not args.no_smoke:
                 smoke(folder / f"diamante-cli{EXE}")
+                smoke_gui(folder / f"Diamante{EXE}")
             release.append(zip_dir(folder, DIST / f"Diamante-{__version__}-windows-onedir.zip"))
     sums = sha256sums(release)
     for f in [*release, sums]:

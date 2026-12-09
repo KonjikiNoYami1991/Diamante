@@ -6,9 +6,26 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.17.0] - 2026-12-09 — M16 modern, accessible interface (Qt)
+
+### Changed
+- `diamante-gui` (and `Diamante.exe`) now open the new Qt (PySide6-Essentials)
+  interface: grouped sidebar, Overview, object cards, right-click menus, global search,
+  command palette, WCAG AA themes. Every section works there with the same safety flow
+  as before (write mode, confirmation of every change, dry run, audit log). Not yet
+  verified on a real server.
+- The Windows build ships Qt instead of Tk; the command-line build still contains no
+  GUI code. `tools/build.py` also starts the GUI executable in a smoke test
+  (`Diamante --smoke-test`: offscreen, empty configuration, no server contacted).
+- Overview: quick actions wrap in a grid, so their labels are never cut off when every
+  module is enabled.
+
+### Removed
+- The CustomTkinter interface (`diamante/gui/`, the modules' `gui.py`) and the
+  `customtkinter` dependency; the `diamante-qt` preview command (use `diamante-gui`).
+
 ### Added
-- M16, first step: new Qt (PySide6-Essentials) interface, preview command `diamante-qt`
-  (the classic `diamante-gui` is unchanged until every module is ported). Sidebar
+- M16, first step: new Qt (PySide6-Essentials) interface. Sidebar
   navigation, profile selector, TLS and write-mode badges with icon and words, light /
   dark / high-contrast / follow-the-system themes (the system's high-contrast setting
   always wins; WCAG AA contrast of every text pair checked by a test), visible keyboard
@@ -42,7 +59,7 @@ uses [Semantic Versioning](https://semver.org/).
   has access to them, show the tree of a list. Reports show progress, can be
   cancelled, list the files written and open their folder.
 - M16, second step: health, mail queue, accounts, bulk, compare and history now work in
-  the Qt interface, with the same safety flow as the classic one (write mode, a
+  the Qt interface, with the same safety flow as the old one (write mode, a
   confirmation listing every change, dry run forced on read-only profiles, audit log,
   secrets redacted from errors). History charts are drawn with QPainter: series differ
   by colour and dash pattern, are named in a legend, and the same numbers are in the

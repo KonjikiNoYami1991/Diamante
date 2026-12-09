@@ -10,14 +10,6 @@ from diamante.modules import ModuleInfo, register
 MODULE_ID = "bulk"
 
 
-def _gui_factory(parent: Any, app: Any) -> Any:
-    from diamante.modules.bulk.gui import BulkTab
-
-    tab = BulkTab(parent, app)
-    tab.pack(fill="both", expand=True)
-    return tab
-
-
 def _qt_factory(parent: Any, app: Any) -> Any:
     from diamante.modules.bulk.qt import BulkPage
 
@@ -34,7 +26,6 @@ INFO = ModuleInfo(
         "delegated access (DelegateAuth) to align calendar shares",
     ),
     writes=True,
-    gui_factory=_gui_factory,
     qt_factory=_qt_factory,
 )
 

@@ -683,9 +683,28 @@ def create_app(argv: list[str] | None = None) -> QApplication:
     return app
 
 
+def smoke_test() -> int:
+    """Build check of the packaged executable (``Diamante.exe --smoke-test``): start Qt,
+    build the main window, import every module page, exit 0. No server is contacted."""
+    import importlib
+
+    from diamante.modules import load_builtin_modules
+
+    app = create_app([sys.argv[0]])
+    window = MainWindow(open_wizard=False)
+    for module in load_builtin_modules():
+        importlib.import_module(f"diamante.modules.{module.id}.qt")
+    window.show()
+    app.processEvents()
+    window.close()
+    return 0
+
+
 def main() -> None:
     logging.basicConfig(level=logging.WARNING)
     install_log_redaction()
+    if "--smoke-test" in sys.argv[1:]:
+        sys.exit(smoke_test())
     app = create_app()
     window = MainWindow()
     window.show()

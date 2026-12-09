@@ -9,8 +9,8 @@ Carbonio mail servers through their official SOAP API. It works with any Carboni
 installation: nothing about your environment is hardcoded, everything comes from
 connection profiles you create.
 
-> **Status: early development (v0.16.0, milestone M15).** Foundation (profiles, secure
-> credential storage, authentication, GUI, CLI) plus the read-only **Health** (dashboard and
+> **Status: early development (v0.17.0, milestone M16).** Foundation (profiles, secure
+> credential storage, authentication, Qt GUI, CLI) plus the read-only **Health** (dashboard and
 > monitoring checks), **Reports** (audit reports to XLSX/PDF), **Mail queue**, **Accounts** (lifecycle and
 > offboarding), **Signatures**, **Mailbox** (browse and export), **Watcher**, **Compare**, **Calendars**, **Who has access**, **Find**, **Doctor**, **History** and **Bulk** modules. More modules arrive milestone by milestone — see
 > [docs/ROADMAP.md](docs/ROADMAP.md).
@@ -125,14 +125,19 @@ diamante-gui
 
 On first run a wizard creates a profile, tests the connection and saves it.
 
-Preview of the new Qt interface (being ported, see M16 in the roadmap): `diamante-qt`.
-Already available there: health, mail queue, accounts, bulk operations, compare,
-history, mailbox, calendars, signatures, watcher, who has access, find, Doctor and
-reports, i.e. every section; the classic `diamante-gui` is removed in the next step. Sections are grouped
-(Monitoring, Users and groups, Mailboxes and calendars, Administration), the Overview
-shows the state of the servers at a glance, Ctrl+F searches, and every list has a
-right-click menu. Sidebar navigation, Ctrl+K command palette, Ctrl+1…9 to jump to a section, favourites
-and recently used objects, themes that follow the system (high contrast included).
+The interface (Qt) groups the sections in the sidebar (Monitoring, Users and groups,
+Mailboxes and calendars, Administration). The Overview shows the state of the servers
+at a glance; Ctrl+F searches, Ctrl+K opens the command palette, Ctrl+1…9 jump to a
+section; every list has a right-click menu (copy, plus the actions of the page);
+favourites and recently used objects are kept per profile. Themes: light, dark, high
+contrast or follow the system. Every change to Carbonio asks for confirmation, whatever
+started it.
+
+![Overview](docs/screenshots/overview.png)
+![Account card](docs/screenshots/account.png)
+
+More: [find](docs/screenshots/find.png), [Doctor](docs/screenshots/doctor.png),
+[calendars](docs/screenshots/calendar.png). Screenshots use example data only.
 
 CLI:
 
@@ -433,15 +438,12 @@ Gli altri moduli arrivano per milestone: vedi [docs/ROADMAP.md](docs/ROADMAP.md)
 - Interfaccia in italiano (predefinito) o inglese; temi chiaro, scuro e alto contrasto.
 
 Avvio: `diamante-gui` (interfaccia grafica) oppure `diamante --help` (riga di comando).
-Anteprima della nuova interfaccia Qt (in porting, M16): `diamante-qt`. Vi funzionano già
-salute, code di posta, account, operazioni massive, confronto, storico, casella,
-agende, firme, sorveglianza, chi ha accesso, trova, Doctor e report, cioè tutte le
-sezioni; la classica `diamante-gui` verrà rimossa nel prossimo passo. Le sezioni sono raggruppate
-(Monitoraggio, Utenti e gruppi, Caselle e calendari, Amministrazione), la Panoramica
-mostra a colpo d'occhio lo stato dei server, Ctrl+F cerca e ogni elenco ha il menu del
-tasto destro. Barra laterale,
-palette dei comandi Ctrl+K, preferiti, oggetti recenti e temi che seguono il sistema
-(contrasto elevato compreso).
+L'interfaccia (Qt) raggruppa le sezioni nella barra laterale (Monitoraggio, Utenti e
+gruppi, Caselle e calendari, Amministrazione). La Panoramica mostra a colpo d'occhio lo
+stato dei server; Ctrl+F cerca, Ctrl+K apre la palette dei comandi, Ctrl+1…9 salta a
+una sezione; ogni elenco ha il menu del tasto destro; preferiti e oggetti recenti sono
+salvati per profilo. Temi chiaro, scuro, alto contrasto o come il sistema. Ogni modifica
+a Carbonio chiede conferma, da qualunque punto parta.
 
 ---
 

@@ -202,3 +202,13 @@ def test_main_window(qapp, config_dir, admin_profile):
         from diamante.core.i18n import set_language
 
         set_language("it")
+
+
+def test_smoke_test_entry(qapp, config_dir, monkeypatch):
+    """What the packaged ``Diamante --smoke-test`` runs: window + every page imported."""
+    from diamante.qt import app as qt_app
+
+    monkeypatch.setattr(qt_app.sys, "argv", ["Diamante", "--smoke-test"])
+    with pytest.raises(SystemExit) as stop:
+        qt_app.main()
+    assert stop.value.code == 0

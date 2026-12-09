@@ -11,14 +11,6 @@ from diamante.modules import ModuleInfo, register
 MODULE_ID = "doctor"
 
 
-def _gui_factory(parent: Any, app: Any) -> Any:
-    from diamante.modules.doctor.gui import DoctorTab
-
-    tab = DoctorTab(parent, app)
-    tab.pack(fill="both", expand=True)
-    return tab
-
-
 def _qt_factory(parent: Any, app: Any) -> Any:
     from diamante.modules.doctor.qt import DoctorPage
 
@@ -34,7 +26,6 @@ INFO = ModuleInfo(
         "admin for the directory and access checks (SearchDirectory, GetGrants, GetShareInfo)",
     ),
     writes=False,
-    gui_factory=_gui_factory,
     qt_factory=_qt_factory,
 )
 

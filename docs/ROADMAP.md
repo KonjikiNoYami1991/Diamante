@@ -405,7 +405,7 @@ COS + calendar shares. One source per alignment, receivers on one profile (CLI
 another. Calendar shares need an admin profile (delegated access, audited per step).
 List owners are not changed (open point 19). Not yet verified on a real server.
 
-## M16 — Modern, accessible GUI (PySide6) (v0.17.0)
+## M16 — Modern, accessible GUI (PySide6) ✅ (v0.17.0)
 
 **Scope**: replace CustomTkinter with PySide6 (Qt, LGPL, dynamically linked): sidebar
 navigation, profile selector with TLS and write-mode badges, light/dark/high-contrast
@@ -477,9 +477,15 @@ only); GUI tests headless on Qt's `offscreen` platform, no new test dependency.
     tree with the first level open; Doctor explains the selected finding under the
     table; reports show progress, cancel, the tables and files written and an "Open
     folder" button. Not yet verified on a real server.
-  - 16c4 **next**: Qt becomes `diamante-gui`, CustomTkinter and `diamante/gui/` removed,
-    packaging (PySide6 in the GUI build, spec and `tools/build.py`), docs and
-    screenshots without real data. Version 0.17.0 (no tag unless asked).
+  - 16c4 ✅ Qt is `diamante-gui` (the `diamante-qt` preview command is gone);
+    CustomTkinter, `diamante/gui/`, the modules' `gui.py` and `ModuleInfo.gui_factory`
+    removed. Packaging: the GUI build ships PySide6 (Tk excluded), the CLI build
+    excludes PySide6 and every module page; `tools/build.py` also runs
+    `Diamante --smoke-test` (offscreen, empty configuration). README screenshots
+    (example data only) in `docs/screenshots/`; they showed the Overview's quick
+    actions cut off with every module on, now a 4-column grid. Version 0.17.0 (no tag).
+
+**M16 done.** Next: M17.
 
 ## M17 — Everyday tools for the IT service (v0.18.0 … v1.0.0)
 
@@ -491,7 +497,7 @@ every request listed (they are **candidates, not yet verified**), update "Reques
 currently used" in CLAUDE.md, and stop and ask where the docs are unclear. Version
 1.0.0 when M17 is complete (no tag unless asked).
 
-- 17a Global search: always-visible box; accounts, lists, aliases, resources and domains
+- 17a **next** Global search: always-visible box; accounts, lists, aliases, resources and domains
   as you type; opens the object card. Candidate: `SearchDirectory` (`types`, `limit`).
 - 17b Export of every table: right-click → copy / export to Excel or CSV exactly what is
   shown (filters included). Local only (openpyxl, csv).

@@ -457,7 +457,7 @@ def test_cli_export_needs_a_selection(user_profile, tmp_path):
 
 
 def test_preview_lines_mentions_extraction():
-    from diamante.modules.mailbox.gui import preview_lines
+    from diamante.modules.mailbox.qt import preview_lines
 
     msg = message()
     msg.add_attachment(cms(b"x"), maintype="application", subtype="pkcs7-mime", filename="a.p7m")
