@@ -1,0 +1,249 @@
+"""Themes of the Qt interface: light, dark, high contrast, or follow the system.
+
+Every pair of foreground / background colours a user reads is listed in
+:data:`TEXT_PAIRS` and checked against WCAG 2.1 AA (contrast ratio >= 4.5) by a test.
+Status is never shown by colour alone: widgets pair it with an icon and words.
+When the operating system asks for more contrast (Windows high contrast), the high
+contrast theme is used whatever the setting.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+from PySide6.QtCore import Qt
+from PySide6.QtGui import QColor, QGuiApplication, QPalette
+from PySide6.QtWidgets import QApplication
+
+SYSTEM = "system"
+WCAG_AA = 4.5
+
+
+@dataclass(frozen=True)
+class Palette:
+    window: str
+    base: str
+    alt_base: str
+    text: str
+    muted: str  # secondary text, placeholders
+    button: str
+    button_text: str
+    border: str
+    highlight: str
+    highlight_text: str
+    link: str
+    focus: str
+    danger_text: str
+    warning_text: str
+    ok_text: str
+    badge_danger: str
+    badge_warning: str
+    badge_ok: str
+    badge_text: str
+
+
+PALETTES: dict[str, Palette] = {
+    "dark": Palette(
+        window="#1E1F22",
+        base="#26282C",
+        alt_base="#2C2E33",
+        text="#E8E8E8",
+        muted="#A7ABB2",
+        button="#34373C",
+        button_text="#F0F0F0",
+        border="#5A5E66",
+        highlight="#2F64C0",
+        highlight_text="#FFFFFF",
+        link="#8AB4F8",
+        focus="#FFB300",
+        danger_text="#FF8A80",
+        warning_text="#FFCC66",
+        ok_text="#8BD48F",
+        badge_danger="#B71C1C",
+        badge_warning="#8A4B00",
+        badge_ok="#1B5E20",
+        badge_text="#FFFFFF",
+    ),
+    "light": Palette(
+        window="#F4F5F7",
+        base="#FFFFFF",
+        alt_base="#EEF0F3",
+        text="#1A1A1A",
+        muted="#55595F",
+        button="#E2E5EA",
+        button_text="#1A1A1A",
+        border="#8A9099",
+        highlight="#1A5FB4",
+        highlight_text="#FFFFFF",
+        link="#1A5FB4",
+        focus="#B34700",
+        danger_text="#B71C1C",
+        warning_text="#7A4100",
+        ok_text="#1B5E20",
+        badge_danger="#B71C1C",
+        badge_warning="#8A4B00",
+        badge_ok="#1B5E20",
+        badge_text="#FFFFFF",
+    ),
+    "high_contrast": Palette(
+        window="#000000",
+        base="#000000",
+        alt_base="#101010",
+        text="#FFFFFF",
+        muted="#E0E0E0",
+        button="#000000",
+        button_text="#FFFFFF",
+        border="#FFFFFF",
+        highlight="#FFFF00",
+        highlight_text="#000000",
+        link="#00FFFF",
+        focus="#00FFFF",
+        danger_text="#FF8080",
+        warning_text="#FFE066",
+        ok_text="#80FF80",
+        badge_danger="#FF8080",
+        badge_warning="#FFE066",
+        badge_ok="#80FF80",
+        badge_text="#000000",
+    ),
+}
+
+# (foreground, background) attribute names a user has to read.
+TEXT_PAIRS = (
+    ("text", "window"),
+    ("text", "base"),
+    ("text", "alt_base"),
+    ("muted", "window"),
+    ("muted", "base"),
+    ("button_text", "button"),
+    ("highlight_text", "highlight"),
+    ("link", "window"),
+    ("link", "base"),
+    ("danger_text", "window"),
+    ("danger_text", "base"),
+    ("warning_text", "window"),
+    ("warning_text", "base"),
+    ("ok_text", "window"),
+    ("ok_text", "base"),
+    ("badge_text", "badge_danger"),
+    ("badge_text", "badge_warning"),
+    ("badge_text", "badge_ok"),
+)
+
+
+def _luminance(color: str) -> float:
+    c = QColor(color)
+    channels = []
+    for v in (c.redF(), c.greenF(), c.blueF()):
+        channels.append(v / 12.92 if v <= 0.03928 else ((v + 0.055) / 1.055) ** 2.4)
+    r, g, b = channels
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b
+
+
+def contrast(fg: str, bg: str) -> float:
+    """WCAG contrast ratio of two colours (1 to 21)."""
+    a, b = sorted((_luminance(fg), _luminance(bg)), reverse=True)
+    return (a + 0.05) / (b + 0.05)
+
+
+def system_wants_high_contrast() -> bool:
+    hints = QGuiApplication.styleHints()
+    accessibility = getattr(hints, "accessibility", None)
+    if accessibility is None:
+        return False
+    try:
+        pref = accessibility().contrastPreference()
+    except (AttributeError, RuntimeError):
+        return False
+    return pref == pref.HighContrast
+
+
+def resolve(name: str) -> str:
+    """The palette to use for the theme ``name`` (system preferences first)."""
+    if system_wants_high_contrast():
+        return "high_contrast"
+    if name in PALETTES:
+        return name
+    scheme = QGuiApplication.styleHints().colorScheme()
+    return "light" if scheme == Qt.ColorScheme.Light else "dark"
+
+
+CURRENT: dict[str, Palette] = {"palette": PALETTES["dark"]}
+
+
+def current() -> Palette:
+    return CURRENT["palette"]
+
+
+def stylesheet(p: Palette) -> str:
+    return f"""
+QWidget {{ color: {p.text}; }}
+QToolTip {{ color: {p.text}; background: {p.alt_base}; border: 1px solid {p.border}; }}
+QPushButton {{
+    background: {p.button}; color: {p.button_text}; border: 1px solid {p.border};
+    border-radius: 4px; padding: 5px 12px;
+}}
+QPushButton:hover {{ border-color: {p.highlight}; }}
+QLineEdit, QComboBox, QSpinBox, QDoubleSpinBox, QDateEdit {{ padding: 4px 6px; }}
+QPushButton:disabled {{ color: {p.muted}; }}
+QLineEdit, QPlainTextEdit, QTextEdit, QComboBox, QSpinBox, QDoubleSpinBox, QDateEdit,
+QListWidget, QTreeWidget, QTableWidget {{
+    background: {p.base}; border: 1px solid {p.border}; border-radius: 3px;
+    selection-background-color: {p.highlight}; selection-color: {p.highlight_text};
+}}
+QPushButton:focus, QLineEdit:focus, QPlainTextEdit:focus, QTextEdit:focus,
+QComboBox:focus, QSpinBox:focus, QDoubleSpinBox:focus, QDateEdit:focus,
+QListWidget:focus, QTreeWidget:focus, QTableWidget:focus, QCheckBox:focus,
+QRadioButton:focus, QTabBar::tab:focus {{
+    border: 2px solid {p.focus};
+}}
+QCheckBox:focus, QRadioButton:focus {{ padding: 1px; }}
+QLabel[role="danger"] {{ color: {p.danger_text}; }}
+QLabel[role="warning"] {{ color: {p.warning_text}; }}
+QLabel[role="ok"] {{ color: {p.ok_text}; }}
+QLabel[role="muted"] {{ color: {p.muted}; }}
+QLabel[role="title"] {{ font-size: 18pt; font-weight: bold; }}
+QLabel[badge="danger"] {{ background: {p.badge_danger}; color: {p.badge_text};
+    border-radius: 4px; padding: 2px 8px; font-weight: bold; }}
+QLabel[badge="warning"] {{ background: {p.badge_warning}; color: {p.badge_text};
+    border-radius: 4px; padding: 2px 8px; font-weight: bold; }}
+QLabel[badge="ok"] {{ background: {p.badge_ok}; color: {p.badge_text};
+    border-radius: 4px; padding: 2px 8px; font-weight: bold; }}
+QListWidget#sidebar {{ background: {p.alt_base}; border: none; font-size: 11pt; }}
+QListWidget#sidebar::item {{ padding: 7px 10px; }}
+"""
+
+
+def apply(app: QApplication, name: str) -> str:
+    """Apply the theme ``name`` to the whole application; returns the palette used."""
+    resolved = resolve(name)
+    p = PALETTES[resolved]
+    CURRENT["palette"] = p
+    app.setStyle("Fusion")
+    pal = QPalette()
+    roles = {
+        QPalette.ColorRole.Window: p.window,
+        QPalette.ColorRole.WindowText: p.text,
+        QPalette.ColorRole.Base: p.base,
+        QPalette.ColorRole.AlternateBase: p.alt_base,
+        QPalette.ColorRole.Text: p.text,
+        QPalette.ColorRole.PlaceholderText: p.muted,
+        QPalette.ColorRole.Button: p.button,
+        QPalette.ColorRole.ButtonText: p.button_text,
+        QPalette.ColorRole.Highlight: p.highlight,
+        QPalette.ColorRole.HighlightedText: p.highlight_text,
+        QPalette.ColorRole.Link: p.link,
+        QPalette.ColorRole.ToolTipBase: p.alt_base,
+        QPalette.ColorRole.ToolTipText: p.text,
+    }
+    for role, color in roles.items():
+        pal.setColor(role, QColor(color))
+    for role in (
+        QPalette.ColorRole.Text,
+        QPalette.ColorRole.WindowText,
+        QPalette.ColorRole.ButtonText,
+    ):
+        pal.setColor(QPalette.ColorGroup.Disabled, role, QColor(p.muted))
+    app.setPalette(pal)
+    app.setStyleSheet(stylesheet(p))
+    return resolved

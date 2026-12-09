@@ -413,3 +413,27 @@ themes with WCAG AA contrast checked by a test, follows Windows high contrast an
 full keyboard use with visible focus, accessible names for screen readers, status shown
 with icon + text. Every module, dialog and safety flow (write mode, confirmation, dry run,
 audit) ported; command palette (Ctrl+K), favourites and history; CLI unchanged and still GUI-free. Packaging spec and docs updated.
+
+**Decisions** (maintainer): several commits, CustomTkinter removed only at the end so the
+app works at every step; `PySide6-Essentials` only (charts drawn with QPainter, no
+QtCharts); command palette, recently used objects and favourites (per profile, names
+only); GUI tests headless on Qt's `offscreen` platform, no new test dependency.
+
+**Progress**:
+- 16a ✅ Qt shell (`diamante/qt/`, preview command `diamante-qt`): sidebar, profile
+  selector, badges with icon + words, themes light / dark / high contrast / follow the
+  system (the system's high-contrast request always wins; WCAG AA checked by a test on
+  every text pair), visible focus, accessible names, worker threads, confirmation dialog,
+  profile form / wizard / manager, settings, about, command palette (Ctrl+K), Ctrl+1…9,
+  recently used objects and favourites. Modules not yet ported show a notice.
+- 16b Modules, first group (health, queue, accounts, bulk, compare, history charts).
+- 16c Modules, second group (signatures, mailbox, watcher, calendar, who has access,
+  find, doctor, reports); Qt becomes `diamante-gui`, CustomTkinter removed, packaging.
+
+## M17 — Releases for every operating system, portable (v1.x)
+
+**Scope** (maintainer request, after M16): release builds for Windows, Linux and macOS
+from the public GitHub Actions workflow, portable where possible (Windows onedir zip and
+single exe, Linux AppImage or tarball, macOS app bundle zip; `portable.flag` data mode),
+checksums for every file, CLI and GUI in each. Details (signing, architectures, formats)
+to be agreed before starting.

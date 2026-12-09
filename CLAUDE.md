@@ -41,7 +41,8 @@ It is published on GitHub, so everything must be generic, configurable and safe 
 
 ## Tech stack
 
-- Python 3.12+, `requests`, `customtkinter` (GUI), `keyring`, `platformdirs`, `pydantic` (config
+- Python 3.12+, `requests`, `customtkinter` (classic GUI, being replaced), `PySide6-Essentials`
+  (Qt GUI, M16; no QtCharts/WebEngine), `keyring`, `platformdirs`, `pydantic` (config
   models), `typer` (CLI), `openpyxl` + `reportlab` (reports), `dnspython` (Doctor DNS checks,
   system resolver), `sqlite3` from the standard library (local history), `pytest` + `responses`
   (tests). Charts are drawn on the Tk canvas (no plotting library).
@@ -72,7 +73,8 @@ diamante/
     queue/           # GetMailQueue / MailQueueAction / MailQueueFlush
     mailbox/         # browse/search/export a mailbox (Search, GetMsg, GetFolder)
     watcher/         # WaitSet-based real-time processing of a mailbox (e.g. certified mail)
-  gui/               # CustomTkinter app shell, 3 themes (light / dark / high-contrast), module tabs
+  gui/               # CustomTkinter app shell (classic, removed at the end of M16)
+  qt/                # PySide6 app shell: sidebar, themes (WCAG AA tested), palette, dialogs
   cli/               # `diamante` CLI; check commands return monitoring exit codes
 tests/
 docs/

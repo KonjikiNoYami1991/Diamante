@@ -27,7 +27,7 @@ ALTERNATIVE_ADMIN_PORT = 7071
 SUGGESTED_TIMEOUT = 30.0
 
 LANGUAGES = ("it", "en")
-THEMES = ("light", "dark", "high_contrast")
+THEMES = ("light", "dark", "high_contrast", "system")
 _SELECTOR = re.compile(r"^[a-z0-9]([a-z0-9_-]{0,62})(\.[a-z0-9_-]{1,63})*$")
 _DOMAIN = re.compile(r"^[a-z0-9]([a-z0-9-]{0,62})(\.[a-z0-9-]{1,63})+$")
 

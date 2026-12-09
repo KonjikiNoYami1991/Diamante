@@ -125,6 +125,10 @@ diamante-gui
 
 On first run a wizard creates a profile, tests the connection and saves it.
 
+Preview of the new Qt interface (being ported, see M16 in the roadmap): `diamante-qt`.
+Sidebar navigation, Ctrl+K command palette, Ctrl+1…9 to jump to a section, favourites
+and recently used objects, themes that follow the system (high contrast included).
+
 CLI:
 
 ```
@@ -424,6 +428,9 @@ Gli altri moduli arrivano per milestone: vedi [docs/ROADMAP.md](docs/ROADMAP.md)
 - Interfaccia in italiano (predefinito) o inglese; temi chiaro, scuro e alto contrasto.
 
 Avvio: `diamante-gui` (interfaccia grafica) oppure `diamante --help` (riga di comando).
+Anteprima della nuova interfaccia Qt (in porting, M16): `diamante-qt`, con barra laterale,
+palette dei comandi Ctrl+K, preferiti, oggetti recenti e temi che seguono il sistema
+(contrasto elevato compreso).
 
 ---
 

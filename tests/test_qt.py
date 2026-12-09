@@ -1,0 +1,203 @@
+"""Qt interface: themes (WCAG AA), worker, confirmation, profile form, main window,
+command palette, recents and favourites. Runs headless (Qt "offscreen" platform)."""
+
+from __future__ import annotations
+
+import os
+import time
+
+os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+
+import pytest
+
+pytest.importorskip("PySide6.QtWidgets")
+
+from PySide6.QtWidgets import QApplication, QWidget
+
+from diamante.core.profiles import ProfileStore, TlsMode
+from diamante.core.recents import MAX_RECENT, Recents
+from diamante.core.writes import PlannedChange
+from diamante.qt import theme
+from diamante.qt.confirm import ConfirmDialog
+from diamante.qt.palette import Command, CommandPalette, matches
+from diamante.qt.profile_editor import ProfileForm
+from diamante.qt.worker import run_in_background
+
+
+@pytest.fixture(scope="session")
+def qapp():
+    from diamante.qt.app import create_app
+
+    return create_app([])
+
+
+def wait_until(app, condition, timeout=5.0):
+    deadline = time.monotonic() + timeout
+    while not condition():
+        if time.monotonic() > deadline:
+            raise AssertionError("timed out")
+        app.processEvents()
+        time.sleep(0.01)
+
+
+# --------------------------------------------------------------------------- theme
+@pytest.mark.parametrize("name", sorted(theme.PALETTES))
+def test_palettes_meet_wcag_aa(name):
+    palette = theme.PALETTES[name]
+    for fg, bg in theme.TEXT_PAIRS:
+        ratio = theme.contrast(getattr(palette, fg), getattr(palette, bg))
+        assert ratio >= theme.WCAG_AA, f"{name}: {fg} on {bg} = {ratio:.2f}"
+
+
+def test_contrast_and_resolve(qapp):
+    assert theme.contrast("#000000", "#FFFFFF") == pytest.approx(21.0)
+    assert theme.contrast("#777777", "#777777") == pytest.approx(1.0)
+    for name in theme.PALETTES:
+        assert theme.resolve(name) in (name, "high_contrast")
+    assert theme.resolve(theme.SYSTEM) in theme.PALETTES
+    assert theme.apply(qapp, "light") in ("light", "high_contrast")
+    assert "QPushButton:focus" in qapp.styleSheet()  # visible keyboard focus
+    theme.apply(qapp, "dark")
+
+
+# --------------------------------------------------------------------------- worker
+def test_worker_delivers_on_gui_thread(qapp):
+    import threading
+
+    owner = QWidget()
+    got = []
+    run_in_background(
+        owner, lambda: 41 + 1, lambda r, e: got.append((r, e, threading.current_thread()))
+    )
+    run_in_background(owner, lambda: 1 / 0, lambda r, e: got.append((r, type(e), None)))
+    wait_until(qapp, lambda: len(got) == 2)
+    assert (42, None, threading.main_thread()) in got
+    assert (None, ZeroDivisionError, None) in got
+    gone = QWidget()
+    late = []
+    run_in_background(gone, lambda: time.sleep(0.05), lambda r, e: late.append(r))
+    import shiboken6
+
+    shiboken6.delete(gone)
+    time.sleep(0.2)
+    for _ in range(20):
+        qapp.processEvents()
+    assert late == []  # owner destroyed: no callback
+
+
+# --------------------------------------------------------------------------- confirm
+def test_confirm_dialog_needs_the_checkbox(qapp):
+    change = PlannedChange("x", "a@example.org", "summary", ("line 1", "line 2"))
+    dialog = ConfirmDialog(None, change, dry_run=False)
+    assert "line 2" in dialog.text.toPlainText()
+    assert not dialog.ok_btn.isEnabled() and not dialog.ok_btn.isDefault()
+    dialog._ok()
+    assert dialog.result() == 0  # not accepted without the box
+    dialog.checked.setChecked(True)
+    assert dialog.ok_btn.isEnabled()
+    dialog._ok()
+    assert dialog.result() == 1
+    dry = ConfirmDialog(None, change, dry_run=True)
+    assert dry.ok_btn.text() != dialog.ok_btn.text()
+
+
+# --------------------------------------------------------------------------- profile form
+def test_profile_form_round_trip(qapp, admin_profile):
+    form = ProfileForm(None, admin_profile)
+    form.write_mode.setChecked(True)
+    form.days["cert_warn_days"].setText("20")
+    form.dkim.setText("s1, s2")
+    built = form.build_profile()
+    assert built.id == admin_profile.id and built.write_mode_enabled
+    assert built.thresholds.cert_warn_days == 20 and built.dkim_selectors == ["s1", "s2"]
+    form.timeout.setText("abc")
+    with pytest.raises(ValueError):
+        form.build_profile()
+    new = ProfileForm(None, None)
+    assert new.user_port.text() == "443" and new.admin_port.text()
+    new.tls_mode.setCurrentIndex(new.tls_mode.findData(TlsMode.INSECURE.value))
+    assert not new.tls_warning.isHidden()
+    new.name.setText("x")
+    with pytest.raises(ValueError):
+        new.build_profile()  # host and user missing
+    assert all(w.accessibleName() for w in (new.name, new.host, new.password, new.tls_mode))
+
+
+# --------------------------------------------------------------------------- recents
+def test_recents(config_dir, admin_profile):
+    r = Recents(admin_profile.id)
+    for i in range(MAX_RECENT + 3):
+        r.add_recent("account", f"u{i}@example.org")
+    r.add_recent("account", "U0@example.org")
+    assert len(r.recent()) == MAX_RECENT and r.recent()[0].name == "U0@example.org"
+    assert r.toggle_favourite("page", "doctor") and r.is_favourite("page", "doctor")
+    again = Recents(admin_profile.id)  # persisted
+    assert again.favourites()[0].name == "doctor" and len(again.recent()) == MAX_RECENT
+    assert not again.toggle_favourite("page", "doctor")
+    with pytest.raises(ValueError):
+        r.add_recent("Bad Kind", "x")
+    with pytest.raises(ValueError):
+        Recents("../etc")
+    r.path.write_text("{broken", encoding="utf-8")
+    assert Recents(admin_profile.id).recent() == []
+    text = again.path.read_text(encoding="utf-8")
+    assert "password" not in text.lower()
+
+
+# --------------------------------------------------------------------------- palette
+def test_palette_filter(qapp):
+    ran = []
+    cmds = [
+        Command("Doctor", lambda: ran.append("doc"), "Open", "doctor"),
+        Command("lab-admin", lambda: ran.append("prof"), "Profile", "mail.example.org"),
+    ]
+    assert matches(cmds[0], "op doc") and not matches(cmds[0], "profile")
+    assert matches(cmds[1], "example")
+    dialog = CommandPalette(None, cmds)
+    dialog.query.setText("lab")
+    assert dialog.visible_texts() == ["Profile: lab-admin"]
+    dialog._run_item(dialog.list.item(0))
+    assert dialog.chosen is cmds[1]
+
+
+# --------------------------------------------------------------------------- main window
+def test_main_window(qapp, config_dir, admin_profile):
+    from diamante.qt.app import HOME, PAGE, MainWindow
+
+    profile = admin_profile.model_copy(
+        update={"enabled_modules": ["health", "doctor"], "tls_mode": TlsMode.INSECURE}
+    )
+    store = ProfileStore()
+    store.add(profile)
+    window = MainWindow(open_wizard=False)
+    try:
+        assert window.page_ids() == [HOME, "health", "doctor"]
+        badges = window.badge_texts()
+        assert any("✖" in b for b in badges) and any("✔" in b for b in badges)
+        assert window.show_page("doctor") and window.current_page() == "doctor"
+        texts = [c.text for c in window.commands()]
+        assert any("lab-admin" in x for x in texts)
+        window.toggle_favourite(PAGE, "doctor")
+        assert window.page_ids() == [HOME, "doctor", "health"]  # favourites first
+        assert window.sidebar.item(1).text().startswith("★")
+        assert window.current_page() == "doctor"
+        opened = []
+        window.register_opener("account", "health", opened.append)
+        window.remember("account", "alice@example.org")
+        assert window.recent_list.item(0).text().endswith("alice@example.org")
+        window._open_item(window.recent_list.item(0))
+        assert opened == ["alice@example.org"] and window.current_page() == "health"
+        assert not window.open_object("mailbox", "x@example.org")
+        window.log_line("hello")
+        assert "hello" in window.log_box.toPlainText()
+        window.apply_prefs("en", "light")
+        assert window.page_ids()[0] == HOME and ProfileStore().get(profile.id).theme == "light"
+        window._jump(2)
+        assert window.current_page() == "health"
+    finally:
+        window.close()
+        window.deleteLater()
+        QApplication.processEvents()
+        from diamante.core.i18n import set_language
+
+        set_language("it")

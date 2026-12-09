@@ -6,6 +6,18 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- M16, first step: new Qt (PySide6-Essentials) interface, preview command `diamante-qt`
+  (the classic `diamante-gui` is unchanged until every module is ported). Sidebar
+  navigation, profile selector, TLS and write-mode badges with icon and words, light /
+  dark / high-contrast / follow-the-system themes (the system's high-contrast setting
+  always wins; WCAG AA contrast of every text pair checked by a test), visible keyboard
+  focus, accessible names, profile form and first-run wizard, confirmation dialog,
+  settings and about. Command palette (Ctrl+K), Ctrl+1…9 to jump to a section,
+  favourite sections (shown first) and recently used objects per profile (names only,
+  `<config>/recents/<profile id>.json`).
+- Theme "system" (follow the operating system) for profiles and settings.
+
 ## [0.16.0] - 2026-12-07 — M15 bulk operations
 
 ### Added

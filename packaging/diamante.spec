@@ -26,12 +26,15 @@ DATAS = [
     (str(ROOT / "diamante" / "assets"), "diamante/assets"),
     (str(ROOT / "diamante" / "gui" / "themes"), "diamante/gui/themes"),
 ]
+# Qt interface (M16, being ported): not shipped until it replaces the classic one.
+QT = ["PySide6", "shiboken6", "diamante.qt"]
 GUI_ONLY = [
     "tkinter",
     "_tkinter",
     "customtkinter",
     "darkdetect",
     "diamante.gui",
+    *QT,
     *(f"diamante.modules.{m}.gui" for m in
       ("accounts", "audit_reports", "bulk", "calendar", "compare", "doctor", "finder", "health",
        "history", "mailbox", "queue", "signatures", "watcher", "whohas")),
@@ -54,7 +57,7 @@ def analysis(script, datas, excludes):
     )
 
 
-gui_a = analysis("gui_entry.py", DATAS + collect_data_files("customtkinter"), [])
+gui_a = analysis("gui_entry.py", DATAS + collect_data_files("customtkinter"), QT)
 cli_a = analysis("cli_entry.py", [DATAS[0]], GUI_ONLY)
 gui_pyz = PYZ(gui_a.pure)
 cli_pyz = PYZ(cli_a.pure)

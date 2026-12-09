@@ -55,6 +55,9 @@ Only the latest release receives security fixes while the project is below 1.0.
   calendar shares opens the receiver's mailbox through delegated access, inside the
   audited step. Passwords of cloned accounts are typed or generated, never stored, and a
   generated one is shown once.
+- The Qt interface keeps, per profile, the names of recently used objects and of
+  favourites in `<config>/recents/<profile id>.json` (e.g. account addresses): no
+  attribute, secret or mail content; the list can be cleared from the command palette.
 - The History module stores, in `<config>/history/<profile id>.sqlite3`, queue sizes,
   service counts and the used / quota bytes of each mailbox (account names included): no
   secret and no mail content, but personal data, kept under the same policy as reports
