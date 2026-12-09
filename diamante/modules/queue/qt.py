@@ -17,7 +17,14 @@ from diamante.core.i18n import t
 from diamante.core.writes import PlannedChange
 from diamante.modules.health import api as health_api
 from diamante.modules.queue import actions, api
-from diamante.qt.page import ModulePage, fit_columns, item_data, make_tree, tree_item
+from diamante.qt.page import (
+    ModulePage,
+    fit_columns,
+    item_data,
+    make_tree,
+    set_tree_menu,
+    tree_item,
+)
 from diamante.qt.widgets import ReadOnlyText
 
 COLUMNS = ("id", "time", "size", "from", "to", "reason")
@@ -77,6 +84,17 @@ class QueuePage(ModulePage):
         self.summary.setAccessibleName(t("queue.total", total="").strip(": "))
         self.tree = make_tree([t(f"queue.col.{c}") for c in COLUMNS], multi=True)
         self.tree.setAccessibleName(t("queue.title"))
+        set_tree_menu(
+            self.tree,
+            lambda: (
+                [
+                    (t(f"queue.op.{op}"), lambda op=op: self.action(op), True)
+                    for op in api.OPERATIONS
+                ]
+                if self.tree.selectedItems()
+                else []
+            ),
+        )
         split.addWidget(self.summary)
         split.addWidget(self.tree)
         split.setSizes([280, 900])
@@ -122,6 +140,9 @@ class QueuePage(ModulePage):
     def clear_filter(self) -> None:
         self.filter_value.clear()
         self.load()
+
+    def quick_actions(self) -> list[tuple[str, Any]]:
+        return [(t("qt.quick.queue"), self.load)]
 
     # -- loading -----------------------------------------------------------------
     def load(self, *, scan: bool = False, keep_offset: bool = False) -> None:

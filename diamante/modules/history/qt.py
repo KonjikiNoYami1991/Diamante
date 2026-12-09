@@ -101,6 +101,9 @@ class HistoryPage(ModulePage):
         self.table.clear()
         self.table.setHeaderLabels([t(f"hist.col.{c}") for c in cols])
 
+    def quick_actions(self) -> list[tuple[str, Any]]:
+        return [(t("qt.quick.history"), self.record_now)]
+
     # -- recording ---------------------------------------------------------------
     def record_now(self) -> None:
         if self.busy or self.profile is None:

@@ -76,7 +76,9 @@ diamante/
     watcher/         # WaitSet-based real-time processing of a mailbox (e.g. certified mail)
   gui/               # CustomTkinter app shell (classic, removed at the end of M16)
   qt/                # PySide6 app shell: sidebar, themes (WCAG AA tested), palette, dialogs,
-                     # page.py (module page base), plans.py, charts.py (QPainter)
+                     # page.py (module page base, tables + right-click menu), plans.py,
+                     # charts.py (QPainter), navigation.py (sidebar groups), home.py
+                     # (Overview), card.py (object card)
   cli/               # `diamante` CLI; check commands return monitoring exit codes
 tests/
 docs/
@@ -97,7 +99,8 @@ docs/
   (background work via `start`, one reused login via `client()`, `make_dry_run()`,
   `confirm_and_run()`; account plans via `diamante.qt.plans.PlanRunner`). Pages call
   `app.remember(kind, name)` / `app.register_opener(...)` for "recently used". Port a
-  module by mirroring its `gui.py` behaviour one-to-one, with a headless test in
+  module by mirroring its `gui.py` behaviour (then improving it: card, right-click
+  menu via `set_tree_menu`, `quick_actions()`), with a headless test in
   `tests/test_qt_modules.py`; examples: `health`, `queue`, `accounts`, `bulk`.
 
 ## Carbonio SOAP facts (verify details against the official docs before relying on them)

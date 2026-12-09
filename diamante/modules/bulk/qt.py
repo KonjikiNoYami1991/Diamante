@@ -173,6 +173,13 @@ class BulkPage(ModulePage):
         self.tabs.addTab(self._build_csv(), t("bulk.tab.csv"))
         self.root.addWidget(self.tabs, 1)
 
+    def quick_actions(self) -> list[tuple[str, Any]]:
+        def csv() -> None:
+            self.tabs.setCurrentIndex(2)
+            self.open_csv()
+
+        return [(t("qt.quick.bulk_csv"), csv)]
+
     # -- helpers -----------------------------------------------------------------
     def profile_menu(self, label_key: str) -> tuple[QLabel, QComboBox]:
         combo = QComboBox()

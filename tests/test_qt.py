@@ -179,7 +179,8 @@ def test_main_window(qapp, config_dir, admin_profile):
         assert any("lab-admin" in x for x in texts)
         window.toggle_favourite(PAGE, "doctor")
         assert window.page_ids() == [HOME, "doctor", "health"]  # favourites first
-        assert window.sidebar.item(1).text().startswith("★")
+        assert window.page_group("doctor") == "favourites"
+        assert window.page_group("health") == "monitoring"
         assert window.current_page() == "doctor"
         opened = []
         window.register_opener("account", "health", opened.append)

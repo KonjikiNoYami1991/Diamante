@@ -438,7 +438,7 @@ only); GUI tests headless on Qt's `offscreen` platform, no new test dependency.
 - 16c Professional structure and the rest of the modules (maintainer, 2026-12-09: "not
   a spartan interface: a PRO one, simple to use, easy access to functions, well divided,
   well structured, nested where needed"). One commit per sub-step:
-  - 16c1 **next**: navigation and frame. Sidebar as a tree of collapsible groups —
+  - 16c1 ✅ navigation and frame. Sidebar as a tree of collapsible groups —
     Overview (home dashboard: server state, queues, quotas in alarm, shortcuts);
     Monitoring (health, history, mail queues, doctor); Users and groups (accounts,
     find, who has access); Mailboxes and calendars (mailbox, calendars, signatures,
@@ -449,7 +449,18 @@ only); GUI tests headless on Qt's `offscreen` platform, no new test dependency.
     and status). Right-click menus on every list (copy, open card, actions). Every
     action that changes Carbonio goes through the confirmation dialog — including
     context menus, shortcuts and the command palette.
-  - 16c2: port signatures, mailbox, watcher, calendar.
+    Done: `diamante/qt/navigation.py` (groups), `home.py` (Overview: status tiles,
+    quick actions from every page, favourites, recent, activity), `card.py` (object card
+    + filterable attribute table), right-click menu and Ctrl+C on every table
+    (`page.make_tree` / `set_tree_menu`: entries that change Carbonio are marked "…"
+    and run the page's confirmed flow), global search (Ctrl+F: recent objects,
+    addresses open the account card, anything else pre-fills the palette; directory
+    search as you type comes in 17a), account card (status badges, Status menu, reset
+    password, offboarding; tabs General / Aliases / Lists / Status and access, with
+    remove-selected from the right-click menu), collapsed groups remembered in the
+    settings.
+  - 16c2 **next**: port signatures, mailbox, watcher, calendar into the new structure
+    (cards where an object is shown, right-click menus, quick actions).
   - 16c3: port who has access, find, doctor, reports.
   - 16c4: Qt becomes `diamante-gui`, CustomTkinter and `diamante/gui/` removed,
     packaging (PySide6 in the GUI build, spec and `tools/build.py`), docs and

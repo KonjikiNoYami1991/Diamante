@@ -94,9 +94,11 @@ class CommandPalette(QDialog):
         self.accept()
 
 
-def open_palette(parent: QWidget | None, commands: list[Command]) -> Command | None:
+def open_palette(parent: QWidget | None, commands: list[Command], text: str = "") -> Command | None:
     """Show the palette; run and return the chosen command (None if cancelled)."""
     dialog = CommandPalette(parent, commands)
+    if text:
+        dialog.query.setText(text)
     if dialog.exec() == QDialog.DialogCode.Accepted and dialog.chosen is not None:
         dialog.chosen.run()
         return dialog.chosen

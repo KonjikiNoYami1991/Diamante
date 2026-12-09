@@ -18,6 +18,7 @@ class AppSettings(BaseModel):
     language: str = DEFAULT_LANGUAGE
     theme: str = "dark"
     last_profile_id: str | None = None
+    collapsed_groups: list[str] = []  # sidebar groups the user closed (Qt interface)
 
     @field_validator("language")
     @classmethod

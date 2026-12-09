@@ -5,13 +5,15 @@ from __future__ import annotations
 from collections.abc import Callable, Iterable
 from typing import Any
 
-from PySide6.QtCore import Qt
+from PySide6.QtCore import QPoint, Qt
+from PySide6.QtGui import QKeySequence, QShortcut
 from PySide6.QtWidgets import (
     QAbstractItemView,
     QApplication,
     QCheckBox,
     QHBoxLayout,
     QHeaderView,
+    QMenu,
     QPushButton,
     QTreeWidget,
     QTreeWidgetItem,
@@ -29,6 +31,11 @@ from diamante.core.writes import PlannedChange
 from diamante.qt import confirm
 from diamante.qt.widgets import StatusLabel, title_label
 from diamante.qt.worker import run_in_background
+
+# Extra right-click entries of a table: (label, action, changes_carbonio). Entries that
+# change Carbonio must run through the page's confirmation flow; they are marked "…".
+MenuEntry = tuple[str, Callable[[], None], bool]
+MENU_ATTR = "_diamante_menu"
 
 STATUS_KIND = {"OK": "ok", "WARNING": "warning", "CRITICAL": "danger", "UNKNOWN": "info"}
 
@@ -186,6 +193,12 @@ class ModulePage(QWidget):
 
         return self.start(failed_safe, finished, text=t("qt.working"))
 
+    def quick_actions(self) -> list[tuple[str, Callable[[], None]]]:
+        """Shortcuts shown on the Overview page and in the command palette. A label that
+        ends with "…" opens a dialog; anything that changes Carbonio still asks for
+        confirmation in the page's own flow."""
+        return []
+
     def log(self, line: str) -> None:
         if hasattr(self.app, "log_line"):
             self.app.log_line(line)
@@ -204,7 +217,57 @@ def make_tree(headers: list[str], *, multi: bool = False) -> QTreeWidget:
     )
     tree.header().setSectionResizeMode(QHeaderView.ResizeMode.Interactive)
     tree.header().setStretchLastSection(True)
+    tree.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
+    tree.customContextMenuRequested.connect(lambda pos: show_tree_menu(tree, pos))
+    QShortcut(QKeySequence.StandardKey.Copy, tree, lambda: copy_selection(tree))
     return tree
+
+
+def set_tree_menu(tree: QTreeWidget, builder: Callable[[], list[MenuEntry]]) -> None:
+    """Page-specific right-click entries, computed when the menu opens (selection aware)."""
+    setattr(tree, MENU_ATTR, builder)
+
+
+def tree_menu(tree: QTreeWidget) -> QMenu:
+    menu = QMenu(tree)
+    builder = getattr(tree, MENU_ATTR, None)
+    entries = builder() if builder is not None else []
+    for label, slot, changes in entries:
+        action = menu.addAction(label + ("…" if changes else ""))
+        action.triggered.connect(lambda _c=False, s=slot: s())
+    if entries:
+        menu.addSeparator()
+    copy = menu.addAction(t("qt.copy_rows"))
+    copy.setShortcut(QKeySequence.StandardKey.Copy)
+    copy.setEnabled(bool(tree.selectedItems()))
+    copy.triggered.connect(lambda _c=False: copy_selection(tree))
+    menu.addAction(t("qt.copy_all")).triggered.connect(lambda _c=False: copy_all(tree))
+    return menu
+
+
+def show_tree_menu(tree: QTreeWidget, pos: QPoint) -> None:
+    tree_menu(tree).exec(tree.viewport().mapToGlobal(pos))
+
+
+def copy_all(tree: QTreeWidget) -> str:
+    """Header and every visible row (children indented), tab separated."""
+    header = tree.headerItem()
+    lines = ["\t".join(header.text(c) for c in range(tree.columnCount()))]
+
+    def walk(item: QTreeWidgetItem, depth: int) -> None:
+        if item.isHidden():
+            return
+        cells = [item.text(c) for c in range(tree.columnCount())]
+        cells[0] = "  " * depth + cells[0]
+        lines.append("\t".join(cells))
+        for i in range(item.childCount()):
+            walk(item.child(i), depth + 1)
+
+    for i in range(tree.topLevelItemCount()):
+        walk(tree.topLevelItem(i), 0)
+    text = "\n".join(lines)
+    QApplication.clipboard().setText(text)
+    return text
 
 
 def tree_item(values: Iterable[object], data: object = None) -> QTreeWidgetItem:

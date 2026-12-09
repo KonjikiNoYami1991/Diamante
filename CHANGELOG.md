@@ -17,6 +17,16 @@ uses [Semantic Versioning](https://semver.org/).
   favourite sections (shown first) and recently used objects per profile (names only,
   `<config>/recents/<profile id>.json`).
 - Theme "system" (follow the operating system) for profiles and settings.
+- M16, step 16c1 — professional structure of the Qt interface: sidebar in collapsible
+  groups (Monitoring, Users and groups, Mailboxes and calendars, Administration; the
+  open/closed state is remembered, favourites in their own group); Overview page with
+  status tiles (server, services, queues, quotas), quick actions, favourites, recent
+  objects and activity; global search box (Ctrl+F); menu button for profiles,
+  settings and about. Accounts are shown as a card: status badges, a Status menu, reset
+  password and offboarding, tabs General (filterable attributes), Aliases, Lists and
+  Status and access. Every table has a right-click menu (copy rows, copy the whole
+  table, plus the page's actions; actions that change Carbonio still ask for
+  confirmation) and Ctrl+C.
 - M16, second step: health, mail queue, accounts, bulk, compare and history now work in
   the Qt interface, with the same safety flow as the classic one (write mode, a
   confirmation listing every change, dry run forced on read-only profiles, audit log,

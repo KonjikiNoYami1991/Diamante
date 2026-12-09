@@ -180,19 +180,21 @@ def stylesheet(p: Palette) -> str:
     return f"""
 QWidget {{ color: {p.text}; }}
 QToolTip {{ color: {p.text}; background: {p.alt_base}; border: 1px solid {p.border}; }}
-QPushButton {{
+QPushButton, QToolButton {{
     background: {p.button}; color: {p.button_text}; border: 1px solid {p.border};
     border-radius: 4px; padding: 5px 12px;
 }}
-QPushButton:hover {{ border-color: {p.highlight}; }}
+QToolButton {{ padding: 5px 18px 5px 12px; }}
+QToolButton::menu-indicator {{ subcontrol-position: right center; right: 5px; }}
+QPushButton:hover, QToolButton:hover {{ border-color: {p.highlight}; }}
 QLineEdit, QComboBox, QSpinBox, QDoubleSpinBox, QDateEdit {{ padding: 4px 6px; }}
-QPushButton:disabled {{ color: {p.muted}; }}
+QPushButton:disabled, QToolButton:disabled {{ color: {p.muted}; }}
 QLineEdit, QPlainTextEdit, QTextEdit, QComboBox, QSpinBox, QDoubleSpinBox, QDateEdit,
 QListWidget, QTreeWidget, QTableWidget {{
     background: {p.base}; border: 1px solid {p.border}; border-radius: 3px;
     selection-background-color: {p.highlight}; selection-color: {p.highlight_text};
 }}
-QPushButton:focus, QLineEdit:focus, QPlainTextEdit:focus, QTextEdit:focus,
+QPushButton:focus, QToolButton:focus, QLineEdit:focus, QPlainTextEdit:focus, QTextEdit:focus,
 QComboBox:focus, QSpinBox:focus, QDoubleSpinBox:focus, QDateEdit:focus,
 QListWidget:focus, QTreeWidget:focus, QTableWidget:focus, QCheckBox:focus,
 QRadioButton:focus, QTabBar::tab:focus {{
@@ -212,6 +214,9 @@ QLabel[badge="warning"] {{ background: {p.badge_warning}; color: {p.badge_text};
     border-radius: 4px; padding: 2px 8px; font-weight: bold; }}
 QLabel[badge="ok"] {{ background: {p.badge_ok}; color: {p.badge_text};
     border-radius: 4px; padding: 2px 8px; font-weight: bold; }}
+QTreeWidget#sidebar {{ background: {p.alt_base}; border: none; font-size: 11pt; }}
+QTreeWidget#sidebar::item {{ padding: 5px 4px; }}
+QFrame#tile {{ background: {p.base}; border: 1px solid {p.border}; border-radius: 6px; }}
 QListWidget#sidebar {{ background: {p.alt_base}; border: none; font-size: 11pt; }}
 QListWidget#sidebar::item {{ padding: 7px 10px; }}
 """

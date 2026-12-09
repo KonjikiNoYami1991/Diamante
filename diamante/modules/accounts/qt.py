@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
     QApplication,
     QCheckBox,
@@ -29,120 +30,201 @@ from PySide6.QtWidgets import (
 
 from diamante.core.i18n import t
 from diamante.modules.accounts import MODULE_ID, api, plans
-from diamante.qt.page import ModulePage
+from diamante.qt.card import AttributeTable, ObjectCard
+from diamante.qt.page import (
+    MenuEntry,
+    ModulePage,
+    fit_columns,
+    item_data,
+    make_tree,
+    set_tree_menu,
+    tree_item,
+)
 from diamante.qt.plans import PlanRunner
 from diamante.qt.widgets import ReadOnlyText, StatusLabel, add_row, muted
 
 KIND = "account"
 
 
+STATUS_BADGE = {
+    "active": "ok",
+    "locked": "danger",
+    "closed": "danger",
+    "lockout": "warning",
+    "maintenance": "warning",
+    "pending": "warning",
+}
+STATE_ATTRS = (
+    "zimbraAccountStatus",
+    "zimbraLastLogonTimestamp",
+    "zimbraCreateTimestamp",
+    "zimbraPasswordMustChange",
+    "zimbraHideInGal",
+    "zimbraPrefMailForwardingAddress",
+    "zimbraMailForwardingAddress",
+    "zimbraPrefMailLocalDeliveryDisabled",
+    "zimbraPrefOutOfOfficeReplyEnabled",
+)
+
+
 def account_lines(
     account: api.Account, lists: list[api.Membership], cos: list[api.Cos]
 ) -> list[str]:
-    cos_names = {c.id: c.name for c in cos}
+    """Plain-text summary (kept for copy / logs)."""
     lines = [account.name, f"ID: {account.id}", ""]
-    for key in api.ACCOUNT_ATTRS:
-        values = account.values(key)
-        if not values or key == "zimbraMailAlias":
-            continue
-        shown = [cos_names.get(v, v) for v in values] if key == "zimbraCOSId" else values
-        lines.append(f"{key}: {', '.join(shown)}")
+    lines += [f"{k}: {v}" for k, v in attribute_rows(account, cos)]
     lines += ["", f"{t('account.aliases')}: {', '.join(account.aliases) or '-'}", ""]
     lines.append(t("account.lists_header", count=len(lists)))
     lines += [f"  {m.name}" + (f"  (via {m.via})" if m.via else "") for m in lists]
     return lines
 
 
+def attribute_rows(account: api.Account, cos: list[api.Cos]) -> list[tuple[str, str]]:
+    cos_names = {c.id: c.name for c in cos}
+    rows = []
+    for key in api.ACCOUNT_ATTRS:
+        values = account.values(key)
+        if not values or key == "zimbraMailAlias":
+            continue
+        shown = [cos_names.get(v, v) for v in values] if key == "zimbraCOSId" else values
+        rows.append((key, ", ".join(shown)))
+    return rows
+
+
+def status_badges(account: api.Account) -> list[tuple[str, str]]:
+    status = account.status or "active"
+    badges = [(STATUS_BADGE.get(status, "warning"), t(f"account.state.{status}"))]
+    if account.get("zimbraHideInGal") == "TRUE":
+        badges.append(("warning", t("account.badge.hidden")))
+    if account.get("zimbraPasswordMustChange") == "TRUE":
+        badges.append(("warning", t("account.badge.must_change")))
+    if account.get("zimbraPrefMailForwardingAddress") or account.get("zimbraMailForwardingAddress"):
+        badges.append(("warning", t("account.badge.forwarding")))
+    return badges
+
+
 class AccountsPage(ModulePage):
+    """An account card: header with status badges, an action bar and sub-tabs (General,
+    Aliases, Lists, Status and access). Every change is a plan confirmed in a dialog."""
+
     def __init__(self, app: Any) -> None:
         super().__init__(app, "account.title")
         self.account: api.Account | None = None
         self.lists: list[api.Membership] = []
+        self.cos: list[api.Cos] = []
 
         self.name = QLineEdit()
         self.name.setPlaceholderText("user@example.org")
         self.name.setMinimumWidth(320)
+        self.name.setClearButtonEnabled(True)
         self.name.returnPressed.connect(lambda: self.load())
         label = QLabel(t("account.account"))
         label.setBuddy(self.name)
         self.name.setAccessibleName(t("account.account"))
+        self.reload_btn = self.button("account.reload", lambda: self.reload())
         self.root.addLayout(
             self.row(
                 label,
                 self.name,
                 self.button("account.load", lambda: self.load()),
+                self.reload_btn,
                 self.button("account.new", self.new_account),
             )
         )
 
-        split = QSplitter()
-        self.info = ReadOnlyText(wrap=True)
-        self.info.setAccessibleName(t("account.title"))
-        self.info.set_lines([t("account.press_load")])
-        split.addWidget(self.info)
-        split.addWidget(self._side())
-        split.setStretchFactor(0, 1)
-        self.root.addWidget(split, 1)
+        self.card = ObjectCard(t("account.press_load"))
+        self.card.add_menu_action(
+            t("account.status_menu"),
+            [(t("account.unlock"), self.unlock)]
+            + [
+                (t(f"account.state.{s}"), lambda s=s: self.set_status(s))
+                for s in plans.LOCK_STATUSES
+            ],
+        )
+        self.card.add_action(self.button("account.reset_password", self.reset_password))
+        self.card.add_action(self.danger(self.button("account.offboard", self.offboard)))
+        self.card.end_actions()
+        self.card.actions.addWidget(self.make_dry_run())
+        hint = self.read_only_hint("queue.read_only_hint")
+        if hint is not None:
+            self.card.actions.addWidget(hint)
 
+        self.general = AttributeTable()
+        self.card.add_tab(self.general, t("account.tab.general"))
+        self.card.add_tab(self._aliases_tab(), t("account.aliases"))
+        self.card.add_tab(self._lists_tab(), t("account.tab.lists"))
+        self.state = AttributeTable()
+        self.card.add_tab(self.state, t("account.tab.state"))
+
+        split = QSplitter(Qt.Orientation.Vertical)
+        split.addWidget(self.card)
+        results_box = QGroupBox(t("qt.results"))
+        rb = QVBoxLayout(results_box)
         self.results = ReadOnlyText(wrap=True)
         self.results.setAccessibleName(t("qt.results"))
-        self.results.setMaximumHeight(160)
-        self.root.addWidget(self.results)
+        rb.addWidget(self.results)
+        split.addWidget(results_box)
+        split.setSizes([520, 140])
+        self.root.addWidget(split, 1)
         self.root.addWidget(self.status)
         self.runner = PlanRunner(self, self.results)
+        self.reload_btn.setEnabled(False)
         if hasattr(app, "register_opener"):
             app.register_opener(KIND, MODULE_ID, self.load)
 
-    def _side(self) -> QWidget:
-        side = QWidget()
-        box = QVBoxLayout(side)
-        box.addWidget(self.make_dry_run())
-        hint = self.read_only_hint("queue.read_only_hint")
-        if hint is not None:
-            box.addWidget(hint)
-
-        status_group = QGroupBox(t("account.off.status"))
-        sg = QVBoxLayout(status_group)
-        self.lock_status = QComboBox()
-        self.lock_status.addItems(list(plans.LOCK_STATUSES))
-        self.lock_status.setAccessibleName(t("account.off.status"))
-        sg.addWidget(self.lock_status)
-        sg.addWidget(self.button("account.lock", self.lock))
-        sg.addWidget(self.button("account.unlock", self.unlock))
-        sg.addWidget(self.button("account.reset_password", self.reset_password))
-        box.addWidget(status_group)
-
-        alias_group = QGroupBox(t("account.aliases"))
-        ag = QVBoxLayout(alias_group)
+    # -- tabs --------------------------------------------------------------------
+    def _aliases_tab(self) -> QWidget:
+        tab = QWidget()
+        box = QVBoxLayout(tab)
+        self.alias_tree = make_tree([t("account.aliases")], multi=True)
+        set_tree_menu(
+            self.alias_tree,
+            lambda: (
+                [(t("account.alias_remove"), self.remove_selected_aliases, True)]
+                if self.alias_tree.selectedItems()
+                else []
+            ),
+        )
+        box.addWidget(self.alias_tree, 1)
         self.alias = QLineEdit()
         self.alias.setPlaceholderText(t("account.alias_hint"))
         self.alias.setAccessibleName(t("account.aliases"))
-        ag.addWidget(self.alias)
-        ag.addLayout(
-            _pair(
+        self.alias.returnPressed.connect(lambda: self.aliases(add=True))
+        box.addLayout(
+            self.row(
+                self.alias,
                 self.button("account.alias_add", lambda: self.aliases(add=True)),
                 self.button("account.alias_remove", lambda: self.aliases(add=False)),
+                stretch=False,
             )
         )
-        box.addWidget(alias_group)
+        return tab
 
-        list_group = QGroupBox(t("account.list"))
-        lg = QVBoxLayout(list_group)
+    def _lists_tab(self) -> QWidget:
+        tab = QWidget()
+        box = QVBoxLayout(tab)
+        self.list_tree = make_tree([t("account.list"), t("account.via")], multi=True)
+        set_tree_menu(self.list_tree, self._list_menu)
+        box.addWidget(self.list_tree, 1)
         self.dl = QLineEdit()
         self.dl.setPlaceholderText(t("account.list_hint"))
         self.dl.setAccessibleName(t("account.list"))
-        lg.addWidget(self.dl)
-        lg.addLayout(
-            _pair(
+        self.dl.returnPressed.connect(lambda: self.list_member(add=True))
+        box.addLayout(
+            self.row(
+                self.dl,
                 self.button("account.list_add", lambda: self.list_member(add=True)),
                 self.button("account.list_remove", lambda: self.list_member(add=False)),
+                stretch=False,
             )
         )
-        box.addWidget(list_group)
+        return tab
 
-        box.addWidget(self.danger(self.button("account.offboard", self.offboard)))
-        box.addStretch(1)
-        return side
+    def _list_menu(self) -> list[MenuEntry]:
+        direct = [i for i in self.list_tree.selectedItems() if not i.text(1)]
+        if not direct:
+            return []
+        return [(t("account.list_remove_selected"), self.remove_selected_lists, True)]
 
     # -- load --------------------------------------------------------------------
     def load(self, name: str | None = None) -> None:
@@ -162,14 +244,47 @@ class AccountsPage(ModulePage):
 
         self.start(work, self.loaded, text=t("queue.loading"), failed_key="queue.error")
 
+    def reload(self) -> None:
+        if self.account is not None:
+            self.load(self.account.name)
+
     def loaded(self, result: tuple[api.Account, list[api.Membership], list[api.Cos]]) -> None:
-        self.account, self.lists, cos = result
-        self.info.set_lines(account_lines(self.account, self.lists, cos))
-        self.status.set("ok", t("account.loaded", name=self.account.name))
+        self.account, self.lists, self.cos = result
+        a = self.account
+        cos_names = {c.id: c.name for c in self.cos}
+        sub = [
+            a.get("displayName") or "",
+            cos_names.get(a.get("zimbraCOSId") or "", ""),
+            a.get("zimbraMailHost") or "",
+        ]
+        self.card.set_header(a.name, " · ".join(x for x in sub if x), status_badges(a))
+        self.general.set_rows([("ID", a.id), *attribute_rows(a, self.cos)])
+        self.state.set_rows((k, ", ".join(a.values(k)) or "—") for k in STATE_ATTRS)
+        self.alias_tree.clear()
+        for alias in a.aliases:
+            self.alias_tree.addTopLevelItem(tree_item((alias,), alias))
+        self.list_tree.clear()
+        for m in self.lists:
+            self.list_tree.addTopLevelItem(tree_item((m.name, m.via), m.name))
+        fit_columns(self.list_tree)
+        self.card.tabs.setTabText(2, f"{t('account.tab.lists')} ({len(self.lists)})")
+        self.card.tabs.setTabText(1, f"{t('account.aliases')} ({len(a.aliases)})")
+        self.reload_btn.setEnabled(True)
+        self.status.set("ok", t("account.loaded", name=a.name))
         if hasattr(self.app, "remember"):
-            self.app.remember(KIND, self.account.name)
+            self.app.remember(KIND, a.name)
 
     # -- actions -----------------------------------------------------------------
+    def quick_actions(self) -> list[tuple[str, Any]]:
+        return [
+            (t("account.new"), self.new_account),
+            (t("account.quick_open"), self.focus_name),
+        ]
+
+    def focus_name(self) -> None:
+        self.name.setFocus()
+        self.name.selectAll()
+
     def _need_account(self) -> api.Account | None:
         if self.account is None:
             self.status.set("warning", t("account.press_load"))
@@ -181,9 +296,11 @@ class AccountsPage(ModulePage):
             return
         self.runner.build(lambda c: build(c, account), after=after, reload=self.load)
 
-    def lock(self) -> None:
-        status = self.lock_status.currentText()
+    def set_status(self, status: str) -> None:
         self.plan(lambda _c, a: plans.plan_status(a, status))
+
+    def lock(self) -> None:
+        self.set_status(plans.LOCK_STATUSES[0])
 
     def unlock(self) -> None:
         self.plan(lambda _c, a: plans.plan_status(a, "active"))
@@ -197,19 +314,27 @@ class AccountsPage(ModulePage):
 
     def aliases(self, *, add: bool) -> None:
         alias = self.alias.text()
-        self.plan(
-            lambda _c, a: (
-                plans.plan_aliases(a, [alias], []) if add else plans.plan_aliases(a, [], [alias])
-            )
-        )
+        if add:
+            self.plan(lambda _c, a: plans.plan_aliases(a, [alias], []))
+        else:
+            self.plan(lambda _c, a: plans.plan_aliases(a, [], [alias]))
+
+    def remove_selected_aliases(self) -> None:
+        chosen = [str(item_data(i)) for i in self.alias_tree.selectedItems()]
+        if chosen:
+            self.plan(lambda _c, a: plans.plan_aliases(a, [], chosen))
 
     def list_member(self, *, add: bool) -> None:
         dl = self.dl.text()
-        self.plan(
-            lambda c, a: (
-                plans.plan_lists(c, a, [dl], []) if add else plans.plan_lists(c, a, [], [dl])
-            )
-        )
+        if add:
+            self.plan(lambda c, a: plans.plan_lists(c, a, [dl], []))
+        else:
+            self.plan(lambda c, a: plans.plan_lists(c, a, [], [dl]))
+
+    def remove_selected_lists(self) -> None:
+        chosen = [str(item_data(i)) for i in self.list_tree.selectedItems() if not i.text(1)]
+        if chosen:
+            self.plan(lambda c, a: plans.plan_lists(c, a, [], chosen))
 
     def offboard(self) -> None:
         account = self._need_account()

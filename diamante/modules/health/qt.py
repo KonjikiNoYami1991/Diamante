@@ -74,6 +74,9 @@ class HealthPage(ModulePage):
         self.timer.timeout.connect(self._tick)
         self.timer.start(1000)
 
+    def quick_actions(self) -> list[tuple[str, Any]]:
+        return [(t("qt.quick.health"), self.refresh)]
+
     def refresh(self) -> None:
         profile = self.profile
         if profile is None or self.busy:

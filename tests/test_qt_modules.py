@@ -206,7 +206,9 @@ def test_accounts_page_and_dialogs(window_for, admin_profile, confirmations, mon
 
     account = api.Account("u@example.org", "id1", {"zimbraAccountStatus": ["active"]})
     page.loaded((account, [api.Membership("l@example.org", "d1", "", False)], []))
-    assert "l@example.org" in page.info.toPlainText()
+    assert page.list_tree.topLevelItem(0).text(0) == "l@example.org"
+    assert any("Attivo" in b or "Active" in b for b in page.card.badge_texts())
+    assert not page.card.empty.isVisible() or not page.isVisible()
     assert window.recent_list.item(0).text().endswith("u@example.org")  # remembered
 
     page.runner.confirm_and_run(plans.Plan("nothing", "u@example.org", notes=["n"]))
@@ -387,3 +389,134 @@ def test_chart_colours_contrast(qapp, name):
             assert theme.contrast(colour, base) >= 3.0, (name, colour)
     finally:
         theme.CURRENT["palette"] = theme.PALETTES["dark"]
+
+
+# --------------------------------------------------------------------------- 16c1
+def test_navigation_groups_and_collapse(window_for, admin_profile):
+    from diamante.core.settings import load_settings
+    from diamante.qt.app import HOME
+    from diamante.qt.navigation import arrange, group_of
+
+    assert group_of("queue") == "monitoring" and group_of("unknown") == "other"
+    assert arrange(["queue", "accounts", "health"], ["accounts"]) == [
+        ("favourites", ["accounts"]),
+        ("monitoring", ["health", "queue"]),
+    ]
+    profile = admin_profile.model_copy(
+        update={"enabled_modules": ["queue", "health", "accounts", "bulk"]}
+    )
+    window = window_for(profile)
+    assert window.page_ids() == [HOME, "health", "queue", "accounts", "bulk"]
+    assert window.page_group("accounts") == "users" and window.page_group(HOME) is None
+    head = window.sidebar.topLevelItem(1)
+    head.setExpanded(False)
+    assert "monitoring" in load_settings().collapsed_groups
+    assert window.show_page("queue") and head.isExpanded()  # opening a page reopens it
+    assert "monitoring" not in load_settings().collapsed_groups
+    window._jump(3)
+    assert window.current_page() == "accounts"
+
+
+def test_global_search_and_quick_actions(window_for, admin_profile, monkeypatch):
+    import diamante.qt.app as app_module
+
+    window = window_for(admin_profile.model_copy(update={"enabled_modules": ["accounts"]}))
+    opened = []
+    window.register_opener("account", "accounts", opened.append)
+    assert window.global_search("bob@example.org") and opened == ["bob@example.org"]
+    assert window.current_page() == "accounts"
+    shown = []
+    monkeypatch.setattr(app_module, "open_palette", lambda _w, _c, text="": shown.append(text))
+    assert not window.global_search("queue")
+    assert shown == ["queue"]  # not an address: the palette, pre-filled
+    labels = [label for label, _slot in window.quick_actions()]
+    assert any("account" in label.lower() for label in labels)
+    assert window.home.quick_labels() == labels
+    assert any(c.label in labels for c in window.commands())
+
+
+def test_home_tiles(window_for, admin_profile, user_profile):
+    from diamante.modules.health.checks import CheckResult, Status
+
+    window = window_for(admin_profile.model_copy(update={"enabled_modules": ["health"]}))
+    home = window.home
+    assert home.available()
+    home.show_results(
+        {
+            "health": CheckResult("health", Status.OK, "ok", details={"healthy": True}),
+            "queue": CheckResult(
+                "queue",
+                Status.WARNING,
+                "q",
+                details={"servers": [{"server": "m", "queues": {}, "error": None, "total": 7}]},
+            ),
+        }
+    )
+    assert home.tiles["health"].badge_text().startswith("✔")
+    assert "7" in home.tiles["queue"].text.text()
+    assert home.tiles["queue"].badge_text().startswith("⚠")
+    home.tiles["queue"].open_btn.click()
+    assert window.current_page() == "health"  # queue page not enabled: Health instead
+
+
+def test_home_tiles_need_admin(window_for, user_profile):
+    window = window_for(user_profile)
+    assert not window.home.available() and not window.home.refresh_btn.isEnabled()
+
+
+def test_table_context_menu_and_copy(qapp):
+    from diamante.qt.page import copy_all, make_tree, set_tree_menu, tree_item, tree_menu
+
+    tree = make_tree(["A", "B"], multi=True)
+    parent = tree_item(("p", "1"))
+    tree.addTopLevelItem(parent)
+    parent.addChild(tree_item(("c", "2")))
+    called = []
+    set_tree_menu(tree, lambda: [("Do it", lambda: called.append(1), True)])
+    menu = tree_menu(tree)
+    texts = [a.text() for a in menu.actions() if a.text()]
+    assert texts[0] == "Do it…"  # changes Carbonio: marked, runs the page's own flow
+    assert len(texts) == 3
+    menu.actions()[0].trigger()
+    assert called == [1]
+    assert copy_all(tree) == "A\tB\np\t1\n  c\t2"
+    assert QApplication.clipboard().text() == "A\tB\np\t1\n  c\t2"
+
+
+def test_account_card_actions_confirmed(window_for, admin_profile, confirmations, monkeypatch):
+    from diamante.modules.accounts import api
+
+    window = window_for(admin_profile.model_copy(update={"enabled_modules": ["accounts"]}))
+    page = page_of(window, "accounts")
+    account = api.Account(
+        "u@example.org",
+        "id1",
+        {
+            "zimbraAccountStatus": ["locked"],
+            "zimbraMailAlias": ["a1@example.org"],
+            "zimbraHideInGal": ["TRUE"],
+        },
+    )
+    page.loaded(
+        (
+            account,
+            [
+                api.Membership("direct@example.org", "d1", "", False),
+                api.Membership("nested@example.org", "d2", "direct@example.org", False),
+            ],
+            [],
+        )
+    )
+    badges = page.card.badge_texts()
+    assert badges[0].startswith("✖") and len(badges) == 2  # locked + hidden
+    assert page.alias_tree.topLevelItem(0).text(0) == "a1@example.org"
+    page.list_tree.topLevelItem(1).setSelected(True)  # nested: cannot be removed here
+    assert page._list_menu() == []
+    page.list_tree.topLevelItem(0).setSelected(True)
+    assert len(page._list_menu()) == 1
+    page.alias_tree.topLevelItem(0).setSelected(True)
+    monkeypatch.setattr(page, "client", lambda: None)  # planning aliases needs no call
+    page.remove_selected_aliases()
+    wait_idle(page)
+    change, dry_run = confirmations[-1]
+    assert dry_run and "a1@example.org" in "\n".join(change.lines)

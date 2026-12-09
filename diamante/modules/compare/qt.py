@@ -11,7 +11,7 @@ from datetime import date, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
-from PySide6.QtGui import QBrush, QColor, QFont, QKeySequence, QShortcut
+from PySide6.QtGui import QBrush, QColor, QFont
 from PySide6.QtWidgets import (
     QCheckBox,
     QComboBox,
@@ -42,7 +42,7 @@ from diamante.modules.compare.sources import (
     run_comparison,
 )
 from diamante.qt import confirm, theme
-from diamante.qt.page import ModulePage, copy_selection, make_tree
+from diamante.qt.page import ModulePage, make_tree
 
 SLOTS = 4
 SYMBOL = {"same": "=", "different": "≠", "missing": "±"}
@@ -200,7 +200,6 @@ class ComparePage(ModulePage):
         self.tree = make_tree([t("cmp.col.key")], multi=True)
         self.tree.setRootIsDecorated(True)
         self.tree.setAccessibleName(t("cmp.title"))
-        QShortcut(QKeySequence.StandardKey.Copy, self.tree, lambda: copy_selection(self.tree))
         self.root.addWidget(self.tree, 1)
         self.root.addWidget(self.status)
         self.on_kind()

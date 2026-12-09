@@ -1,9 +1,11 @@
 """Main window of the Qt interface.
 
-Left: navigation (Home, then the modules enabled in the profile; favourite pages first,
-marked with ★). Top: profile selector, TLS / write-mode badges (icon + words), actions.
-Ctrl+K opens the command palette; Ctrl+1…9 jump to a page. Recently used objects and
-favourites are kept per profile (names only, see :mod:`diamante.core.recents`).
+Left: navigation tree (Overview, then the enabled modules in collapsible groups — see
+:mod:`diamante.qt.navigation`; favourite pages in their own group at the top). Top:
+profile selector, TLS / write-mode badges (icon + words), global search (Ctrl+F),
+command palette (Ctrl+K), connection test and the menu. Ctrl+1…9 jump to a page.
+Recently used objects and favourites are kept per profile (names only, see
+:mod:`diamante.core.recents`).
 
 A module page is created by ``ModuleInfo.qt_factory(parent, app)``. The page can use
 ``app.current`` (profile), ``app.store``, ``app.log_line()``, ``app.remember(kind, name)``
@@ -18,25 +20,30 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
-from PySide6.QtCore import Qt, QTimer
-from PySide6.QtGui import QAction, QGuiApplication, QIcon, QKeySequence, QShortcut
+from PySide6.QtCore import QStringListModel, Qt, QTimer
+from PySide6.QtGui import QAction, QGuiApplication, QIcon, QKeySequence, QShortcut, QShowEvent
 from PySide6.QtWidgets import (
     QApplication,
     QComboBox,
+    QCompleter,
     QHBoxLayout,
     QLabel,
-    QListWidget,
+    QLineEdit,
     QListWidgetItem,
     QMainWindow,
     QMenu,
     QPushButton,
+    QSplitter,
     QStackedWidget,
     QStatusBar,
+    QToolButton,
+    QTreeWidget,
+    QTreeWidgetItem,
     QVBoxLayout,
     QWidget,
 )
 
-from diamante import APP_NAME, TAGLINE, TRADEMARK_NOTICE, __version__
+from diamante import APP_NAME, TRADEMARK_NOTICE, __version__
 from diamante.core import paths, secrets
 from diamante.core.connection import ConnectionReport, check_connection
 from diamante.core.errors import ConfigError
@@ -49,15 +56,18 @@ from diamante.core.tls import is_insecure
 from diamante.modules import ModuleInfo, enabled_for, load_builtin_modules
 from diamante.qt import theme
 from diamante.qt.about import DIAMOND_GLYPH, AboutDialog, SettingsDialog
+from diamante.qt.home import HomePage
+from diamante.qt.navigation import GROUP_ICONS, arrange
 from diamante.qt.palette import Command, open_palette
 from diamante.qt.profile_editor import ProfileDialog, ProfilesDialog
-from diamante.qt.widgets import Badge, ReadOnlyText, StatusLabel, error, muted, title_label
+from diamante.qt.widgets import Badge, StatusLabel, error, muted, title_label
 from diamante.qt.worker import run_in_background
 
 log = logging.getLogger("diamante.qt")
 HOME = "home"
 PAGE = "page"  # recents kind of a module page
 ROLE_ID = Qt.ItemDataRole.UserRole
+ROLE_GROUP = Qt.ItemDataRole.UserRole + 1
 ASSETS = Path(__file__).resolve().parent.parent / "assets"
 KINDS = ("account", "dl", "cos", "calendar", "mailbox", "domain", "server")
 
@@ -120,27 +130,54 @@ class MainWindow(QMainWindow):
         outer = QVBoxLayout(root)
         outer.setContentsMargins(0, 0, 0, 0)
         outer.addWidget(self._build_top())
-        body = QHBoxLayout()
-        body.setContentsMargins(0, 0, 0, 0)
-        self.sidebar = QListWidget()
+        split = QSplitter(Qt.Orientation.Horizontal)
+        self.sidebar = QTreeWidget()
         self.sidebar.setObjectName("sidebar")
-        self.sidebar.setFixedWidth(230)
+        self.sidebar.setHeaderHidden(True)
+        self.sidebar.setMinimumWidth(190)
         self.sidebar.setAccessibleName(t("qt.navigation"))
         self.sidebar.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
         self.sidebar.customContextMenuRequested.connect(self._sidebar_menu)
         self.stack = QStackedWidget()
-        body.addWidget(self.sidebar)
-        body.addWidget(self.stack, 1)
-        outer.addLayout(body, 1)
+        split.addWidget(self.sidebar)
+        split.addWidget(self.stack)
+        split.setStretchFactor(1, 1)
+        split.setSizes([240, 1000])
+        outer.addWidget(split, 1)
         self.setCentralWidget(root)
 
         self._build_status_bar()
 
-        self._add_page(HOME, t("main.home_tab"), self._build_home())
-        for module in self._ordered_modules():
-            self._add_page(module.id, t(module.title_key), self._module_page(module))
-        self.sidebar.currentRowChanged.connect(self._show_row)
-        self.sidebar.setCurrentRow(0)
+        self.home = HomePage(self)
+        self.fav_list = self.home.fav_list
+        self.recent_list = self.home.recent_list
+        self.log_box = self.home.log_box
+        self.log_box.set_lines(self._log)
+        for widget in (self.fav_list, self.recent_list):
+            widget.itemActivated.connect(self._open_item)
+        self._add_page(HOME, t("qt.home.title"), self.home, None)
+        modules = {m.id: m for m in self.modules()}
+        favourites = [m for m in modules if self._is_fav(PAGE, m)]
+        collapsed = set(self.settings.collapsed_groups)
+        for group, page_ids in arrange(list(modules), favourites):
+            icon = GROUP_ICONS.get(group, "")
+            head = QTreeWidgetItem([f"{icon} {t(f'qt.group.{group}')}".strip()])
+            head.setData(0, ROLE_GROUP, group)
+            head.setFlags(Qt.ItemFlag.ItemIsEnabled)
+            font = head.font(0)
+            font.setBold(True)
+            head.setFont(0, font)
+            self.sidebar.addTopLevelItem(head)
+            for page_id in page_ids:
+                module = modules[page_id]
+                self._add_page(page_id, t(module.title_key), self._module_page(module), head)
+            head.setExpanded(group not in collapsed)
+        self.sidebar.itemExpanded.connect(lambda item: self._group_toggled(item, True))
+        self.sidebar.itemCollapsed.connect(lambda item: self._group_toggled(item, False))
+        self.sidebar.currentItemChanged.connect(self._show_item)
+        self.sidebar.setCurrentItem(self.sidebar.topLevelItem(0))
+        self.home.set_quick_actions(self.quick_actions())
+        self.home.update_availability()
         self._refresh_badges()
         self._refresh_home_lists()
 
@@ -155,11 +192,6 @@ class MainWindow(QMainWindow):
         bar.addPermanentWidget(notice)
         self.setStatusBar(bar)
 
-    def _ordered_modules(self) -> list[ModuleInfo]:
-        modules = self.modules()
-        favourite = [m for m in modules if self._is_fav(PAGE, m.id)]
-        return favourite + [m for m in modules if m not in favourite]
-
     def _is_fav(self, kind: str, name: str) -> bool:
         return self.recents is not None and self.recents.is_favourite(kind, name)
 
@@ -170,8 +202,9 @@ class MainWindow(QMainWindow):
         brand = title_label(f"{DIAMOND_GLYPH} {APP_NAME}")
         row.addWidget(brand)
         self.profile_combo = QComboBox()
-        self.profile_combo.setMinimumWidth(200)
+        self.profile_combo.setMinimumWidth(180)
         self.profile_combo.setAccessibleName(t("qt.profile"))
+        self.profile_combo.setToolTip(t("qt.profile"))
         for p in self.store.all():
             self.profile_combo.addItem(p.name, p.id)
         if self.current is not None:
@@ -180,52 +213,42 @@ class MainWindow(QMainWindow):
             self.profile_combo.addItem(t("main.no_profile"), None)
         self.profile_combo.activated.connect(self._profile_chosen)
         row.addWidget(self.profile_combo)
+        self.badges = QHBoxLayout()
+        row.addLayout(self.badges)
+        row.addSpacing(12)
+        self.search = QLineEdit()
+        self.search.setPlaceholderText(t("qt.search_hint"))
+        self.search.setAccessibleName(t("qt.search"))
+        self.search.setClearButtonEnabled(True)
+        self.search.setMinimumWidth(260)
+        self.search.returnPressed.connect(lambda: self.global_search(self.search.text()))
+        self.completer_model = QStringListModel(self)
+        completer = QCompleter(self.completer_model, self)
+        completer.setCaseSensitivity(Qt.CaseSensitivity.CaseInsensitive)
+        completer.setFilterMode(Qt.MatchFlag.MatchContains)
+        self.search.setCompleter(completer)
+        row.addWidget(self.search, 1)
         self.test_btn = QPushButton(t("menu.test_connection"))
         self.test_btn.clicked.connect(self.test_connection)
         row.addWidget(self.test_btn)
-        self.badges = QHBoxLayout()
-        row.addLayout(self.badges)
-        row.addStretch(1)
-        palette_btn = QPushButton(t("qt.palette") + "  (Ctrl+K)")
+        palette_btn = QPushButton(t("qt.palette") + "  Ctrl+K")
         palette_btn.clicked.connect(self.open_palette)
         row.addWidget(palette_btn)
+        menu_btn = QToolButton()
+        menu_btn.setText("☰ " + t("qt.menu"))
+        menu_btn.setAccessibleName(t("qt.menu"))
+        menu_btn.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
+        menu = QMenu(menu_btn)
         for key, slot in (
+            ("qt.new_profile", self.open_wizard),
             ("menu.profiles", self.open_profiles),
             ("menu.settings", self.open_settings),
             ("menu.about", self.open_about),
         ):
-            button = QPushButton(t(key))
-            button.clicked.connect(slot)
-            row.addWidget(button)
+            menu.addAction(t(key), slot)
+        menu_btn.setMenu(menu)
+        row.addWidget(menu_btn)
         return top
-
-    def _build_home(self) -> QWidget:
-        page = QWidget()
-        layout = QVBoxLayout(page)
-        tagline = QLabel(f"<i>{TAGLINE}</i>")
-        layout.addWidget(tagline)
-        layout.addWidget(muted(t("qt.welcome")))
-        lists = QHBoxLayout()
-        for attr, key in (("fav_list", "qt.favourites"), ("recent_list", "qt.recent")):
-            box = QVBoxLayout()
-            label = QLabel(f"<b>{t(key)}</b>")
-            widget = QListWidget()
-            widget.setAccessibleName(t(key))
-            widget.itemActivated.connect(self._open_item)
-            label.setBuddy(widget)
-            box.addWidget(label)
-            box.addWidget(widget)
-            lists.addLayout(box)
-            setattr(self, attr, widget)
-        layout.addLayout(lists, 1)
-        log_label = QLabel(f"<b>{t('qt.activity')}</b>")
-        layout.addWidget(log_label)
-        self.log_box = ReadOnlyText(wrap=True)
-        self.log_box.setAccessibleName(t("qt.activity"))
-        self.log_box.set_lines(self._log)
-        log_label.setBuddy(self.log_box)
-        layout.addWidget(self.log_box, 1)
-        return page
 
     def _module_page(self, module: ModuleInfo) -> QWidget:
         factory = getattr(module, "qt_factory", None)
@@ -239,34 +262,72 @@ class MainWindow(QMainWindow):
             return page
         return factory(None, self)
 
-    def _add_page(self, page_id: str, title: str, widget: QWidget) -> None:
+    def _add_page(
+        self, page_id: str, title: str, widget: QWidget, parent: QTreeWidgetItem | None
+    ) -> None:
         self.pages[page_id] = widget
         self.stack.addWidget(widget)
-        star = "★ " if page_id != HOME and self._is_fav(PAGE, page_id) else ""
-        item = QListWidgetItem(star + title)
-        item.setData(ROLE_ID, page_id)
-        item.setToolTip(title)
-        self.sidebar.addItem(item)
+        item = QTreeWidgetItem([title])
+        item.setData(0, ROLE_ID, page_id)
+        item.setToolTip(0, title)
+        if parent is None:
+            self.sidebar.addTopLevelItem(item)
+        else:
+            parent.addChild(item)
 
-    def _show_row(self, row: int) -> None:
-        if row < 0:
+    def _page_items(self) -> list[QTreeWidgetItem]:
+        out: list[QTreeWidgetItem] = []
+        for i in range(self.sidebar.topLevelItemCount()):
+            top = self.sidebar.topLevelItem(i)
+            if top.data(0, ROLE_ID):
+                out.append(top)
+            out += [top.child(j) for j in range(top.childCount())]
+        return out
+
+    def _show_item(self, item: QTreeWidgetItem | None, _previous: Any = None) -> None:
+        if item is None:
             return
-        page_id = self.sidebar.item(row).data(ROLE_ID)
-        self.stack.setCurrentWidget(self.pages[page_id])
+        page_id = item.data(0, ROLE_ID)
+        if page_id:
+            self.stack.setCurrentWidget(self.pages[page_id])
+
+    def _group_toggled(self, item: QTreeWidgetItem, expanded: bool) -> None:
+        group = item.data(0, ROLE_GROUP)
+        if not group:
+            return
+        collapsed = set(self.settings.collapsed_groups)
+        changed = (group in collapsed) == expanded
+        if expanded:
+            collapsed.discard(group)
+        else:
+            collapsed.add(group)
+        if changed:
+            self.settings.collapsed_groups = sorted(collapsed)
+            save_settings(self.settings)
 
     def page_ids(self) -> list[str]:
-        return [self.sidebar.item(i).data(ROLE_ID) for i in range(self.sidebar.count())]
+        return [item.data(0, ROLE_ID) for item in self._page_items()]
 
     def show_page(self, page_id: str) -> bool:
-        ids = self.page_ids()
-        if page_id not in ids:
-            return False
-        self.sidebar.setCurrentRow(ids.index(page_id))
-        return True
+        for item in self._page_items():
+            if item.data(0, ROLE_ID) == page_id:
+                parent = item.parent()
+                if parent is not None and not parent.isExpanded():
+                    parent.setExpanded(True)
+                self.sidebar.setCurrentItem(item)
+                return True
+        return False
 
     def current_page(self) -> str:
         item = self.sidebar.currentItem()
-        return item.data(ROLE_ID) if item else HOME
+        return (item.data(0, ROLE_ID) if item else None) or HOME
+
+    def page_group(self, page_id: str) -> str | None:
+        for item in self._page_items():
+            if item.data(0, ROLE_ID) == page_id:
+                parent = item.parent()
+                return parent.data(0, ROLE_GROUP) if parent is not None else None
+        return None
 
     def _install_shortcuts(self) -> None:
         def add(seq: str | QKeySequence, slot: Callable[[], None]) -> None:
@@ -275,12 +336,20 @@ class MainWindow(QMainWindow):
             self._shortcuts.append(shortcut)
 
         add("Ctrl+K", self.open_palette)
+        add(QKeySequence.StandardKey.Find, self.focus_search)
         for n in range(1, 10):
             add(f"Ctrl+{n}", lambda n=n: self._jump(n - 1))
 
-    def _jump(self, row: int) -> None:
-        if row < self.sidebar.count():
-            self.sidebar.setCurrentRow(row)
+    def _jump(self, index: int) -> None:
+        ids = self.page_ids()
+        if index < len(ids):
+            self.show_page(ids[index])
+
+    def showEvent(self, event: QShowEvent) -> None:
+        super().showEvent(event)
+        if not self.home.loaded_once and self.home.available():
+            self.home.loaded_once = True
+            QTimer.singleShot(400, self.home.refresh)
 
     def _refresh_badges(self) -> None:
         while self.badges.count():
@@ -320,7 +389,14 @@ class MainWindow(QMainWindow):
         kind = t(f"qt.kind.{item.kind}") if item.kind in KINDS else item.kind
         return f"{kind}: {item.name}"
 
+    def _refresh_completer(self) -> None:
+        names = []
+        if self.recents is not None:
+            names = [i.name for i in self.recents.favourites() + self.recents.recent()]
+        self.completer_model.setStringList(list(dict.fromkeys(names)))
+
     def _refresh_home_lists(self) -> None:
+        self._refresh_completer()
         for widget, items in (
             (self.fav_list, self.recents.favourites() if self.recents else []),
             (self.recent_list, self.recents.recent() if self.recents else []),
@@ -383,28 +459,74 @@ class MainWindow(QMainWindow):
 
     def _sidebar_menu(self, pos: Any) -> None:
         item = self.sidebar.itemAt(pos)
-        if item is None or item.data(ROLE_ID) == HOME:
+        if item is None or item.data(0, ROLE_ID) in (None, HOME):
             return
-        page_id = item.data(ROLE_ID)
+        page_id = item.data(0, ROLE_ID)
         menu = QMenu(self)
         key = "qt.fav_remove" if self._is_fav(PAGE, page_id) else "qt.fav_add"
         action = QAction(t(key), menu)
         action.triggered.connect(lambda: self.toggle_favourite(PAGE, page_id))
         menu.addAction(action)
-        menu.exec(self.sidebar.mapToGlobal(pos))
+        menu.exec(self.sidebar.viewport().mapToGlobal(pos))
 
-    # -- palette -------------------------------------------------------------
+    # -- search, quick actions and palette ------------------------------------
+    def focus_search(self) -> None:
+        self.search.setFocus()
+        self.search.selectAll()
+
+    def global_search(self, text: str) -> bool:
+        """Open what the text names: a recent / favourite object, an address (account
+        card), otherwise the command palette pre-filled with the text."""
+        text = text.strip()
+        if not text:
+            return False
+        if self.recents is not None:
+            for item in self.recents.favourites() + self.recents.recent():
+                if item.name.lower() == text.lower() and item.kind != PAGE:
+                    return self.open_object(item.kind, item.name)
+        if "@" in text and "account" in self.openers:
+            return self.open_object("account", text)
+        open_palette(self, self.commands(), text)
+        return False
+
+    def quick_actions(self) -> list[tuple[str, Callable[[], None]]]:
+        """Shortcuts of the module pages: each opens its page first, then runs."""
+        out: list[tuple[str, Callable[[], None]]] = []
+        for page_id in self.page_ids():
+            page = self.pages.get(page_id)
+            actions = getattr(page, "quick_actions", None)
+            if page_id == HOME or actions is None:
+                continue
+            for label, slot in actions():
+
+                def run(p: str = page_id, s: Callable[[], None] = slot) -> None:
+                    self.show_page(p)
+                    s()
+
+                out.append((label, run))
+        return out
+
+    def page_title(self, page_id: str) -> str:
+        if page_id == HOME:
+            return t("qt.home.title")
+        module = next((m for m in self.modules() if m.id == page_id), None)
+        return t(module.title_key) if module else page_id
+
     def commands(self) -> list[Command]:
         cmds: list[Command] = []
         for page_id in self.page_ids():
-            title = (
-                t("main.home_tab")
-                if page_id == HOME
-                else t(next(m.title_key for m in self.modules() if m.id == page_id))
-            )
+            group = self.page_group(page_id)
+            keywords = " ".join(x for x in (page_id, t(f"qt.group.{group}") if group else "") if x)
             cmds.append(
-                Command(title, lambda p=page_id: self.show_page(p), t("qt.cmd.open"), page_id)
+                Command(
+                    self.page_title(page_id),
+                    lambda p=page_id: self.show_page(p),
+                    t("qt.cmd.open"),
+                    keywords,
+                )
             )
+        for label, slot in self.quick_actions():
+            cmds.append(Command(label, slot, t("qt.cmd.action")))
         for p in self.store.all():
             cmds.append(
                 Command(p.name, lambda p=p: self.select_profile(p.id), t("qt.cmd.profile"), p.host)
