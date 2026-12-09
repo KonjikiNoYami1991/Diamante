@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Callable, Iterable
+from pathlib import Path
 from typing import Any
 
 from PySide6.QtCore import QPoint, Qt
@@ -11,6 +12,7 @@ from PySide6.QtWidgets import (
     QAbstractItemView,
     QApplication,
     QCheckBox,
+    QFileDialog,
     QHBoxLayout,
     QHeaderView,
     QMenu,
@@ -21,7 +23,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from diamante.core import secrets
+from diamante.core import paths, secrets, tables
 from diamante.core.errors import DiamanteError
 from diamante.core.i18n import t
 from diamante.core.profiles import Profile
@@ -50,7 +52,8 @@ class ModulePage(QWidget):
         self.busy = False
         self._busy_widgets: list[QWidget] = []
         self.root = QVBoxLayout(self)
-        self.root.addWidget(title_label(t(title_key)))
+        self.title_text = t(title_key)
+        self.root.addWidget(title_label(self.title_text))
         self.status = StatusLabel()
         self._client: SoapClient | None = None
         self.dry_run: QCheckBox | None = None
@@ -246,6 +249,12 @@ def tree_menu(tree: QTreeWidget) -> QMenu:
     copy.setEnabled(bool(tree.selectedItems()))
     copy.triggered.connect(lambda _c=False: copy_selection(tree))
     menu.addAction(t("qt.copy_all")).triggered.connect(lambda _c=False: copy_all(tree))
+    menu.addSeparator()
+    empty = not table_rows(tree)
+    for fmt in tables.FORMATS:
+        action = menu.addAction(t(f"qt.export_{fmt}"))
+        action.setEnabled(not empty)
+        action.triggered.connect(lambda _c=False, f=fmt: ask_export(tree, f))
     return menu
 
 
@@ -253,25 +262,87 @@ def show_tree_menu(tree: QTreeWidget, pos: QPoint) -> None:
     tree_menu(tree).exec(tree.viewport().mapToGlobal(pos))
 
 
-def copy_all(tree: QTreeWidget) -> str:
-    """Header and every visible row (children indented), tab separated."""
+def table_header(tree: QTreeWidget) -> list[str]:
     header = tree.headerItem()
-    lines = ["\t".join(header.text(c) for c in range(tree.columnCount()))]
+    return [header.text(c) for c in range(tree.columnCount())]
+
+
+def table_rows(tree: QTreeWidget) -> list[tables.Row]:
+    """Every row as shown: hidden (filtered out) rows are left out, children keep
+    their depth, also when their group is collapsed."""
+    rows: list[tables.Row] = []
 
     def walk(item: QTreeWidgetItem, depth: int) -> None:
         if item.isHidden():
             return
-        cells = [item.text(c) for c in range(tree.columnCount())]
-        cells[0] = "  " * depth + cells[0]
-        lines.append("\t".join(cells))
+        cells = tuple(item.text(c) for c in range(tree.columnCount()))
+        visible_children = any(not item.child(i).isHidden() for i in range(item.childCount()))
+        rows.append(tables.Row(cells, depth, visible_children))
         for i in range(item.childCount()):
             walk(item.child(i), depth + 1)
 
     for i in range(tree.topLevelItemCount()):
         walk(tree.topLevelItem(i), 0)
+    return rows
+
+
+def copy_all(tree: QTreeWidget) -> str:
+    """Header and every visible row (children indented), tab separated."""
+    lines = ["\t".join(table_header(tree))]
+    for row in table_rows(tree):
+        cells = list(row.cells)
+        cells[0] = "  " * row.depth + cells[0]
+        lines.append("\t".join(cells))
     text = "\n".join(lines)
     QApplication.clipboard().setText(text)
     return text
+
+
+def table_title(tree: QTreeWidget) -> str:
+    """The table's accessible name, else the title of the page it is on."""
+    if tree.accessibleName():
+        return tree.accessibleName()
+    page = page_of_widget(tree)
+    return page.title_text if page is not None else "Diamante"
+
+
+def page_of_widget(widget: QWidget) -> ModulePage | None:
+    parent = widget.parentWidget()
+    while parent is not None and not isinstance(parent, ModulePage):
+        parent = parent.parentWidget()
+    return parent
+
+
+def export_tree(tree: QTreeWidget, path: Path) -> Path:
+    """Write the table as shown to ``path`` (.xlsx or .csv) and say so on the page."""
+    rows = table_rows(tree)
+    page = page_of_widget(tree)
+    try:
+        written = tables.export_table(path, table_title(tree), table_header(tree), rows)
+    except (OSError, ValueError) as exc:
+        if page is not None:
+            page.status.set("danger", t("qt.export_failed", detail=str(exc)))
+        raise
+    if page is not None:
+        page.status.set("ok", t("qt.exported", count=len(rows), path=str(written)))
+    return written
+
+
+def ask_export(tree: QTreeWidget, fmt: str) -> Path | None:
+    suggested = paths.exports_dir() / f"{tables.file_stem(table_title(tree))}.{fmt}"
+    chosen, _ = QFileDialog.getSaveFileName(
+        tree, t(f"qt.export_{fmt}"), str(suggested), t(f"qt.export_filter_{fmt}")
+    )
+    if not chosen:
+        return None
+    path = Path(chosen)
+    if path.suffix.lower() != f".{fmt}":
+        path = path.with_name(path.name + f".{fmt}")
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        return export_tree(tree, path)
+    except (OSError, ValueError):
+        return None  # already shown on the page
 
 
 def tree_item(values: Iterable[object], data: object = None) -> QTreeWidgetItem:

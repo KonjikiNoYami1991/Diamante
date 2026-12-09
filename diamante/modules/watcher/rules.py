@@ -13,11 +13,10 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import ClassVar
 
+from diamante.core.tables import csv_safe
 from diamante.modules.mailbox import export, mime
 from diamante.modules.mailbox.api import MessageSummary
 from diamante.modules.watcher import pec
-
-_FORMULA_START = ("=", "+", "-", "@", "\t", "\r")
 
 
 @dataclass(frozen=True)
@@ -36,13 +35,6 @@ class Incoming:
     @property
     def id(self) -> str:
         return self.summary.id
-
-
-def csv_safe(value: object) -> str:
-    """A cell that spreadsheet programs will not run as a formula."""
-    text = "" if value is None else str(value)
-    text = text.replace("\r", " ").replace("\n", " ")
-    return "'" + text if text.startswith(_FORMULA_START) else text
 
 
 def append_csv(root: Path, name: str, header: list[str], row: list[object]) -> Path:

@@ -507,9 +507,14 @@ currently used" in CLAUDE.md, and stop and ask where the docs are unclear. Versi
   status bar. Choosing a row opens the account card; an alias opens its target;
   lists, domains and resources open in Find until they have their own pages (17c,
   17h, 17e). Not yet verified on a real server.
-- 17b **next** Export of every table: right-click → copy / export to Excel or CSV exactly what is
-  shown (filters included). Local only (openpyxl, csv).
-- 17c Distribution lists page/card: create, members add/remove (also by pasting a
+- 17b ✅ Export of every table: right-click → "Export to Excel…" / "Export to CSV…" on
+  every table (`page.make_tree`), exactly as shown: filtered-out rows left out, groups
+  kept (XLSX: bold groups, children as a collapsible outline level, header frozen,
+  autofilter; CSV: children indented, `;`, UTF-8 with BOM like the watcher's CSV).
+  Every cell is text, never a formula (`core/tables.py`, `csv_safe` shared with the
+  watcher). Suggested name "<table> <date time>" in Documents/Diamante exports
+  (`paths.exports_dir`); the result or error is shown on the page. Local only.
+- 17c **next** Distribution lists page/card: create, members add/remove (also by pasting a
   list), list aliases, properties; owners shown (open point 19). Candidates:
   `CreateDistributionList`, `DeleteDistributionList`, `AddDistributionListAlias`,
   `RemoveDistributionListAlias` (plus requests already used).

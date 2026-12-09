@@ -30,6 +30,9 @@ Only the latest release receives security fixes while the project is below 1.0.
   from logs), never stored, and a generated one is shown once to the operator.
 - Audit reports (XLSX/PDF) contain personal data and are written only to the folder the user
   chooses. Values read from the server are stored as plain text cells (never as formulas).
+- Table exports (right-click → Excel / CSV) follow the same rules: written only where the
+  user chooses, every cell plain text (CSV cells that could start a formula are prefixed
+  with `'`); they hold whatever the table shows, so treat them like reports.
 - Comparisons read directory objects with read-only calls. Values of secret attributes
   (password hashes, keys, two-factor secrets) are replaced by a keyed digest as soon as
   they are read: they are never shown, logged or exported, only reported as "same" /

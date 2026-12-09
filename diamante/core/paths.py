@@ -45,6 +45,12 @@ def config_dir() -> Path:
     return path
 
 
+def exports_dir() -> Path:
+    """Suggested folder for exports (mailbox messages, tables): Documents/Diamante
+    exports. Only a suggestion: the user picks the folder in the save dialog."""
+    return Path(platformdirs.user_documents_dir()) / "Diamante exports"
+
+
 def profiles_file() -> Path:
     return config_dir() / "profiles.json"
 

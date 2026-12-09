@@ -13,6 +13,10 @@ uses [Semantic Versioning](https://semver.org/).
   account card, the target of an alias; lists, domains and resources in Find for now).
   A domain administrator's search leaves domains out automatically. Read-only; not yet
   verified on a real server.
+- M17, step 17b — every table can be exported from its right-click menu to Excel
+  (XLSX) or CSV, exactly as shown: only the rows that pass the filter, groups kept
+  (collapsible in Excel). Cells are always text, so data from the server can never run
+  as a spreadsheet formula. Local only.
 
 ## [0.17.0] - 2026-12-09 — M16 modern, accessible interface (Qt)
 

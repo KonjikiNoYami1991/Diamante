@@ -65,6 +65,7 @@ diamante/
     secrets.py       # keyring wrapper
     audit.py         # append-only JSONL audit log of write actions
     i18n.py
+    tables.py        # export a table as shown to XLSX/CSV (cells always text, never formulas)
   modules/           # one package per feature, each exposes: info, required rights, GUI tab, CLI cmds
     health/          # CheckHealth, GetServiceStatus, GetServerStats, GetMailQueueInfo, GetQuotaUsage
     audit_reports/   # inactive accounts, delegations/grants, shares, DL membership → XLSX/PDF

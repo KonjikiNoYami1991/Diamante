@@ -862,5 +862,11 @@
   "qt.search_failed": "Ricerca nella directory non riuscita: {detail}",
   "qt.search_found": "Directory: {count} risultati per \"{text}\" (freccia giù per scegliere)",
   "find.kind.domain": "Dominio",
-  "qt.kind.whohas": "Chi ha accesso"
+  "qt.kind.whohas": "Chi ha accesso",
+  "qt.export_xlsx": "Esporta in Excel…",
+  "qt.export_csv": "Esporta in CSV…",
+  "qt.export_filter_xlsx": "Cartella di lavoro Excel (*.xlsx)",
+  "qt.export_filter_csv": "CSV separato da punto e virgola (*.csv)",
+  "qt.exported": "Esportate {count} righe in {path}",
+  "qt.export_failed": "Esportazione non riuscita: {detail}"
 }

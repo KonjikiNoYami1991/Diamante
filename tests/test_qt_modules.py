@@ -18,6 +18,7 @@ pytest.importorskip("PySide6.QtWidgets")
 
 from PySide6.QtWidgets import QApplication
 
+from diamante.core.i18n import t
 from diamante.core.profiles import ProfileStore
 from diamante.core.writes import PlannedChange
 
@@ -476,7 +477,7 @@ def test_table_context_menu_and_copy(qapp):
     menu = tree_menu(tree)
     texts = [a.text() for a in menu.actions() if a.text()]
     assert texts[0] == "Do it…"  # changes Carbonio: marked, runs the page's own flow
-    assert len(texts) == 3
+    assert len(texts) == 5 and texts[-2:] == [t("qt.export_xlsx"), t("qt.export_csv")]
     menu.actions()[0].trigger()
     assert called == [1]
     assert copy_all(tree) == "A\tB\np\t1\n  c\t2"
@@ -896,3 +897,58 @@ def test_finder_opens_lists_domains_and_text(window_for, admin_profile, monkeypa
     assert runs[-1] == ("tree", "staff@example.org")
     window.open_target(Target("account", "a@example.org"))  # no accounts page: Find
     assert runs[-1] == ("text", "a@example.org") and page.domain.text() == ""
+
+
+# --------------------------------------------------------------------------- 17b
+def test_export_table_as_shown(window_for, admin_profile, tmp_path, monkeypatch):
+    from openpyxl import load_workbook
+
+    from diamante.modules.whohas.api import AccessEntry
+    from diamante.qt import page as page_mod
+
+    window = window_for(admin_profile.model_copy(update={"enabled_modules": ["whohas"]}))
+    page = page_of(window, "whohas")
+    page.entries = [
+        AccessEntry("bob@example.org", "usr", "grant", "a@example.org", "sendAs"),
+        AccessEntry("=cmd|x", "usr", "grant", "other.test", "x"),
+        AccessEntry("carol@example.org", "usr", "share", "/Calendar", "r"),
+    ]
+    page.render()
+    page.tree.topLevelItem(0).setExpanded(False)  # collapsed groups are exported too
+    page.filter.setText("example")  # ...but filtered-out rows are not
+    rows = page_mod.table_rows(page.tree)
+    assert [r.depth for r in rows] == [0, 1, 0, 1] and rows[0].group
+    assert all("=cmd" not in c for r in rows for c in r.cells)
+
+    xlsx = page_mod.export_tree(page.tree, tmp_path / "w.xlsx")
+    ws = load_workbook(xlsx).active
+    assert ws.title == t("who.title") and ws["A3"].value == "bob@example.org"
+    assert page.status.kind == "ok" and "4" in page.status.text()
+
+    # The menu entry asks where to save (suggested name in the exports folder) and
+    # adds the extension when it is missing.
+    asked = {}
+
+    def fake_dialog(parent, title, suggested, filters):
+        asked["suggested"] = suggested
+        return str(tmp_path / "chosen"), filters
+
+    monkeypatch.setattr(page_mod.QFileDialog, "getSaveFileName", fake_dialog)
+    written = page_mod.ask_export(page.tree, "csv")
+    assert written == tmp_path / "chosen.csv" and written.exists()
+    assert asked["suggested"].endswith(".csv") and t("who.title") in asked["suggested"]
+
+    # A failure is shown on the page, nothing raised from the menu.
+    monkeypatch.setattr(
+        page_mod.tables, "export_table", lambda *a: (_ for _ in ()).throw(OSError("disk full"))
+    )
+    assert page_mod.ask_export(page.tree, "xlsx") is None
+    assert page.status.kind == "danger" and "disk full" in page.status.text()
+
+
+def test_export_disabled_on_empty_table(qapp):
+    from diamante.qt.page import make_tree, tree_menu
+
+    menu = tree_menu(make_tree(["A"]))
+    exports = [a for a in menu.actions() if a.text() in (t("qt.export_xlsx"), t("qt.export_csv"))]
+    assert len(exports) == 2 and not any(a.isEnabled() for a in exports)

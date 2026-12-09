@@ -862,5 +862,11 @@
   "qt.search_failed": "Directory search failed: {detail}",
   "qt.search_found": "Directory: {count} results for \"{text}\" (arrow down to choose)",
   "find.kind.domain": "Domain",
-  "qt.kind.whohas": "Who has access"
+  "qt.kind.whohas": "Who has access",
+  "qt.export_xlsx": "Export to Excel…",
+  "qt.export_csv": "Export to CSV…",
+  "qt.export_filter_xlsx": "Excel workbook (*.xlsx)",
+  "qt.export_filter_csv": "CSV, semicolon separated (*.csv)",
+  "qt.exported": "Exported {count} rows to {path}",
+  "qt.export_failed": "Export failed: {detail}"
 }

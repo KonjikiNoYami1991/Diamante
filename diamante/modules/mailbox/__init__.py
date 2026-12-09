@@ -7,15 +7,14 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-import platformdirs
-
+from diamante.core import paths
 from diamante.modules import ModuleInfo, register
 
 MODULE_ID = "mailbox"
 
 
 def default_export_folder() -> Path:
-    return Path(platformdirs.user_documents_dir()) / "Diamante exports"
+    return paths.exports_dir()
 
 
 def _qt_factory(parent: Any, app: Any) -> Any:
