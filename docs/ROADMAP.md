@@ -459,9 +459,17 @@ only); GUI tests headless on Qt's `offscreen` platform, no new test dependency.
     password, offboarding; tabs General / Aliases / Lists / Status and access, with
     remove-selected from the right-click menu), collapsed groups remembered in the
     settings.
-  - 16c2 **next**: port signatures, mailbox, watcher, calendar into the new structure
-    (cards where an object is shown, right-click menus, quick actions).
-  - 16c3: port who has access, find, doctor, reports.
+  - 16c2 ✅ signatures, mailbox, watcher and calendar ported. Signatures: editors in
+    tabs (HTML / text), the three steps on one bar (preview → check mailboxes → apply,
+    each change confirmed, dry run), results per account in a table plus the details.
+    Mailbox: folders | messages | preview in splitters, folder tree, right-click export;
+    delegated opening still confirmed and audited, delegated mailboxes in "recently
+    used". Watcher: settings form, state badge (icon + words), event log capped at
+    2000 lines; the watch is stopped when the window closes or another profile is
+    chosen (`ModulePage.shutdown`). Calendar: date/time pickers, text grid (screen
+    readers) next to a table of common free slots (copyable), people in "recently
+    used". Not yet verified on a real server.
+  - 16c3 **next**: port who has access, find, doctor, reports.
   - 16c4: Qt becomes `diamante-gui`, CustomTkinter and `diamante/gui/` removed,
     packaging (PySide6 in the GUI build, spec and `tools/build.py`), docs and
     screenshots without real data. Version 0.17.0 (no tag unless asked).

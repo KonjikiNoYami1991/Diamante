@@ -19,6 +19,12 @@ def _gui_factory(parent: Any, app: Any) -> Any:
     return tab
 
 
+def _qt_factory(parent: Any, app: Any) -> Any:
+    from diamante.modules.calendar.qt import CalendarPage
+
+    return CalendarPage(app)
+
+
 INFO = ModuleInfo(
     id=MODULE_ID,
     title_key="cal.title",
@@ -27,6 +33,7 @@ INFO = ModuleInfo(
     required_rights=("any account (the server decides whose free/busy is visible)",),
     writes=False,
     gui_factory=_gui_factory,
+    qt_factory=_qt_factory,
 )
 
 

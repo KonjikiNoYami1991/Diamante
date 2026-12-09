@@ -193,6 +193,10 @@ class ModulePage(QWidget):
 
         return self.start(failed_safe, finished, text=t("qt.working"))
 
+    def shutdown(self) -> None:
+        """Called when the window closes or is rebuilt (e.g. another profile): stop
+        long-running work. Most pages have nothing to stop."""
+
     def quick_actions(self) -> list[tuple[str, Callable[[], None]]]:
         """Shortcuts shown on the Overview page and in the command palette. A label that
         ends with "…" opens a dialog; anything that changes Carbonio still asks for

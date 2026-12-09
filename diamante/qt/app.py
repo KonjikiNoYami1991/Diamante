@@ -375,7 +375,18 @@ class MainWindow(QMainWindow):
                 out.append(widget.text())
         return out
 
+    def shutdown_pages(self) -> None:
+        for page in self.pages.values():
+            stop = getattr(page, "shutdown", None)
+            if stop is not None:
+                stop()
+
+    def closeEvent(self, event: Any) -> None:
+        self.shutdown_pages()
+        super().closeEvent(event)
+
     def _rebuild(self) -> None:
+        self.shutdown_pages()
         old = self.centralWidget()
         self._build()
         if old is not None:

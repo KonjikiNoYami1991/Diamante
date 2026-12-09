@@ -520,3 +520,116 @@ def test_account_card_actions_confirmed(window_for, admin_profile, confirmations
     wait_idle(page)
     change, dry_run = confirmations[-1]
     assert dry_run and "a1@example.org" in "\n".join(change.lines)
+
+
+# --------------------------------------------------------------------------- 16c2
+def test_signatures_page(window_for, admin_profile, tmp_path):
+    from diamante.modules.signatures import plans
+    from diamante.modules.signatures.template import Template, render
+
+    window = window_for(admin_profile.model_copy(update={"enabled_modules": ["signatures"]}))
+    page = page_of(window, "signatures")
+    assert window.page_group("signatures") == "mailboxes"
+    # Read-only profile: preview only.
+    assert not page.check_btn.isEnabled() and not page.apply_btn.isEnabled()
+    page.boxes["text"].setPlainText("{{unknown}}")
+    assert page.current_template() is None and page.status.kind == "warning"
+    page.boxes["text"].setPlainText("{{displayName}}")
+    template = page.current_template()
+    assert template is not None and template.text == "{{displayName}}"
+    page.preview()  # no accounts or domain: nothing starts
+    assert page.status.kind == "warning" and not page.busy
+    page.template = Template(name="x", text="{{name}}")
+    page.targets = [plans.Target("u@example.org", render(page.template, "u@example.org", {}))]
+    page.update_buttons()
+    assert page.save_btn.isEnabled() and not page.check_btn.isEnabled()
+    page.save_to(tmp_path)
+    assert page.status.kind == "ok" and any(tmp_path.iterdir())
+    source = tmp_path / "sig.txt"
+    source.write_text("Hello {{name}}", encoding="utf-8")
+    page.load_path("text", source)
+    assert page.boxes["text"].toPlainText() == "Hello {{name}}"
+
+
+def test_mailbox_page(window_for, admin_profile, confirmations):
+    from diamante.modules.mailbox import api
+
+    window = window_for(admin_profile.model_copy(update={"enabled_modules": ["mailbox"]}))
+    page = page_of(window, "mailbox")
+    assert page.delegated and not page.search_btn.isEnabled()
+    page.account_entry.setText("u@example.org")
+    page.open()  # read-only admin profile: refused before any dialog or request
+    assert page.status.kind == "warning" and not confirmations and page.session is None
+    page.show_folders(
+        [
+            api.Folder("2", "Inbox", "/Inbox", parent="1", view="message", count=3),
+            api.Folder("9", "Sub", "/Inbox/Sub", parent="2", view="message", count=1, depth=1),
+        ]
+    )
+    inbox = page.folder_tree.topLevelItem(0)
+    assert inbox.text(0) == "Inbox" and inbox.child(0).text(0) == "Sub"
+    page.session = object()  # pretend a mailbox is open
+    page.loaded(([api.MessageSummary("257", subject="Hello", flags="a")], True))
+    assert page.tree.topLevelItem(0).text(2) == "Hello"
+    assert page.next_btn.isEnabled() and not page.prev_btn.isEnabled()
+    assert page._message_menu() == []  # nothing selected
+    page.tree.blockSignals(True)
+    page.tree.topLevelItem(0).setSelected(True)
+    page.tree.blockSignals(False)
+    assert page._message_menu()[0][2] is False  # export: local, not a change to Carbonio
+
+
+def test_watcher_page(window_for, user_profile):
+    window = window_for(user_profile.model_copy(update={"enabled_modules": ["watcher"]}))
+    page = page_of(window, "watcher")
+    assert not page.delegated and page.account.text() == user_profile.username
+    assert not page.stop_btn.isEnabled() and page.start_btn.isEnabled()
+    assert page.badge is not None and page.badge.text().startswith("⚠")
+    spec = page.spec()
+    assert spec is not None and spec.rules == ("log",) and spec.account is None
+    for box in page.rule_boxes.values():
+        box.setChecked(False)
+    assert page.spec() is None and page.status.kind == "warning"
+    page.events.put("line from the worker")
+    page.drain()
+    assert "line from the worker" in page.log_view.toPlainText()
+    page.shutdown()  # nothing running: no error
+    assert page.stop_requested
+
+
+def test_calendar_page(window_for, user_profile):
+    from datetime import date, datetime, time
+
+    from PySide6.QtCore import QDate, QTime
+
+    from diamante.modules.calendar.api import Slot
+    from diamante.modules.calendar.qt import people_from
+
+    assert people_from("a@example.org; b@example.org\nA@example.org") == [
+        "a@example.org",
+        "b@example.org",
+    ]
+    window = window_for(user_profile.model_copy(update={"enabled_modules": ["calendar"]}))
+    page = page_of(window, "calendar")
+    page.run()  # nobody entered
+    assert page.status.kind == "warning" and not page.busy
+    page.first.setDate(QDate(2026, 12, 7))
+    page.days.setValue(1)
+    window_ = page.window()
+    day = date(2026, 12, 7)
+    busy = Slot(
+        datetime.combine(day, time(9)).astimezone(),
+        datetime.combine(day, time(17)).astimezone(),
+        "busy",
+    )
+    page.show({"a@example.org": [busy]}, window_, 30)
+    assert "a@example.org" in page.output.toPlainText() and "█" in page.output.toPlainText()
+    slot = page.free.topLevelItem(0)
+    assert (slot.text(1), slot.text(2)) == ("17:00", "18:00")
+    assert len(page.free_slots()) == 1
+    assert window.recent_list.item(0).text().endswith("a@example.org")
+    page.add_person("b@example.org")
+    assert page.people_list() == ["b@example.org"]
+    page.day_end.setTime(QTime(8, 0))  # end before start
+    with pytest.raises(ValueError):
+        page.window()

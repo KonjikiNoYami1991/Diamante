@@ -27,6 +27,14 @@ uses [Semantic Versioning](https://semver.org/).
   Status and access. Every table has a right-click menu (copy rows, copy the whole
   table, plus the page's actions; actions that change Carbonio still ask for
   confirmation) and Ctrl+C.
+- M16, step 16c2 — signatures, mailbox, watcher and calendars in the Qt interface.
+  Signatures: HTML and text editors in tabs, the three steps (preview, check mailboxes,
+  apply) on one bar, results per account in a table. Mailbox: folders, messages and
+  preview side by side, export from the right-click menu, delegated mailboxes in
+  "recently used". Watcher: state badge and event log; the watch stops when the window
+  closes or the profile changes. Calendars: date and time pickers, the free/busy grid
+  next to a copyable table of common free slots. Opening another person's mailbox and
+  every signature change still ask for confirmation and are audited.
 - M16, second step: health, mail queue, accounts, bulk, compare and history now work in
   the Qt interface, with the same safety flow as the classic one (write mode, a
   confirmation listing every change, dry run forced on read-only profiles, audit log,

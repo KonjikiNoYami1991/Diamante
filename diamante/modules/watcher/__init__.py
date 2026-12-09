@@ -20,6 +20,12 @@ def _gui_factory(parent: Any, app: Any) -> Any:
     return tab
 
 
+def _qt_factory(parent: Any, app: Any) -> Any:
+    from diamante.modules.watcher.qt import WatcherPage
+
+    return WatcherPage(app)
+
+
 INFO = ModuleInfo(
     id=MODULE_ID,
     title_key="watch.title",
@@ -28,6 +34,7 @@ INFO = ModuleInfo(
     required_rights=("mailbox owner, or global admin (delegated authentication)",),
     writes=False,  # reads only; delegated access still goes through the write gate
     gui_factory=_gui_factory,
+    qt_factory=_qt_factory,
 )
 
 
