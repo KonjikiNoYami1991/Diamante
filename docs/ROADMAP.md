@@ -405,7 +405,7 @@ COS + calendar shares. One source per alignment, receivers on one profile (CLI
 another. Calendar shares need an admin profile (delegated access, audited per step).
 List owners are not changed (open point 19). Not yet verified on a real server.
 
-## M16 — Modern, accessible GUI (PySide6) (v1.0.0)
+## M16 — Modern, accessible GUI (PySide6) (v0.17.0)
 
 **Scope**: replace CustomTkinter with PySide6 (Qt, LGPL, dynamically linked): sidebar
 navigation, profile selector with TLS and write-mode badges, light/dark/high-contrast
@@ -435,12 +435,66 @@ only); GUI tests headless on Qt's `offscreen` platform, no new test dependency.
   (`diamante/qt/page.py`: background work, redacted errors, one reused login, dry-run
   switch forced on for read-only profiles, confirm-and-run) and plan runner
   (`diamante/qt/plans.py`). Opened accounts and compared objects go to "recently used".
-- 16c **next**: modules, second group (signatures, mailbox, watcher, calendar, who has access,
-  find, doctor, reports); Qt becomes `diamante-gui`, CustomTkinter removed, packaging.
+- 16c Professional structure and the rest of the modules (maintainer, 2026-12-09: "not
+  a spartan interface: a PRO one, simple to use, easy access to functions, well divided,
+  well structured, nested where needed"). One commit per sub-step:
+  - 16c1 **next**: navigation and frame. Sidebar as a tree of collapsible groups —
+    Overview (home dashboard: server state, queues, quotas in alarm, shortcuts);
+    Monitoring (health, history, mail queues, doctor); Users and groups (accounts,
+    find, who has access); Mailboxes and calendars (mailbox, calendars, signatures,
+    watcher); Administration (bulk, compare, reports). Group and page state remembered;
+    favourites still first; Ctrl+K and Ctrl+1…9 kept. Global search box in the top bar
+    (opens the object's card); object card framework: one card per object with
+    sub-tabs and an action bar, used first by accounts (General, Aliases, Lists, Quota
+    and status). Right-click menus on every list (copy, open card, actions). Every
+    action that changes Carbonio goes through the confirmation dialog — including
+    context menus, shortcuts and the command palette.
+  - 16c2: port signatures, mailbox, watcher, calendar.
+  - 16c3: port who has access, find, doctor, reports.
+  - 16c4: Qt becomes `diamante-gui`, CustomTkinter and `diamante/gui/` removed,
+    packaging (PySide6 in the GUI build, spec and `tools/build.py`), docs and
+    screenshots without real data. Version 0.17.0 (no tag unless asked).
 
-## M17 — Releases for every operating system, portable (v1.x)
+## M17 — Everyday tools for the IT service (v0.18.0 … v1.0.0)
 
-**Scope** (maintainer request, after M16): release builds for Windows, Linux and macOS
+**Goal** (maintainer, 2026-12-09): make Diamante the office's main tool after the web
+admin console. Features chosen by the maintainer, each its own sub-step and commit,
+in the new Qt structure (object cards, context menus), each change confirmed, dry run,
+write mode and audit log as always. Before each sub-step: read the reference page of
+every request listed (they are **candidates, not yet verified**), update "Requests
+currently used" in CLAUDE.md, and stop and ask where the docs are unclear. Version
+1.0.0 when M17 is complete (no tag unless asked).
+
+- 17a Global search: always-visible box; accounts, lists, aliases, resources and domains
+  as you type; opens the object card. Candidate: `SearchDirectory` (`types`, `limit`).
+- 17b Export of every table: right-click → copy / export to Excel or CSV exactly what is
+  shown (filters included). Local only (openpyxl, csv).
+- 17c Distribution lists page/card: create, members add/remove (also by pasting a
+  list), list aliases, properties; owners shown (open point 19). Candidates:
+  `CreateDistributionList`, `DeleteDistributionList`, `AddDistributionListAlias`,
+  `RemoveDistributionListAlias` (plus requests already used).
+- 17d Out of office, forwarding, delegations for a user, without opening their webmail:
+  auto-reply with dates, forwarding, "send as" / "send on behalf of". Candidates:
+  `ModifyAccount` with `zimbraPrefOutOfOffice*` / forwarding attributes (already used
+  by offboarding), `GrantRight` / `RevokeRight` / `GetGrants` for the send rights.
+- 17e Resources and shared mailboxes: rooms and equipment (create, modify, who can book)
+  and shared mailboxes (e.g. office@) with who can access them. Candidates:
+  `CreateCalendarResource`, `ModifyCalendarResource`, `GetAllCalendarResources`,
+  `GetCalendarResource`; folder grants already used (`FolderAction`).
+- 17f Onboarding templates: a new employee from a template (class of service, lists,
+  signature, attributes) as one plan to confirm. Templates stored locally per profile,
+  without secrets.
+- 17g Logins and lockouts: last login, accounts locked by failed logins (with unlock),
+  passwords about to expire, active sessions where the API allows. Candidates:
+  attributes `zimbraLastLogonTimestamp`, `zimbraPasswordLockoutLockedTime`,
+  `zimbraPasswordModifiedTime` with the COS password policy; `GetSessions`.
+- 17h Domains and classes of service: overview of domains (accounts, quotas, settings)
+  and classes of service with who uses them. Candidates: `GetAllDomains`, `GetDomain`,
+  `CountAccount`, `GetAllCos`, `GetCos`, `SearchDirectory`.
+
+## M18 — Releases for every operating system, portable (v1.x)
+
+**Scope** (maintainer request, after M16 and M17): release builds for Windows, Linux and macOS
 from the public GitHub Actions workflow, portable where possible (Windows onedir zip and
 single exe, Linux AppImage or tarball, macOS app bundle zip; `portable.flag` data mode),
 checksums for every file, CLI and GUI in each. Details (signing, architectures, formats)

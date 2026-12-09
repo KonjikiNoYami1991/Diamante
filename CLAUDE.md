@@ -85,6 +85,13 @@ docs/
 - Modules are discovered from a registry; the GUI shows a tab only if the module is enabled
   in the profile and the logged-in account has the needed rights.
 - All SOAP calls go through `SoapClient`; no module builds HTTP requests by itself.
+- Qt interface design (maintainer): professional but simple — functions easy to reach,
+  well divided and nested where useful (grouped sidebar, object cards with sub-tabs,
+  action bars, right-click menus, global search, command palette). **Every action that
+  changes Carbonio shows the confirmation dialog**, whatever started it (button,
+  context menu, shortcut, palette), with dry run, write mode and audit log. Status is
+  always icon + words; contrast WCAG AA (tested); every control keyboard-reachable
+  with an accessible name.
 - GUI of a module (M16): `gui.py` is the classic CustomTkinter tab (`gui_factory`);
   `qt.py` is its Qt page (`qt_factory`), a subclass of `diamante.qt.page.ModulePage`
   (background work via `start`, one reused login via `client()`, `make_dry_run()`,
