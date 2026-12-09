@@ -6,6 +6,14 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- M17, step 17a — search as you type: the search box at the top looks up accounts,
+  lists, aliases, resources and domains in the directory (admin profiles) after three
+  characters, next to the matching recent objects; choosing a result opens it (the
+  account card, the target of an alias; lists, domains and resources in Find for now).
+  A domain administrator's search leaves domains out automatically. Read-only; not yet
+  verified on a real server.
+
 ## [0.17.0] - 2026-12-09 — M16 modern, accessible interface (Qt)
 
 ### Changed

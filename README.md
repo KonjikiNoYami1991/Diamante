@@ -127,7 +127,8 @@ On first run a wizard creates a profile, tests the connection and saves it.
 
 The interface (Qt) groups the sections in the sidebar (Monitoring, Users and groups,
 Mailboxes and calendars, Administration). The Overview shows the state of the servers
-at a glance; Ctrl+F searches, Ctrl+K opens the command palette, Ctrl+1…9 jump to a
+at a glance; Ctrl+F searches (with an admin profile, the directory too, as you type:
+accounts, lists, aliases, resources, domains), Ctrl+K opens the command palette, Ctrl+1…9 jump to a
 section; every list has a right-click menu (copy, plus the actions of the page);
 favourites and recently used objects are kept per profile. Themes: light, dark, high
 contrast or follow the system. Every change to Carbonio asks for confirmation, whatever
@@ -440,7 +441,8 @@ Gli altri moduli arrivano per milestone: vedi [docs/ROADMAP.md](docs/ROADMAP.md)
 Avvio: `diamante-gui` (interfaccia grafica) oppure `diamante --help` (riga di comando).
 L'interfaccia (Qt) raggruppa le sezioni nella barra laterale (Monitoraggio, Utenti e
 gruppi, Caselle e calendari, Amministrazione). La Panoramica mostra a colpo d'occhio lo
-stato dei server; Ctrl+F cerca, Ctrl+K apre la palette dei comandi, Ctrl+1…9 salta a
+stato dei server; Ctrl+F cerca (con un profilo amministratore anche nella directory,
+mentre scrivi: account, liste, alias, risorse, domini), Ctrl+K apre la palette dei comandi, Ctrl+1…9 salta a
 una sezione; ogni elenco ha il menu del tasto destro; preferiti e oggetti recenti sono
 salvati per profilo. Temi chiaro, scuro, alto contrasto o come il sistema. Ogni modifica
 a Carbonio chiede conferma, da qualunque punto parta.

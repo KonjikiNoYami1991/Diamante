@@ -858,5 +858,9 @@
   "report.open_folder": "Apri cartella",
   "report.progress_name": "Avanzamento del report",
   "who.lookup_this": "Chi ha accesso a questa persona",
-  "report.settings": "Cosa e dove"
+  "report.settings": "Cosa e dove",
+  "qt.search_failed": "Ricerca nella directory non riuscita: {detail}",
+  "qt.search_found": "Directory: {count} risultati per \"{text}\" (freccia giù per scegliere)",
+  "find.kind.domain": "Dominio",
+  "qt.kind.whohas": "Chi ha accesso"
 }

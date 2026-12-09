@@ -76,7 +76,8 @@ diamante/
   qt/                # PySide6 app shell: sidebar, themes (WCAG AA tested), palette, dialogs,
                      # page.py (module page base, tables + right-click menu), plans.py,
                      # charts.py (QPainter), navigation.py (sidebar groups), home.py
-                     # (Overview), card.py (object card)
+                     # (Overview), card.py (object card), search.py (search
+                     # as you type in the top box)
   cli/               # `diamante` CLI; check commands return monitoring exit codes
 tests/
 docs/

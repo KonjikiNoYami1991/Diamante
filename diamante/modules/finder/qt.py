@@ -14,7 +14,7 @@ from PySide6.QtWidgets import QComboBox, QLabel, QLineEdit, QTreeWidgetItem
 
 from diamante.core.i18n import t
 from diamante.core.soap import SoapClient
-from diamante.modules.finder import api
+from diamante.modules.finder import MODULE_ID, api
 from diamante.qt.page import (
     MenuEntry,
     ModulePage,
@@ -73,6 +73,11 @@ class FinderPage(ModulePage):
         self.root.addWidget(self.tree, 1)
         self.root.addWidget(self.status)
         self.on_mode()
+        if hasattr(app, "register_opener"):
+            # Objects without a page of their own yet open here (lists: 17c, domains: 17h).
+            app.register_opener("dl", MODULE_ID, self.show_tree_of)
+            app.register_opener("domain", MODULE_ID, self.search_domain)
+            app.register_opener("find", MODULE_ID, self.search_text)
 
     @property
     def mode_id(self) -> str:
@@ -270,4 +275,19 @@ class FinderPage(ModulePage):
     def show_tree_of(self, name: str) -> None:
         self.set_mode("tree")
         self.query.setText(name)
+        self.run()
+        if hasattr(self.app, "remember"):
+            self.app.remember("dl", name)
+
+    def search_text(self, text: str) -> None:
+        self.set_mode("text")
+        self.query.setText(text)
+        self.domain.clear()
+        self.run()
+
+    def search_domain(self, domain: str) -> None:
+        """Everything in a domain: its name as the text, limited to the domain."""
+        self.set_mode("text")
+        self.query.setText(domain)
+        self.domain.setText(domain)
         self.run()

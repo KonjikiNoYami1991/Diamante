@@ -858,5 +858,9 @@
   "report.open_folder": "Open folder",
   "report.progress_name": "Report progress",
   "who.lookup_this": "Who has access to this person",
-  "report.settings": "What and where"
+  "report.settings": "What and where",
+  "qt.search_failed": "Directory search failed: {detail}",
+  "qt.search_found": "Directory: {count} results for \"{text}\" (arrow down to choose)",
+  "find.kind.domain": "Domain",
+  "qt.kind.whohas": "Who has access"
 }

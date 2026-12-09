@@ -497,9 +497,17 @@ every request listed (they are **candidates, not yet verified**), update "Reques
 currently used" in CLAUDE.md, and stop and ask where the docs are unclear. Version
 1.0.0 when M17 is complete (no tag unless asked).
 
-- 17a **next** Global search: always-visible box; accounts, lists, aliases, resources and domains
-  as you type; opens the object card. Candidate: `SearchDirectory` (`types`, `limit`).
-- 17b Export of every table: right-click → copy / export to Excel or CSV exactly what is
+- 17a ✅ Global search: the top box searches the directory as you type (admin profiles):
+  accounts, lists, aliases, resources and domains, after 3 characters and a 350 ms
+  pause, one `SearchDirectory` request (`types`, `limit` 25, no paging; verified on
+  the reference 4.36.3), best matches first, next to the matching recent objects
+  (no duplicates). A domain admin may not search domains: on a permission fault the
+  search is repeated without them and they are not asked again. One search at a time;
+  results for text no longer in the box are dropped; the count is announced in the
+  status bar. Choosing a row opens the account card; an alias opens its target;
+  lists, domains and resources open in Find until they have their own pages (17c,
+  17h, 17e). Not yet verified on a real server.
+- 17b **next** Export of every table: right-click → copy / export to Excel or CSV exactly what is
   shown (filters included). Local only (openpyxl, csv).
 - 17c Distribution lists page/card: create, members add/remove (also by pasting a
   list), list aliases, properties; owners shown (open point 19). Candidates:

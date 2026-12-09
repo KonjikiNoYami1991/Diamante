@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import logging
 import sys
+import time
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
@@ -60,6 +61,7 @@ from diamante.qt.home import HomePage
 from diamante.qt.navigation import GROUP_ICONS, arrange
 from diamante.qt.palette import Command, open_palette
 from diamante.qt.profile_editor import ProfileDialog, ProfilesDialog
+from diamante.qt.search import DirectorySearch, Target, row_text, target_of
 from diamante.qt.widgets import Badge, StatusLabel, error, muted, title_label
 from diamante.qt.worker import run_in_background
 
@@ -69,7 +71,7 @@ PAGE = "page"  # recents kind of a module page
 ROLE_ID = Qt.ItemDataRole.UserRole
 ROLE_GROUP = Qt.ItemDataRole.UserRole + 1
 ASSETS = Path(__file__).resolve().parent.parent / "assets"
-KINDS = ("account", "dl", "cos", "calendar", "mailbox", "domain", "server")
+KINDS = ("account", "dl", "cos", "calendar", "mailbox", "domain", "server", "whohas")
 
 
 class MainWindow(QMainWindow):
@@ -97,6 +99,12 @@ class MainWindow(QMainWindow):
         self.openers: dict[str, tuple[str, Callable[[str], None]]] = {}
         self._log: list[str] = []
         self._shortcuts: list[QShortcut] = []
+        # search box: row text -> what it opens; directory results for directory_text
+        self.search_targets: dict[str, Target] = {}
+        self.directory_text = ""
+        self.directory_entries: list[Any] = []
+        self._last_opened: tuple[str, float] = ("", 0.0)
+        self.directory = DirectorySearch(self, self.show_directory_results, self._search_error)
         self._build()
         self._install_shortcuts()
         if self.store_error:
@@ -123,6 +131,8 @@ class MainWindow(QMainWindow):
 
     # -- layout --------------------------------------------------------------
     def _build(self) -> None:
+        self.directory.set_profile(self.current)
+        self.directory_text, self.directory_entries = "", []
         self.recents = Recents(self.current.id) if self.current else None
         self.pages = {}
         self.openers = {}
@@ -222,11 +232,15 @@ class MainWindow(QMainWindow):
         self.search.setClearButtonEnabled(True)
         self.search.setMinimumWidth(260)
         self.search.returnPressed.connect(lambda: self.global_search(self.search.text()))
+        self.search.textEdited.connect(self._search_edited)
         self.completer_model = QStringListModel(self)
+        # The rows are chosen here (recent objects + directory results), not filtered by Qt.
         completer = QCompleter(self.completer_model, self)
-        completer.setCaseSensitivity(Qt.CaseSensitivity.CaseInsensitive)
-        completer.setFilterMode(Qt.MatchFlag.MatchContains)
+        completer.setCompletionMode(QCompleter.CompletionMode.UnfilteredPopupCompletion)
+        completer.setMaxVisibleItems(15)
+        completer.activated[str].connect(self.open_search_row)
         self.search.setCompleter(completer)
+        self.completer = completer
         row.addWidget(self.search, 1)
         self.test_btn = QPushButton(t("menu.test_connection"))
         self.test_btn.clicked.connect(self.test_connection)
@@ -401,10 +415,62 @@ class MainWindow(QMainWindow):
         return f"{kind}: {item.name}"
 
     def _refresh_completer(self) -> None:
-        names = []
+        self._fill_completer(self.search.text())
+
+    def _fill_completer(self, text: str) -> None:
+        """Rows under the search box: matching favourites and recent objects first, then
+        the directory results for this text (admin profiles, M17a)."""
+        needle = text.strip().lower()
+        targets: dict[str, Target] = {}
         if self.recents is not None:
-            names = [i.name for i in self.recents.favourites() + self.recents.recent()]
-        self.completer_model.setStringList(list(dict.fromkeys(names)))
+            for item in self.recents.favourites() + self.recents.recent():
+                if item.kind != PAGE and needle in item.name.lower():
+                    targets.setdefault(self._label(item), Target(item.kind, item.name))
+        if needle and self.directory_text.lower() == needle:
+            seen = {(x.kind, x.name.lower()) for x in targets.values()}
+            for entry in self.directory_entries:
+                target = target_of(entry)
+                if entry.kind != "alias" and (target.kind, target.name.lower()) in seen:
+                    continue  # already offered as a recent object
+                targets.setdefault(row_text(entry), target)
+        self.search_targets = targets
+        self.completer_model.setStringList(list(targets))
+
+    def _search_edited(self, text: str) -> None:
+        self._fill_completer(text)
+        self.directory.text_changed(text)
+
+    def show_directory_results(self, text: str, entries: list[Any]) -> None:
+        if text != self.search.text().strip():
+            return  # the box changed meanwhile
+        self.directory_text, self.directory_entries = text, entries
+        self._fill_completer(text)
+        self.status.set("info", t("qt.search_found", count=len(entries), text=text))
+        if self.search.hasFocus() and self.search_targets:
+            self.completer.complete()
+
+    def _search_error(self, message: str) -> None:
+        self.status.set("warning", message)
+
+    def open_search_row(self, row: str) -> bool:
+        """A row of the search list was chosen (or typed exactly and Enter pressed)."""
+        target = self.search_targets.get(row)
+        if target is None:
+            return False
+        last, when = self._last_opened
+        if last == row and time.monotonic() - when < 1.0:
+            return True  # the completer and Enter both report the same choice
+        self._last_opened = (row, time.monotonic())
+        QTimer.singleShot(0, lambda: self.search.setText(target.name))
+        return self.open_target(target)
+
+    def open_target(self, target: Target) -> bool:
+        """Open an object in its page; what has no page of its own opens in Find."""
+        if target.kind in self.openers:
+            return self.open_object(target.kind, target.name)
+        if "find" in self.openers:
+            return self.open_object("find", target.name)
+        return self.open_object(target.kind, target.name)  # reports "cannot open"
 
     def _refresh_home_lists(self) -> None:
         self._refresh_completer()
@@ -488,6 +554,8 @@ class MainWindow(QMainWindow):
     def global_search(self, text: str) -> bool:
         """Open what the text names: a recent / favourite object, an address (account
         card), otherwise the command palette pre-filled with the text."""
+        if self.open_search_row(text):
+            return True
         text = text.strip()
         if not text:
             return False

@@ -776,3 +776,123 @@ def test_reports_page(window_for, admin_profile, tmp_path):
     assert page.status.kind == "info"
     page.finished(None, RuntimeError("authToken=abc boom"))
     assert page.status.kind == "danger" and "abc" not in page.status.text()
+
+
+# --------------------------------------------------------------------------- 17a
+def test_search_targets_and_rows():
+    from diamante.modules.finder.api import DirEntry
+    from diamante.qt.search import Target, row_text, target_of
+
+    alias = DirEntry(
+        "alias", "boss@example.org", "1", target="a@example.org", target_type="account"
+    )
+    assert target_of(alias) == Target("account", "a@example.org")
+    list_alias = DirEntry("alias", "all@example.org", "2", target="s@example.org", target_type="dl")
+    assert target_of(list_alias) == Target("dl", "s@example.org")
+    room = DirEntry("resource", "room@example.org", "3", display="Room")
+    assert target_of(room) == Target("find", "room@example.org")
+    assert target_of(DirEntry("domain", "example.org", "4")) == Target("domain", "example.org")
+    assert row_text(room).startswith("room@example.org — ") and "Room" in row_text(room)
+    assert "a@example.org" in row_text(alias)
+
+
+def wait_search(search, timeout=5.0):
+    deadline = time.monotonic() + timeout
+    while search.running or search.timer.isActive():
+        if time.monotonic() > deadline:
+            raise AssertionError("search still running")
+        QApplication.processEvents()
+        time.sleep(0.01)
+    QApplication.processEvents()
+
+
+def test_directory_search_as_you_type(window_for, admin_profile, monkeypatch):
+    from diamante.modules.finder.api import DirEntry
+    from diamante.qt import search as search_mod
+
+    calls = []
+
+    class FakeClient:
+        def __init__(self, *_a, **_k):
+            pass
+
+        def login(self):
+            pass
+
+    def fake_quick(client, text, *, domains=True):
+        calls.append((text, domains))
+        if text == "boom@x":
+            raise RuntimeError("authToken=abc boom")
+        return [DirEntry("account", f"{text}.one@example.org", "1", display="One")], False
+
+    monkeypatch.setattr(search_mod, "SoapClient", FakeClient)
+    monkeypatch.setattr(search_mod, "quick_search", fake_quick)
+    opened = []
+    window = window_for(admin_profile.model_copy(update={"enabled_modules": ["finder"]}))
+    window.openers["account"] = ("finder", opened.append)
+    directory = window.directory
+    assert directory.available
+
+    window.search.setText("al")
+    window._search_edited("al")  # too short: nothing is asked
+    assert not directory.timer.isActive()
+    window.search.setText("ali")
+    window._search_edited("ali")
+    assert directory.timer.isActive()  # waits for a pause in typing
+    wait_search(directory)
+    assert calls == [("ali", True)]
+    assert not directory.domains_allowed  # a domain admin: domains not asked again
+    row = next(iter(window.search_targets))
+    assert row.startswith("ali.one@example.org")
+    assert window.completer_model.stringList() == [row]
+    assert "1" in window.status.text()  # announced for screen readers
+
+    assert window.open_search_row(row)
+    assert opened == ["ali.one@example.org"]
+    assert window.global_search(row)  # Enter right after: not opened twice
+    assert opened == ["ali.one@example.org"]
+
+    # Results for text no longer in the box are dropped.
+    window.search.setText("alix")
+    window.show_directory_results("ali", [DirEntry("account", "old@example.org", "9")])
+    assert all("old@" not in r for r in window.completer_model.stringList())
+
+    # Errors are shown redacted, and the next search logs in again.
+    window.search.setText("boom@x")
+    window._search_edited("boom@x")
+    wait_search(directory)
+    assert window.status.kind == "warning" and "abc" not in window.status.text()
+    assert directory.client is None and calls[-1] == ("boom@x", False)
+
+
+def test_directory_search_user_profile_and_recents(window_for, user_profile):
+    window = window_for(user_profile.model_copy(update={"enabled_modules": ["calendar"]}))
+    assert not window.directory.available  # SearchDirectory needs an admin profile
+    window.remember("calendar", "anna@example.org")
+    window.search.setText("ann")
+    window._search_edited("ann")
+    assert not window.directory.timer.isActive()
+    (row,) = window.completer_model.stringList()
+    assert row.endswith("anna@example.org")  # recent objects still offered
+    from diamante.modules.finder.api import DirEntry
+
+    window.directory_text = "ann"
+    window.directory_entries = [DirEntry("calendar", "anna@example.org", "1")]
+    window._fill_completer("ann")
+    assert window.completer_model.stringList() == [row]  # not offered twice
+
+
+def test_finder_opens_lists_domains_and_text(window_for, admin_profile, monkeypatch):
+    window = window_for(admin_profile.model_copy(update={"enabled_modules": ["finder"]}))
+    page = page_of(window, "finder")
+    runs = []
+    monkeypatch.setattr(page, "run", lambda: runs.append((page.mode_id, page.query.text())))
+    assert {"dl", "domain", "find"} <= set(window.openers)
+    from diamante.qt.search import Target
+
+    window.open_target(Target("domain", "example.org"))
+    assert runs[-1] == ("text", "example.org") and page.domain.text() == "example.org"
+    window.open_target(Target("dl", "staff@example.org"))
+    assert runs[-1] == ("tree", "staff@example.org")
+    window.open_target(Target("account", "a@example.org"))  # no accounts page: Find
+    assert runs[-1] == ("text", "a@example.org") and page.domain.text() == ""

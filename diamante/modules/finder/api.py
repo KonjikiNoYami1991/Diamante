@@ -5,7 +5,8 @@ Requests verified on the Carbonio SOAP API reference (urn:zimbraAdmin, v4.36.3):
 * ``SearchDirectoryRequest`` with ``query`` (an LDAP filter, RFC 2254), ``types``
   (``accounts,distributionlists,aliases,resources``), ``attrs``, ``limit``/``offset``;
   the response holds ``account``, ``dl``, ``alias`` (``targetName``, ``type``) and
-  ``calresource`` elements, plus ``more``.
+  ``calresource`` elements, plus ``more``. ``domains`` is also a legal type (search as
+  you type, :func:`quick_search`), but "a domain admin can't specify domains as a type".
 * ``GetAllDistributionListsRequest`` (which addresses are lists) and
   ``GetDistributionListRequest`` (members, paged) for the tree of nested lists.
 
@@ -19,18 +20,27 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from diamante.core.auth import NS_ADMIN
+from diamante.core.errors import PermissionDenied
 from diamante.core.soap import SoapClient
 from diamante.core.values import as_bool, as_list, attrs_dict, first
 from diamante.modules.accounts.api import get_distribution_list, validate_email
 from diamante.modules.audit_reports.api import PAGE_SIZE, distribution_lists
 
 KINDS = ("account", "dl", "alias", "resource")
-_ELEMENTS = {"account": "account", "dl": "dl", "alias": "alias", "calresource": "resource"}
+QUICK_KINDS = (*KINDS, "domain")
+_ELEMENTS = {
+    "account": "account",
+    "dl": "dl",
+    "alias": "alias",
+    "calresource": "resource",
+    "domain": "domain",
+}
 _TYPES = {
     "account": "accounts",
     "dl": "distributionlists",
     "alias": "aliases",
     "resource": "resources",
+    "domain": "domains",
 }
 SEARCH_ATTRS = (
     "displayName",
@@ -41,7 +51,10 @@ SEARCH_ATTRS = (
 )
 # The attributes a free text is matched against (the same set the admin console uses).
 TEXT_ATTRS = ("mail", "zimbraMailAlias", "zimbraMailDeliveryAddress", "cn", "displayName", "uid")
+DOMAIN_ATTRS = ("zimbraDomainName",)
 MAX_RESULTS = 1000
+QUICK_LIMIT = 25
+QUICK_MIN_CHARS = 3
 MAX_DEPTH = 10
 MAX_NODES = 5000
 
@@ -57,14 +70,14 @@ def ldap_escape(value: str) -> str:
     return "".join(out)
 
 
-def text_filter(text: str) -> str:
+def text_filter(text: str, attrs: tuple[str, ...] = TEXT_ATTRS) -> str:
     """``(|(mail=*text*)(cn=*text*)...)`` with ``text`` escaped; ``*`` in the text is a
     literal character, never a wildcard."""
     text = text.strip()
     if not text:
         raise ValueError("Give something to search for.")
     needle = ldap_escape(text)
-    return "(|" + "".join(f"({a}=*{needle}*)" for a in TEXT_ATTRS) + ")"
+    return "(|" + "".join(f"({a}=*{needle}*)" for a in attrs) + ")"
 
 
 @dataclass(frozen=True)
@@ -107,9 +120,11 @@ def search_directory(
     kinds: tuple[str, ...] = KINDS,
     domain: str | None = None,
     max_results: int = MAX_RESULTS,
+    one_page: bool = False,
 ) -> Iterator[DirEntry]:
-    """Every object of ``kinds`` matching the LDAP filter ``query`` (paged, capped)."""
-    unknown = set(kinds) - set(KINDS)
+    """Every object of ``kinds`` matching the LDAP filter ``query`` (paged, capped;
+    ``one_page``: only the first page, for search as you type)."""
+    unknown = set(kinds) - set(QUICK_KINDS)
     if unknown or not kinds:
         raise ValueError(f"Unknown kinds: {', '.join(sorted(unknown)) or '(none)'}")
     offset, returned = 0, 0
@@ -117,7 +132,7 @@ def search_directory(
         req: dict[str, Any] = {
             "types": ",".join(_TYPES[k] for k in kinds),
             "attrs": ",".join(SEARCH_ATTRS),
-            "limit": PAGE_SIZE,
+            "limit": min(PAGE_SIZE, max_results),
             "offset": offset,
             "applyCos": 0,
             "applyConfig": 0,
@@ -136,7 +151,7 @@ def search_directory(
                     returned += 1
                     if returned >= max_results:
                         return
-        if not as_bool(resp.get("more")) or not page:
+        if one_page or not as_bool(resp.get("more")) or not page:
             return
         offset += page
 
@@ -154,6 +169,43 @@ def search(
         client, text_filter(text), kinds=kinds, domain=domain, max_results=max_results
     )
     return sorted(found, key=lambda e: (KINDS.index(e.kind), e.name.lower()))
+
+
+def quick_search(
+    client: SoapClient,
+    text: str,
+    *,
+    limit: int = QUICK_LIMIT,
+    domains: bool = True,
+) -> tuple[list[DirEntry], bool]:
+    """Search as you type: one ``SearchDirectoryRequest`` (no paging) over accounts,
+    lists, aliases, resources and, if ``domains``, domains. Best matches first (exact
+    name, then names starting with the text). Returns ``(entries, domains_allowed)``:
+    a domain admin may not search domains, so on a permission fault the search is
+    repeated without them and the caller can stop asking."""
+    text = text.strip()
+    if len(text) < QUICK_MIN_CHARS:
+        return [], domains
+    kinds = QUICK_KINDS if domains else KINDS
+    attrs = (*TEXT_ATTRS, *DOMAIN_ATTRS) if domains else TEXT_ATTRS
+    try:
+        found = list(
+            search_directory(
+                client, text_filter(text, attrs), kinds=kinds, max_results=limit, one_page=True
+            )
+        )
+    except PermissionDenied:
+        if not domains:
+            raise
+        return quick_search(client, text, limit=limit, domains=False)[0], False
+    needle = text.lower()
+
+    def rank(e: DirEntry) -> tuple[int, int, str]:
+        name = e.name.lower()
+        closeness = 0 if name == needle else 1 if name.startswith(needle) else 2
+        return closeness, QUICK_KINDS.index(e.kind), name
+
+    return sorted(found, key=rank), domains
 
 
 @dataclass(frozen=True)

@@ -14,7 +14,7 @@ from diamante.core.auth import NS_ADMIN
 from diamante.core.profiles import ProfileStore
 from diamante.core.soap import SoapClient
 from diamante.modules.finder import api
-from tests.conftest import HOST, PASSWORD, auth_ok, envelope
+from tests.conftest import HOST, PASSWORD, auth_ok, envelope, fault
 
 ADMIN_URL = f"https://{HOST}:6071/service/admin/soap"
 ALICE = "alice@example.org"
@@ -137,7 +137,7 @@ def test_search_cap_and_kinds(client, mocked):
     assert len(found) == 3
     assert mocked.bodies("SearchDirectoryRequest")[0]["types"] == "accounts"
     with pytest.raises(ValueError):
-        api.search(client, "u", kinds=("domain",))
+        api.search(client, "u", kinds=("cos",))
 
 
 # --------------------------------------------------------------------------- owners
@@ -274,3 +274,43 @@ def test_cli_find_conflicts_and_tree(admin_profile, mocked):
     assert ALICE in tree.output
     people = runner.invoke(app, ["find", "tree", STAFF, "-p", admin_profile.name, "--recipients"])
     assert people.stdout.split()[:2] == [ALICE, BOB]
+
+
+# --------------------------------------------------------------------------- quick search
+def test_quick_search_one_request_best_first(client, mocked):
+    mocked.on(
+        "SearchDirectoryRequest",
+        directory(
+            more=True,
+            account=[{"name": "xalice@example.org", "id": "1"}, {"name": ALICE, "id": "2"}],
+            domain=[{"name": "alice.example.org", "id": "3"}],
+        ),
+    )
+    found, domains_ok = api.quick_search(client, "alice@example.org")
+    assert domains_ok
+    assert [(e.kind, e.name) for e in found] == [
+        ("account", ALICE),  # exact name first
+        ("account", "xalice@example.org"),
+        ("domain", "alice.example.org"),
+    ]
+    (body,) = mocked.bodies("SearchDirectoryRequest")  # one request, no paging
+    assert body["types"] == "accounts,distributionlists,aliases,resources,domains"
+    assert (
+        body["limit"] == api.QUICK_LIMIT
+        and "(zimbraDomainName=*alice@example.org*)" in (body["query"])
+    )
+
+
+def test_quick_search_short_text_sends_nothing(client, mocked):
+    assert api.quick_search(client, " al ") == ([], True)
+    assert mocked.bodies("SearchDirectoryRequest") == []
+
+
+def test_quick_search_domain_admin_retries_without_domains(client, mocked):
+    mocked.on("SearchDirectoryRequest", fault("service.PERM_DENIED", "denied"), status=500)
+    mocked.on("SearchDirectoryRequest", directory(account=[{"name": ALICE, "id": "1"}]))
+    found, domains_ok = api.quick_search(client, "alice")
+    assert not domains_ok and [e.name for e in found] == [ALICE]
+    first, second = mocked.bodies("SearchDirectoryRequest")
+    assert "domains" in first["types"] and "domains" not in second["types"]
+    assert "zimbraDomainName" not in second["query"]
