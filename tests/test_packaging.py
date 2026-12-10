@@ -196,3 +196,17 @@ def test_nothing_published_holds_a_claude_session_link():
     for path in ("CHANGELOG.md", "README.md", "SECURITY.md", "CONTRIBUTING.md", "CLAUDE.md"):
         content = (ROOT / path).read_text(encoding="utf-8")
         assert "claude.ai/code/session" not in content, path
+
+
+def test_release_notes_print_utf8_whatever_the_console(tmp_path):
+    import subprocess
+    import sys
+
+    env = {**os.environ, "PYTHONIOENCODING": "cp1252"}  # the Windows runner's default
+    out = subprocess.run(
+        [sys.executable, str(ROOT / "tools" / "release_notes.py"), f"v{__version__}"],
+        capture_output=True,
+        env=env,
+        check=True,
+    ).stdout.decode("utf-8")
+    assert "✕" in out and "Zextras s.r.l." in out

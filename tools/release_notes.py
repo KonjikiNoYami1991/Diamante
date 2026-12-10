@@ -60,7 +60,10 @@ def main(argv: list[str]) -> int:
         return 2
     version = argv[0].removeprefix("v")
     try:
-        sys.stdout.write(notes(version, CHANGELOG.read_text(encoding="utf-8")))
+        text = notes(version, CHANGELOG.read_text(encoding="utf-8"))
+        # Always UTF-8: a Windows console or redirect may default to a legacy code page.
+        sys.stdout.buffer.write(text.encode("utf-8"))
+        sys.stdout.flush()
     except ValueError as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1

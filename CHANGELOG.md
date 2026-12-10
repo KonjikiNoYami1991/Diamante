@@ -60,6 +60,8 @@ uses [Semantic Versioning](https://semver.org/).
 - Release notes come only from this file (`tools/release_notes.py`), never from GitHub's
   generated notes, and the workflow refuses notes holding a link to a Claude session;
   commit messages no longer carry the session link either.
+  The notes are written as UTF-8 on every system (the Windows runner's console code
+  page could not print them and stopped the first try).
 
 ## [1.0.0] - 2026-12-10 — M17 everyday tools for the IT service
 
