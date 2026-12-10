@@ -1193,6 +1193,9 @@ def test_resources_page_card_and_confirmed_plans(
     page.loaded(room)
     assert page.card.title.text() == "room@example.org"
     assert "B" in page.card.subtitle.text() and "10" in page.card.subtitle.text()
+    page.close_card()
+    assert page.resource is None and page.card.title.text() == "" and page.name.text() == ""
+    page.loaded(room)
     assert any(t("res.badge.manual") in b for b in page.card.badge_texts())
     assert not page.props["zimbraCalResAutoAcceptDecline"].isChecked()
     assert page.props["zimbraCalResAutoDeclineIfBusy"].isChecked()  # default TRUE
@@ -1498,5 +1501,89 @@ def test_domains_page(window_for, admin_profile):
         api.Member("bob@example.org", "example.org", "", "locked", True),
     ]
     page.members_listed((members, True))
+    page.close_cos()
+    assert page.cos is None and page.cos_card.title.text() == ""
+    assert page.members.topLevelItemCount() == 0 and page.usage.topLevelItemCount() == 0
+    page.close_domain()
+    assert page.domain is None and page.domain_card.title.text() == ""
+    assert page.by_cos.topLevelItemCount() == 0 and page.domain_card.close_btn.isHidden()
+    page.cos_loaded((std, view))
+    page.members_listed((members, True))
     assert page.members.topLevelItem(1).text(2) == t("dom.via_default")
     assert t("dom.truncated", count=2) in page.status.text()
+
+
+# --------------------------------------------------------------------------- closing and clearing
+def test_mailbox_close(window_for, admin_profile, monkeypatch):
+    from diamante.modules.mailbox import api
+
+    window = window_for(admin_profile.model_copy(update={"enabled_modules": ["mailbox"]}))
+    page = page_of(window, "mailbox")
+    assert not page.close_btn.isEnabled()  # nothing open
+    closed = []
+
+    class Session:
+        def close(self):
+            closed.append(True)
+
+    page.account_entry.setText("u@example.org")
+    page.account = "u@example.org"
+    page.session = Session()
+    page.show_folders([api.Folder("2", "Inbox", "/Inbox", parent="1", view="message", count=1)])
+    page.loaded(([api.MessageSummary("257", subject="Hello")], False))
+    assert page.close_btn.isEnabled()
+    page.close_mailbox()
+    assert closed == [True] and page.session is None and page.account == ""
+    assert page.folder_tree.topLevelItemCount() == 0 and page.tree.topLevelItemCount() == 0
+    assert page.account_entry.text() == "" and not page.search_btn.isEnabled()
+    assert not page.close_btn.isEnabled() and page.status.kind == "info"
+    assert "u@example.org" in window.log_box.toPlainText()  # activity log says it ended
+    page.close_mailbox()  # nothing open: no error
+    page.session = Session()
+    page.shutdown()  # window closing: the delegated session ends too
+    assert closed == [True, True] and page.session is None
+
+
+def test_cards_close(window_for, admin_profile):
+    from diamante.modules.accounts import api
+
+    window = window_for(admin_profile.model_copy(update={"enabled_modules": ["accounts", "lists"]}))
+    page = page_of(window, "accounts")
+    assert page.card.close_btn is not None and page.card.close_btn.isHidden()
+    account = api.Account("u@example.org", "id1", {"zimbraAccountStatus": ["active"]})
+    page.loaded((account, [api.Membership("l@example.org", "d1", "", False)], []))
+    assert not page.card.close_btn.isHidden()
+    page.card.close_btn.click()
+    assert page.account is None and page.name.text() == "" and page.card.title.text() == ""
+    assert page.card.badge_texts() == [] and page.list_tree.topLevelItemCount() == 0
+    assert page.card.close_btn.isHidden() and not page.reload_btn.isEnabled()
+    assert page.card.close_btn.accessibleName()
+
+    lists = page_of(window, "lists")
+    lists.loaded(_a_list())
+    lists.close_card()
+    assert lists.dl is None and lists.name.text() == ""
+    assert lists.member_tree.topLevelItemCount() == 0
+
+
+def test_home_lists_remove_and_clear(window_for, admin_profile):
+    window = window_for(admin_profile.model_copy(update={"enabled_modules": ["accounts"]}))
+    window.remember("account", "a@example.org")
+    window.remember("account", "b@example.org")
+    window.toggle_favourite("account", "a@example.org")
+    assert window.home.clear_recent_btn.isEnabled()
+    item = next(i for i in window.recents.recent() if i.name == "b@example.org")
+    window.remove_from_list(window.recent_list, item)
+    assert [i.name for i in window.recents.recent()] == ["a@example.org"]
+    fav = window.recents.favourites()[0]
+    window.remove_from_list(window.fav_list, fav)
+    assert window.recents.favourites() == [] and window.recents.recent()  # recent kept
+    window.recent_list.setCurrentRow(0)
+    window._remove_current(window.recent_list)  # the Delete key
+    assert window.recents.recent() == [] and not window.home.clear_recent_btn.isEnabled()
+    assert window.recent_list.item(0).text() == t("qt.empty_list")
+    window._remove_current(window.recent_list)  # placeholder row: nothing happens
+    window.log_line("something happened")
+    assert "something" in window.log_box.toPlainText()
+    window.home.clear_log_btn.click()
+    assert window.log_box.toPlainText() == "" and window._log == []

@@ -98,6 +98,16 @@ class Recents:
         self._save()
         return True
 
+    def remove_recent(self, kind: str, name: str) -> bool:
+        """Take one object out of the recently used list; True if it was there."""
+        item = Item(kind, name.strip())
+        kept = [i for i in self._recent if not self._same(i, item)]
+        if len(kept) == len(self._recent):
+            return False
+        self._recent = kept
+        self._save()
+        return True
+
     def clear_recent(self) -> None:
         self._recent = []
         self._save()

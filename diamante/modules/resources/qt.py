@@ -100,7 +100,7 @@ class ResourcesPage(ModulePage):
         self.table.itemActivated.connect(lambda item, _col: self.load(str(item_data(item))))
         set_tree_menu(self.table, self._table_menu)
 
-        self.card = ObjectCard(t("res.press_load"))
+        self.card = ObjectCard(t("res.press_load"), on_close=self.close_card)
         self.card.add_action(self.danger(self.button("res.delete", self.delete)))
         self.card.end_actions()
         self.card.actions.addWidget(self.make_dry_run())
@@ -232,12 +232,20 @@ class ResourcesPage(ModulePage):
         if hasattr(self.app, "remember"):
             self.app.remember(KIND, resource.name)
 
+    def close_card(self) -> None:
+        """Empty the card and the resource box (nothing changes on the server)."""
+        if self.busy:
+            return
+        name = self.resource.name if self.resource is not None else ""
+        self.clear()
+        self.name.clear()
+        if name:
+            self.status.set("info", t("qt.card_closed", name=name))
+
     def clear(self) -> None:
         self.resource = None
         self.general.set_rows([])
-        self.card.set_empty(True)
-        self.card.title.setText("")
-        self.card.subtitle.setText("")
+        self.card.reset()
         self.reload_btn.setEnabled(False)
 
     def _fill_properties(self, resource: Resource) -> None:

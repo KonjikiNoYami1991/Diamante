@@ -102,7 +102,8 @@ only if it is enabled in the profile.
 - **Search as you type** (Ctrl+F): accounts, lists, aliases, resources and domains in the
   directory, next to your recent objects.
 - **Command palette** (Ctrl+K), Ctrl+1…9 to jump to a section, favourites and recent
-  objects per profile.
+  objects per profile (right-click or Delete removes one, "Clear" empties the list).
+- Every object card and the open mailbox have a **Close** button.
 - **Right-click on any table**: copy, export to Excel or CSV exactly as shown, plus the
   actions of the page. Exported cells are always text, never formulas.
 - Italian or English; light, dark, high-contrast or system theme (contrast tested to WCAG AA);
@@ -529,7 +530,8 @@ richiedono un profilo amministratore; una pagina compare solo se è attiva nel p
 - **Ricerca mentre scrivi** (Ctrl+F): account, liste, alias, risorse e domini nella
   directory, accanto agli oggetti recenti.
 - **Palette dei comandi** (Ctrl+K), Ctrl+1…9 per saltare a una sezione, preferiti e
-  oggetti recenti per profilo.
+  oggetti recenti per profilo (tasto destro o Canc ne toglie uno, "Svuota" svuota l'elenco).
+- Ogni scheda e la casella aperta hanno il pulsante **Chiudi**.
 - **Tasto destro su ogni tabella**: copia, esporta in Excel o CSV esattamente come la vedi,
   più le azioni della pagina. Le celle esportate sono sempre testo, mai formule.
 - Italiano (predefinito) o inglese; tema chiaro, scuro, alto contrasto o come il sistema

@@ -84,7 +84,7 @@ class ListsPage(ModulePage):
             )
         )
 
-        self.card = ObjectCard(t("dl.press_load"))
+        self.card = ObjectCard(t("dl.press_load"), on_close=self.close_card)
         self.card.add_action(self.danger(self.button("dl.delete", self.delete)))
         self.card.end_actions()
         self.card.actions.addWidget(self.make_dry_run())
@@ -290,14 +290,23 @@ class ListsPage(ModulePage):
         if hasattr(self.app, "remember"):
             self.app.remember(KIND, dl.name)
 
+    def close_card(self) -> None:
+        """Empty the card and the list box (nothing changes on the server)."""
+        if self.busy:
+            return
+        name = self.dl.name if self.dl is not None else ""
+        self.clear()
+        self.name.clear()
+        self.reload_btn.setEnabled(False)
+        if name:
+            self.status.set("info", t("qt.card_closed", name=name))
+
     def clear(self) -> None:
         self.dl = None
         for tree in (self.member_tree, self.alias_tree, self.owner_tree):
             tree.clear()
         self.general.set_rows([])
-        self.card.set_empty(True)
-        self.card.title.setText("")
-        self.card.subtitle.setText("")
+        self.card.reset()
         self.reload_btn.setEnabled(False)
 
     def _fill_properties(self, dl: DistList) -> None:

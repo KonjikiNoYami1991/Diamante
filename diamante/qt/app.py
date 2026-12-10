@@ -175,6 +175,14 @@ class MainWindow(QMainWindow):
         self.log_box.set_lines(self._log)
         for widget in (self.fav_list, self.recent_list):
             widget.itemActivated.connect(self._open_item)
+            widget.customContextMenuRequested.connect(
+                lambda pos, w=widget: self._home_list_menu(w, pos)
+            )
+            delete = QShortcut(QKeySequence(QKeySequence.StandardKey.Delete), widget)
+            delete.setContext(Qt.ShortcutContext.WidgetShortcut)
+            delete.activated.connect(lambda w=widget: self._remove_current(w))
+        self.home.clear_recent_btn.clicked.connect(lambda _c=False: self.clear_recent())
+        self.home.clear_log_btn.clicked.connect(lambda _c=False: self.clear_log())
         self._add_page(HOME, t("qt.home.title"), self.home, None)
         modules = {m.id: m for m in self.modules()}
         favourites = [m for m in modules if self._is_fav(PAGE, m)]
@@ -495,11 +503,49 @@ class MainWindow(QMainWindow):
                 widget.addItem(entry)
             if not items:
                 widget.addItem(t("qt.empty_list"))
+        self.home.clear_recent_btn.setEnabled(bool(self.recents and self.recents.recent()))
 
     def _open_item(self, entry: QListWidgetItem) -> None:
         item = entry.data(ROLE_ID)
         if isinstance(item, Item):
             self.open_object(item.kind, item.name)
+
+    def _home_list_menu(self, widget: Any, pos: Any) -> None:
+        entry = widget.itemAt(pos)
+        item = entry.data(ROLE_ID) if entry is not None else None
+        menu = QMenu(self)
+        if isinstance(item, Item):
+            menu.addAction(t("qt.item_open"), lambda: self.open_object(item.kind, item.name))
+            key = "qt.fav_item_remove" if widget is self.fav_list else "qt.recent_remove"
+            menu.addAction(t(key), lambda: self.remove_from_list(widget, item))
+        if widget is self.recent_list and self.recents is not None and self.recents.recent():
+            menu.addAction(t("qt.clear_recent"), self.clear_recent)
+        if not menu.isEmpty():
+            menu.exec(widget.viewport().mapToGlobal(pos))
+
+    def _remove_current(self, widget: Any) -> None:
+        entry = widget.currentItem()
+        item = entry.data(ROLE_ID) if entry is not None else None
+        if isinstance(item, Item):
+            self.remove_from_list(widget, item)
+
+    def remove_from_list(self, widget: Any, item: Item) -> None:
+        """Take one object out of Favourites or Recently used (names kept on this computer
+        only; nothing changes on the server)."""
+        if self.recents is None:
+            return
+        if widget is self.fav_list:
+            if self.recents.is_favourite(item.kind, item.name):
+                self.toggle_favourite(item.kind, item.name)
+            return
+        try:
+            removed = self.recents.remove_recent(item.kind, item.name)
+        except OSError as exc:
+            self.status.set("danger", str(exc))
+            return
+        if removed:
+            self.status.set("ok", t("qt.removed_from_list", name=item.name))
+            self._refresh_home_lists()
 
     def remember(self, kind: str, name: str) -> None:
         """A module tells the window that an object was opened (names only are kept)."""
@@ -642,6 +688,8 @@ class MainWindow(QMainWindow):
             cmds.append(Command(t(key), lambda: self.toggle_favourite(PAGE, page)))
         if self.recents is not None and self.recents.recent():
             cmds.append(Command(t("qt.clear_recent"), self.clear_recent))
+        if self._log:
+            cmds.append(Command(t("qt.clear_log"), self.clear_log))
         for key, slot in (
             ("menu.test_connection", self.test_connection),
             ("menu.profiles", self.open_profiles),
@@ -659,6 +707,11 @@ class MainWindow(QMainWindow):
         if self.recents is not None:
             self.recents.clear_recent()
             self._refresh_home_lists()
+
+    def clear_log(self) -> None:
+        """Empty the activity log shown in the window (the audit log is not touched)."""
+        self._log.clear()
+        self.log_box.set_lines([])
 
     # -- actions -------------------------------------------------------------
     def log_line(self, line: str) -> None:

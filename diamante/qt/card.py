@@ -25,7 +25,9 @@ from diamante.qt.widgets import Badge, muted
 
 
 class ObjectCard(QWidget):
-    def __init__(self, empty_text: str) -> None:
+    def __init__(self, empty_text: str, on_close: Callable[[], None] | None = None) -> None:
+        """``on_close``: the page empties itself (state, entry box) and calls
+        :meth:`reset`; without it the card has no close button."""
         super().__init__()
         box = QVBoxLayout(self)
         box.setContentsMargins(0, 0, 0, 0)
@@ -37,6 +39,13 @@ class ObjectCard(QWidget):
         self.badges = QHBoxLayout()
         head.addLayout(self.badges)
         head.addStretch(1)
+        self.close_btn: QPushButton | None = None
+        if on_close is not None:
+            self.close_btn = QPushButton(t("qt.card_close"))
+            self.close_btn.setAccessibleName(t("qt.card_close_name"))
+            self.close_btn.setToolTip(t("qt.card_close_name"))
+            self.close_btn.clicked.connect(lambda _c=False: on_close())
+            head.addWidget(self.close_btn)
         box.addLayout(head)
         self.subtitle = muted("")
         box.addWidget(self.subtitle)
@@ -55,14 +64,26 @@ class ObjectCard(QWidget):
         self.tabs.setVisible(not empty)
         for w in self.action_widgets:
             w.setEnabled(not empty)
+        if self.close_btn is not None:
+            self.close_btn.setVisible(not empty)
 
-    def set_header(self, title: str, subtitle: str, badges: Iterable[tuple[str, str]]) -> None:
-        self.title.setText(title)
-        self.subtitle.setText(subtitle)
+    def reset(self) -> None:
+        """Back to the empty card: no title, subtitle or badges."""
+        self.title.setText("")
+        self.subtitle.setText("")
+        self._clear_badges()
+        self.set_empty(True)
+
+    def _clear_badges(self) -> None:
         while self.badges.count():
             widget = self.badges.takeAt(0).widget()
             if widget is not None:
                 widget.deleteLater()
+
+    def set_header(self, title: str, subtitle: str, badges: Iterable[tuple[str, str]]) -> None:
+        self.title.setText(title)
+        self.subtitle.setText(subtitle)
+        self._clear_badges()
         for kind, text in badges:
             self.badges.addWidget(Badge(kind, text))
         self.set_empty(False)

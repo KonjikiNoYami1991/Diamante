@@ -6,6 +6,17 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- Closing and clearing (asked after the first tries on a real server):
+  - Mailbox: **Close mailbox** ends the delegated session in Diamante (the token is
+    forgotten) and empties folders, messages, preview and the account box; the
+    activity log notes it. Closing the window or changing profile ends it too.
+  - Object cards (account, list, resource, domain, class of service): a **✕ Close**
+    button empties the card and the name box.
+  - Overview: right-click on Favourites or Recently used to open or remove one object
+    (also the Delete key); **Clear** buttons for Recently used and for the activity log
+    (the audit log is never touched). Nothing changes on the server.
+
 ### Changed
 - Release workflow: `actions/upload-artifact` v4 → v7 and `actions/download-artifact`
   v4 → v8, which run on Node.js 24 (GitHub deprecates Node.js 20 on its runners; the

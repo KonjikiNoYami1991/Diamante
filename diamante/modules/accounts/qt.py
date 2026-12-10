@@ -201,7 +201,7 @@ class AccountsPage(ModulePage):
             )
         )
 
-        self.card = ObjectCard(t("account.press_load"))
+        self.card = ObjectCard(t("account.press_load"), on_close=self.close_card)
         self.card.add_menu_action(
             t("account.status_menu"),
             [(t("account.unlock"), self.unlock)]
@@ -354,6 +354,22 @@ class AccountsPage(ModulePage):
     def reload(self) -> None:
         if self.account is not None:
             self.load(self.account.name)
+
+    def close_card(self) -> None:
+        """Empty the card and the account box (nothing changes on the server)."""
+        if self.busy:
+            return
+        name = self.account.name if self.account is not None else ""
+        self.account, self.lists = None, []
+        for tree in (self.alias_tree, self.list_tree):
+            tree.clear()
+        self.general.set_rows([])
+        self.state.set_rows([])
+        self.card.reset()
+        self.name.clear()
+        self.reload_btn.setEnabled(False)
+        if name:
+            self.status.set("info", t("qt.card_closed", name=name))
 
     def loaded(self, result: tuple[Any, ...]) -> None:
         self.account, self.lists, self.cos = result[:3]

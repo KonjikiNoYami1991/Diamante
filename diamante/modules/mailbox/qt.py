@@ -7,6 +7,7 @@ write mode. Nothing here changes the mailbox (messages are never marked as read)
 
 from __future__ import annotations
 
+import logging
 from pathlib import Path
 from typing import Any
 
@@ -28,6 +29,8 @@ from diamante.qt.page import (
     tree_item,
 )
 from diamante.qt.widgets import ReadOnlyText
+
+log = logging.getLogger(__name__)
 
 PAGE_SIZE = 100
 COLUMNS = ("date", "from", "subject", "size", "att")
@@ -75,7 +78,8 @@ class MailboxPage(ModulePage):
         label = QLabel(t("mbx.account"))
         label.setBuddy(self.account_entry)
         self.open_btn = self.button("mbx.open", lambda: self.open())
-        self.root.addLayout(self.row(label, self.account_entry, self.open_btn))
+        self.close_btn = self.button("mbx.close", self.close_mailbox)
+        self.root.addLayout(self.row(label, self.account_entry, self.open_btn, self.close_btn))
         if self.delegated:
             hint = self.read_only_hint("mbx.read_only_hint")
             if hint is not None:
@@ -126,6 +130,7 @@ class MailboxPage(ModulePage):
     def update_buttons(self) -> None:
         opened = self.session is not None and not self.busy
         self.open_btn.setEnabled(not self.busy)
+        self.close_btn.setEnabled(opened)
         self.search_btn.setEnabled(opened)
         self.prev_btn.setEnabled(opened and self.offset > 0)
         self.next_btn.setEnabled(opened and self.more)
@@ -143,6 +148,40 @@ class MailboxPage(ModulePage):
     def fail_session(self) -> None:
         self.drop_client()
         self.session = None
+
+    def _end_session(self) -> None:
+        """Forget the delegated token (the user profile's own login stays for reuse)."""
+        session, self.session = self.session, None
+        close = getattr(session, "close", None)
+        if session is not None and session is not self._client and callable(close):
+            try:
+                close()
+            except Exception as exc:  # closing the window or the mailbox never fails on it
+                log.debug("Mailbox session not closed cleanly: %s", redact(str(exc)))
+
+    def close_mailbox(self) -> None:
+        """Close the open mailbox: the delegated session ends here and the folders,
+        messages and preview are emptied. Nothing changes on the server."""
+        if self.busy or self.session is None:
+            return
+        account = self.account
+        self._end_session()
+        self.account = ""
+        self.folders, self.messages = {}, {}
+        self.query, self.offset, self.more = "", 0, False
+        self.folder_tree.clear()
+        self.tree.clear()
+        self.query_entry.clear()
+        self.preview.set_lines([t("mbx.hint")])
+        if self.delegated:
+            self.account_entry.clear()
+            if self.profile is not None:
+                self.log(f"[{self.profile.name}] {t('mbx.closed_log', account=account)}")
+        self.status.set("info", t("mbx.closed", account=account))
+        self.update_buttons()
+
+    def shutdown(self) -> None:
+        self._end_session()
 
     # -- open --------------------------------------------------------------------
     def open(self, account: str | None = None) -> None:

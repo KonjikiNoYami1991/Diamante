@@ -148,7 +148,7 @@ class DomainsPage(ModulePage):
             lambda item, _c: self.open_domain(str(item_data(item) or ""))
         )
         set_tree_menu(self.domain_tree, self._domain_menu)
-        card = ObjectCard(t("dom.press_load"))
+        card = ObjectCard(t("dom.press_load"), on_close=self.close_domain)
         self.domain_card = card
         self.domain_settings = AttributeTable()
         card.add_tab(self.domain_settings, t("dom.card.settings"))
@@ -189,7 +189,7 @@ class DomainsPage(ModulePage):
             lambda item, _c: self.open_cos(str(item_data(item) or ""))
         )
         set_tree_menu(self.cos_tree, self._cos_menu)
-        card = ObjectCard(t("dom.press_load"))
+        card = ObjectCard(t("dom.press_load"), on_close=self.close_cos)
         self.cos_card = card
         self.members_btn = self.button("dom.list_members", self.list_members)
         card.add_action(self.members_btn)
@@ -220,6 +220,18 @@ class DomainsPage(ModulePage):
         split.addWidget(card)
         split.setSizes([480, 560])
         return split
+
+    def close_cos(self) -> None:
+        """Empty the class of service card (nothing changes on the server)."""
+        if self.busy or self.cos is None:
+            return
+        name, self.cos = self.cos.name, None
+        for tree in (self.usage, self.members):
+            tree.clear()
+        self.policies.set_rows([])
+        self.cos_general.set_rows([])
+        self.cos_card.reset()
+        self.status.set("info", t("qt.card_closed", name=name))
 
     # -- menus -------------------------------------------------------------------
     def _domain_menu(self) -> list[MenuEntry]:
@@ -430,6 +442,18 @@ class DomainsPage(ModulePage):
         self.status.set("ok", t("account.loaded", name=domain.name))
         if hasattr(self.app, "remember"):
             self.app.remember(KIND_DOMAIN, domain.name)
+
+    def close_domain(self) -> None:
+        """Empty the domain card (nothing changes on the server)."""
+        if self.busy or self.domain is None:
+            return
+        name, self.domain = self.domain.name, None
+        for tree in (self.by_cos, self.quota):
+            tree.clear()
+        self.domain_settings.set_rows([])
+        self.domain_general.set_rows([])
+        self.domain_card.reset()
+        self.status.set("info", t("qt.card_closed", name=name))
 
     # -- class of service card --------------------------------------------------------
     def open_cos(self, name: str) -> None:

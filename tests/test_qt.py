@@ -144,6 +144,16 @@ def test_recents(config_dir, admin_profile):
     assert "password" not in text.lower()
 
 
+def test_recents_remove_one(config_dir, admin_profile):
+    r = Recents(admin_profile.id)
+    r.add_recent("account", "a@example.org")
+    r.add_recent("mailbox", "a@example.org")
+    assert r.remove_recent("account", "A@example.org ")  # same object, any case
+    assert [(i.kind, i.name) for i in r.recent()] == [("mailbox", "a@example.org")]
+    assert not r.remove_recent("account", "a@example.org")  # already gone
+    assert [i.kind for i in Recents(admin_profile.id).recent()] == ["mailbox"]  # persisted
+
+
 # --------------------------------------------------------------------------- palette
 def test_palette_filter(qapp):
     ran = []

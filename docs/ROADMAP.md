@@ -700,3 +700,33 @@ to be agreed before starting.
   workflow.
 
 Version 1.1.0 (no tag unless asked).
+
+## M19 — Roles, reverse searches and a clearer interface (v1.2)
+
+**Scope** (maintainer, 2026-12-10, after the first tries of 1.1.0 on a real server: it
+connects and works in general):
+- Closing and clearing everywhere (mailbox, cards, recent and favourite lists).
+- Know who is signed in: global admin, delegated (domain) admin or user, without the
+  manual "use admin" choice being the only source.
+- Reverse searches, starting from a person.
+- A clearer interface that stays complete.
+
+**Decisions** (maintainer, 2026-12-10):
+- Role: detected at every sign-in and by "Test connection" (admin login tried; global /
+  delegated / user read from the account); for delegated admins the effective rights are
+  read too, and functions they cannot use are hidden or disabled with the reason.
+- Reverse searches, all four: what X can open (shares and delegations received), for whom
+  X can send ("send as" / "on behalf of"), who forwards mail to X, where X appears (lists
+  including nested ones, aliases, owners of lists and resources).
+- Interface: a full review of every page (before/after screenshots for the maintainer to
+  choose), and a single **person card** reached from the top search, with account, lists,
+  access in both directions, forwarding, mailbox and recent sign-ins.
+
+**Progress**:
+- ✅ Closing and clearing: Close mailbox (delegated token forgotten, also on window
+  close), ✕ Close on every object card, remove one / Clear on Recently used and
+  Favourites, Clear on the activity log.
+- Next: read the official pages for role and rights detection (`GetInfo`, `GetAccount`,
+  `GetAllEffectiveRights` / `GetEffectiveRights`, `GetAdminConsoleUIComp`…) and propose
+  the flow; then the reverse searches; then the person card and the page review.
+

@@ -146,8 +146,15 @@ class HomePage(QWidget):
             label = QLabel(f"<b>{t(key)}</b>")
             widget = QListWidget()
             widget.setAccessibleName(t(key))
+            widget.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
             label.setBuddy(widget)
-            box.addWidget(label)
+            head_row = QHBoxLayout()
+            head_row.addWidget(label)
+            head_row.addStretch(1)
+            if attr == "recent_list":
+                self.clear_recent_btn = self._clear_button("qt.clear_recent")
+                head_row.addWidget(self.clear_recent_btn)
+            box.addLayout(head_row)
             box.addWidget(widget)
             split.addWidget(holder)
             setattr(self, attr, widget)
@@ -158,12 +165,25 @@ class HomePage(QWidget):
         self.log_box = ReadOnlyText(wrap=True)
         self.log_box.setAccessibleName(t("qt.activity"))
         log_label.setBuddy(self.log_box)
-        box.addWidget(log_label)
+        head_row = QHBoxLayout()
+        head_row.addWidget(log_label)
+        head_row.addStretch(1)
+        self.clear_log_btn = self._clear_button("qt.clear_log")
+        head_row.addWidget(self.clear_log_btn)
+        box.addLayout(head_row)
         box.addWidget(self.log_box)
         split.addWidget(holder)
         split.setSizes([260, 260, 420])
         root.addWidget(split, 1)
         self.update_availability()
+
+    @staticmethod
+    def _clear_button(name_key: str) -> QPushButton:
+        """A short "Clear" button; its accessible name and tooltip say what it clears."""
+        button = QPushButton(t("qt.clear_short"))
+        button.setAccessibleName(t(name_key))
+        button.setToolTip(t(name_key))
+        return button
 
     # -- tiles ---------------------------------------------------------------------
     def available(self) -> bool:
