@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import sys
+from pathlib import Path
 
 import pytest
 
@@ -89,6 +90,48 @@ def test_portable_mode(tmp_path, monkeypatch):
     monkeypatch.setattr(sys, "argv", [str(tmp_path / "diamante.py")])
     assert paths.is_portable()
     assert paths.config_dir() == tmp_path / "diamante-data"
+
+
+def _frozen(monkeypatch, exe: Path) -> None:
+    monkeypatch.delenv("DIAMANTE_CONFIG_DIR", raising=False)
+    monkeypatch.delenv("APPIMAGE", raising=False)
+    monkeypatch.delenv("APPDIR", raising=False)
+    monkeypatch.setattr(sys, "frozen", True, raising=False)
+    monkeypatch.setattr(sys, "executable", str(exe))
+
+
+def test_portable_flag_beside_the_windows_executable(tmp_path, monkeypatch):
+    _frozen(monkeypatch, tmp_path / "Diamante.exe")
+    assert not paths.is_portable()
+    (tmp_path / "portable.flag").write_text("", encoding="ascii")
+    assert paths.config_dir() == tmp_path / "diamante-data"
+
+
+def test_portable_flag_beside_the_appimage(tmp_path, monkeypatch):
+    mount = tmp_path / "mnt" / ".mount_Diamante"
+    home = tmp_path / "apps"
+    home.mkdir()
+    _frozen(monkeypatch, mount / "usr" / "lib" / "diamante" / "Diamante")
+    monkeypatch.setenv("APPDIR", str(mount))
+    monkeypatch.setenv("APPIMAGE", str(home / "Diamante-1.0.0-linux-x86_64.AppImage"))
+    (home / "portable.flag").write_text("", encoding="ascii")
+    assert paths.config_dir() == home / "diamante-data"
+
+
+def test_stray_appimage_variable_is_ignored(tmp_path, monkeypatch):
+    # Diamante started from a terminal opened by another AppImage inherits its variables.
+    _frozen(monkeypatch, tmp_path / "Diamante")
+    monkeypatch.setenv("APPDIR", str(tmp_path / "other-mount"))
+    monkeypatch.setenv("APPIMAGE", str(tmp_path / "elsewhere" / "Other.AppImage"))
+    (tmp_path / "portable.flag").write_text("", encoding="ascii")
+    assert paths.config_dir() == tmp_path / "diamante-data"
+
+
+def test_portable_flag_beside_the_app_bundle(tmp_path, monkeypatch):
+    _frozen(monkeypatch, tmp_path / "Diamante.app" / "Contents" / "MacOS" / "diamante-cli")
+    (tmp_path / "portable.flag").write_text("", encoding="ascii")
+    assert paths.config_dir() == tmp_path / "diamante-data"
+    assert not (tmp_path / "Diamante.app" / "Contents" / "MacOS" / "diamante-data").exists()
 
 
 # -- settings ----------------------------------------------------------------

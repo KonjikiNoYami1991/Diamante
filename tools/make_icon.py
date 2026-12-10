@@ -1,4 +1,5 @@
-"""Generate the original Diamante icon (a faceted gem) as PNG + multi-size ICO.
+"""Generate the original Diamante icon (a faceted gem) as PNG, multi-size ICO (Windows)
+and ICNS (macOS app bundle).
 
 Pure standard library (zlib + struct): no image libraries needed. This is a
 development-time tool; its outputs are committed in ``diamante/assets/`` and the
@@ -16,6 +17,19 @@ from pathlib import Path
 
 OUT_DIR = Path(__file__).resolve().parent.parent / "diamante" / "assets"
 SIZES = (16, 24, 32, 48, 64, 128, 256)
+# ICNS entries holding PNG data: (type, pixel size). The "@2x" types reuse a larger render.
+ICNS_TYPES = (
+    (b"icp4", 16),
+    (b"icp5", 32),
+    (b"icp6", 64),
+    (b"ic07", 128),
+    (b"ic08", 256),
+    (b"ic09", 512),
+    (b"ic11", 32),  # 16@2x
+    (b"ic12", 64),  # 32@2x
+    (b"ic13", 256),  # 128@2x
+    (b"ic14", 512),  # 256@2x
+)
 SUPERSAMPLE = 4
 
 # Facets in unit coordinates (x right, y down), each a convex polygon with an RGB colour.
@@ -99,6 +113,14 @@ def ico(images: list[tuple[int, bytes]]) -> bytes:
     return header + entries + blobs
 
 
+def icns(pngs: dict[int, bytes]) -> bytes:
+    """Apple ICNS container: big-endian ``type + length`` records holding PNG data."""
+    body = b"".join(
+        kind + struct.pack(">I", 8 + len(pngs[size])) + pngs[size] for kind, size in ICNS_TYPES
+    )
+    return b"icns" + struct.pack(">I", 8 + len(body)) + body
+
+
 def main() -> int:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     images = []
@@ -107,6 +129,11 @@ def main() -> int:
         print(f"rendered {size}x{size}")
     (OUT_DIR / "diamante.ico").write_bytes(ico(images))
     (OUT_DIR / "diamante.png").write_bytes(dict(images)[256])
+    pngs = dict(images)
+    for size in sorted({s for _, s in ICNS_TYPES} - set(pngs)):
+        pngs[size] = png(size, render(size))
+        print(f"rendered {size}x{size}")
+    (OUT_DIR / "diamante.icns").write_bytes(icns(pngs))
     print(f"written to {OUT_DIR}")
     return 0
 

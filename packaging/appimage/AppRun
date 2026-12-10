@@ -1,0 +1,17 @@
+#!/bin/sh
+# AppRun of the Diamante AppImage (build-time file, copied by tools/build.py).
+# Starts the graphical interface; starts the command line instead when the AppImage is
+# run through a link named "diamante-cli" or with "--cli" as its first argument:
+#   ln -s Diamante-<version>-linux-x86_64.AppImage diamante-cli
+#   ./diamante-cli check health --profile NAME
+#   ./Diamante-<version>-linux-x86_64.AppImage --cli version
+HERE="$(dirname "$(readlink -f "$0")")"
+BIN="$HERE/usr/lib/diamante"
+case "$(basename "${ARGV0:-$0}")" in
+    diamante-cli*) exec "$BIN/diamante-cli" "$@" ;;
+esac
+if [ "$1" = "--cli" ]; then
+    shift
+    exec "$BIN/diamante-cli" "$@"
+fi
+exec "$BIN/Diamante" "$@"

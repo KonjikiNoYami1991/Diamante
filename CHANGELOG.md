@@ -6,7 +6,26 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-10 — M18 releases for every operating system
+
+### Added
+- Releases for **Linux** and **macOS** next to Windows, built by the public release
+  workflow on version tags, each with the graphical interface and the command line:
+  - Linux x86_64: `Diamante-<version>-linux-x86_64.AppImage` (glibc 2.35+). The command
+    line is the same file run through a link named `diamante-cli` or with `--cli`.
+  - macOS Apple Silicon: `Diamante-<version>-macos-arm64.zip` with `Diamante.app`; the
+    command line is `Diamante.app/Contents/MacOS/diamante-cli`.
+  - One `SHA256SUMS.txt` for every file of the release.
+  - Nothing is code-signed (maintainer's decision): the README explains how to open the
+    files on each system.
+- Portable mode on Linux and macOS: `portable.flag` next to the `.AppImage` or next to
+  `Diamante.app`.
+- Release workflow "Run workflow": a trial build of all three systems that publishes
+  nothing.
+
 ### Changed
+- The AppImage tools are downloaded at fixed versions (appimagetool 1.9.1, runtime
+  20251108) and checked against SHA-256 digests before use.
 - Documentation check (2026-12-10) against the official Carbonio changelogs 26.06.0 and
   26.09.0: no code change, because nothing they announce is documented in the SOAP API
   reference, which is still 4.36.3 (generated 2026-09-17). Recorded as open points:

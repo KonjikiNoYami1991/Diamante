@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Diamante
+Comment=Management & health-check suite for Carbonio
+Exec=Diamante
+Icon=diamante
+Terminal=false
+Categories=System;Monitor;

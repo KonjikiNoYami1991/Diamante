@@ -3,8 +3,11 @@
 Resolution order for the data directory:
 
 1. ``DIAMANTE_CONFIG_DIR`` environment variable (tests, advanced users);
-2. portable mode: a ``portable.flag`` file next to the executable (frozen build) or
-   next to the launched script -> ``./diamante-data/`` beside it;
+2. portable mode: a ``portable.flag`` file next to the program -> ``./diamante-data/``
+   beside it. "Next to the program" is the folder of the executable (Windows), of the
+   ``.AppImage`` file (Linux: the executable itself runs from a read-only mount), of the
+   ``Diamante.app`` bundle (macOS: nothing is written inside the bundle), or of the
+   launched script when run from source;
 3. ``platformdirs.user_config_dir("Diamante")``.
 """
 
@@ -24,7 +27,16 @@ ENV_OVERRIDE = "DIAMANTE_CONFIG_DIR"
 
 def _base_dir() -> Path:
     if getattr(sys, "frozen", False):
-        return Path(sys.executable).resolve().parent
+        exe = Path(sys.executable).resolve()
+        appimage, appdir = os.environ.get("APPIMAGE"), os.environ.get("APPDIR")
+        # Only the AppImage that is running this executable: a stray APPIMAGE inherited
+        # from another AppImage's environment must not move the data folder.
+        if appimage and appdir and exe.is_relative_to(Path(appdir).resolve()):
+            return Path(appimage).resolve().parent
+        macos, contents = exe.parent, exe.parent.parent  # <name>.app/Contents/MacOS/<exe>
+        if (macos.name, contents.name, contents.parent.suffix) == ("MacOS", "Contents", ".app"):
+            return contents.parent.parent
+        return exe.parent
     argv0 = sys.argv[0] if sys.argv and sys.argv[0] else "."
     return Path(argv0).resolve().parent
 

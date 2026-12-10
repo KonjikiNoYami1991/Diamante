@@ -15,7 +15,7 @@
 <p align="center">
   <a href="#features">Features</a> ·
   <a href="#screenshots">Screenshots</a> ·
-  <a href="#download-windows">Download</a> ·
+  <a href="#download">Download</a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="#command-line">Command line</a> ·
   <a href="#italiano">🇮🇹 Italiano</a>
@@ -33,10 +33,10 @@ It works with any Carbonio installation: nothing about your environment is hardc
 everything comes from the connection profiles you create.
 
 > [!NOTE]
-> **Status: v1.0.0 — milestone M17 complete** (search as you type, export of every
-> table, distribution lists, automatic reply / forwarding / send rights, resources,
-> mailbox access, domains and classes of service). Next: release builds for Windows,
-> Linux and macOS (M18). Every request is written from the official API
+> **Status: v1.1.0 — releases for Windows, Linux (AppImage) and macOS (Apple Silicon)**
+> (M18), after the everyday tools of M17 (search as you type, export of every table,
+> distribution lists, automatic reply / forwarding / send rights, resources, mailbox
+> access, domains and classes of service). Every request is written from the official API
 > reference and tested against mocked responses; not yet verified on a real server.
 > What comes next: [docs/ROADMAP.md](docs/ROADMAP.md).
 
@@ -118,21 +118,39 @@ only if it is enabled in the profile.
 More: [Find](docs/screenshots/find.png) · [Doctor](docs/screenshots/doctor.png) ·
 [Calendars](docs/screenshots/calendar.png). Screenshots use example data only.
 
-## Download (Windows)
+## Download
 
-Every [release](https://github.com/KonjikiNoYami1991/Diamante/releases) contains:
+Every [release](https://github.com/KonjikiNoYami1991/Diamante/releases) contains, for
+Windows (x86_64), Linux (x86_64) and macOS (Apple Silicon), the graphical interface and
+the command line:
 
 | File | What it is |
 |---|---|
-| `Diamante-<version>-windows.exe` | The graphical interface (single file). |
-| `diamante-cli-<version>-windows.exe` | The command line (single file), same commands as `diamante` below. |
-| `Diamante-<version>-windows-onedir.zip` | Both, in one folder. Single-file executables unpack themselves to `%TEMP%` at every start; this one does not, so prefer it where an EDR/antivirus is strict. |
-| `SHA256SUMS.txt` | Check the download with `Get-FileHash <file>`. |
+| `Diamante-<version>-windows.exe` | Windows: the graphical interface (single file). |
+| `diamante-cli-<version>-windows.exe` | Windows: the command line (single file), same commands as `diamante` below. |
+| `Diamante-<version>-windows-onedir.zip` | Windows: both, in one folder. Single-file executables unpack themselves to `%TEMP%` at every start; this one does not, so prefer it where an EDR/antivirus is strict. |
+| `Diamante-<version>-linux-x86_64.AppImage` | Linux: one file with both (glibc 2.35 or newer, e.g. Ubuntu 22.04+, Debian 12+). |
+| `Diamante-<version>-macos-arm64.zip` | macOS on Apple Silicon: `Diamante.app`, with the command line inside. |
+| `SHA256SUMS.txt` | Checksums of every file: `Get-FileHash <file>` (Windows), `sha256sum -c SHA256SUMS.txt --ignore-missing` (Linux), `shasum -a 256 <file>` (macOS). |
 
-The executables are not code-signed (a deliberate choice): Windows SmartScreen may ask
-for confirmation ("More info" → "Run anyway"); check the download with `SHA256SUMS.txt`.
-For portable use, create an empty `portable.flag` next to the executable: data then goes
-to `diamante-data\` beside it.
+Nothing is code-signed (a deliberate choice), so each system asks once:
+
+- **Windows**: SmartScreen may ask for confirmation ("More info" → "Run anyway").
+- **Linux**: `chmod +x Diamante-*.AppImage`, then start it. The command line is the same
+  file started through a link named `diamante-cli` (`ln -s Diamante-<version>-linux-x86_64.AppImage diamante-cli`)
+  or with `--cli` first (`./Diamante-….AppImage --cli check health --profile NAME`).
+  Without FUSE, add `--appimage-extract-and-run`. The graphical interface needs the
+  X11/Wayland libraries of a desktop (on a minimal system also `libxcb-cursor0`); passwords
+  need a Secret Service keyring (GNOME Keyring, KWallet).
+- **macOS**: unzip, move `Diamante.app` to Applications, open it; macOS blocks it the
+  first time: System Settings → Privacy & Security → "Open Anyway". The command line is
+  `/Applications/Diamante.app/Contents/MacOS/diamante-cli` (link it into your `PATH` if
+  you like).
+
+For portable use, create an empty `portable.flag` next to the program (the `.exe` or its
+folder, the `.AppImage`, or `Diamante.app`): data then goes to `diamante-data` beside
+it. On macOS this works only once the app has left the quarantine of downloads (opened
+once as above, or moved with Finder), otherwise macOS runs it from a hidden read-only copy.
 
 ## Quick start
 
@@ -413,7 +431,9 @@ ruff format --check .
 pytest
 ```
 
-Build the Windows executables (output in `dist/`):
+Build the packages of the system you are on (output in `dist/`; Windows: the
+executables, macOS: the app bundle zip, Linux: the AppImage, which also needs
+`--appimagetool PATH --appimage-runtime PATH`, see `.github/workflows/release.yml`):
 
 ```bash
 pip install -e .[build]
@@ -440,10 +460,10 @@ Funziona con qualsiasi installazione di Carbonio: nulla del tuo ambiente è scri
 codice, tutto arriva dai profili di connessione che crei.
 
 > [!NOTE]
-> **Stato: v1.0.0 — milestone M17 completata** (ricerca mentre scrivi, esportazione di
+> **Stato: v1.1.0 — release per Windows, Linux (AppImage) e macOS (Apple Silicon)**
+> (M18), dopo gli strumenti quotidiani dell'M17 (ricerca mentre scrivi, esportazione di
 > ogni tabella, liste di distribuzione, risposta automatica / inoltro / deleghe di invio,
-> risorse, accesso alle caselle, domini e classi di servizio). Prossimo passo: build per
-> Windows, Linux e macOS (M18). Ogni richiesta è scritta
+> risorse, accesso alle caselle, domini e classi di servizio). Ogni richiesta è scritta
 > dalla documentazione ufficiale delle API e provata con risposte simulate; non ancora
 > verificata su un server reale. I prossimi passi: [docs/ROADMAP.md](docs/ROADMAP.md).
 
@@ -516,21 +536,40 @@ richiedono un profilo amministratore; una pagina compare solo se è attiva nel p
   (contrasto verificato WCAG AA); lo stato è sempre icona **e** parole; ogni comando si
   raggiunge da tastiera.
 
-### Scaricare (Windows)
+### Scaricare
 
-Ogni [release](https://github.com/KonjikiNoYami1991/Diamante/releases) contiene:
+Ogni [release](https://github.com/KonjikiNoYami1991/Diamante/releases) contiene, per
+Windows (x86_64), Linux (x86_64) e macOS (Apple Silicon), l'interfaccia grafica e la riga
+di comando:
 
 | File | Cos'è |
 |---|---|
-| `Diamante-<versione>-windows.exe` | L'interfaccia grafica (file singolo). |
-| `diamante-cli-<versione>-windows.exe` | La riga di comando (file singolo), stessi comandi di `diamante`. |
-| `Diamante-<versione>-windows-onedir.zip` | Entrambi in una cartella. Gli eseguibili a file singolo si estraggono in `%TEMP%` a ogni avvio; questa versione no, quindi preferiscila dove un EDR/antivirus è severo. |
-| `SHA256SUMS.txt` | Verifica i download con `Get-FileHash <file>`. |
+| `Diamante-<versione>-windows.exe` | Windows: l'interfaccia grafica (file singolo). |
+| `diamante-cli-<versione>-windows.exe` | Windows: la riga di comando (file singolo), stessi comandi di `diamante`. |
+| `Diamante-<versione>-windows-onedir.zip` | Windows: entrambi in una cartella. Gli eseguibili a file singolo si estraggono in `%TEMP%` a ogni avvio; questa versione no, quindi preferiscila dove un EDR/antivirus è severo. |
+| `Diamante-<versione>-linux-x86_64.AppImage` | Linux: un solo file con entrambi (glibc 2.35 o più recente, es. Ubuntu 22.04+, Debian 12+). |
+| `Diamante-<versione>-macos-arm64.zip` | macOS su Apple Silicon: `Diamante.app`, con dentro la riga di comando. |
+| `SHA256SUMS.txt` | Impronte di ogni file: `Get-FileHash <file>` (Windows), `sha256sum -c SHA256SUMS.txt --ignore-missing` (Linux), `shasum -a 256 <file>` (macOS). |
 
-Gli eseguibili non sono firmati (scelta voluta): SmartScreen può chiedere conferma
-("Ulteriori informazioni" → "Esegui comunque"); verifica il download con `SHA256SUMS.txt`. Per l'uso
-portable crea un file vuoto `portable.flag` accanto all'eseguibile: i dati vanno in
-`diamante-data\` accanto a esso.
+Niente è firmato (scelta voluta), quindi ogni sistema chiede conferma una volta:
+
+- **Windows**: SmartScreen può chiedere conferma ("Ulteriori informazioni" → "Esegui comunque").
+- **Linux**: `chmod +x Diamante-*.AppImage`, poi avvialo. La riga di comando è lo stesso
+  file avviato tramite un link chiamato `diamante-cli` (`ln -s Diamante-<versione>-linux-x86_64.AppImage diamante-cli`)
+  oppure con `--cli` come primo argomento (`./Diamante-….AppImage --cli check health --profile NOME`).
+  Senza FUSE aggiungi `--appimage-extract-and-run`. L'interfaccia grafica richiede le
+  librerie X11/Wayland di un desktop (su un sistema minimale anche `libxcb-cursor0`); le
+  password richiedono un portachiavi Secret Service (GNOME Keyring, KWallet).
+- **macOS**: estrai lo zip, sposta `Diamante.app` in Applicazioni e aprila; la prima volta
+  macOS la blocca: Impostazioni di Sistema → Privacy e sicurezza → "Apri comunque". La riga
+  di comando è `/Applications/Diamante.app/Contents/MacOS/diamante-cli` (collegala nel tuo
+  `PATH` se vuoi).
+
+Per l'uso portable crea un file vuoto `portable.flag` accanto al programma (l'`.exe` o la
+sua cartella, l'`.AppImage` oppure `Diamante.app`): i dati vanno in `diamante-data`
+accanto a esso. Su macOS funziona solo dopo che l'app è uscita dalla quarantena dei
+download (aperta una volta come sopra, o spostata con il Finder), altrimenti macOS la
+avvia da una copia nascosta in sola lettura.
 
 ### Primi passi
 

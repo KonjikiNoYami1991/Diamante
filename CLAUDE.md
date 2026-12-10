@@ -64,7 +64,8 @@ Doctor, history and forecasts, exports). Consequences:
   (tests). Charts are drawn with QPainter (`diamante/qt/charts.py`); no plotting
   library.
 - Packaging: PyInstaller `--onefile --noconsole` (GUI) + a console build for the CLI,
-  with icon and Windows version info generated from `diamante/__init__.py::__version__`.
+  with icon and Windows version info generated from `diamante/__init__.py::__version__`;
+  Linux AppImage and macOS app bundle from the onedir build (M18).
 - Cross-platform where cheap (Windows is the primary target, Linux/macOS must at least run from source).
 - Code, identifiers, comments, docstrings, commit messages: **English**.
   UI strings via i18n files (`locales/it.json`, `locales/en.json`); default language Italian,
@@ -224,8 +225,10 @@ Exit codes: 0 OK, 1 WARNING, 2 CRITICAL, 3 UNKNOWN; one-line summary on stdout
   Test fixtures use `example.org` / `mail.example.org`.
 - README (EN + IT section), LICENSE (ask the maintainer which one before adding),
   CHANGELOG, CONTRIBUTING, SECURITY.md (how to report vulns, scope of delegated access).
-- GitHub Actions: lint (ruff), tests (pytest) on push/PR; Windows build of the exe on tags,
-  attached to the Release.
+- GitHub Actions: lint (ruff), tests (pytest) on push/PR; on tags, builds for Windows
+  (exe + onedir zip), Linux (x86_64 AppImage) and macOS (arm64 app bundle zip), not
+  code-signed, attached to the Release with one `SHA256SUMS.txt` (manual "Run workflow":
+  trial build, nothing published).
 
 ## Workflow for Claude
 
@@ -273,5 +276,7 @@ ruff check . && ruff format --check . && pytest -q
 ```
 
 The Windows executables are built by CI (`python tools/build.py --mode onedir` on
-Windows only; it smoke-tests `diamante-cli version` and `Diamante --smoke-test`).
+Windows only; it smoke-tests `diamante-cli version` and `Diamante --smoke-test`). The
+Release workflow runs `python tools/build.py` on Windows, Linux and macOS (AppImage and
+app bundle: `packaging/appimage/`, `BUNDLE` in `packaging/diamante.spec`).
 To look at a Qt window headless, render it to a PNG with `widget.grab().save(path)`.

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import ast
+import os
 from pathlib import Path
 
 import pytest
@@ -88,3 +89,83 @@ def test_assets_present():
     assets = ROOT / "diamante" / "assets"
     assert (assets / "diamante.ico").read_bytes()[:4] == b"\x00\x00\x01\x00"
     assert (assets / "diamante.png").read_bytes()[:8] == b"\x89PNG\r\n\x1a\n"
+
+
+# -- M18: Linux AppImage and macOS app bundle -----------------------------------
+def test_icns_holds_png_images_of_every_size():
+    import struct
+
+    data = (ROOT / "diamante" / "assets" / "diamante.icns").read_bytes()
+    assert data[:4] == b"icns" and struct.unpack(">I", data[4:8])[0] == len(data)
+    kinds, pos = {}, 8
+    while pos < len(data):
+        kind, size = data[pos : pos + 4], struct.unpack(">I", data[pos + 4 : pos + 8])[0]
+        assert data[pos + 8 : pos + 16] == b"\x89PNG\r\n\x1a\n"
+        kinds[kind] = struct.unpack(">I", data[pos + 24 : pos + 28])[0]  # PNG width
+        pos += size
+    assert pos == len(data)
+    assert kinds[b"icp4"] == 16 and kinds[b"ic08"] == 256 and kinds[b"ic09"] == 512
+
+
+def test_appdir_layout_and_launcher(tmp_path):
+    from tools import build
+
+    program = tmp_path / "onedir" / "Diamante"
+    (program / "_internal").mkdir(parents=True)
+    (program / "Diamante").write_text("gui", encoding="ascii")
+    appdir = build.make_appdir(program, tmp_path / "AppDir")
+    assert (appdir / "usr" / "lib" / "diamante" / "Diamante").read_text(encoding="ascii") == "gui"
+    assert os.access(appdir / "AppRun", os.X_OK)
+    assert (appdir / ".DirIcon").resolve() == (appdir / "diamante.png").resolve()
+    desktop = (appdir / "diamante.desktop").read_text(encoding="utf-8")
+    assert "Icon=diamante\n" in desktop and "Exec=Diamante\n" in desktop
+    assert "Carbonio" in desktop and "Zextras" not in desktop
+    launcher = (appdir / "AppRun").read_text(encoding="utf-8")
+    assert launcher.startswith("#!/bin/sh\n")
+    assert 'diamante-cli*) exec "$BIN/diamante-cli"' in launcher and '"$1" = "--cli"' in launcher
+
+
+def test_arch_names():
+    from tools import build
+
+    assert build.arch_name("AMD64") == "x86_64"
+    assert build.arch_name("x86_64") == "x86_64"
+    assert build.arch_name("arm64") in ("arm64", "aarch64")
+
+
+def test_bundle_check(tmp_path, monkeypatch):
+    import plistlib
+
+    from tools import build
+
+    app = tmp_path / "Diamante.app"
+    (app / "Contents").mkdir(parents=True)
+    info = {"CFBundleExecutable": "Diamante", "CFBundleShortVersionString": __version__}
+    (app / "Contents" / "Info.plist").write_bytes(plistlib.dumps(info))
+    build.check_bundle(app)
+    info["LSBackgroundOnly"] = True
+    (app / "Contents" / "Info.plist").write_bytes(plistlib.dumps(info))
+    with pytest.raises(SystemExit, match="LSBackgroundOnly"):
+        build.check_bundle(app)
+
+
+def test_spec_bundle_settings():
+    spec = (ROOT / "packaging" / "diamante.spec").read_text(encoding="utf-8")
+    assert "BUNDLE(" in spec and '"LSBackgroundOnly": False' in spec
+    assert "Not affiliated with or endorsed by Zextras" in spec
+
+
+def test_release_workflow_pins_the_appimage_tools():
+    import re
+
+    text = (ROOT / ".github" / "workflows" / "release.yml").read_text(encoding="utf-8")
+    for name in ("APPIMAGETOOL", "APPIMAGE_RUNTIME"):
+        url = re.search(rf"^  {name}_URL: (\S+)$", text, re.M)
+        digest = re.search(rf"^  {name}_SHA256: ([0-9a-f]{{64}})$", text, re.M)
+        assert url and digest, name
+        assert "/continuous/" not in url.group(1)  # a fixed release, never a moving one
+        assert f"${name}_SHA256" in text  # checked before use
+    assert "workflow_dispatch" in text
+    assert "if: startsWith(github.ref, 'refs/tags/v')" in text  # trial runs publish nothing
+    for os_name in ("windows-latest", "ubuntu-22.04", "macos-latest"):
+        assert os_name in text

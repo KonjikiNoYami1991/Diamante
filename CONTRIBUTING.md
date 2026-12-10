@@ -33,8 +33,11 @@ Thanks for helping! Please read these rules first: they keep the project safe to
    `CHANGELOG.md` under the new version.
 2. Optionally build locally: `pip install -e .[build]` then `python tools/build.py`.
 3. Commit, then tag and push: `git tag v<version>` and `git push origin v<version>`.
-   The Release workflow refuses a tag that differs from `__version__`, runs the tests,
-   builds and smoke-tests the executables and publishes them with `SHA256SUMS.txt`.
+   The Release workflow refuses a tag that differs from `__version__`, runs the tests on
+   Windows, Linux and macOS, builds and smoke-tests the packages of each (Windows
+   executables, Linux AppImage, macOS app bundle zip) and publishes them with one
+   `SHA256SUMS.txt`. "Run workflow" on the Release workflow makes a trial build of all
+   three without publishing anything (files kept as workflow artifacts).
 
 ## Adding a feature module
 

@@ -94,9 +94,12 @@ Only the latest release receives security fixes while the project is below 1.0.
 
 ## Release integrity
 
-Release executables are built by the public GitHub Actions workflow from the tagged
-commit; `SHA256SUMS.txt` is published with them. They are not code-signed yet. Only
-download them from the project's GitHub Releases page.
+Release files (Windows, Linux AppImage, macOS app bundle) are built by the public GitHub
+Actions workflow from the tagged commit, each smoke-tested on its system; one
+`SHA256SUMS.txt` covering all of them is published with them. They are not code-signed
+(maintainer's decision): check the checksums, and only download them from the project's
+GitHub Releases page. The AppImage tools the workflow downloads are pinned to fixed
+releases and checked against SHA-256 digests written in the workflow before they run.
 
 ## Scope of delegated access
 
