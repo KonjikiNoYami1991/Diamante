@@ -61,6 +61,34 @@ uses [Semantic Versioning](https://semver.org/).
   and can be exported and imported as JSON to share with colleagues. No new request;
   not yet verified on a real server (a mailbox opened through delegated access right
   after it is created, open point 25).
+- M17, step 17g — new **Logins and lockouts** page (group "Users and groups") and
+  command `diamante logins locked|expiring|inactive|sessions|end-sessions`: accounts
+  locked out by failed logins (still locked, until when, or lockout already over),
+  failed logins recorded, passwords expired or expiring, accounts never used and
+  accounts with no login for N days (new threshold "inactive days", 90), and the open
+  sessions (web/SOAP, IMAP, admin) of the server that answers (`GetSessions`).
+  Right-click an account to open its card, unlock it or end its web sessions.
+- 17g — **Unlock** (page, account card, `diamante account unlock`) now sets the status
+  back to active *and* clears the failed logins and the lockout time
+  (`zimbraPasswordLockoutFailureTime`, `zimbraPasswordLockoutLockedTime`), read again
+  just before planning; nothing is planned when the account is already active with no
+  failed login recorded. Not yet verified on a real server (open point 26).
+- 17g — **End web sessions** of a user through audited delegated access
+  (`EndSession` with `all=1`); IMAP/POP clients may stay connected; not yet verified
+  on a real server (open point 27). Every change is a plan with confirmation, dry run,
+  write mode and audit log.
+- 17g — the account card's "Status and access" tab starts with the logins in words:
+  last login (rough estimate), password changed and expiry, failed login policy (from
+  the class of service), failed logins recorded and the lockout.
+- 17g — new monitoring check `diamante check lockouts [--warn N --crit N]`: number of
+  accounts whose lockout is still running (profile thresholds `lockout_warn` 1 and
+  `lockout_crit` 10). New requests `GetSessions` (urn:zimbraAdmin) and `EndSession`
+  (urn:zimbraAccount).
+- 17g documentation check: the SOAP API reference is still 4.36.3 and every request
+  Diamante uses is still there; the attribute reference (data version 5.5.0) marks
+  `zimbraLastLogonTimestamp` as ephemeral and "a rough estimate"; Carbonio 26.03 made
+  the admin panel's "Last access" show the real last logon, 26.06 keeps web and admin
+  sessions separate. No change breaks an existing feature.
 
 ### Fixed
 - The generated password of a new account (or of a password reset) is now shown as soon

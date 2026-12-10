@@ -52,6 +52,10 @@ References:
 | 23 | Who may book a resource | No attribute or request in the reference describes it for calendar resources (booking rules are `zimbraCalResAutoAccept*` / `AutoDecline*`) → the resource card shows the attributes the server returns, Diamante does not change who may book; ask before adding |
 | 24 | Do subfolders follow a folder grant (`FolderAction op="grant"`), also on the root folder (id 1) for "whole mailbox" access? | Not documented → the Access tab grants on the chosen folder only and says so → verify on a real server |
 | 25 | Delegated access to a mailbox right after `CreateAccount` (onboarding signature) | Not documented whether the new mailbox can be opened through `DelegateAuth` at once → the signature is the step after the account, aliases and lists; a failure leaves the account created and is reported → verify on a real server |
+| 26 | How to unlock an account locked out by failed logins | The admin guide says the "lockout" status "can not be set" and no unlock request is documented → `ModifyAccount` with `zimbraAccountStatus=active` and the two lockout attributes (`…FailureTime`, `…LockedTime`, both `domainAdminModifiable`) emptied, as in Zimbra (maintainer decision, 17g) → verify on a real server |
+| 27 | Ending another user's sessions | No admin request in the reference; `EndSession` (`all=1`, "clear all web sessions of the user") is sent through delegated access, but it "has no effect if called in a <nosession> context" and Diamante's SOAP context has no session element; IMAP/POP probably untouched → shown as not verified; verify on a real server |
+| 28 | `GetSessions`: units of `cd` / `ld`, and which server answers | Not documented → read as epoch milliseconds; the sessions are those of the server that answers the admin request (one server of a multi-server install) → verify |
+| 29 | `zimbraLastLogonTimestamp` is ephemeral | The attribute reference flags it "ephemeral": with a non-LDAP ephemeral backend it may be missing from `SearchDirectory` → "never logged in" can be wrong there; the page says it is a rough estimate → verify |
 
 ---
 
@@ -597,11 +601,30 @@ currently used" in CLAUDE.md, and stop and ask where the docs are unclear. Versi
   Templates in `<config>/onboarding/<profile id>.json` (`{"version": 1, "templates":
   [...]}`, written atomically), export/import JSON (same name replaced). Not yet
   verified on a real server (open point 25).
-- 17g **next** Logins and lockouts: last login, accounts locked by failed logins (with unlock),
-  passwords about to expire, active sessions where the API allows. Candidates:
-  attributes `zimbraLastLogonTimestamp`, `zimbraPasswordLockoutLockedTime`,
-  `zimbraPasswordModifiedTime` with the COS password policy; `GetSessions`.
-- 17h Domains and classes of service: overview of domains (accounts, quotas, settings)
+- 17g ✅ Logins and lockouts. Decisions (maintainer): a page plus the account card;
+  unlock = status active + clear the lockout attributes; sessions shown and the user's
+  web sessions ended; CLI commands plus a monitoring check. A new **Logins and
+  lockouts** page (group "Users and groups", module `logins`): groups "locked out by
+  failed logins" (still running / over, in words), "failed logins recorded",
+  "password expired", "password expiring" (`expiry_warn_days`), "never logged in"
+  (`never_used_days`), "no login for N days" (new threshold `inactive_days`, 90) and
+  "open sessions". Reads: `SearchDirectory` with `applyCos=1` (lockout policy and
+  password maximum age from the class of service; `(zimbraAccountStatus=lockout)` for
+  the locked ones, filtered again locally), `GetAccount` `applyCos=1` for the account
+  card, `GetSessions` per type (soap, imap, admin; `sortBy=accessedDesc`, paged, the
+  first page with `refresh=1`; a refused type is reported and the others shown).
+  Durations (`zimbraPasswordLockoutDuration`) parsed as `<n>[d|h|m|s|ms]`, 0 = until
+  an administrator unlocks it. Writes: `plan_unlock` (accounts module; also used by the
+  account card and `diamante account unlock`): `ModifyAccount` with status `active`
+  and empty `zimbraPasswordLockoutFailureTime` / `zimbraPasswordLockoutLockedTime`
+  (now in the editable attributes, never set to a value), read again before planning;
+  `plan_end_sessions`: `DelegateAuth` + `EndSession all=1` (audited delegated access).
+  The account card's "Status and access" tab starts with the logins in words. CLI
+  `diamante logins locked|expiring|inactive|sessions|end-sessions` (`--json`) and
+  `diamante check lockouts` (thresholds `lockout_warn` 1 / `lockout_crit` 10, perfdata
+  `locked`, `lockout_over`). Requests checked on the reference 4.36.3 and the attribute
+  reference 5.5.0; not yet verified on a real server (open points 26–29).
+- 17h **next** Domains and classes of service: overview of domains (accounts, quotas, settings)
   and classes of service with who uses them. Candidates: `GetAllDomains`, `GetDomain`,
   `CountAccount`, `GetAllCos`, `GetCos`, `SearchDirectory`.
 

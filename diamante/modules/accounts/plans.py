@@ -223,6 +223,34 @@ def plan_status(account: api.Account, status: str) -> Plan:
     return plan
 
 
+LOCKOUT_ATTRS = ("zimbraPasswordLockoutFailureTime", "zimbraPasswordLockoutLockedTime")
+
+
+def plan_unlock(account: api.Account) -> Plan:
+    """Status back to active and, if recorded, the failed logins and lockout time cleared
+    (so the count of failed logins starts again). Carbonio sets the "lockout" status by
+    itself and documents no unlock request: this is the Zimbra way, not yet verified on
+    a real server (open point 26)."""
+    plan = Plan(title=f"Unlock {account.name}", account=account.name)
+    changes: dict[str, api.AttrValue] = {}
+    if account.status != "active":
+        changes["zimbraAccountStatus"] = "active"
+    for name in LOCKOUT_ATTRS:
+        if account.values(name):
+            changes[name] = ""
+    if not changes:
+        plan.notes.append("the account is already active and has no failed logins recorded")
+        return plan
+    parts = []
+    if "zimbraAccountStatus" in changes:
+        parts.append(f"set status {account.status or '?'} -> active")
+    if any(n in changes for n in LOCKOUT_ATTRS):
+        failures = len(account.values("zimbraPasswordLockoutFailureTime"))
+        parts.append(f"clear {failures} failed login(s) and the lockout time")
+    plan.steps.append(_modify_step(account, "account.unlock", "; ".join(parts), changes))
+    return plan
+
+
 def plan_aliases(account: api.Account, add: list[str], remove: list[str]) -> Plan:
     plan = Plan(title=f"Aliases of {account.name}", account=account.name)
     current = {a.lower() for a in account.aliases}

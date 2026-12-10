@@ -279,10 +279,10 @@ def lock(
 def unlock(
     name: str, profile: ProfileOpt = None, dry_run: DryRunOpt = False, yes: YesOpt = False
 ) -> None:
-    """Set the account status back to active."""
+    """Status back to active; clears failed logins and the lockout time if recorded."""
     _apply(
         _profile(profile),
-        lambda c: plans.plan_status(_find(c, name), "active"),
+        lambda c: plans.plan_unlock(_find(c, name)),
         dry_run=dry_run,
         yes=yes,
     )

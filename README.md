@@ -63,7 +63,7 @@ only if it is enabled in the profile.
 | **History** | Queues, services and mailbox quotas recorded over time on your computer, trend charts and the estimated day each mailbox gets full. |
 | **Mail queue** | Browse, filter and page the queues of every MTA; hold, release, requeue, delete and flush (write mode, every message listed in the confirmation). |
 | **Doctor** | Forwarding outside or in loops, empty or ownerless lists, closed accounts still in lists or holding rights, forgotten auto-replies, never-used accounts, expiring passwords, inactive administrators, the TLS certificate and the mail DNS of the domains (MX, SPF, DMARC, DKIM). Each finding explained, exportable to XLSX/PDF. |
-| **Monitoring checks** | `diamante check health\|services\|queue\|quota\|doctor\|cert\|dns\|forecast` for Nagios / Icinga / RMM tools: one line with perfdata, exit codes 0 OK / 1 WARNING / 2 CRITICAL / 3 UNKNOWN. |
+| **Monitoring checks** | `diamante check health\|services\|queue\|quota\|doctor\|cert\|dns\|forecast\|lockouts` for Nagios / Icinga / RMM tools: one line with perfdata, exit codes 0 OK / 1 WARNING / 2 CRITICAL / 3 UNKNOWN. |
 
 ### 👥 Users and groups
 
@@ -71,6 +71,7 @@ only if it is enabled in the profile.
 |---|---|
 | **Accounts** | An account card: create, modify, lock/unlock, aliases, distribution lists, password reset, **automatic reply** with dates, **forwarding** (also hidden), **send rights** ("send as" / "send on behalf of"), **access** to the mailbox and its folders (read, edit, manage), and an **offboarding wizard**. Every change is a plan with per-step results and rollback notes. |
 | **Onboarding** | A new employee from a **template**: address from given name and surname (e.g. `{given}.{surname}`), aliases, class of service, lists, fixed attributes, an institutional signature and access to shared mailboxes, all in one plan to confirm. The password is generated, shown once and must be changed at the first login. Templates are saved per profile and can be exported to share with colleagues. |
+| **Logins and lockouts** | Accounts **locked out by failed logins** (until when, or already over) with **unlock**, failed logins recorded, passwords expired or about to expire, accounts never used or with no login for N days, and the **open sessions** (web, IMAP, admin) with "end the user's web sessions". The account card shows the same in words. |
 | **Distribution lists** | A list card with members (paste many addresses at once), aliases, properties, owners (shown) and every attribute; create and delete lists. |
 | **Resources** | Rooms and equipment: booking rules (automatic accept, decline if busy, recurring meetings, allowed conflicts), place (capacity, site, building, floor, room), contact and every attribute; create and delete resources. |
 | **Find** | One search over accounts, lists, aliases and resources; whose an address is; addresses used twice and aliases pointing nowhere; the tree of a nested list with cycles and its actual recipients. |
@@ -175,6 +176,7 @@ diamante check services --profile NAME          # stopped services (default 1/1)
 diamante check queue    --profile NAME          # messages per MTA (default 100/500)
 diamante check quota    --profile NAME --warn 80 --crit 90   # % of mailbox quota
 diamante check quota    --profile NAME --json   # machine-readable
+diamante check lockouts --profile NAME          # accounts locked out by failed logins (default 1/10)
 ```
 
 Example output:
@@ -241,6 +243,22 @@ diamante onboard import office.json --profile NAME
 diamante onboard list --profile NAME
 diamante onboard run "Office staff" --given Anna --surname Rossi --title Clerk --profile NAME --dry-run
 diamante onboard export shared.json --profile NAME
+```
+</details>
+
+<details>
+<summary><b>Logins and lockouts</b></summary>
+
+`account unlock` sets the status back to active and clears the failed logins;
+`end-sessions` uses audited delegated access (not yet verified on a real server).
+
+```bash
+diamante logins locked   --profile NAME [--domain example.org] [--json]
+diamante logins expiring --profile NAME --days 14
+diamante logins inactive --profile NAME --days 90
+diamante logins sessions --profile NAME --type soap --account user@example.org
+diamante account unlock user@example.org --profile NAME --dry-run
+diamante logins end-sessions user@example.org --profile NAME --dry-run
 ```
 </details>
 
@@ -433,7 +451,7 @@ richiedono un profilo amministratore; una pagina compare solo se è attiva nel p
 | **Storico** | Code, servizi e quote delle caselle registrati nel tempo sul tuo PC, grafici dell'andamento e giorno stimato in cui ogni casella si riempie. |
 | **Code di posta** | Mostra, filtra e scorre le code di ogni MTA; blocca, rilascia, rimetti in coda, elimina e flush (modalità scrittura, ogni messaggio elencato nella conferma). |
 | **Doctor** | Inoltri verso l'esterno o in ciclo, liste vuote o senza proprietari, account chiusi ancora in liste o con permessi, risposte automatiche dimenticate, account mai usati, password in scadenza, amministratori inattivi, certificato TLS e DNS di posta dei domini (MX, SPF, DMARC, DKIM). Ogni risultato spiegato, esportabile in XLSX/PDF. |
-| **Controlli di monitoraggio** | `diamante check health\|services\|queue\|quota\|doctor\|cert\|dns\|forecast` per Nagios / Icinga / strumenti RMM: una riga con perfdata, codici di uscita 0 OK / 1 WARNING / 2 CRITICAL / 3 UNKNOWN. |
+| **Controlli di monitoraggio** | `diamante check health\|services\|queue\|quota\|doctor\|cert\|dns\|forecast\|lockouts` per Nagios / Icinga / strumenti RMM: una riga con perfdata, codici di uscita 0 OK / 1 WARNING / 2 CRITICAL / 3 UNKNOWN. |
 
 #### 👥 Utenti e gruppi
 
@@ -441,6 +459,7 @@ richiedono un profilo amministratore; una pagina compare solo se è attiva nel p
 |---|---|
 | **Account** | La scheda di un account: crea, modifica, blocca/sblocca, alias, liste di distribuzione, reset password, **risposta automatica** con date, **inoltro** (anche nascosto), **deleghe di invio** ("invia come" / "invia per conto di"), **accesso** alla casella e alle sue cartelle (lettura, modifica, gestione) e una procedura di **offboarding**. Ogni modifica è un piano con l'esito di ogni passo e le note per annullarla. |
 | **Onboarding** | Un nuovo dipendente da un **modello**: indirizzo da nome e cognome (es. `{given}.{surname}`), alias, classe di servizio, liste, attributi fissi, firma istituzionale e accesso alle caselle condivise, tutto in un unico piano da confermare. La password è generata, mostrata una sola volta e va cambiata al primo accesso. I modelli sono salvati per profilo e si possono esportare per condividerli con i colleghi. |
+| **Accessi e blocchi** | Account **bloccati per accessi falliti** (fino a quando, o blocco già finito) con **sblocco**, accessi falliti registrati, password scadute o in scadenza, account mai usati o senza accessi da N giorni e le **sessioni aperte** (web, IMAP, amministrative) con "chiudi le sessioni web dell'utente". La scheda account mostra le stesse informazioni a parole. |
 | **Liste di distribuzione** | La scheda di una lista con membri (incollando molti indirizzi insieme), alias, proprietà, proprietari (mostrati) e tutti gli attributi; crea ed elimina liste. |
 | **Risorse** | Sale e attrezzature: regole di prenotazione (accettazione automatica, rifiuto se occupata, riunioni ricorrenti, conflitti ammessi), luogo (capienza, sede, edificio, piano, stanza), contatto e tutti gli attributi; crea ed elimina risorse. |
 | **Trova** | Una sola ricerca tra account, liste, alias e risorse; di chi è un indirizzo; indirizzi usati due volte e alias orfani; l'albero di una lista annidata con i cicli e i destinatari effettivi. |

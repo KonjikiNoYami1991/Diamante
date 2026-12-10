@@ -1,6 +1,7 @@
 """`diamante` CLI.
 
-Monitoring contract: ``diamante check <health|queue|quota|services>
+Monitoring contract: ``diamante check <health|queue|quota|services|doctor|cert|dns|
+forecast|lockouts>
 --profile NAME [--warn N --crit N] [--json]`` -> exit 0 OK, 1 WARNING, 2 CRITICAL,
 3 UNKNOWN, one-line summary on stdout.
 """
@@ -25,6 +26,7 @@ from diamante.cli.compare_cmd import compare_app
 from diamante.cli.doctor_cmd import doctor_app
 from diamante.cli.find_cmd import find_app
 from diamante.cli.history_cmd import history_app
+from diamante.cli.logins_cmd import logins_app
 from diamante.cli.mailbox_cmd import mailbox_app
 from diamante.cli.onboard_cmd import onboard_app
 from diamante.cli.signatures_cmd import signature_app
@@ -75,6 +77,7 @@ app.add_typer(check_app, name="check")
 app.add_typer(queue_app, name="queue")
 app.add_typer(account_app, name="account")
 app.add_typer(onboard_app, name="onboard")
+app.add_typer(logins_app, name="logins")
 app.add_typer(bulk_app, name="bulk")
 app.add_typer(signature_app, name="signature")
 app.add_typer(mailbox_app, name="mailbox")
@@ -404,6 +407,37 @@ def check_dns(
 ) -> None:
     """MX, SPF, DMARC and DKIM (selectors from the profile) of the domains."""
     _run_doctor_check("dns", profile, None, None, as_json, domain)
+
+
+@check_app.command("lockouts")
+def check_lockouts(
+    profile: ProfileOpt = None,
+    warn: Annotated[
+        float | None,
+        typer.Option("--warn", help="Warning: locked-out accounts (default: profile)."),
+    ] = None,
+    crit: Annotated[
+        float | None,
+        typer.Option("--crit", help="Critical: locked-out accounts (default: profile)."),
+    ] = None,
+    as_json: JsonOpt = False,
+) -> None:
+    """Accounts locked out by failed logins (lockout still running)."""
+    from diamante.modules.logins.checks import run_lockouts_check
+
+    if not profile:
+        result = unknown("lockouts", "missing --profile")
+    else:
+        try:
+            prof = ProfileStore().get(profile)
+        except ConfigError as exc:
+            result = unknown("lockouts", str(exc))
+        else:
+            result = run_lockouts_check(
+                prof, lambda: secrets.require_password(prof.id), warn=warn, crit=crit
+            )
+    typer.echo(result.to_json() if as_json else result.line())
+    raise typer.Exit(result.exit_code)
 
 
 @check_app.command("forecast")

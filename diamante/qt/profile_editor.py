@@ -43,6 +43,7 @@ from diamante.modules import all_modules
 from diamante.qt.widgets import StatusLabel, add_row, ask_yes_no, error, info, muted
 from diamante.qt.worker import run_in_background
 
+# integer thresholds shown as one line each (mostly days)
 DAYS = (
     "cert_warn_days",
     "cert_crit_days",
@@ -52,6 +53,9 @@ DAYS = (
     "admin_inactive_days",
     "forecast_warn_days",
     "forecast_crit_days",
+    "inactive_days",
+    "lockout_warn",
+    "lockout_crit",
 )
 
 

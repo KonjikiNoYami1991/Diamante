@@ -7,6 +7,7 @@ the background; per-step results are shown and the account is reloaded.
 
 from __future__ import annotations
 
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from PySide6.QtCore import Qt
@@ -38,6 +39,7 @@ from diamante.modules.accounts.qt_mail import (
     SendRightsTab,
 )
 from diamante.modules.audit_reports.api import Share, shares_of
+from diamante.modules.logins.api import LoginInfo, login_info
 from diamante.qt.card import AttributeTable, ObjectCard
 from diamante.qt.page import (
     MenuEntry,
@@ -73,6 +75,63 @@ STATE_ATTRS = (
     "zimbraPrefMailLocalDeliveryDisabled",
     "zimbraPrefOutOfOfficeReplyEnabled",
 )
+
+
+def _when(value: datetime | None) -> str:
+    return f"{value.astimezone():%Y-%m-%d %H:%M}" if value else "—"
+
+
+def login_rows(info: LoginInfo | None, now: datetime | None = None) -> list[tuple[str, str]]:
+    """Logins and lockout in words, first rows of the "Status and access" tab."""
+    if info is None:
+        return [(t("account.login.title"), t("account.login.unavailable"))]
+    now = now or datetime.now(UTC)
+    rows = [
+        (
+            t("account.login.last"),
+            _when(info.last_logon) if info.last_logon else t("account.login.never"),
+        ),
+        (t("account.login.password_changed"), _when(info.password_changed)),
+    ]
+    expires = info.password_expires
+    if expires is None:
+        rows.append((t("account.login.password_expires"), t("account.login.no_expiry")))
+    else:
+        word = t("account.login.expired") if expires <= now else ""
+        rows.append((t("account.login.password_expires"), f"{_when(expires)} {word}".strip()))
+    if info.lockout_enabled:
+        policy = t(
+            "account.login.policy",
+            max=info.max_failures or "?",
+            duration=_duration(info.lockout_duration),
+        )
+    else:
+        policy = t("account.login.policy_off")
+    rows.append((t("account.login.lockout_policy"), policy))
+    rows.append((t("account.login.failures"), str(len(info.failures))))
+    if info.status == "lockout":
+        if info.locked_out(now):
+            until = (
+                _when(info.locked_until) if info.locked_until else t("account.login.until_admin")
+            )
+            state = t("account.login.locked", until=until)
+        else:
+            state = t("account.login.lockout_over")
+        rows.append((t("account.login.lockout"), f"{state} ({_when(info.locked_at)})"))
+    return rows
+
+
+def _duration(value: timedelta | None) -> str:
+    if value is None:
+        return "?"
+    seconds = int(value.total_seconds())
+    if seconds == 0:
+        return t("account.login.until_admin")
+    if seconds % 3600 == 0:
+        return f"{seconds // 3600} h"
+    if seconds % 60 == 0:
+        return f"{seconds // 60} min"
+    return f"{seconds} s"
 
 
 def account_lines(
@@ -284,7 +343,11 @@ class AccountsPage(ModulePage):
                 share_error = ""
             except DiamanteError as exc:
                 found, share_error = None, str(exc)
-            return account, lists, cos, grants, error, found, share_error
+            try:  # login policy values come from the class of service (applyCos 1)
+                login: LoginInfo | None = login_info(client, account.name)
+            except DiamanteError:
+                login = None
+            return account, lists, cos, grants, error, found, share_error, login
 
         self.start(work, self.loaded, text=t("queue.loading"), failed_key="queue.error")
 
@@ -305,7 +368,13 @@ class AccountsPage(ModulePage):
         ]
         self.card.set_header(a.name, " · ".join(x for x in sub if x), status_badges(a))
         self.general.set_rows([("ID", a.id), *attribute_rows(a, self.cos)])
-        self.state.set_rows((k, ", ".join(a.values(k)) or "—") for k in STATE_ATTRS)
+        login = result[7] if len(result) > 7 else None
+        self.state.set_rows(
+            [
+                *login_rows(login),
+                *((k, ", ".join(a.values(k)) or "—") for k in STATE_ATTRS),
+            ]
+        )
         self.alias_tree.clear()
         for alias in a.aliases:
             self.alias_tree.addTopLevelItem(tree_item((alias,), alias))
@@ -359,7 +428,8 @@ class AccountsPage(ModulePage):
         self.set_status(plans.LOCK_STATUSES[0])
 
     def unlock(self) -> None:
-        self.plan(lambda _c, a: plans.plan_status(a, "active"))
+        # fresh read: failed logins may have been recorded since the card was loaded
+        self.plan(lambda c, a: plans.plan_unlock(api.get_account(c, a.name)))
 
     def reset_password(self) -> None:
         new = plans.generate_password()

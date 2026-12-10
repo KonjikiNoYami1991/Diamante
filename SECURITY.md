@@ -72,6 +72,12 @@ Only the latest release receives security fixes while the project is below 1.0.
   generated, sent only in `CreateAccount`, shown once and never stored or logged (the
   audit log records only that one was set). The signature is written and shared
   mailboxes are opened through delegated access inside the confirmed, audited steps.
+- Logins and lockouts reads login data (last login, failed logins, lockout time,
+  password change date, open sessions) only to show it; nothing is stored on disk except
+  what the operator exports. Unlocking an account changes only its status and empties
+  the two lockout attributes, inside a confirmed, audited step. Ending a user's web
+  sessions opens delegated access to that mailbox only to send `EndSession`, inside the
+  confirmed, audited step.
 - The Qt interface keeps, per profile, the names of recently used objects and of
   favourites in `<config>/recents/<profile id>.json` (e.g. account addresses): no
   attribute, secret or mail content; the list can be cleared from the command palette.
@@ -93,7 +99,7 @@ download them from the project's GitHub Releases page.
 
 Some features (signatures, mailbox browser and export, watcher, alignment of calendar
 shares, the Access tab of the account card, the signature and shared mailboxes of
-onboarding) use administrator delegated
+onboarding, ending a user's web sessions) use administrator delegated
 access to user mailboxes. This is a powerful capability:
 
 - it is only available with an admin profile **and** write mode enabled;

@@ -51,6 +51,10 @@ class Thresholds(BaseModel):
     # History (M14): days before a mailbox is estimated full
     forecast_warn_days: int = Field(30, ge=0, le=3650)
     forecast_crit_days: int = Field(7, ge=0, le=3650)
+    # Logins and lockouts (M17g): user inactive for N days; locked-out accounts
+    inactive_days: int = Field(90, ge=1, le=3650)
+    lockout_warn: int = Field(1, ge=0)
+    lockout_crit: int = Field(10, ge=0)
 
     @model_validator(mode="after")
     def _ordered(self) -> Thresholds:
@@ -62,6 +66,8 @@ class Thresholds(BaseModel):
             raise ValueError("cert_crit_days must be <= cert_warn_days")
         if self.forecast_crit_days > self.forecast_warn_days:
             raise ValueError("forecast_crit_days must be <= forecast_warn_days")
+        if self.lockout_warn > self.lockout_crit:
+            raise ValueError("lockout_warn must be <= lockout_crit")
         return self
 
 

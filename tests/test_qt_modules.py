@@ -1312,3 +1312,110 @@ def test_onboarding_page(window_for, admin_profile, confirmations, monkeypatch, 
     assert confirmations[-1][1] is False
     assert len(shown) == 1 and len(shown[0]) >= 12
     assert page.given.text() == ""  # cleared after success
+
+
+def test_logins_page(window_for, admin_profile, confirmations, monkeypatch):
+    from datetime import UTC, datetime, timedelta
+
+    from diamante.modules.accounts import api as acc_api
+    from diamante.modules.logins import api
+
+    now = datetime.now(UTC)
+    profile = admin_profile.model_copy(
+        update={"enabled_modules": ["logins", "accounts"], "write_mode_enabled": True}
+    )
+    window = window_for(profile)
+    page = page_of(window, "logins")
+    assert page.quick_actions()
+    page.report = api.LoginReport(
+        [
+            api.LoginInfo(
+                "locked@example.org",
+                status="lockout",
+                locked_at=now - timedelta(minutes=5),
+                lockout_duration=timedelta(hours=1),
+            ),
+            api.LoginInfo(
+                "over@example.org",
+                status="lockout",
+                locked_at=now - timedelta(days=1),
+                lockout_duration=timedelta(hours=1),
+            ),
+            api.LoginInfo("fail@example.org", status="active", failures=(now,), max_failures=5),
+            api.LoginInfo(
+                "old@example.org",
+                status="active",
+                password_changed=now - timedelta(days=100),
+                password_max_age=90,
+                last_logon=now,
+            ),
+        ]
+    )
+    page.sessions = api.Sessions(
+        [api.Session("soap", "anna@example.org", "z1", "11", now, now)], {"imap": "denied"}
+    )
+    page.render()
+    groups = [page.tree.topLevelItem(i).text(0) for i in range(page.tree.topLevelItemCount())]
+    assert len(groups) == 4  # locked, failing, expired, sessions
+    locked = page.tree.topLevelItem(0)
+    assert locked.childCount() == 2
+    states = {locked.child(i).text(0): locked.child(i).text(1) for i in range(2)}
+    assert states["locked@example.org"] != states["over@example.org"]  # in words, not colour only
+    assert page.status.kind == "warning"  # one session type refused
+
+    page.filter.setText("anna")
+    assert page.tree.topLevelItemCount() == 1
+    page.filter.setText("")
+
+    page.tree.setCurrentItem(page.tree.topLevelItem(0).child(0))
+    labels = [e[0] for e in page._menu()]
+    assert len(labels) == 3  # open account, unlock, end sessions
+
+    fresh = acc_api.Account(
+        "locked@example.org",
+        "id1",
+        {
+            "zimbraAccountStatus": ["lockout"],
+            "zimbraPasswordLockoutLockedTime": ["20261210115100Z"],
+        },
+    )
+    monkeypatch.setattr(page, "client", lambda: object())
+    monkeypatch.setattr(acc_api, "get_account", lambda _c, _name: fresh)
+    monkeypatch.setattr(page, "load", lambda: None)
+    page.dry_run.setChecked(True)
+    page.unlock("locked@example.org")
+    wait_idle(page)
+    change, dry = confirmations[-1]
+    assert dry is True and "zimbraPasswordLockoutLockedTime" in "\n".join(change.lines)
+
+    page.end_sessions("anna@example.org")
+    wait_idle(page)
+    change, dry = confirmations[-1]
+    assert dry is True and any("soap session 11" in line for line in change.lines)
+    assert "[dry-run]" in page.results.toPlainText()
+
+
+def test_account_card_login_rows():
+    from datetime import UTC, datetime, timedelta
+
+    from diamante.modules.accounts.qt import login_rows
+    from diamante.modules.logins.api import LoginInfo
+
+    now = datetime(2026, 12, 10, 12, 0, tzinfo=UTC)
+    assert len(login_rows(None)) == 1
+    info = LoginInfo(
+        "a@example.org",
+        status="lockout",
+        lockout_enabled=True,
+        max_failures=5,
+        lockout_duration=timedelta(hours=1),
+        failures=(now, now),
+        locked_at=now - timedelta(minutes=5),
+        password_changed=now - timedelta(days=100),
+        password_max_age=90,
+    )
+    rows = dict(login_rows(info, now))
+    values = " ".join(rows.values())
+    assert "1 h" in values and "2" in rows.values()
+    assert len(rows) == 6  # last login, changed, expires, policy, failures, lockout
+    assert len(login_rows(LoginInfo("b@example.org", status="active"), now)) == 5

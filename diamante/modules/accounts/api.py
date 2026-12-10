@@ -45,6 +45,8 @@ ACCOUNT_ATTRS = (
     "zimbraPasswordMustChange",
     "zimbraLastLogonTimestamp",
     "zimbraCreateTimestamp",
+    "zimbraPasswordLockoutFailureTime",
+    "zimbraPasswordLockoutLockedTime",
 )
 
 # The only attributes Diamante changes with ModifyAccount (all present in the attribute
@@ -70,6 +72,10 @@ EDITABLE_ATTRS = frozenset(
         "zimbraPrefOutOfOfficeExternalReplyEnabled",
         "zimbraPrefOutOfOfficeExternalReply",
         "zimbraPasswordMustChange",
+        # Cleared when an account locked out by failed logins is unlocked (17g); both
+        # domainAdminModifiable. Never set to a value by Diamante.
+        "zimbraPasswordLockoutFailureTime",
+        "zimbraPasswordLockoutLockedTime",
     }
 )
 

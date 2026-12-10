@@ -90,6 +90,8 @@ diamante/
                      # automatic reply, forwarding, send rights, mailbox access
                      # (shares.py; qt_mail.py: card tabs)
     onboarding/      # new employee from a template (per-profile JSON store, one plan)
+    logins/          # logins and lockouts: locked/expiring/inactive, sessions, unlock,
+                     # end web sessions, `check lockouts`
     lists/           # distribution list card: create/delete, members, aliases, properties
     resources/       # calendar resources (rooms, equipment): card, create/modify/delete
     signatures/      # templated institutional signatures pushed to many accounts
@@ -183,12 +185,12 @@ Requests currently used (re-check each page when it changes or before touching i
   GetAccountMembership, GetAllCalendarResources, GetAllCos, GetAllDistributionLists,
   GetAllDomains, GetAllServers, GetCalendarResource, GetCos, GetDistributionList,
   GetGrants, GetMailQueue, GetMailQueueInfo, GetQuotaUsage, GetServerStats,
-  GetServiceStatus, GetShareInfo, GetVersionInfo, GrantRight, MailQueueAction,
+  GetServiceStatus, GetSessions, GetShareInfo, GetVersionInfo, GrantRight, MailQueueAction,
   MailQueueFlush, ModifyAccount, ModifyCalendarResource, ModifyCos,
   ModifyDistributionList, RemoveAccountAlias, RemoveDistributionListAlias,
   RemoveDistributionListMember, RevokeRight, SearchDirectory, SetPassword.
-- `urn:zimbraAccount`: Auth, CreateSignature, GetInfo, GetPrefs, GetSignatures,
-  GetVersionInfo, ModifyPrefs, ModifySignature.
+- `urn:zimbraAccount`: Auth, CreateSignature, EndSession, GetInfo, GetPrefs,
+  GetSignatures, GetVersionInfo, ModifyPrefs, ModifySignature.
 - `urn:zimbraMail`: CreateWaitSet, DestroyWaitSet, FolderAction (grant / !grant only),
   GetFolder, GetFreeBusy, GetMsg, Search, WaitSet.
 
@@ -207,7 +209,7 @@ When a request is added or removed, update this list in the same commit.
 
 ## Monitoring CLI contract
 
-`diamante check <health|queue|quota|services|doctor|cert|dns|forecast> --profile NAME [--warn N --crit N] [--json]`
+`diamante check <health|queue|quota|services|doctor|cert|dns|forecast|lockouts> --profile NAME [--warn N --crit N] [--json]`
 Exit codes: 0 OK, 1 WARNING, 2 CRITICAL, 3 UNKNOWN; one-line summary on stdout
 (Nagios-style, works with RMM/monitoring tools). No GUI imports in the CLI path.
 
