@@ -26,6 +26,7 @@ from diamante.cli.doctor_cmd import doctor_app
 from diamante.cli.find_cmd import find_app
 from diamante.cli.history_cmd import history_app
 from diamante.cli.mailbox_cmd import mailbox_app
+from diamante.cli.onboard_cmd import onboard_app
 from diamante.cli.signatures_cmd import signature_app
 from diamante.cli.snapshot_cmd import snapshot_app
 from diamante.cli.watch_cmd import watch_app
@@ -73,6 +74,7 @@ queue_app = typer.Typer(
 app.add_typer(check_app, name="check")
 app.add_typer(queue_app, name="queue")
 app.add_typer(account_app, name="account")
+app.add_typer(onboard_app, name="onboard")
 app.add_typer(bulk_app, name="bulk")
 app.add_typer(signature_app, name="signature")
 app.add_typer(mailbox_app, name="mailbox")

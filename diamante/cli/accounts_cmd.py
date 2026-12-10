@@ -65,8 +65,12 @@ def _apply(
     yes: bool,
     needs_reads: bool = True,
     after: Callable[[], None] | None = None,
+    after_first: Callable[[], None] | None = None,
 ) -> None:
-    """Build the plan (read-only calls), show it, then dry-run or execute it."""
+    """Build the plan (read-only calls), show it, then dry-run or execute it.
+
+    ``after`` runs when every step succeeded; ``after_first`` when the first step did,
+    even if a later one failed (e.g. to show the password of an account just created)."""
     if not dry_run:
         try:
             require_write_mode(profile)
@@ -103,6 +107,8 @@ def _apply(
             typer.secho(f"   {r.message}", fg=typer.colors.YELLOW)
         if not ok and r.rollback:
             typer.echo(f"   undo: {r.rollback}")
+    if after_first is not None and not dry_run and results and results[0].result == "ok":
+        after_first()
     if not plans.plan_succeeded(results):
         _fail(t("account.partial_failure"))
     if after is not None and not dry_run:
@@ -218,7 +224,7 @@ def create(
         if generate_password and password:
             typer.secho(t("account.generated_password", password=password), fg=typer.colors.YELLOW)
 
-    _apply(prof, build, dry_run=dry_run, yes=yes, needs_reads=bool(cos), after=show_password)
+    _apply(prof, build, dry_run=dry_run, yes=yes, needs_reads=bool(cos), after_first=show_password)
 
 
 def _parse_attrs(raw: list[str] | None) -> dict[str, api.AttrValue]:
@@ -344,7 +350,7 @@ def password(
         lambda c: plans.plan_password(_find(c, name), new, must_change=must_change),
         dry_run=dry_run,
         yes=yes,
-        after=show_password,
+        after_first=show_password,
     )
 
 

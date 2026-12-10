@@ -46,6 +46,26 @@ uses [Semantic Versioning](https://semver.org/).
 - Every change of 17e is a plan with confirmation, dry run, write mode and audit log;
   resources and lists open in their own cards from the search box, recents and Find.
   Requests checked on the API reference 4.36.3; not yet verified on a real server.
+- M17, step 17f — new **Onboarding** page (group "Users and groups") and command
+  `diamante onboard`: a new employee from a template as one plan to confirm. A template
+  holds the domain, the address pattern from given name and surname (lowercase, no
+  accents or apostrophes, e.g. `{given}.{surname}`, `{g}{surname}`), alias patterns, the
+  class of service, lists, fixed attributes (same rules as Bulk: never secret, system or
+  personal identity attributes), whether a new password is required at the first login,
+  an institutional signature (written through audited delegated access to the new
+  mailbox) and access to shared mailboxes (e.g. office@, with the level). The plan:
+  create the account, add aliases, add to lists, create the signature, give access to
+  the shared mailboxes; the address and aliases are checked as free before anything is
+  planned. The password is generated, shown once and never stored. Templates are saved
+  on this computer per profile (`<config>/onboarding/<profile id>.json`, never secrets)
+  and can be exported and imported as JSON to share with colleagues. No new request;
+  not yet verified on a real server (a mailbox opened through delegated access right
+  after it is created, open point 25).
+
+### Fixed
+- The generated password of a new account (or of a password reset) is now shown as soon
+  as the account step succeeds, also when a later step of the same plan fails (GUI and
+  CLI); before, it was lost.
 
 ### Changed
 - README (English and Italian) reorganised: features grouped like the sidebar, a

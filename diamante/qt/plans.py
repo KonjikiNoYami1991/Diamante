@@ -38,7 +38,11 @@ class PlanRunner:
         *,
         after: Callable[[], None] | None = None,
         reload: Callable[[str], None] | None = None,
+        after_first: Callable[[], None] | None = None,
     ) -> None:
+        """``after`` runs when every step succeeded, ``after_first`` when the first one
+        did (e.g. to show the password of an account just created, even if a later step
+        failed)."""
         page = self.page
         if page.busy or page.profile is None:
             return
@@ -54,7 +58,9 @@ class PlanRunner:
 
         page.start(
             work,
-            lambda plan: self.confirm_and_run(plan, after=after, reload=reload),
+            lambda plan: self.confirm_and_run(
+                plan, after=after, reload=reload, after_first=after_first
+            ),
             text=t("account.planning"),
             failed_key="queue.error",
         )
@@ -65,6 +71,7 @@ class PlanRunner:
         *,
         after: Callable[[], None] | None = None,
         reload: Callable[[str], None] | None = None,
+        after_first: Callable[[], None] | None = None,
     ) -> None:
         page = self.page
         if not plan.steps:
@@ -97,6 +104,9 @@ class PlanRunner:
                 f"[{profile.name}] {plan.title}: "
                 f"{'ok' if ok else 'failed'}{' (dry run)' if dry_run else ''}"
             )
+            first_ok = bool(results) and results[0].result == "ok"
+            if first_ok and not dry_run and after_first is not None:
+                after_first()
             if ok and not dry_run and after is not None:
                 after()
             if not dry_run and reload is not None and plan.account and "@" in plan.account:

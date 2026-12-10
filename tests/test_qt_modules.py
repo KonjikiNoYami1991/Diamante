@@ -1245,3 +1245,70 @@ def test_resources_open_from_find(window_for, admin_profile):
     window.openers["resource"] = ("resources", opened.append)
     assert window.open_object("resource", "room@example.org")
     assert window.current_page() == "resources" and opened == ["room@example.org"]
+
+
+def test_onboarding_page(window_for, admin_profile, confirmations, monkeypatch, tmp_path):
+    from diamante.modules.accounts import plans as account_plans
+    from diamante.modules.onboarding import plans, qt, templates
+
+    profile = admin_profile.model_copy(
+        update={"enabled_modules": ["onboarding"], "write_mode_enabled": True}
+    )
+    window = window_for(profile)
+    page = page_of(window, "onboarding")
+    assert page.table.topLevelItemCount() == 0
+    page.onboard()  # no template yet
+    assert page.status.kind == "warning"
+
+    page.new_template()
+    page.t_name.setText("Office staff")
+    page.t_domain.setText("example.org")
+    page.t_attrs.setPlainText("userPassword=x")
+    page.save_template()
+    assert page.status.kind == "warning" and page.table.topLevelItemCount() == 0
+    page.t_attrs.setPlainText("company=Example")
+    page.t_aliases.setPlainText("{g}.{surname}")
+    page.t_shares.setPlainText("office@example.org /Inbox edit")
+    page.save_template()
+    assert page.status.kind == "ok" and page.table.topLevelItemCount() == 1
+    saved = templates.TemplateStore(profile.id).get("office staff")
+    assert saved.attrs == {"company": "Example"} and saved.shares[0].level == "edit"
+
+    out = tmp_path / "shared"
+    page.export_to(templates.TemplateStore(profile.id), out)
+    assert (tmp_path / "shared.json").exists() and page.status.kind == "ok"
+    page.duplicate()
+    page.t_name.setText("Teachers")
+    page.save_template()
+    assert page.table.topLevelItemCount() == 2
+    page.import_from(templates.TemplateStore(profile.id), tmp_path / "shared.json")
+    assert page.table.topLevelItemCount() == 2  # same name: replaced
+
+    page.refresh(select="Office staff")
+    page.given.setText("Nicolò")
+    page.surname.setText("D'Angelo")
+    assert page.address.placeholderText() == "nicolo.dangelo@example.org"
+    assert page.aliases.text() == "n.dangelo@example.org"
+
+    shown: list[str] = []
+    monkeypatch.setattr(qt, "show_password", lambda _parent, password: shown.append(password))
+    monkeypatch.setattr(page, "client", lambda: object())
+
+    def fake_plan(_client, tpl, person, *, password):
+        change = PlannedChange("account.create", person.address or "x@example.org", "create")
+        step = account_plans.Step(change, lambda c: None)
+        return account_plans.Plan("p", "x@example.org", [step])
+
+    monkeypatch.setattr(plans, "plan_onboard", fake_plan)
+    page.dry_run.setChecked(True)
+    page.onboard()
+    wait_idle(page)
+    assert confirmations[-1][1] is True and not shown  # dry run: no password
+    assert page.given.text() == "Nicolò"
+
+    page.dry_run.setChecked(False)
+    page.onboard()
+    wait_idle(page)
+    assert confirmations[-1][1] is False
+    assert len(shown) == 1 and len(shown[0]) >= 12
+    assert page.given.text() == ""  # cleared after success

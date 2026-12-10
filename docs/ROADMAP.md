@@ -51,6 +51,7 @@ References:
 | 20 | `FolderAction op="grant"` on a grantee that already has a grant | Not documented whether it replaces the right → a different right is revoked (`!grant`) and given again → verify |
 | 23 | Who may book a resource | No attribute or request in the reference describes it for calendar resources (booking rules are `zimbraCalResAutoAccept*` / `AutoDecline*`) → the resource card shows the attributes the server returns, Diamante does not change who may book; ask before adding |
 | 24 | Do subfolders follow a folder grant (`FolderAction op="grant"`), also on the root folder (id 1) for "whole mailbox" access? | Not documented → the Access tab grants on the chosen folder only and says so → verify on a real server |
+| 25 | Delegated access to a mailbox right after `CreateAccount` (onboarding signature) | Not documented whether the new mailbox can be opened through `DelegateAuth` at once → the signature is the step after the account, aliases and lists; a failure leaves the account created and is reported → verify on a real server |
 
 ---
 
@@ -575,10 +576,28 @@ currently used" in CLAUDE.md, and stop and ask where the docs are unclear. Versi
   Every change is a plan with confirmation, dry run, write mode and audit log.
   Requests checked on the reference 4.36.3 ("domain admin sufficient" for the
   resource requests); not yet verified on a real server.
-- 17f **next** Onboarding templates: a new employee from a template (class of service, lists,
-  signature, attributes) as one plan to confirm. Templates stored locally per profile,
-  without secrets.
-- 17g Logins and lockouts: last login, accounts locked by failed logins (with unlock),
+- 17f ✅ Onboarding templates. A new **Onboarding** page (group "Users and groups":
+  templates on the left; "New employee" and "Template" tabs on the right) and the CLI
+  `diamante onboard example|list|show|import|export|remove|run`. A template (pydantic,
+  unknown fields refused) holds: domain; address pattern with `{given}`, `{surname}`,
+  `{g}`, `{s}` (NFKD, lowercase, only `a-z0-9`; separators collapsed); up to ten alias
+  patterns; class of service by name; lists; fixed attributes (Bulk rules with
+  `copying=True`: never secret, system or personal identity attributes; the COS and
+  "must change password" are template fields); `zimbraPasswordMustChange`; an optional
+  signature (same placeholders as Signatures); access to shared mailboxes (mailbox,
+  folder, read/edit/manage). The plan (`onboarding/plans.py`) reads only while planning
+  (`SearchDirectory` to check the address and aliases are free, `GetAllCos`,
+  `GetDistributionList`, `GetAccount` + `GetShareInfo` of each shared mailbox) and then
+  runs `CreateAccount` (given name, surname, display name, job title, phones, template
+  attributes, COS id; the generated password only in the request, never in the plan or
+  audit log), `AddAccountAlias`, `AddDistributionListMember`, `CreateSignature` +
+  `ModifyPrefs` through delegated access to the new mailbox, and `FolderAction grant`
+  through delegated access to each shared mailbox. The password is generated, shown
+  once (as soon as the account exists, also if a later step fails) and never stored.
+  Templates in `<config>/onboarding/<profile id>.json` (`{"version": 1, "templates":
+  [...]}`, written atomically), export/import JSON (same name replaced). Not yet
+  verified on a real server (open point 25).
+- 17g **next** Logins and lockouts: last login, accounts locked by failed logins (with unlock),
   passwords about to expire, active sessions where the API allows. Candidates:
   attributes `zimbraLastLogonTimestamp`, `zimbraPasswordLockoutLockedTime`,
   `zimbraPasswordModifiedTime` with the COS password policy; `GetSessions`.

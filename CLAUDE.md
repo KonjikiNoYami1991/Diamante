@@ -89,6 +89,7 @@ diamante/
     accounts/        # lifecycle: create, modify, aliases, COS, DLs, lock, offboarding wizard,
                      # automatic reply, forwarding, send rights, mailbox access
                      # (shares.py; qt_mail.py: card tabs)
+    onboarding/      # new employee from a template (per-profile JSON store, one plan)
     lists/           # distribution list card: create/delete, members, aliases, properties
     resources/       # calendar resources (rooms, equipment): card, create/modify/delete
     signatures/      # templated institutional signatures pushed to many accounts

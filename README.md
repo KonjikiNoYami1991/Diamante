@@ -70,6 +70,7 @@ only if it is enabled in the profile.
 | Page | What it does |
 |---|---|
 | **Accounts** | An account card: create, modify, lock/unlock, aliases, distribution lists, password reset, **automatic reply** with dates, **forwarding** (also hidden), **send rights** ("send as" / "send on behalf of"), **access** to the mailbox and its folders (read, edit, manage), and an **offboarding wizard**. Every change is a plan with per-step results and rollback notes. |
+| **Onboarding** | A new employee from a **template**: address from given name and surname (e.g. `{given}.{surname}`), aliases, class of service, lists, fixed attributes, an institutional signature and access to shared mailboxes, all in one plan to confirm. The password is generated, shown once and must be changed at the first login. Templates are saved per profile and can be exported to share with colleagues. |
 | **Distribution lists** | A list card with members (paste many addresses at once), aliases, properties, owners (shown) and every attribute; create and delete lists. |
 | **Resources** | Rooms and equipment: booking rules (automatic accept, decline if busy, recurring meetings, allowed conflicts), place (capacity, site, building, floor, room), contact and every attribute; create and delete resources. |
 | **Find** | One search over accounts, lists, aliases and resources; whose an address is; addresses used twice and aliases pointing nowhere; the tree of a nested list with cycles and its actual recipients. |
@@ -226,6 +227,20 @@ diamante account alias user@example.org --profile NAME --add u2@example.org
 diamante account lists user@example.org --profile NAME --remove staff@example.org
 diamante account password user@example.org --profile NAME --generate
 diamante account offboard user@example.org --profile NAME --forward-to manager@example.org --auto-reply "I have left the company." --dry-run
+```
+</details>
+
+<details>
+<summary><b>Onboarding</b></summary>
+
+Templates are stored per profile; `example` prints a template to start from.
+
+```bash
+diamante onboard example > office.json
+diamante onboard import office.json --profile NAME
+diamante onboard list --profile NAME
+diamante onboard run "Office staff" --given Anna --surname Rossi --title Clerk --profile NAME --dry-run
+diamante onboard export shared.json --profile NAME
 ```
 </details>
 
@@ -425,6 +440,7 @@ richiedono un profilo amministratore; una pagina compare solo se è attiva nel p
 | Pagina | Cosa fa |
 |---|---|
 | **Account** | La scheda di un account: crea, modifica, blocca/sblocca, alias, liste di distribuzione, reset password, **risposta automatica** con date, **inoltro** (anche nascosto), **deleghe di invio** ("invia come" / "invia per conto di"), **accesso** alla casella e alle sue cartelle (lettura, modifica, gestione) e una procedura di **offboarding**. Ogni modifica è un piano con l'esito di ogni passo e le note per annullarla. |
+| **Onboarding** | Un nuovo dipendente da un **modello**: indirizzo da nome e cognome (es. `{given}.{surname}`), alias, classe di servizio, liste, attributi fissi, firma istituzionale e accesso alle caselle condivise, tutto in un unico piano da confermare. La password è generata, mostrata una sola volta e va cambiata al primo accesso. I modelli sono salvati per profilo e si possono esportare per condividerli con i colleghi. |
 | **Liste di distribuzione** | La scheda di una lista con membri (incollando molti indirizzi insieme), alias, proprietà, proprietari (mostrati) e tutti gli attributi; crea ed elimina liste. |
 | **Risorse** | Sale e attrezzature: regole di prenotazione (accettazione automatica, rifiuto se occupata, riunioni ricorrenti, conflitti ammessi), luogo (capienza, sede, edificio, piano, stanza), contatto e tutti gli attributi; crea ed elimina risorse. |
 | **Trova** | Una sola ricerca tra account, liste, alias e risorse; di chi è un indirizzo; indirizzi usati due volte e alias orfani; l'albero di una lista annidata con i cicli e i destinatari effettivi. |

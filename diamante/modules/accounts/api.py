@@ -225,9 +225,19 @@ def get_distribution_list(client: SoapClient, name: str) -> DistributionListRef:
 
 # --------------------------------------------------------------------------- writes
 def create_account(
-    client: SoapClient, name: str, password: str | None, attrs: dict[str, AttrValue]
+    client: SoapClient,
+    name: str,
+    password: str | None,
+    attrs: dict[str, AttrValue],
+    *,
+    extra: list[dict[str, str]] | None = None,
 ) -> Account:
-    body: dict[str, Any] = {"name": validate_email(name, "account"), "a": attr_list(attrs)}
+    """``extra``: ``a`` elements already checked by the caller (onboarding templates
+    follow the Bulk attribute rules, not the short list of :data:`EDITABLE_ATTRS`)."""
+    body: dict[str, Any] = {
+        "name": validate_email(name, "account"),
+        "a": attr_list(attrs) + list(extra or []),
+    }
     if password:
         body["password"] = password
     return _account(

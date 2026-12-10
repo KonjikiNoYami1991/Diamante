@@ -65,6 +65,13 @@ Only the latest release receives security fixes while the project is below 1.0.
   calendar shares opens the receiver's mailbox through delegated access, inside the
   audited step. Passwords of cloned accounts are typed or generated, never stored, and a
   generated one is shown once.
+- Onboarding templates are stored per profile in `<config>/onboarding/<profile id>.json`
+  and in the JSON files the user exports: domain, patterns, class of service, lists,
+  attributes, signature and shared mailboxes, never a password or a secret attribute
+  (refused when a template is saved or imported). The new employee's password is
+  generated, sent only in `CreateAccount`, shown once and never stored or logged (the
+  audit log records only that one was set). The signature is written and shared
+  mailboxes are opened through delegated access inside the confirmed, audited steps.
 - The Qt interface keeps, per profile, the names of recently used objects and of
   favourites in `<config>/recents/<profile id>.json` (e.g. account addresses): no
   attribute, secret or mail content; the list can be cleared from the command palette.
@@ -85,7 +92,8 @@ download them from the project's GitHub Releases page.
 ## Scope of delegated access
 
 Some features (signatures, mailbox browser and export, watcher, alignment of calendar
-shares, the Access tab of the account card) use administrator delegated
+shares, the Access tab of the account card, the signature and shared mailboxes of
+onboarding) use administrator delegated
 access to user mailboxes. This is a powerful capability:
 
 - it is only available with an admin profile **and** write mode enabled;

@@ -344,11 +344,13 @@ class AccountsPage(ModulePage):
             self.status.set("warning", t("account.press_load"))
         return self.account
 
-    def plan(self, build: Any, *, after: Any = None) -> None:
+    def plan(self, build: Any, *, after: Any = None, after_first: Any = None) -> None:
         account = self._need_account()
         if account is None:
             return
-        self.runner.build(lambda c: build(c, account), after=after, reload=self.load)
+        self.runner.build(
+            lambda c: build(c, account), after=after, after_first=after_first, reload=self.load
+        )
 
     def set_status(self, status: str) -> None:
         self.plan(lambda _c, a: plans.plan_status(a, status))
@@ -363,7 +365,7 @@ class AccountsPage(ModulePage):
         new = plans.generate_password()
         self.plan(
             lambda _c, a: plans.plan_password(a, new, must_change=True),
-            after=lambda: show_password(self, new),
+            after_first=lambda: show_password(self, new),
         )
 
     def aliases(self, *, add: bool) -> None:
@@ -471,7 +473,9 @@ class AccountsPage(ModulePage):
                 attrs["zimbraCOSId"] = match[0].id
             return plans.plan_create(name, password=password, attrs=attrs, cos_name=cos)
 
-        self.runner.build(build, after=lambda: show_password(self, password), reload=self.load)
+        self.runner.build(
+            build, after_first=lambda: show_password(self, password), reload=self.load
+        )
 
 
 def _pair(a: QWidget, b: QWidget) -> QHBoxLayout:
