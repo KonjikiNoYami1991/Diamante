@@ -498,7 +498,7 @@ only); GUI tests headless on Qt's `offscreen` platform, no new test dependency.
 
 **M16 done.** Next: M17.
 
-## M17 — Everyday tools for the IT service (v0.18.0 … v1.0.0)
+## M17 — Everyday tools for the IT service ✅ (v1.0.0)
 
 **Goal** (maintainer, 2026-12-09): make Diamante the office's main tool after the web
 admin console. Features chosen by the maintainer, each its own sub-step and commit,
@@ -647,8 +647,10 @@ currently used" in CLAUDE.md, and stop and ask where the docs are unclear. Versi
   `limits`). Requests checked on the reference 4.36.3 and the attribute reference
   5.5.0; not yet verified on a real server (open points 30–31).
 
-**M17 progress**: 17a–17h ✅. Next: the maintainer decides whether M17 is complete
-(version 1.0.0, no tag unless asked) and agrees the details of M18.
+**M17 progress**: 17a–17h ✅. Closed by the maintainer on 2026-12-10: version 1.0.0
+(no tag).
+
+**M17 done.** Next: M18.
 
 ## M18 — Releases for every operating system, portable (v1.x)
 
@@ -657,3 +659,11 @@ from the public GitHub Actions workflow, portable where possible (Windows onedir
 single exe, Linux AppImage or tarball, macOS app bundle zip; `portable.flag` data mode),
 checksums for every file, CLI and GUI in each. Details (signing, architectures, formats)
 to be agreed before starting.
+
+**Decisions** (maintainer, 2026-12-10):
+- No code signing: executables stay unsigned (Windows SmartScreen and macOS Gatekeeper
+  ask for confirmation at the first start); downloads are checked with `SHA256SUMS.txt`,
+  and the README explains how to open them.
+
+Still to agree: architectures, Linux format (AppImage or tarball), macOS format
+(app bundle zip or `.dmg`), builds only on tags or also on every push.

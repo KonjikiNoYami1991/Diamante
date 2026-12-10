@@ -6,6 +6,8 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-10 — M17 everyday tools for the IT service
+
 ### Added
 - M17, step 17a — search as you type: the search box at the top looks up accounts,
   lists, aliases, resources and domains in the directory (admin profiles) after three

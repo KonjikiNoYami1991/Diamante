@@ -33,9 +33,10 @@ It works with any Carbonio installation: nothing about your environment is hardc
 everything comes from the connection profiles you create.
 
 > [!NOTE]
-> **Status: early development — v0.17.0, milestone M17 in progress** (search as you type,
-> export of every table, distribution lists, automatic reply / forwarding / send rights,
-> resources and mailbox access are done). Every request is written from the official API
+> **Status: v1.0.0 — milestone M17 complete** (search as you type, export of every
+> table, distribution lists, automatic reply / forwarding / send rights, resources,
+> mailbox access, domains and classes of service). Next: release builds for Windows,
+> Linux and macOS (M18). Every request is written from the official API
 > reference and tested against mocked responses; not yet verified on a real server.
 > What comes next: [docs/ROADMAP.md](docs/ROADMAP.md).
 
@@ -128,7 +129,8 @@ Every [release](https://github.com/KonjikiNoYami1991/Diamante/releases) contains
 | `Diamante-<version>-windows-onedir.zip` | Both, in one folder. Single-file executables unpack themselves to `%TEMP%` at every start; this one does not, so prefer it where an EDR/antivirus is strict. |
 | `SHA256SUMS.txt` | Check the download with `Get-FileHash <file>`. |
 
-The executables are not code-signed yet: Windows SmartScreen may ask for confirmation.
+The executables are not code-signed (a deliberate choice): Windows SmartScreen may ask
+for confirmation ("More info" → "Run anyway"); check the download with `SHA256SUMS.txt`.
 For portable use, create an empty `portable.flag` next to the executable: data then goes
 to `diamante-data\` beside it.
 
@@ -438,9 +440,10 @@ Funziona con qualsiasi installazione di Carbonio: nulla del tuo ambiente è scri
 codice, tutto arriva dai profili di connessione che crei.
 
 > [!NOTE]
-> **Stato: sviluppo iniziale — v0.17.0, milestone M17 in corso** (ricerca mentre scrivi,
-> esportazione di ogni tabella, liste di distribuzione, risposta automatica / inoltro /
-> deleghe di invio, risorse e accesso alle caselle sono pronti). Ogni richiesta è scritta
+> **Stato: v1.0.0 — milestone M17 completata** (ricerca mentre scrivi, esportazione di
+> ogni tabella, liste di distribuzione, risposta automatica / inoltro / deleghe di invio,
+> risorse, accesso alle caselle, domini e classi di servizio). Prossimo passo: build per
+> Windows, Linux e macOS (M18). Ogni richiesta è scritta
 > dalla documentazione ufficiale delle API e provata con risposte simulate; non ancora
 > verificata su un server reale. I prossimi passi: [docs/ROADMAP.md](docs/ROADMAP.md).
 
@@ -524,7 +527,8 @@ Ogni [release](https://github.com/KonjikiNoYami1991/Diamante/releases) contiene:
 | `Diamante-<versione>-windows-onedir.zip` | Entrambi in una cartella. Gli eseguibili a file singolo si estraggono in `%TEMP%` a ogni avvio; questa versione no, quindi preferiscila dove un EDR/antivirus è severo. |
 | `SHA256SUMS.txt` | Verifica i download con `Get-FileHash <file>`. |
 
-Gli eseguibili non sono ancora firmati: SmartScreen può chiedere conferma. Per l'uso
+Gli eseguibili non sono firmati (scelta voluta): SmartScreen può chiedere conferma
+("Ulteriori informazioni" → "Esegui comunque"); verifica il download con `SHA256SUMS.txt`. Per l'uso
 portable crea un file vuoto `portable.flag` accanto all'eseguibile: i dati vanno in
 `diamante-data\` accanto a esso.
 
