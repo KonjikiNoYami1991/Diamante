@@ -11,6 +11,9 @@ uses [Semantic Versioning](https://semver.org/).
   v4 → v8, which run on Node.js 24 (GitHub deprecates Node.js 20 on its runners; the
   trial build of 1.1.0 warned about it). Same inputs; checkout v5 and setup-python v6
   already run on Node.js 24.
+- Release workflow: a release written and published on the GitHub site (which creates
+  the tag) now gets the built files added to it, with "Diamante <tag>" as its title if
+  it has none; before, the workflow tried to create the same release again and failed.
 
 ## [1.1.0] - 2026-12-10 — M18 releases for every operating system
 
