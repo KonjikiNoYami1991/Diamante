@@ -28,7 +28,7 @@ References:
 | # | Topic | Decision / status |
 |---|-------|-------------------|
 | 1 | Admin `AuthRequest` accepts `name` or `account by=…` | Uses `account by="name"` |
-| 2 | 2FA / TOTP | Deferred; fault mapped to a clear "not supported yet" error (code mapping best-effort) |
+| 2 | 2FA / TOTP | Deferred; fault mapped to a clear "not supported yet" error (code mapping best-effort). Carbonio 26.06 (CO-3809): `AuthRequest` can no longer skip the second factor, so an account with 2FA on cannot sign in to Diamante. The reference 4.36.3 documents no 2FA field in either `AuthRequest` → support needs the maintainer's decision and a documented flow |
 | 3 | CSRF | `csrfTokenSecured` not requested; header token only |
 | 4 | `targetServer` in the JSON header (GetQuotaUsage) | Avoided: quota is read per domain with `allServers=1` (documented) |
 | 5 | Exact delegated-admin rights per request | Undocumented → runtime detection |
@@ -56,7 +56,7 @@ References:
 | 27 | Ending another user's sessions | No admin request in the reference; `EndSession` (`all=1`, "clear all web sessions of the user") is sent through delegated access, but it "has no effect if called in a <nosession> context" and Diamante's SOAP context has no session element; IMAP/POP probably untouched → shown as not verified; verify on a real server |
 | 28 | `GetSessions`: units of `cd` / `ld`, and which server answers | Not documented → read as epoch milliseconds; the sessions are those of the server that answers the admin request (one server of a multi-server install) → verify |
 | 29 | `zimbraLastLogonTimestamp` is ephemeral | The attribute reference flags it "ephemeral": with a non-LDAP ephemeral backend it may be missing from `SearchDirectory` → "never logged in" can be wrong there; the page says it is a rough estimate → verify |
-| 30 | Unified quota (Carbonio 26.06) and `GetQuotaUsage` | Quota attributes (`zimbraMailQuota`, domain aggregate quota…) deprecated since 26.9.0; 26.09 "removed the legacy V1 quota APIs" without naming them, and `GetQuotaUsage` is still in reference 4.36.3. Health, `check quota`, History/forecast and the domain card still use it, unchanged; the domain card shows its error if it fails → verify on 26.09+, then ask the maintainer before adapting (the new quota's attribute/API is not documented yet) |
+| 30 | Unified quota (Carbonio 26.06) and `GetQuotaUsage` | Quota attributes (`zimbraMailQuota`, domain aggregate quota…) deprecated since 26.9.0; 26.09 "removed the legacy V1 quota APIs" without naming them, and `GetQuotaUsage` is still in reference 4.36.3. Health, `check quota`, History/forecast and the domain card still use it, unchanged; the domain card shows its error if it fails → verify on 26.09+, then ask the maintainer before adapting (the new quota's attribute/API is not documented yet). Re-checked 2026-12-10: the 26.09.0 changelog says integrations using V1 APIs or aggregate quota attributes "must be migrated to V2"; 26.06.0 removes the class of service quota settings (CO-3478) and aligns the quota API responses (CO-3179); the reference 4.36.3 (generated 2026-09-17) still lists `GetQuotaUsage` unchanged, not deprecated, with no V2 request → nothing to migrate to yet; a failure already shows as UNKNOWN / an error, never as "no problem" |
 | 31 | Account limits: meaning of 0 and of accounts naming a deleted class of service | `zimbraDomainMaxAccounts` / `zimbraDomainCOSMaxAccounts` say nothing about 0 → only positive limits are counted ("no limit" otherwise). `CountAccount` decides itself where an account with a stale `zimbraCOSId` is counted; "who uses it" lists only accounts naming an existing class of service or none → verify on a real server |
 
 ---
@@ -651,6 +651,9 @@ currently used" in CLAUDE.md, and stop and ask where the docs are unclear. Versi
 (no tag).
 
 **M17 done.** Next: M18.
+
+Documentation check 2026-12-10 (Carbonio changelogs 26.06.0 and 26.09.0, reference
+4.36.3): no code change; open points 2 (2FA) and 30 (unified quota) updated.
 
 ## M18 — Releases for every operating system, portable (v1.x)
 

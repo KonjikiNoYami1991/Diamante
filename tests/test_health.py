@@ -252,6 +252,19 @@ def test_quota_top_for_dashboard(admin_profile, mocked):
     assert [a["name"] for a in result.details["accounts"]] == ["a@example.org", "b@example.org"]
 
 
+def test_quota_request_failing_is_unknown_never_ok(admin_profile, mocked):
+    # Carbonio 26.09 removed "the legacy V1 quota APIs" without naming them (open point
+    # 30): if GetQuotaUsage stops answering, the check must not report "OK".
+    mocked.on(
+        "GetAllDomainsRequest",
+        env("GetAllDomainsResponse", {"domain": [{"name": "example.org", "id": "d1"}]}),
+    )
+    mocked.on("GetQuotaUsageRequest", fault("service.UNKNOWN_DOCUMENT", "unknown request"), 500)
+    result = run_check("quota", admin_profile, lambda: PASSWORD)
+    assert result.status is Status.UNKNOWN, result.line()
+    assert "1 domain(s) not readable" in result.summary
+
+
 def test_permission_denied_is_unknown(admin_profile, mocked):
     mocked.on("GetAllDomainsRequest", fault("service.PERM_DENIED", "permission denied"), 500)
     result = run_check("quota", admin_profile, lambda: PASSWORD)

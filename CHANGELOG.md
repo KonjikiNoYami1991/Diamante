@@ -6,6 +6,23 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+- Documentation check (2026-12-10) against the official Carbonio changelogs 26.06.0 and
+  26.09.0: no code change, because nothing they announce is documented in the SOAP API
+  reference, which is still 4.36.3 (generated 2026-09-17). Recorded as open points:
+  - Quota: 26.09 removes "the legacy V1 quota APIs" and the aggregate quota attributes
+    in favour of a unified V2 model; 26.06 removes the class of service quota settings
+    (CO-3478) and aligns the quota API responses (CO-3179). The reference still lists
+    `GetQuotaUsage` unchanged and not deprecated, and documents no V2 quota request.
+    Diamante already copes if it fails: `check quota` turns UNKNOWN naming the domains
+    not readable (a new test covers it), History records the error, the quota report
+    lists it, the domain card shows it (open point 30).
+  - Two-factor authentication: since 26.06 `AuthRequest` can no longer skip the second
+    factor (CO-3809). An account with 2FA on cannot sign in to Diamante; the fault is
+    shown as "two-factor authentication, not supported yet" (open point 2).
+  - Unauthenticated free/busy is off from 26.09: Diamante always asks it signed in, so
+    nothing changes.
+
 ## [1.0.0] - 2026-12-10 — M17 everyday tools for the IT service
 
 ### Added
