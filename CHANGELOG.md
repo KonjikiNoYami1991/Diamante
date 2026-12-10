@@ -6,6 +6,12 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+- Release workflow: `actions/upload-artifact` v4 → v7 and `actions/download-artifact`
+  v4 → v8, which run on Node.js 24 (GitHub deprecates Node.js 20 on its runners; the
+  trial build of 1.1.0 warned about it). Same inputs; checkout v5 and setup-python v6
+  already run on Node.js 24.
+
 ## [1.1.0] - 2026-12-10 — M18 releases for every operating system
 
 ### Added
