@@ -55,6 +55,9 @@ class Thresholds(BaseModel):
     inactive_days: int = Field(90, ge=1, le=3650)
     lockout_warn: int = Field(1, ge=0)
     lockout_crit: int = Field(10, ge=0)
+    # Domains (M17h): use of a domain's maximum number of accounts (percent)
+    domain_limit_warn_pct: int = Field(85, ge=0, le=100)
+    domain_limit_crit_pct: int = Field(95, ge=0, le=100)
 
     @model_validator(mode="after")
     def _ordered(self) -> Thresholds:
@@ -68,6 +71,8 @@ class Thresholds(BaseModel):
             raise ValueError("forecast_crit_days must be <= forecast_warn_days")
         if self.lockout_warn > self.lockout_crit:
             raise ValueError("lockout_warn must be <= lockout_crit")
+        if self.domain_limit_warn_pct > self.domain_limit_crit_pct:
+            raise ValueError("domain_limit_warn_pct must be <= domain_limit_crit_pct")
         return self
 
 

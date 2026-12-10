@@ -74,10 +74,10 @@ class FinderPage(ModulePage):
         self.root.addWidget(self.status)
         self.on_mode()
         if hasattr(app, "register_opener"):
-            # Lists open here only when the Lists page is not enabled; domains until
-            # they have a page of their own (17h).
+            # Lists and domains open here only when their own page (Lists, Domains)
+            # is not enabled.
             app.register_opener("dl", MODULE_ID, self.show_tree_of, fallback=True)
-            app.register_opener("domain", MODULE_ID, self.search_domain)
+            app.register_opener("domain", MODULE_ID, self.search_domain, fallback=True)
             app.register_opener("find", MODULE_ID, self.search_text)
 
     @property

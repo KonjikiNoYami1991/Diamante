@@ -78,6 +78,9 @@ Only the latest release receives security fixes while the project is below 1.0.
   the two lockout attributes, inside a confirmed, audited step. Ending a user's web
   sessions opens delegated access to that mailbox only to send `EndSession`, inside the
   confirmed, audited step.
+- Domains and classes of service only reads (domains, classes of service, account counts,
+  the members of a class of service on request, the fullest mailboxes): no request that
+  changes Carbonio, nothing stored on disk except what the operator exports.
 - The Qt interface keeps, per profile, the names of recently used objects and of
   favourites in `<config>/recents/<profile id>.json` (e.g. account addresses): no
   attribute, secret or mail content; the list can be cleared from the command palette.

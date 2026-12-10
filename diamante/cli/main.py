@@ -1,7 +1,7 @@
 """`diamante` CLI.
 
 Monitoring contract: ``diamante check <health|queue|quota|services|doctor|cert|dns|
-forecast|lockouts>
+forecast|lockouts|domain-limits>
 --profile NAME [--warn N --crit N] [--json]`` -> exit 0 OK, 1 WARNING, 2 CRITICAL,
 3 UNKNOWN, one-line summary on stdout.
 """
@@ -24,6 +24,7 @@ from diamante.cli.bulk_cmd import bulk_app
 from diamante.cli.calendar_cmd import calendar_app
 from diamante.cli.compare_cmd import compare_app
 from diamante.cli.doctor_cmd import doctor_app
+from diamante.cli.domains_cmd import cos_app, domains_app
 from diamante.cli.find_cmd import find_app
 from diamante.cli.history_cmd import history_app
 from diamante.cli.logins_cmd import logins_app
@@ -78,6 +79,8 @@ app.add_typer(queue_app, name="queue")
 app.add_typer(account_app, name="account")
 app.add_typer(onboard_app, name="onboard")
 app.add_typer(logins_app, name="logins")
+app.add_typer(domains_app, name="domains")
+app.add_typer(cos_app, name="cos")
 app.add_typer(bulk_app, name="bulk")
 app.add_typer(signature_app, name="signature")
 app.add_typer(mailbox_app, name="mailbox")
@@ -434,6 +437,37 @@ def check_lockouts(
             result = unknown("lockouts", str(exc))
         else:
             result = run_lockouts_check(
+                prof, lambda: secrets.require_password(prof.id), warn=warn, crit=crit
+            )
+    typer.echo(result.to_json() if as_json else result.line())
+    raise typer.Exit(result.exit_code)
+
+
+@check_app.command("domain-limits")
+def check_domain_limits(
+    profile: ProfileOpt = None,
+    warn: Annotated[
+        float | None,
+        typer.Option("--warn", help="Warning: % of an account limit used (default: profile)."),
+    ] = None,
+    crit: Annotated[
+        float | None,
+        typer.Option("--crit", help="Critical: % of an account limit used (default: profile)."),
+    ] = None,
+    as_json: JsonOpt = False,
+) -> None:
+    """Domains near their maximum number of accounts (domain or class of service limit)."""
+    from diamante.modules.domains.checks import CHECK, run_domain_limits_check
+
+    if not profile:
+        result = unknown(CHECK, "missing --profile")
+    else:
+        try:
+            prof = ProfileStore().get(profile)
+        except ConfigError as exc:
+            result = unknown(CHECK, str(exc))
+        else:
+            result = run_domain_limits_check(
                 prof, lambda: secrets.require_password(prof.id), warn=warn, crit=crit
             )
     typer.echo(result.to_json() if as_json else result.line())

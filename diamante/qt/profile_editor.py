@@ -56,6 +56,8 @@ DAYS = (
     "inactive_days",
     "lockout_warn",
     "lockout_crit",
+    "domain_limit_warn_pct",
+    "domain_limit_crit_pct",
 )
 
 

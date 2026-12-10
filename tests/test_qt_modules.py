@@ -1419,3 +1419,84 @@ def test_account_card_login_rows():
     assert "1 h" in values and "2" in rows.values()
     assert len(rows) == 6  # last login, changed, expires, policy, failures, lockout
     assert len(login_rows(LoginInfo("b@example.org", status="active"), now)) == 5
+
+
+# --------------------------------------------------------------------------- domains
+def test_domains_page(window_for, admin_profile):
+    from diamante.modules.domains import api
+    from diamante.modules.health.api import QuotaEntry
+
+    profile = admin_profile.model_copy(
+        update={"enabled_modules": ["domains", "finder", "accounts"]}
+    )
+    window = window_for(profile)
+    page = page_of(window, "domains")
+    assert page.quick_actions()
+    # domains and classes of service open here, not in Find
+    assert window.openers["domain"][0] == "domains"
+    assert window.openers["cos"][0] == "domains"
+
+    std = api.Cos("standard", "c-std", attrs={"zimbraPasswordMinLength": ["10"],
+                                              "zimbraMailQuota": ["0"]})  # fmt: skip
+    default = api.Cos("default", "c-def", default=True)
+    org = api.Domain(
+        "example.org",
+        "d1",
+        {
+            "zimbraDomainStatus": ["active"],
+            "zimbraDomainDefaultCOSId": ["c-std"],
+            "zimbraDomainMaxAccounts": ["100"],
+            "zimbraDomainCOSMaxAccounts": ["c-def:5"],
+        },
+    )
+    net = api.Domain("example.net", "d2", {"zimbraDomainStatus": ["suspended"]})
+    counts = {
+        "example.org": api.DomainCounts("example.org", [api.CosCount("c-std", "standard", 99)]),
+        "example.net": api.DomainCounts("example.net", error="permission denied"),
+    }
+    view = api.Overview([net, org], [default, std], counts)
+    page.loaded(view)
+    rows = {
+        page.domain_tree.topLevelItem(i).text(0): page.domain_tree.topLevelItem(i)
+        for i in range(page.domain_tree.topLevelItemCount())
+    }
+    assert "99/100" in rows["example.org"].text(2)
+    assert t("dom.limit.crit") in rows["example.org"].text(2)  # words, not colour alone
+    assert rows["example.net"].text(1) == t("dom.status.suspended")
+    assert rows["example.net"].text(2) == t("dom.not_counted_short")
+    assert page.cos_tree.topLevelItemCount() == 2
+    page.filter.setText("net")
+    assert page.domain_tree.topLevelItemCount() == 1
+    page.filter.setText("")
+
+    quota = [QuotaEntry("full@example.org", 96 * 1024**3, 100 * 1024**3)]
+    single = api.Overview([org], [default, std], {"example.org": counts["example.org"]})
+    page.domain_loaded((org, single, quota))
+    assert page.domain_card.title.text() == "example.org"
+    settings = [
+        page.domain_settings.tree.topLevelItem(i).text(1)
+        for i in range(page.domain_settings.tree.topLevelItemCount())
+    ]
+    assert "standard" in settings and "default: 5" in settings
+    by_cos = [page.by_cos.topLevelItem(i).text(0) for i in range(page.by_cos.topLevelItemCount())]
+    assert by_cos == [t("dom.all_cos"), "standard", "default"]
+    assert t("dom.limit.crit") in page.quota.topLevelItem(0).text(3)
+    page.domain_loaded((org, single, "service.UNKNOWN_DOCUMENT: no quota"))
+    assert "no quota" in page.quota_note.text() and page.quota.topLevelItemCount() == 0
+
+    page.cos_loaded((std, view))
+    assert page.tabs.currentIndex() == 1
+    usage = [page.usage.topLevelItem(i).text(0) for i in range(page.usage.topLevelItemCount())]
+    assert usage == ["example.org", "example.net"]  # counted, then not counted
+    policies = [
+        page.policies.tree.topLevelItem(i).text(1)
+        for i in range(page.policies.tree.topLevelItemCount())
+    ]
+    assert "10" in policies and any("26.9" in p for p in policies)
+    members = [
+        api.Member("anna@example.org", "example.org", "Anna", "active", False),
+        api.Member("bob@example.org", "example.org", "", "locked", True),
+    ]
+    page.members_listed((members, True))
+    assert page.members.topLevelItem(1).text(2) == t("dom.via_default")
+    assert t("dom.truncated", count=2) in page.status.text()

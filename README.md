@@ -63,7 +63,7 @@ only if it is enabled in the profile.
 | **History** | Queues, services and mailbox quotas recorded over time on your computer, trend charts and the estimated day each mailbox gets full. |
 | **Mail queue** | Browse, filter and page the queues of every MTA; hold, release, requeue, delete and flush (write mode, every message listed in the confirmation). |
 | **Doctor** | Forwarding outside or in loops, empty or ownerless lists, closed accounts still in lists or holding rights, forgotten auto-replies, never-used accounts, expiring passwords, inactive administrators, the TLS certificate and the mail DNS of the domains (MX, SPF, DMARC, DKIM). Each finding explained, exportable to XLSX/PDF. |
-| **Monitoring checks** | `diamante check health\|services\|queue\|quota\|doctor\|cert\|dns\|forecast\|lockouts` for Nagios / Icinga / RMM tools: one line with perfdata, exit codes 0 OK / 1 WARNING / 2 CRITICAL / 3 UNKNOWN. |
+| **Monitoring checks** | `diamante check health\|services\|queue\|quota\|doctor\|cert\|dns\|forecast\|lockouts\|domain-limits` for Nagios / Icinga / RMM tools: one line with perfdata, exit codes 0 OK / 1 WARNING / 2 CRITICAL / 3 UNKNOWN. |
 
 ### 👥 Users and groups
 
@@ -90,6 +90,7 @@ only if it is enabled in the profile.
 
 | Page | What it does |
 |---|---|
+| **Domains and classes of service** | Every domain with its status, accounts per class of service against the **account limits** (whole domain and per class of service, marked in words when near full), default class of service, virtual host names and every setting, plus the fullest mailboxes; every class of service with its policies and **who uses it** (accounts per domain, and the accounts themselves on request, including those that get it as the domain default). Read-only. |
 | **Bulk** | Make accounts, lists, classes of service or calendar shares like a model, choosing exactly what (an attribute, a value, an alias, a member, a share…), also across servers; clone an account; changes from a CSV. Identity, system and secret attributes are never written. |
 | **Compare** | Two to four accounts, classes of service, lists or calendars side by side, also from different servers (e.g. production and test); differences marked in words and symbols. **Snapshots** save them locally to see later what changed. |
 | **Reports** | Audit reports to XLSX and PDF: inactive accounts, administrators and grants, shared folders, distribution lists, mailbox quota. |
@@ -177,6 +178,7 @@ diamante check queue    --profile NAME          # messages per MTA (default 100/
 diamante check quota    --profile NAME --warn 80 --crit 90   # % of mailbox quota
 diamante check quota    --profile NAME --json   # machine-readable
 diamante check lockouts --profile NAME          # accounts locked out by failed logins (default 1/10)
+diamante check domain-limits --profile NAME     # % of a domain's account limit used (default 85/95)
 ```
 
 Example output:
@@ -259,6 +261,21 @@ diamante logins inactive --profile NAME --days 90
 diamante logins sessions --profile NAME --type soap --account user@example.org
 diamante account unlock user@example.org --profile NAME --dry-run
 diamante logins end-sessions user@example.org --profile NAME --dry-run
+```
+</details>
+
+<details>
+<summary><b>Domains and classes of service</b></summary>
+
+Read-only. Accounts are counted with `CountAccount` (system and calendar resources are
+not counted, as for the account limits).
+
+```bash
+diamante domains list --profile NAME [--json]   # status, accounts/limit, default class of service
+diamante domains show example.org --profile NAME
+diamante cos list --profile NAME                # accounts and domains per class of service
+diamante cos show standard --profile NAME
+diamante cos usage standard --profile NAME --accounts   # who uses it (slower with --accounts)
 ```
 </details>
 
@@ -451,7 +468,7 @@ richiedono un profilo amministratore; una pagina compare solo se è attiva nel p
 | **Storico** | Code, servizi e quote delle caselle registrati nel tempo sul tuo PC, grafici dell'andamento e giorno stimato in cui ogni casella si riempie. |
 | **Code di posta** | Mostra, filtra e scorre le code di ogni MTA; blocca, rilascia, rimetti in coda, elimina e flush (modalità scrittura, ogni messaggio elencato nella conferma). |
 | **Doctor** | Inoltri verso l'esterno o in ciclo, liste vuote o senza proprietari, account chiusi ancora in liste o con permessi, risposte automatiche dimenticate, account mai usati, password in scadenza, amministratori inattivi, certificato TLS e DNS di posta dei domini (MX, SPF, DMARC, DKIM). Ogni risultato spiegato, esportabile in XLSX/PDF. |
-| **Controlli di monitoraggio** | `diamante check health\|services\|queue\|quota\|doctor\|cert\|dns\|forecast\|lockouts` per Nagios / Icinga / strumenti RMM: una riga con perfdata, codici di uscita 0 OK / 1 WARNING / 2 CRITICAL / 3 UNKNOWN. |
+| **Controlli di monitoraggio** | `diamante check health\|services\|queue\|quota\|doctor\|cert\|dns\|forecast\|lockouts\|domain-limits` per Nagios / Icinga / strumenti RMM: una riga con perfdata, codici di uscita 0 OK / 1 WARNING / 2 CRITICAL / 3 UNKNOWN. |
 
 #### 👥 Utenti e gruppi
 
@@ -478,6 +495,7 @@ richiedono un profilo amministratore; una pagina compare solo se è attiva nel p
 
 | Pagina | Cosa fa |
 |---|---|
+| **Domini e classi di servizio** | Ogni dominio con stato, account per classe di servizio confrontati con i **limiti di account** (dell'intero dominio e per classe di servizio, segnalati a parole quando sono quasi pieni), classe di servizio predefinita, nomi host virtuali e tutte le impostazioni, più le caselle più piene; ogni classe di servizio con le sue regole e **chi la usa** (account per dominio e, su richiesta, gli account stessi, compresi quelli che la ricevono come predefinita del dominio). Sola lettura. |
 | **Operazioni massive** | Rende account, liste, classi di servizio o condivisioni di agenda uguali a un modello scegliendo esattamente cosa (un attributo, un valore, un alias, un membro, una condivisione…), anche tra server diversi; clona un account; modifiche da CSV. Attributi di identità, di sistema e segreti non vengono mai scritti. |
 | **Confronta** | Da due a quattro account, classi di servizio, liste o agende affiancati, anche da server diversi (per esempio produzione e test); differenze indicate a parole e con simboli. Le **istantanee** li salvano in locale per vedere più avanti cosa è cambiato. |
 | **Report** | Report di audit in XLSX e PDF: account inattivi, amministratori e permessi, cartelle condivise, liste di distribuzione, quota delle caselle. |

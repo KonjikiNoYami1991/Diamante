@@ -1,0 +1,310 @@
+"""Domains and classes of service (M17h): reads from mocked GetAllDomains / GetDomain /
+GetAllCos / GetCos / CountAccount / SearchDirectory / GetQuotaUsage, account limits, who
+uses a class of service, the ``check domain-limits`` monitoring check and the CLI.
+Not yet verified on a real server."""
+
+from __future__ import annotations
+
+import json
+
+import pytest
+import responses
+from typer.testing import CliRunner
+
+from diamante.core.auth import NS_ADMIN
+from diamante.core.soap import SoapClient
+from diamante.modules import all_modules, load_builtin_modules
+from diamante.modules.domains import api, checks
+from diamante.modules.health.checks import Status
+from tests.conftest import HOST, PASSWORD, auth_ok, envelope, fault
+
+ADMIN_URL = f"https://{HOST}:6071/service/admin/soap"
+
+
+def env(name: str, body: dict) -> dict:
+    return envelope(name, body, NS_ADMIN)
+
+
+def obj(name: str, obj_id: str, **attrs) -> dict:
+    return {
+        "name": name,
+        "id": obj_id,
+        "a": [
+            {"n": k, "_content": v}
+            for k, vs in attrs.items()
+            for v in ([vs] if isinstance(vs, str) else vs)
+        ],
+    }
+
+
+DOMAINS = [
+    obj(
+        "example.org",
+        "d1",
+        zimbraDomainStatus="active",
+        zimbraDomainType="local",
+        zimbraDomainDefaultCOSId="c-std",
+        zimbraDomainMaxAccounts="100",
+        zimbraDomainCOSMaxAccounts=["c-pro:10", "c-bad:x"],
+        zimbraVirtualHostname="mail.example.org",
+        zimbraMailDomainQuota="0",
+    ),
+    obj("example.net", "d2", zimbraDomainStatus="maintenance", zimbraDomainType="local"),
+    obj("alias.example.org", "d3", zimbraDomainType="alias", zimbraDomainAliasTargetId="d1"),
+]
+COS = [
+    {"id": "c-def", "name": "default", "isDefaultCos": 1, "a": []},
+    obj("standard", "c-std", zimbraPasswordMinLength="10", zimbraMailQuota="0"),
+    obj("pro", "c-pro"),
+]
+COUNTS = {
+    "example.org": [
+        {"id": "c-std", "name": "standard", "_content": "90"},
+        {"id": "c-pro", "name": "pro", "_content": "9"},
+    ],
+    "example.net": [{"id": "c-def", "name": "default", "_content": "3"}],
+}
+
+
+def count_reply(body: dict) -> tuple[int, dict]:
+    domain = body["domain"]["_content"]
+    return 200, env("CountAccountResponse", {"cos": COUNTS[domain]})
+
+
+@pytest.fixture
+def mocked(router):
+    router.on("AuthRequest", auth_ok())
+    with responses.RequestsMock(assert_all_requests_are_fired=False) as rsps:
+        rsps.add_callback(responses.POST, ADMIN_URL, callback=router)
+        yield router
+
+
+def overview_script(router, repeat: int = 1):
+    for _ in range(repeat):
+        router.on("GetAllDomainsRequest", env("GetAllDomainsResponse", {"domain": DOMAINS}))
+        router.on("GetAllCosRequest", env("GetAllCosResponse", {"cos": COS}))
+        for _d in COUNTS:
+            router.on_call("CountAccountRequest", count_reply)
+    return router
+
+
+def client(profile) -> SoapClient:
+    return SoapClient(profile, lambda: PASSWORD, retry_backoff_s=0)
+
+
+# --------------------------------------------------------------------------- model
+def test_registered():
+    load_builtin_modules()
+    info = next(m for m in all_modules() if m.id == "domains")
+    assert info.requires_admin and not info.writes
+
+
+def test_domain_attributes():
+    d = api._domain(DOMAINS[0])
+    assert d.status == "active" and d.alias_of is None
+    assert d.default_cos_id == "c-std" and d.max_accounts == 100
+    assert d.cos_max == {"c-pro": 10}  # malformed value ignored
+    assert d.virtual_hosts == ["mail.example.org"]
+    alias = api._domain(DOMAINS[2])
+    assert alias.alias_of == "d1"
+    assert api.Domain("x", "1", {"zimbraDomainMaxAccounts": ["0"]}).max_accounts is None
+
+
+def test_overview_counts_and_limits(admin_profile, mocked):
+    overview_script(mocked)
+    with client(admin_profile) as c:
+        view = api.overview(c)
+    # alias domains are not counted
+    assert [b["domain"]["_content"] for b in mocked.bodies("CountAccountRequest")] == [
+        "example.net",
+        "example.org",
+    ]
+    assert mocked.bodies("GetAllDomainsRequest")[0]["applyConfig"] == 0
+    assert view.counts["example.org"].total == 99
+    assert view.default_cos().name == "default"
+    by_name = {d.name: d for d in view.domains}
+    org, net = by_name["example.org"], by_name["example.net"]
+    assert view.domains[0].name == "alias.example.org"
+    assert view.effective_default(org).name == "standard"
+    assert view.effective_default(net).name == "default"  # server default
+    assert view.usage("c-std") == [("example.org", 90)]
+    limits = view.limits()
+    assert [(x.label, x.used, x.max) for x in limits] == [
+        ("example.org", 99, 100),
+        ("example.org [pro]", 9, 10),
+    ]
+    assert limits[0].percent == pytest.approx(99.0)
+
+
+def test_count_error_is_kept(admin_profile, mocked):
+    mocked.on("GetAllDomainsRequest", env("GetAllDomainsResponse", {"domain": DOMAINS[:2]}))
+    mocked.on("GetAllCosRequest", env("GetAllCosResponse", {"cos": COS}))
+    mocked.on_call("CountAccountRequest", count_reply)
+    mocked.on(
+        "CountAccountRequest",
+        fault("service.PERM_DENIED", "permission denied: example.org"),
+        status=500,
+    )
+    with client(admin_profile) as c:
+        view = api.overview(c)
+    assert view.counts["example.net"].total == 3  # domains are counted in name order
+    assert "PERM_DENIED" in view.counts["example.org"].error
+    org = view.domains[1]
+    assert org.max_accounts == 100 and view.limits_of_domain(org) == []
+
+
+def test_get_domain_and_cos(admin_profile, mocked):
+    mocked.on("GetDomainRequest", env("GetDomainResponse", {"domain": [DOMAINS[0]]}))
+    mocked.on("GetDomainRequest", env("GetDomainResponse", {}))
+    mocked.on("GetCosRequest", env("GetCosResponse", {"cos": [COS[1]]}))
+    with client(admin_profile) as c:
+        domain = api.get_domain(c, "example.org")
+        with pytest.raises(ValueError):
+            api.get_domain(c, "missing.example.org")
+        cos = api.get_cos(c, "standard")
+    body = mocked.bodies("GetDomainRequest")[0]
+    assert body["domain"] == {"by": "name", "_content": "example.org"}
+    assert domain.name == "example.org" and cos.get("zimbraPasswordMinLength") == "10"
+    assert mocked.bodies("GetCosRequest")[0]["cos"] == {"by": "name", "_content": "standard"}
+
+
+def test_cos_members(admin_profile, mocked):
+    overview_script(mocked)
+    member = obj("anna@example.org", "a1", displayName="Anna", zimbraCOSId="c-std")
+    inherited = obj("bob@example.org", "a2", zimbraAccountStatus="locked")
+    mocked.on("SearchDirectoryRequest", env("SearchDirectoryResponse", {"account": [member]}))
+    mocked.on("SearchDirectoryRequest", env("SearchDirectoryResponse", {"account": [inherited]}))
+    with client(admin_profile) as c:
+        view = api.overview(c)
+        members, truncated = api.cos_members(c, view.cos_by_id("c-std"), view)
+    assert not truncated
+    assert [(m.name, m.inherited, m.status) for m in members] == [
+        ("anna@example.org", False, ""),
+        ("bob@example.org", True, "locked"),
+    ]
+    named, none = mocked.bodies("SearchDirectoryRequest")
+    assert named["query"] == "(&(zimbraCOSId=c-std)(!(zimbraIsSystemResource=TRUE)))"
+    assert "domain" not in named
+    assert none["domain"] == "example.org"
+    assert none["query"] == "(&(!(zimbraCOSId=*))(!(zimbraIsSystemResource=TRUE)))"
+
+
+def test_cos_members_truncated(admin_profile, mocked):
+    overview_script(mocked)
+    accounts = [obj(f"u{i}@example.org", f"a{i}") for i in range(3)]
+    mocked.on("SearchDirectoryRequest", env("SearchDirectoryResponse", {"account": accounts}))
+    with client(admin_profile) as c:
+        view = api.overview(c)
+        members, truncated = api.cos_members(c, view.cos_by_id("c-pro"), view, max_results=2)
+    assert truncated and len(members) == 2
+
+
+def test_fullest_uses_quota_usage(admin_profile, mocked):
+    used = {"name": "full@example.org", "used": 90, "limit": 100}
+    mocked.on("GetQuotaUsageRequest", env("GetQuotaUsageResponse", {"account": [used]}))
+    with client(admin_profile) as c:
+        found = api.fullest(c, "example.org")
+    assert found[0].percent == 90.0
+    body = mocked.bodies("GetQuotaUsageRequest")[0]
+    assert body["domain"] == "example.org" and body["sortBy"] == "percentUsed"
+
+
+# --------------------------------------------------------------------------- check
+def test_check_domain_limits(admin_profile, mocked):
+    overview_script(mocked, repeat=2)
+    with client(admin_profile) as c:
+        result = checks.eval_domain_limits(c, 85, 95)
+        assert result.status is Status.CRITICAL
+        assert "example.org 99/100" in result.line()
+        assert "fullest_pct=99;85;95" in result.line()
+        relaxed = checks.eval_domain_limits(c, 99.5, 100)
+    assert relaxed.status is Status.OK and "2 account limit(s) OK" in relaxed.summary
+
+
+def test_check_no_limits_and_bad_thresholds(admin_profile, mocked):
+    mocked.on("GetAllDomainsRequest", env("GetAllDomainsResponse", {"domain": [DOMAINS[1]]}))
+    mocked.on("GetAllCosRequest", env("GetAllCosResponse", {"cos": COS}))
+    mocked.on_call("CountAccountRequest", count_reply)
+    with client(admin_profile) as c:
+        result = checks.eval_domain_limits(c, 85, 95)
+    assert result.status is Status.OK and "no domain has an account limit" in result.summary
+    run = checks.run_domain_limits_check(admin_profile, lambda: PASSWORD, warn=96, crit=90)
+    assert run.status is Status.UNKNOWN
+
+
+def test_check_unknown_when_limited_domain_not_counted(admin_profile, mocked):
+    mocked.on("GetAllDomainsRequest", env("GetAllDomainsResponse", {"domain": [DOMAINS[0]]}))
+    mocked.on("GetAllCosRequest", env("GetAllCosResponse", {"cos": COS}))
+    mocked.on(
+        "CountAccountRequest",
+        fault("account.NO_SUCH_DOMAIN", "no such domain"),
+        status=500,
+    )
+    with client(admin_profile) as c:
+        result = checks.eval_domain_limits(c, 85, 95)
+    assert result.status is Status.UNKNOWN and "not counted" in result.summary
+
+
+def test_thresholds():
+    from pydantic import ValidationError
+
+    from diamante.core.profiles import Thresholds
+
+    th = Thresholds()
+    assert (th.domain_limit_warn_pct, th.domain_limit_crit_pct) == (85, 95)
+    with pytest.raises(ValidationError):
+        Thresholds(domain_limit_warn_pct=99, domain_limit_crit_pct=90)
+
+
+# --------------------------------------------------------------------------- CLI
+@pytest.fixture
+def cli(admin_profile, monkeypatch):
+    from diamante.cli import logins_cmd
+
+    monkeypatch.setattr(logins_cmd, "_profile", lambda _name: admin_profile)
+    monkeypatch.setattr(logins_cmd, "_client", lambda profile: client(profile))
+    return CliRunner()
+
+
+def test_cli_domains(cli, mocked):
+    from diamante.cli.main import app
+
+    overview_script(mocked)
+    listed = cli.invoke(app, ["domains", "list", "-p", "x"])
+    assert listed.exit_code == 0, listed.output
+    assert "example.org\tactive\t99/100\tstandard" in listed.output
+    assert "alias.example.org" in listed.output and "alias" in listed.output
+    mocked.on("GetDomainRequest", env("GetDomainResponse", {"domain": [DOMAINS[0]]}))
+    mocked.on("GetAllCosRequest", env("GetAllCosResponse", {"cos": COS}))
+    mocked.on_call("CountAccountRequest", count_reply)
+    shown = cli.invoke(app, ["domains", "show", "example.org", "-p", "x", "--json"])
+    assert shown.exit_code == 0, shown.output
+    data = json.loads(shown.output)
+    assert data["accounts"] == 99 and data["effective_default_cos"] == "standard"
+    assert data["deprecated_set"] == ["zimbraMailDomainQuota"]
+    assert {x["cos"] for x in data["limits"]} == {None, "pro"}
+
+
+def test_cli_cos(cli, mocked):
+    from diamante.cli.main import app
+
+    overview_script(mocked, repeat=2)
+    listed = cli.invoke(app, ["cos", "list", "-p", "x", "--json"])
+    assert listed.exit_code == 0, listed.output
+    rows = {r["cos"]: r for r in json.loads(listed.output)}
+    assert rows["standard"]["accounts"] == 90 and rows["standard"]["default_of"] == ["example.org"]
+    assert rows["default"]["default_of"] == ["example.net"]
+    usage = cli.invoke(app, ["cos", "usage", "standard", "-p", "x"])
+    assert usage.exit_code == 0 and "example.org\t90" in usage.output
+    mocked.on("GetCosRequest", env("GetCosResponse", {"cos": [COS[1]]}))
+    shown = cli.invoke(app, ["cos", "show", "standard", "-p", "x"])
+    assert shown.exit_code == 0 and "zimbraPasswordMinLength: 10" in shown.output
+    assert "zimbraMailQuota" in shown.output and "26.9" in shown.output
+
+
+def test_cli_cos_usage_unknown(cli, mocked):
+    from diamante.cli.main import app
+
+    overview_script(mocked)
+    result = cli.invoke(app, ["cos", "usage", "missing", "-p", "x"])
+    assert result.exit_code == 2 and "not found" in result.output

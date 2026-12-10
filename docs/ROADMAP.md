@@ -56,6 +56,8 @@ References:
 | 27 | Ending another user's sessions | No admin request in the reference; `EndSession` (`all=1`, "clear all web sessions of the user") is sent through delegated access, but it "has no effect if called in a <nosession> context" and Diamante's SOAP context has no session element; IMAP/POP probably untouched → shown as not verified; verify on a real server |
 | 28 | `GetSessions`: units of `cd` / `ld`, and which server answers | Not documented → read as epoch milliseconds; the sessions are those of the server that answers the admin request (one server of a multi-server install) → verify |
 | 29 | `zimbraLastLogonTimestamp` is ephemeral | The attribute reference flags it "ephemeral": with a non-LDAP ephemeral backend it may be missing from `SearchDirectory` → "never logged in" can be wrong there; the page says it is a rough estimate → verify |
+| 30 | Unified quota (Carbonio 26.06) and `GetQuotaUsage` | Quota attributes (`zimbraMailQuota`, domain aggregate quota…) deprecated since 26.9.0; 26.09 "removed the legacy V1 quota APIs" without naming them, and `GetQuotaUsage` is still in reference 4.36.3. Health, `check quota`, History/forecast and the domain card still use it, unchanged; the domain card shows its error if it fails → verify on 26.09+, then ask the maintainer before adapting (the new quota's attribute/API is not documented yet) |
+| 31 | Account limits: meaning of 0 and of accounts naming a deleted class of service | `zimbraDomainMaxAccounts` / `zimbraDomainCOSMaxAccounts` say nothing about 0 → only positive limits are counted ("no limit" otherwise). `CountAccount` decides itself where an account with a stale `zimbraCOSId` is counted; "who uses it" lists only accounts naming an existing class of service or none → verify on a real server |
 
 ---
 
@@ -515,7 +517,7 @@ currently used" in CLAUDE.md, and stop and ask where the docs are unclear. Versi
   results for text no longer in the box are dropped; the count is announced in the
   status bar. Choosing a row opens the account card; an alias opens its target;
   lists, domains and resources open in Find until they have their own pages (17c,
-  17h, 17e; lists and resources now open in their cards). Not yet verified on a real server.
+  17h, 17e; lists, resources and domains now open in their cards). Not yet verified on a real server.
 - 17b ✅ Export of every table: right-click → "Export to Excel…" / "Export to CSV…" on
   every table (`page.make_tree`), exactly as shown: filtered-out rows left out, groups
   kept (XLSX: bold groups, children as a collapsible outline level, header frozen,
@@ -624,9 +626,29 @@ currently used" in CLAUDE.md, and stop and ask where the docs are unclear. Versi
   `diamante check lockouts` (thresholds `lockout_warn` 1 / `lockout_crit` 10, perfdata
   `locked`, `lockout_over`). Requests checked on the reference 4.36.3 and the attribute
   reference 5.5.0; not yet verified on a real server (open points 26–29).
-- 17h **next** Domains and classes of service: overview of domains (accounts, quotas, settings)
-  and classes of service with who uses them. Candidates: `GetAllDomains`, `GetDomain`,
-  `CountAccount`, `GetAllCos`, `GetCos`, `SearchDirectory`.
+- 17h ✅ Domains and classes of service. Decisions (maintainer): one page with two tabs
+  (domains, classes of service) in the "Administration" group, domains and classes of
+  service from search, recents and Find open there; read-only (classes of service are
+  changed with Bulk, domain changes later); "who uses it" as counts per domain plus the
+  accounts on request; CLI commands plus a monitoring check. Module `domains`: reads
+  `GetAllDomains` (`applyConfig=0`), `GetDomain` (`applyConfig=0`, by name), `GetAllCos`
+  and `GetCos` (all attributes; `isDefaultCos`), one `CountAccount` per non-alias domain
+  (accounts by class of service; system and calendar resources not counted; a domain
+  that cannot be counted is reported and the others shown), `SearchDirectory` for the
+  members of a class of service (`(&(zimbraCOSId=<id>)(!(zimbraIsSystemResource=TRUE)))`
+  over all domains, plus `(&(!(zimbraCOSId=*))(!(zimbraIsSystemResource=TRUE)))` in each
+  domain whose effective default it is: the domain's `zimbraDomainDefaultCOSId`, else
+  the server default; at most 5000 accounts), `GetQuotaUsage` (Health helper, top 20 by
+  percent; errors shown). Account limits: `zimbraDomainMaxAccounts` against the total,
+  `zimbraDomainCOSMaxAccounts` (`cosId:max`) against the class of service count; only
+  positive limits count. CLI `diamante domains list|show`, `diamante cos
+  list|show|usage [--accounts]`, `diamante check domain-limits` (thresholds
+  `domain_limit_warn_pct` 85 / `domain_limit_crit_pct` 95, perfdata `fullest_pct`,
+  `limits`). Requests checked on the reference 4.36.3 and the attribute reference
+  5.5.0; not yet verified on a real server (open points 30–31).
+
+**M17 progress**: 17a–17h ✅. Next: the maintainer decides whether M17 is complete
+(version 1.0.0, no tag unless asked) and agrees the details of M18.
 
 ## M18 — Releases for every operating system, portable (v1.x)
 

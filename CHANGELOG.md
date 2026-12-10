@@ -89,6 +89,34 @@ uses [Semantic Versioning](https://semver.org/).
   `zimbraLastLogonTimestamp` as ephemeral and "a rough estimate"; Carbonio 26.03 made
   the admin panel's "Last access" show the real last logon, 26.06 keeps web and admin
   sessions separate. No change breaks an existing feature.
+- M17, step 17h — new **Domains and classes of service** page (group "Administration"),
+  read-only, with two tabs. **Domains**: every domain with its status (in words),
+  accounts per class of service against the account limits (`zimbraDomainMaxAccounts`
+  and `zimbraDomainCOSMaxAccounts`, "near the limit" / "at the limit" in words), the
+  default class of service (the domain's or the server's), alias domains, and a domain
+  card with settings, accounts and limits, the fullest mailboxes and every attribute.
+  **Classes of service**: every class of service with how many accounts use it and of
+  which domains it is the default; a card with its policies (password, lockout,
+  lifetimes, mobile sync), who uses it (accounts per domain, and on request the
+  accounts themselves, also those that get it as the domain default) and every
+  attribute. Domains and classes of service opened from the search box, recent items
+  or Find now open in their card (Find stays the fallback when the page is off).
+- 17h — commands `diamante domains list|show` and `diamante cos list|show|usage`
+  (`--json`; `cos usage --accounts` lists the accounts), and the monitoring check
+  `diamante check domain-limits [--warn N --crit N]`: the highest percentage of an
+  account limit in use (new profile thresholds `domain_limit_warn_pct` 85 and
+  `domain_limit_crit_pct` 95; UNKNOWN when a domain with a limit could not be counted).
+  New requests `CountAccount` and `GetDomain`.
+  Not yet verified on a real server (open points 30–31).
+- 17h documentation check: the SOAP API reference is still 4.36.3. The attribute
+  reference marks `zimbraMailQuota`, `zimbraMailDomainQuota`, the domain aggregate quota
+  attributes and `zimbraDomainAdminMaxMailQuota` deprecated since 26.9.0, "in favor of
+  the new unified quota management system": Carbonio 26.06 introduced one quota for
+  mail, files and chat, and 26.09 removed the "V1" quota APIs. Diamante never writes
+  these attributes; the cards mark them "deprecated" when set. Whether
+  `GetQuotaUsage` (Health, `check quota`, History and forecast, the Doctor's quota
+  report) still answers on 26.09 is not documented: nothing was changed, the domain
+  card shows its error instead of failing (open point 30).
 
 ### Fixed
 - The generated password of a new account (or of a password reset) is now shown as soon

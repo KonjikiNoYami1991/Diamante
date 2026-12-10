@@ -10,7 +10,7 @@ GROUPS: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("monitoring", ("health", "history", "queue", "doctor")),
     ("users", ("accounts", "onboarding", "logins", "lists", "resources", "finder", "whohas")),
     ("mailboxes", ("mailbox", "calendar", "signatures", "watcher")),
-    ("admin", ("bulk", "compare", "audit_reports")),
+    ("admin", ("domains", "bulk", "compare", "audit_reports")),
 )
 FAVOURITES = "favourites"
 OTHER = "other"
