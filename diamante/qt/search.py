@@ -37,16 +37,14 @@ class Target:
 
 
 def target_of(entry: DirEntry) -> Target:
-    """Where a directory result opens. An alias opens what it points to; a resource and
-    anything without a page of its own open in Find."""
+    """Where a directory result opens. An alias opens what it points to; what has no page
+    of its own opens in Find (``MainWindow.open_target``)."""
     if entry.kind == "alias":
         if entry.target and entry.target_type in ("", "account"):
             return Target("account", entry.target)
         if entry.target and entry.target_type == "dl":
             return Target("dl", entry.target)
         return Target("find", entry.target or entry.name)
-    if entry.kind == "resource":
-        return Target("find", entry.name)
     return Target(entry.kind, entry.name)
 
 

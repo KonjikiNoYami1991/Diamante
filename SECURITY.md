@@ -72,6 +72,9 @@ Only the latest release receives security fixes while the project is below 1.0.
   service counts and the used / quota bytes of each mailbox (account names included): no
   secret and no mail content, but personal data, kept under the same policy as reports
   and pruned after the profile's retention.
+- Resources (rooms, equipment) are created without a password: Diamante never sends
+  one. Deleting a resource keeps its type, properties and aliases in the audit log
+  (never its password hash).
 
 ## Release integrity
 
@@ -82,7 +85,7 @@ download them from the project's GitHub Releases page.
 ## Scope of delegated access
 
 Some features (signatures, mailbox browser and export, watcher, alignment of calendar
-shares) use administrator delegated
+shares, the Access tab of the account card) use administrator delegated
 access to user mailboxes. This is a powerful capability:
 
 - it is only available with an admin profile **and** write mode enabled;
@@ -95,6 +98,9 @@ access to user mailboxes. This is a powerful capability:
   expires); the audit entry is written when it starts. Its rules never change the mailbox
   and write only inside the chosen output folder; CSV cells are protected against formula
   injection and XML with a DTD is not parsed;
+- the Access tab reads folder shares without delegated access (`GetShareInfo`); giving or
+  removing access opens the owner's mailbox only inside the confirmed, audited step that
+  changes the share (`FolderAction` grant / !grant), never just to read;
 - authenticated downloads (`ZM_AUTH_TOKEN` cookie) go only to the profile's own host over
   https, without following redirects;
 - use it only where your organisation's policies and applicable law (e.g. GDPR and

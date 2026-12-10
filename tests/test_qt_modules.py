@@ -847,7 +847,7 @@ def test_search_targets_and_rows():
     list_alias = DirEntry("alias", "all@example.org", "2", target="s@example.org", target_type="dl")
     assert target_of(list_alias) == Target("dl", "s@example.org")
     room = DirEntry("resource", "room@example.org", "3", display="Room")
-    assert target_of(room) == Target("find", "room@example.org")
+    assert target_of(room) == Target("resource", "room@example.org")  # Find if no page
     assert target_of(DirEntry("domain", "example.org", "4")) == Target("domain", "example.org")
     assert row_text(room).startswith("room@example.org — ") and "Room" in row_text(room)
     assert "a@example.org" in row_text(alias)
@@ -1119,3 +1119,129 @@ def test_lists_open_in_their_card(window_for, admin_profile):
     window.openers["dl"] = ("lists", opened.append)
     assert window.open_object("dl", "staff@example.org")
     assert window.current_page() == "lists" and opened == ["staff@example.org"]
+
+
+# --------------------------------------------------------------------------- 17e
+def test_account_access_tab(window_for, admin_profile, confirmations, monkeypatch):
+    from diamante.modules.accounts import api
+    from diamante.modules.accounts import qt as acc_qt
+    from diamante.modules.audit_reports.api import Share
+
+    window = window_for(admin_profile.model_copy(update={"enabled_modules": ["accounts"]}))
+    page = page_of(window, "accounts")
+    account = api.Account("office@example.org", "acc-1", {"displayName": ["Office"]})
+    held = Share(
+        "office@example.org", "/Inbox", "message", "rwidx", "usr", "a@example.org", "", False,
+        "2", "g-1",
+    )  # fmt: skip
+    page.loaded((account, [], [], [], "", [held], ""))
+    assert page.card.tabs.tabText(page.access_index).endswith("(1)")
+    row = page.access.tree.topLevelItem(0)
+    assert row.text(0) == "a@example.org" and t("account.access.level.edit") in row.text(2)
+
+    monkeypatch.setattr(page, "client", lambda: None)
+    monkeypatch.setattr(acc_qt, "shares_of", lambda _c, _name: [held])
+    page.grant_access()  # no grantee written
+    assert page.status.kind == "warning" and confirmations == []
+    page.access.grantee.setText("b@example.org")
+    page.access.folder.setCurrentIndex(0)  # whole mailbox
+    page.access.level.setCurrentIndex(0)  # read
+    page.grant_access()
+    wait_idle(page)
+    change, dry_run = confirmations[-1]
+    text = "\n".join(change.lines)
+    assert dry_run and "the whole mailbox" in text and "perm r" in text
+
+    page.access.folder.setEditText("Projects/2026")
+    assert page.access.chosen_folder() == "/Projects/2026"
+
+    row.setSelected(True)
+    assert page.access._menu()[0][2] is True  # removing changes Carbonio
+    page.revoke_access()
+    wait_idle(page)
+    assert "remove the access of a@example.org to /Inbox" in "\n".join(confirmations[-1][0].lines)
+
+    page.loaded((account, [], [], [], "", None, "permission denied"))
+    assert page.access.error.isVisibleTo(page.access)
+    assert "(" not in page.card.tabs.tabText(page.access_index)
+
+
+def test_resources_page_card_and_confirmed_plans(
+    window_for, admin_profile, confirmations, monkeypatch
+):
+    from diamante.modules.resources import api as res_api
+    from diamante.modules.resources.api import Resource
+    from diamante.modules.resources.qt import NewResourceDialog
+
+    window = window_for(admin_profile.model_copy(update={"enabled_modules": ["resources"]}))
+    page = page_of(window, "resources")
+    assert window.openers["resource"][0] == "resources"
+    room = Resource(
+        "room@example.org",
+        "res-1",
+        {
+            "displayName": ["Meeting room"],
+            "zimbraCalResType": ["Location"],
+            "zimbraCalResAutoAcceptDecline": ["FALSE"],
+            "zimbraCalResBuilding": ["B"],
+            "zimbraCalResCapacity": ["10"],
+        },
+    )
+    page.listed([room, Resource("van@example.org", "r2", {"zimbraCalResType": ["Equipment"]})])
+    assert page.table.topLevelItemCount() == 2
+    assert page.table.topLevelItem(1).text(1) == t("res.type.Equipment")
+    page.loaded(room)
+    assert page.card.title.text() == "room@example.org"
+    assert "B" in page.card.subtitle.text() and "10" in page.card.subtitle.text()
+    assert any(t("res.badge.manual") in b for b in page.card.badge_texts())
+    assert not page.props["zimbraCalResAutoAcceptDecline"].isChecked()
+    assert page.props["zimbraCalResAutoDeclineIfBusy"].isChecked()  # default TRUE
+    assert "zimbraCalResAutoDeclineIfBusy" not in page.wanted_properties()  # unset, default
+
+    monkeypatch.setattr(page, "client", lambda: None)
+    monkeypatch.setattr(res_api, "get_resource", lambda _c, _name: room)
+    page.props["zimbraCalResCapacity"].setText("many")
+    page.save_properties()
+    assert page.status.kind == "warning" and confirmations == []
+    page.props["zimbraCalResCapacity"].setText("12")
+    page.save_properties()
+    wait_idle(page)
+    change, dry_run = confirmations[-1]
+    assert dry_run and "zimbraCalResCapacity: 10 → 12" in "\n".join(change.lines)
+
+    page.delete()
+    wait_idle(page)
+    assert "delete resource room@example.org" in "\n".join(confirmations[-1][0].lines)
+    assert page.resource is room  # dry run: the card stays
+
+    dialog = NewResourceDialog(page)
+    dialog.name.setText("new@example.org")
+    dialog.collect()
+    assert dialog.values is None and dialog.error.kind == "danger"  # no display name
+    dialog.display.setText("New room")
+    dialog.entries["zimbraCalResCapacity"].setText("6")
+    dialog.collect()
+    assert dialog.values == (
+        "new@example.org",
+        "Location",
+        "New room",
+        {"zimbraCalResCapacity": "6"},
+    )
+
+
+def test_resources_open_from_find(window_for, admin_profile):
+    from diamante.modules.finder.api import DirEntry
+
+    window = window_for(
+        admin_profile.model_copy(update={"enabled_modules": ["finder", "resources"]})
+    )
+    finder = page_of(window, "finder")
+    finder.show(("text", [DirEntry("resource", "room@example.org", "1")]))
+    item = finder.tree.topLevelItem(0)
+    item = item.child(0) if item.childCount() else item
+    item.setSelected(True)
+    assert t("find.open_resource") in [label for label, _slot, _w in finder._menu()]
+    opened = []
+    window.openers["resource"] = ("resources", opened.append)
+    assert window.open_object("resource", "room@example.org")
+    assert window.current_page() == "resources" and opened == ["room@example.org"]

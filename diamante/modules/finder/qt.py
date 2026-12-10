@@ -271,6 +271,10 @@ class FinderPage(ModulePage):
             )
         if kind == "dl" and openers.get("dl", (MODULE_ID,))[0] != MODULE_ID:
             entries.append((t("find.open_list"), lambda: self.app.open_object("dl", name), False))
+        if kind == "resource" and "resource" in openers:
+            entries.append(
+                (t("find.open_resource"), lambda: self.app.open_object("resource", name), False)
+            )
         if kind in ("dl", "member"):
             entries.append((t("find.show_tree"), lambda: self.show_tree_of(name), False))
         return entries

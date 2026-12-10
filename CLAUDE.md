@@ -16,6 +16,23 @@ It is published on GitHub, so everything must be generic, configurable and safe 
   *"Not affiliated with or endorsed by Zextras. Carbonio and Zextras are trademarks of Zextras s.r.l."*
 - Suggested GitHub topics: `carbonio`, `zimbra`, `mail-server`, `monitoring`, `sysadmin`, `python`.
 
+## What Diamante is (and is not)
+
+Diamante is a **console for administrators**, not a Carbonio client for end users. Its
+users are the administrators of the Carbonio admin console, who already see everything:
+Diamante aims to replace the admin web console and to add the smart, often-requested
+functions the console lacks (who has access, comparisons, bulk changes from a model,
+Doctor, history and forecasts, exports). Consequences:
+
+- Features are administration tasks on directory objects (accounts, lists, resources,
+  domains, COS, servers, queues), not reading or writing mail and calendars as a user.
+- Delegated access to a mailbox is used only for an administration task the admin
+  console would do on the user's behalf (e.g. shares, signatures, an export asked for by
+  the organisation), always inside a confirmed, audited step; never to browse a mailbox
+  "as the user" beyond that task.
+- When a feature request sounds like a mail/calendar client feature, ask the maintainer
+  how it serves administrators before building it.
+
 ## Golden rules (never break these)
 
 1. **Nothing environment-specific is hardcoded.** No hostnames, domains, ports, paths, usernames,
@@ -70,8 +87,10 @@ diamante/
     health/          # CheckHealth, GetServiceStatus, GetServerStats, GetMailQueueInfo, GetQuotaUsage
     audit_reports/   # inactive accounts, delegations/grants, shares, DL membership → XLSX/PDF
     accounts/        # lifecycle: create, modify, aliases, COS, DLs, lock, offboarding wizard,
-                     # automatic reply, forwarding, send rights (qt_mail.py: card tabs)
+                     # automatic reply, forwarding, send rights, mailbox access
+                     # (shares.py; qt_mail.py: card tabs)
     lists/           # distribution list card: create/delete, members, aliases, properties
+    resources/       # calendar resources (rooms, equipment): card, create/modify/delete
     signatures/      # templated institutional signatures pushed to many accounts
     queue/           # GetMailQueue / MailQueueAction / MailQueueFlush
     mailbox/         # browse/search/export a mailbox (Search, GetMsg, GetFolder)
@@ -157,15 +176,16 @@ if a change breaks an existing feature, stop and ask before adapting it.
 
 Requests currently used (re-check each page when it changes or before touching its code):
 
-- `urn:zimbraAdmin`: AddAccountAlias, AddDistributionListAlias,
-  AddDistributionListMember, Auth, CheckHealth, CreateAccount, CreateDistributionList,
-  DelegateAuth, DeleteDistributionList, GetAccount, GetAccountMembership, GetAllCos,
-  GetAllDistributionLists, GetAllDomains, GetAllServers, GetCos, GetDistributionList,
+- `urn:zimbraAdmin`: AddAccountAlias, AddDistributionListAlias, AddDistributionListMember,
+  Auth, CheckHealth, CreateAccount, CreateCalendarResource, CreateDistributionList,
+  DelegateAuth, DeleteCalendarResource, DeleteDistributionList, GetAccount,
+  GetAccountMembership, GetAllCalendarResources, GetAllCos, GetAllDistributionLists,
+  GetAllDomains, GetAllServers, GetCalendarResource, GetCos, GetDistributionList,
   GetGrants, GetMailQueue, GetMailQueueInfo, GetQuotaUsage, GetServerStats,
   GetServiceStatus, GetShareInfo, GetVersionInfo, GrantRight, MailQueueAction,
-  MailQueueFlush, ModifyAccount, ModifyCos, ModifyDistributionList, RemoveAccountAlias,
-  RemoveDistributionListAlias, RemoveDistributionListMember, RevokeRight,
-  SearchDirectory, SetPassword.
+  MailQueueFlush, ModifyAccount, ModifyCalendarResource, ModifyCos,
+  ModifyDistributionList, RemoveAccountAlias, RemoveDistributionListAlias,
+  RemoveDistributionListMember, RevokeRight, SearchDirectory, SetPassword.
 - `urn:zimbraAccount`: Auth, CreateSignature, GetInfo, GetPrefs, GetSignatures,
   GetVersionInfo, ModifyPrefs, ModifySignature.
 - `urn:zimbraMail`: CreateWaitSet, DestroyWaitSet, FolderAction (grant / !grant only),

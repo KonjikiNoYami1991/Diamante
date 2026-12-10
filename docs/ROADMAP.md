@@ -49,6 +49,8 @@ References:
 | 21 | `zimbraHideInGal` / `zimbraMailStatus` on distribution lists | The attribute reference lists them for `mailRecipient` and `group`, not for class `distributionList` → the list card shows them when the server returns them, does not change them; ask before adding |
 | 22 | Names of the "send as" / "send on behalf of" rights | `GrantRight` / `RevokeRight` take "a system defined right name" but the reference lists none; `sendAs` / `SendOnBehalfOf` appear only in release notes (23.4.0) → `sendAs` / `sendOnBehalfOf` as in Zimbra on target `account`, grantee `usr` (maintainer decision, 17d) → verify |
 | 20 | `FolderAction op="grant"` on a grantee that already has a grant | Not documented whether it replaces the right → a different right is revoked (`!grant`) and given again → verify |
+| 23 | Who may book a resource | No attribute or request in the reference describes it for calendar resources (booking rules are `zimbraCalResAutoAccept*` / `AutoDecline*`) → the resource card shows the attributes the server returns, Diamante does not change who may book; ask before adding |
+| 24 | Do subfolders follow a folder grant (`FolderAction op="grant"`), also on the root folder (id 1) for "whole mailbox" access? | Not documented → the Access tab grants on the chosen folder only and says so → verify on a real server |
 
 ---
 
@@ -508,7 +510,7 @@ currently used" in CLAUDE.md, and stop and ask where the docs are unclear. Versi
   results for text no longer in the box are dropped; the count is announced in the
   status bar. Choosing a row opens the account card; an alias opens its target;
   lists, domains and resources open in Find until they have their own pages (17c,
-  17h, 17e). Not yet verified on a real server.
+  17h, 17e; lists and resources now open in their cards). Not yet verified on a real server.
 - 17b ✅ Export of every table: right-click → "Export to Excel…" / "Export to CSV…" on
   every table (`page.make_tree`), exactly as shown: filtered-out rows left out, groups
   kept (XLSX: bold groups, children as a collapsible outline level, header frozen,
@@ -550,11 +552,30 @@ currently used" in CLAUDE.md, and stop and ask where the docs are unclear. Versi
   names `sendAs` / `sendOnBehalfOf` as in Zimbra (maintainer decision, open point 22).
   Every change is a plan with confirmation, dry run, write mode and audit log. Requests
   checked on the reference 4.36.3; not yet verified on a real server.
-- 17e **next** Resources and shared mailboxes: rooms and equipment (create, modify, who can book)
-  and shared mailboxes (e.g. office@) with who can access them. Candidates:
-  `CreateCalendarResource`, `ModifyCalendarResource`, `GetAllCalendarResources`,
-  `GetCalendarResource`; folder grants already used (`FolderAction`).
-- 17f Onboarding templates: a new employee from a template (class of service, lists,
+- 17e ✅ Resources and mailbox access. **Resources**: a new **Resources** page (group
+  "Users and groups") with a resource card for rooms and equipment: list by domain
+  (`GetAllCalendarResources`), open by name (`GetCalendarResource`), badges (type,
+  invitations not answered automatically, declines recurring meetings, status), tabs
+  Booking (display name, automatic accept/decline, decline if busy, decline recurring,
+  allowed conflicts in number and percent, locale), Place (capacity, site, building,
+  floor, room, location name), Contact (name, email, phone) and General (every
+  attribute). Properties change through `ModifyCalendarResource`, only the values that
+  change ("" removes; the display name cannot be emptied). "New resource…"
+  (`CreateCalendarResource` with name, type, display name and optional place/contact;
+  no password is ever sent) and "Delete resource…" (`DeleteCalendarResource`; type,
+  properties and aliases kept in the audit log). Who may book a resource is shown only
+  (open point 23). Resources opened from the search box, recents or Find open in the
+  card. **Access** (new tab of the account card, e.g. for a shared mailbox like
+  office@): who may open the mailbox or one of its folders (`GetShareInfo`), with the
+  level in words (read `r`, edit `rwidx`, manage `rwidxa`); give access to a user or a
+  group on the whole mailbox (root folder, id 1) or a folder, and remove selected
+  shares, through `FolderAction` `grant` / `!grant` inside audited delegated access
+  (`DelegateAuth`); a different level revokes and grants again (open point 20); a
+  mailbox cannot be shared with itself; shares are read again just before planning.
+  Every change is a plan with confirmation, dry run, write mode and audit log.
+  Requests checked on the reference 4.36.3 ("domain admin sufficient" for the
+  resource requests); not yet verified on a real server.
+- 17f **next** Onboarding templates: a new employee from a template (class of service, lists,
   signature, attributes) as one plan to confirm. Templates stored locally per profile,
   without secrets.
 - 17g Logins and lockouts: last login, accounts locked by failed logins (with unlock),

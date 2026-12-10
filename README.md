@@ -1,154 +1,157 @@
-<p align="center"><img src="diamante/assets/diamante.png" width="96" alt="Diamante icon"></p>
+<p align="center"><img src="diamante/assets/diamante.png" width="112" alt="Diamante icon"></p>
 
-# Diamante
+<h1 align="center">Diamante</h1>
 
-*Management & health-check suite for Carbonio*
+<p align="center"><em>Management & health-check suite for Carbonio</em></p>
 
-Diamante is an open-source desktop (GUI) and command-line suite to manage and check
-Carbonio mail servers through their official SOAP API. It works with any Carbonio
-installation: nothing about your environment is hardcoded, everything comes from
-connection profiles you create.
+<p align="center">
+  <a href="https://github.com/KonjikiNoYami1991/Diamante/actions/workflows/ci.yml"><img src="https://github.com/KonjikiNoYami1991/Diamante/actions/workflows/ci.yml/badge.svg" alt="CI status"></a>
+  <a href="https://github.com/KonjikiNoYami1991/Diamante/releases"><img src="https://img.shields.io/github/v/release/KonjikiNoYami1991/Diamante?include_prereleases&amp;label=release" alt="Latest release"></a>
+  <img src="https://img.shields.io/badge/python-3.12%20%7C%203.13-blue" alt="Python 3.12 and 3.13">
+  <img src="https://img.shields.io/badge/platform-Windows%20%7C%20Linux%20%7C%20macOS-lightgrey" alt="Windows, Linux, macOS">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green" alt="MIT license"></a>
+</p>
 
-> **Status: early development (v0.17.0, milestone M16).** Foundation (profiles, secure
-> credential storage, authentication, Qt GUI, CLI) plus the read-only **Health** (dashboard and
-> monitoring checks), **Reports** (audit reports to XLSX/PDF), **Mail queue**, **Accounts** (lifecycle and
-> offboarding), **Distribution lists**, **Signatures**, **Mailbox** (browse and export), **Watcher**, **Compare**, **Calendars**, **Who has access**, **Find**, **Doctor**, **History** and **Bulk** modules. More modules arrive milestone by milestone — see
-> [docs/ROADMAP.md](docs/ROADMAP.md).
+<p align="center">
+  <a href="#features">Features</a> ·
+  <a href="#screenshots">Screenshots</a> ·
+  <a href="#download-windows">Download</a> ·
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#command-line">Command line</a> ·
+  <a href="#italiano">🇮🇹 Italiano</a>
+</p>
 
-[Italiano](#italiano) below.
+---
+
+Diamante is an open-source **desktop app and command line for the administrators of
+Carbonio mail servers**. It talks to the server only through the official SOAP API and
+aims to be a full replacement for the web admin console, plus the clever, often-requested
+tools the console does not have: who has access to what, side-by-side comparisons, bulk
+changes from a model, a "Doctor" that finds forgotten problems, trends and quota forecasts.
+
+It works with any Carbonio installation: nothing about your environment is hardcoded,
+everything comes from the connection profiles you create.
+
+> [!NOTE]
+> **Status: early development — v0.17.0, milestone M17 in progress** (search as you type,
+> export of every table, distribution lists, automatic reply / forwarding / send rights,
+> resources and mailbox access are done). Every request is written from the official API
+> reference and tested against mocked responses; not yet verified on a real server.
+> What comes next: [docs/ROADMAP.md](docs/ROADMAP.md).
+
+## Safe by design
+
+| | |
+|---|---|
+| 🔒 **No secrets on disk** | Passwords live only in the OS keyring (Windows Credential Manager, macOS Keychain, Secret Service); auth tokens stay in memory. Profiles are exported **without secrets**. |
+| 👀 **Read-only by default** | Write mode is an explicit switch per profile. Every change to Carbonio — from a button, a menu, a shortcut or the palette — is a plan shown in full, with **confirmation, dry run and a local audit log**. |
+| 🕵️ **Delegated access is audited** | Opening or changing someone else's mailbox (shares, signatures, export) needs an admin profile and write mode, and every access is written to the audit log. |
+| 🛡️ **TLS verified** | Verify (default), custom CA bundle, or insecure for labs only — with a permanent red badge. |
+| 🧹 **Clean logs** | Tokens, passwords, cookies and `Authorization` headers are redacted from every log line. |
+| 🧩 **EDR friendly** | No PowerShell, no code generated at runtime; a "onedir" build that never unpacks to `%TEMP%`. |
 
 ## Features
 
-- Connection profiles (user or admin login), import/export as JSON **without secrets**.
-- Passwords stored only in the OS keyring (Windows Credential Manager, macOS Keychain,
-  Secret Service); auth tokens kept in memory only.
-- SOAP client with automatic token refresh, typed SOAP faults, retries for read-only calls,
-  secret redaction in every log line.
-- TLS: verify (default), custom CA bundle, or insecure (lab only, with a permanent red badge).
-- Read-only by default; write mode is an explicit per-profile switch (used from M3 on, always
-  with confirmation, dry run and a local audit log).
-- GUI in Italian or English, light / dark / high-contrast themes, first-run wizard.
-- **Health dashboard** (admin profiles): server health, stopped services, mail queues of
-  every MTA, fullest mailboxes; manual or automatic refresh, thresholds per profile.
-- **Monitoring checks** for Nagios/Icinga/RMM tools: `diamante check health|services|queue|quota|doctor|cert|dns|forecast`,
-  one-line output with perfdata, exit codes 0 OK / 1 WARNING / 2 CRITICAL / 3 UNKNOWN.
-- **Mail queue**: browse, filter and page the queues of every MTA; hold, release, requeue,
-  delete and flush only in write mode, after a confirmation listing every message, with
-  dry run and a local audit log.
-- **Accounts**: look up, create, modify, lock/unlock, aliases, distribution lists, password
-  reset, automatic reply with dates, forwarding (also hidden), "send as" / "send on behalf
-  of" rights and an **offboarding wizard** (lock, hide from the GAL, forwarding, automatic
-  reply, removal from lists and aliases). Every change is a plan shown in full, with dry run,
-  confirmation, write mode, per-step results and rollback notes.
-- **Distribution lists**: a list card with members (paste many addresses at once to add
-  or remove them), aliases, properties, owners (shown only) and every attribute; create
-  and delete lists. Same plan flow as accounts: confirmation of every step, dry run,
-  write mode, audit log.
-- **Institutional signatures**: HTML/text templates filled from directory attributes
-  (`{{displayName}}`, `{{title}}`, `{{telephoneNumber}}`…), read-only preview per account,
-  then a per-mailbox diff and push through audited delegated access (write mode), never
-  overwriting a user's signature unless asked.
-- **Mailbox browser and export**: folders, search, preview (never marks as read); export
-  each message as the original EML, a PDF summary and its attachments, with the content of
-  signed `.p7m` files extracted (signature not verified). Another user's mailbox opens
-  only through audited delegated access (admin profile, write mode).
-- **Real-time watcher**: watches a mailbox folder (WaitSet) and runs built-in rules on new
-  mail: CSV log, export, Italian certified mail (PEC) receipt register. Checkpointed, so
-  no message is processed twice, also after a restart; `--once` for scheduled runs.
-- **Compare** (admin profiles, read-only): two to four accounts, classes of service or
-  distribution lists side by side, also from different servers (e.g. production and test):
-  attributes (effective or set on the account), COS, aliases, list memberships, members and
-  owners. Differences are marked in words and symbols; identity and date attributes are
-  hidden unless asked for; secret attributes are only reported as same/different. Filter,
-  copy and export to XLSX/PDF; `diamante compare` exits 1 when something differs.
-  Calendars too: which calendars each account shares and with what rights, and the events
-  of several calendars in a date range (missing, extra or moved meetings; other people's
-  calendars only through audited delegated access, admin profile, write mode).
-- **Snapshots**: save accounts, classes of service, lists or calendar permissions locally
-  (JSON, no secrets) and later see what changed since then (`diamante snapshot diff`,
-  exit 1 when something changed; also from the Compare tab).
-- **Who has access** (admin profiles, read-only): for an account, a distribution list or
-  a folder, every grant (also on the domain, denials marked), shared folder, owner and
-  member; groups can be expanded into people, showing the chain of nested lists.
-- **Find** (admin profiles, read-only): one search over accounts, lists, aliases and
-  resources; whose an address is; addresses used twice and aliases pointing nowhere; the
-  tree of a nested distribution list with cycles and its actual recipients.
-- **Doctor** (read-only): forwarding outside or in loops, empty or ownerless lists,
-  closed accounts still in lists or still holding rights and shares, forgotten
-  auto-replies, never-used accounts, expiring passwords, inactive administrators, the
-  server's TLS certificate, and the mail DNS of the domains (MX, SPF, DMARC, DKIM); each
-  finding explained, exportable to XLSX/PDF.
-- **History** (admin profiles): queues, services and mailbox quotas recorded over time on
-  your computer, trend charts, and the estimated day each mailbox reaches its quota.
-- **Bulk** (admin profiles, write mode): make one or more accounts, lists, classes of
-  service or calendar-share sets like a model, choosing exactly what (a whole attribute,
-  one value, an alias, a list, a member, a share or every difference of a section), also
-  across servers; clone an account (COS, lists, attributes); bulk changes from a CSV with
-  one row per account. Identity, system and secret attributes are never written; every
-  change is a plan with confirmation, dry run and audit log.
-- **Calendars** (read-only): free/busy of several people side by side, one row per person
-  and one character per step (legend in words), and the slots in which everybody is free
-  (working hours, weekends, tentative events and shortest slot configurable).
-- **Audit reports** (admin profiles, read-only) to XLSX and PDF: inactive accounts,
-  administrators and grants, shared folders, distribution lists, mailbox quota.
+The sidebar groups the pages as below. Admin pages need an admin profile; a page appears
+only if it is enabled in the profile.
 
-## Requirements
+### 📈 Monitoring
 
-- Python 3.12 or newer (Windows is the primary target; Linux/macOS run from source).
-- A Carbonio account; admin features need an admin account and the admin port reachable.
+| Page | What it does |
+|---|---|
+| **Health** | Server health, stopped services, mail queues of every MTA, fullest mailboxes; manual or automatic refresh, thresholds per profile. |
+| **History** | Queues, services and mailbox quotas recorded over time on your computer, trend charts and the estimated day each mailbox gets full. |
+| **Mail queue** | Browse, filter and page the queues of every MTA; hold, release, requeue, delete and flush (write mode, every message listed in the confirmation). |
+| **Doctor** | Forwarding outside or in loops, empty or ownerless lists, closed accounts still in lists or holding rights, forgotten auto-replies, never-used accounts, expiring passwords, inactive administrators, the TLS certificate and the mail DNS of the domains (MX, SPF, DMARC, DKIM). Each finding explained, exportable to XLSX/PDF. |
+| **Monitoring checks** | `diamante check health\|services\|queue\|quota\|doctor\|cert\|dns\|forecast` for Nagios / Icinga / RMM tools: one line with perfdata, exit codes 0 OK / 1 WARNING / 2 CRITICAL / 3 UNKNOWN. |
+
+### 👥 Users and groups
+
+| Page | What it does |
+|---|---|
+| **Accounts** | An account card: create, modify, lock/unlock, aliases, distribution lists, password reset, **automatic reply** with dates, **forwarding** (also hidden), **send rights** ("send as" / "send on behalf of"), **access** to the mailbox and its folders (read, edit, manage), and an **offboarding wizard**. Every change is a plan with per-step results and rollback notes. |
+| **Distribution lists** | A list card with members (paste many addresses at once), aliases, properties, owners (shown) and every attribute; create and delete lists. |
+| **Resources** | Rooms and equipment: booking rules (automatic accept, decline if busy, recurring meetings, allowed conflicts), place (capacity, site, building, floor, room), contact and every attribute; create and delete resources. |
+| **Find** | One search over accounts, lists, aliases and resources; whose an address is; addresses used twice and aliases pointing nowhere; the tree of a nested list with cycles and its actual recipients. |
+| **Who has access** | For an account, a list or a folder: every grant (domain grants and denials too), shared folder, owner and member; groups expanded into people, with the chain of nested lists. |
+
+### 📬 Mailboxes and calendars
+
+| Page | What it does |
+|---|---|
+| **Mailbox** | Folders, search and preview (never marks as read); export each message as the original EML, a PDF summary and its attachments, with the content of signed `.p7m` files extracted. |
+| **Calendars** | Free/busy of several people side by side (legend in words) and the slots in which everybody is free. |
+| **Signatures** | Institutional HTML/text signatures filled from directory attributes (`{{displayName}}`, `{{title}}`…): preview, per-mailbox diff, push; a user's own signature is never overwritten unless asked. |
+| **Watcher** | Watches a folder in real time (WaitSet) and runs rules on new mail: CSV log, export, Italian certified mail (PEC) receipt register. Checkpointed: no message processed twice. |
+
+### 🛠️ Administration
+
+| Page | What it does |
+|---|---|
+| **Bulk** | Make accounts, lists, classes of service or calendar shares like a model, choosing exactly what (an attribute, a value, an alias, a member, a share…), also across servers; clone an account; changes from a CSV. Identity, system and secret attributes are never written. |
+| **Compare** | Two to four accounts, classes of service, lists or calendars side by side, also from different servers (e.g. production and test); differences marked in words and symbols. **Snapshots** save them locally to see later what changed. |
+| **Reports** | Audit reports to XLSX and PDF: inactive accounts, administrators and grants, shared folders, distribution lists, mailbox quota. |
+
+### ✨ Everywhere
+
+- **Overview** with the state of the servers at a glance.
+- **Search as you type** (Ctrl+F): accounts, lists, aliases, resources and domains in the
+  directory, next to your recent objects.
+- **Command palette** (Ctrl+K), Ctrl+1…9 to jump to a section, favourites and recent
+  objects per profile.
+- **Right-click on any table**: copy, export to Excel or CSV exactly as shown, plus the
+  actions of the page. Exported cells are always text, never formulas.
+- Italian or English; light, dark, high-contrast or system theme (contrast tested to WCAG AA);
+  status always shown with icon **and** words; every control reachable from the keyboard.
+
+## Screenshots
+
+<p align="center">
+  <img src="docs/screenshots/overview.png" width="49%" alt="Overview">
+  <img src="docs/screenshots/account.png" width="49%" alt="Account card">
+</p>
+
+More: [Find](docs/screenshots/find.png) · [Doctor](docs/screenshots/doctor.png) ·
+[Calendars](docs/screenshots/calendar.png). Screenshots use example data only.
 
 ## Download (Windows)
 
 Every [release](https://github.com/KonjikiNoYami1991/Diamante/releases) contains:
 
-- `Diamante-<version>-windows.exe`: the graphical interface (single file);
-- `diamante-cli-<version>-windows.exe`: the command line (single file), same commands as
-  `diamante` below;
-- `Diamante-<version>-windows-onedir.zip`: both, in one folder. Single-file executables
-  unpack themselves to `%TEMP%` at every start; the folder version does not, so prefer it
-  where an EDR/antivirus is strict;
-- `SHA256SUMS.txt`: check the download with `Get-FileHash <file>`.
+| File | What it is |
+|---|---|
+| `Diamante-<version>-windows.exe` | The graphical interface (single file). |
+| `diamante-cli-<version>-windows.exe` | The command line (single file), same commands as `diamante` below. |
+| `Diamante-<version>-windows-onedir.zip` | Both, in one folder. Single-file executables unpack themselves to `%TEMP%` at every start; this one does not, so prefer it where an EDR/antivirus is strict. |
+| `SHA256SUMS.txt` | Check the download with `Get-FileHash <file>`. |
 
 The executables are not code-signed yet: Windows SmartScreen may ask for confirmation.
-For portable use, create an empty `portable.flag` next to the executable.
+For portable use, create an empty `portable.flag` next to the executable: data then goes
+to `diamante-data\` beside it.
 
-## Install from source
+## Quick start
 
-```
+Requirements: Python 3.12 or newer to run from source (Windows is the primary target;
+Linux and macOS run from source); a Carbonio account, and for admin features an admin
+account with the admin port reachable.
+
+```bash
 python -m venv .venv
 .venv\Scripts\activate          # Linux/macOS: source .venv/bin/activate
 pip install -e .[dev]
+diamante-gui                    # graphical interface
+diamante --help                 # command line
 ```
 
-## Usage
+On first run a wizard creates a profile, tests the connection (login and server version)
+and saves it. Configuration lives in the user config folder (`%LOCALAPPDATA%\Diamante`
+on Windows).
 
-GUI:
+## Command line
 
-```
-diamante-gui
-```
+Profiles:
 
-On first run a wizard creates a profile, tests the connection and saves it.
-
-The interface (Qt) groups the sections in the sidebar (Monitoring, Users and groups,
-Mailboxes and calendars, Administration). The Overview shows the state of the servers
-at a glance; Ctrl+F searches (with an admin profile, the directory too, as you type:
-accounts, lists, aliases, resources, domains), Ctrl+K opens the command palette, Ctrl+1…9 jump to a
-section; every list has a right-click menu (copy, export to Excel or CSV exactly as
-shown, plus the actions of the page);
-favourites and recently used objects are kept per profile. Themes: light, dark, high
-contrast or follow the system. Every change to Carbonio asks for confirmation, whatever
-started it.
-
-![Overview](docs/screenshots/overview.png)
-![Account card](docs/screenshots/account.png)
-
-More: [find](docs/screenshots/find.png), [Doctor](docs/screenshots/doctor.png),
-[calendars](docs/screenshots/calendar.png). Screenshots use example data only.
-
-CLI:
-
-```
+```bash
 diamante profile add            # asks for name, host, account, ports, password
 diamante profile list
 diamante profile test NAME      # authenticate + read the server version
@@ -156,9 +159,16 @@ diamante profile export FILE    # share profiles without passwords
 diamante profile import FILE
 ```
 
-Monitoring (admin profile; thresholds from the profile unless `--warn/--crit` are given):
+Changes refuse to run unless write mode is enabled in the profile (`--dry-run` always
+works and sends nothing), ask for confirmation unless `--yes` is given, and are written to
+`audit.jsonl` in the config folder. Click a section to open it.
 
-```
+<details>
+<summary><b>Monitoring checks</b> (exit codes 0 / 1 / 2 / 3)</summary>
+
+Admin profile; thresholds come from the profile unless `--warn/--crit` are given.
+
+```bash
 diamante check health   --profile NAME          # CheckHealth
 diamante check services --profile NAME          # stopped services (default 1/1)
 diamante check queue    --profile NAME          # messages per MTA (default 100/500)
@@ -175,11 +185,14 @@ QUOTA WARNING - 2 account(s) >= 85% (max 91.3% user@example.org) | over_warn=2;;
 Any error (unreachable server, wrong password, missing rights, missing profile) gives
 `UNKNOWN` and exit code 3. Passwords live in the keyring of the OS user that stored them:
 run `diamante profile set-password NAME` as the same user your monitoring agent runs as.
+</details>
 
-Audit reports (admin profile; files go to `--output`, the profile's report folder, or
-`Documents/Diamante reports`):
+<details>
+<summary><b>Audit reports</b></summary>
 
-```
+Files go to `--output`, the profile's report folder, or `Documents/Diamante reports`.
+
+```bash
 diamante report inactive --profile NAME --days 180            # no login for 180 days
 diamante report grants   --profile NAME --include-mailboxes   # slow: one request per mailbox
 diamante report shares   --profile NAME --domain example.org
@@ -189,63 +202,67 @@ diamante report quota    --profile NAME --output ./reports
 
 Reports contain personal data (names, addresses, activity): store and share them according
 to your privacy policy, and never commit them.
+</details>
 
-Mail queue (admin profile):
+<details>
+<summary><b>Mail queue</b></summary>
 
-```
+```bash
 diamante queue list  --profile NAME                       # messages per queue and MTA
 diamante queue show  --profile NAME --server MTA --queue deferred --filter todomain=example.org
 diamante queue action hold --profile NAME --server MTA --queue deferred --id ID --dry-run
 diamante queue action delete --profile NAME --server MTA --queue deferred --id ID1 --id ID2
 diamante queue flush --profile NAME --server MTA          # postqueue -f
 ```
+</details>
 
-Actions refuse to run unless write mode is enabled in the profile (`--dry-run` always
-works and sends nothing), ask for confirmation unless `--yes` is given, and are written to
-`audit.jsonl` in the config folder.
+<details>
+<summary><b>Accounts</b></summary>
 
-Accounts (admin profile; changes need write mode, `--dry-run` always works):
-
-```
+```bash
 diamante account show  user@example.org --profile NAME
 diamante account lock  user@example.org --profile NAME --dry-run
 diamante account alias user@example.org --profile NAME --add u2@example.org
 diamante account lists user@example.org --profile NAME --remove staff@example.org
 diamante account password user@example.org --profile NAME --generate
-diamante account offboard user@example.org --profile NAME     --forward-to manager@example.org --auto-reply "I have left the company." --dry-run
+diamante account offboard user@example.org --profile NAME --forward-to manager@example.org --auto-reply "I have left the company." --dry-run
 ```
+</details>
 
-Signatures (admin profile; `push` opens delegated access to each mailbox, so it needs write
-mode even with `--dry-run`, which reads the mailboxes and shows the diff without changing
-anything):
+<details>
+<summary><b>Signatures</b></summary>
 
-```
+`push` opens delegated access to each mailbox, so it needs write mode even with
+`--dry-run`, which reads the mailboxes and shows the diff without changing anything.
+
+```bash
 diamante signature placeholders
 diamante signature preview --profile NAME --html sig.html --text sig.txt --domain example.org --out preview
 diamante signature push --profile NAME --name Institutional --html sig.html --domain example.org --set-default --dry-run
 ```
+</details>
 
-Mailbox (user profile: own mailbox; admin profile: `--account` through delegated access,
-write mode and confirmation; every open and export goes to the audit log):
+<details>
+<summary><b>Mailbox and watcher</b></summary>
 
-```
+User profile: own mailbox; admin profile: `--account` through delegated access, write mode
+and confirmation; every open and export goes to the audit log. Ctrl+C stops the watcher.
+
+```bash
 diamante mailbox folders --profile NAME --account user@example.org
 diamante mailbox search  --profile NAME --account user@example.org --folder /Inbox --query "has:attachment"
 diamante mailbox export  --profile NAME --account user@example.org --folder /Inbox --query "from:pec@example.org" --out exports
-```
-
-Watcher (same access rules as the mailbox; Ctrl+C stops it):
-
-```
 diamante watch rules
 diamante watch run    --profile NAME --account pec@example.org --folder /Inbox --rule pec --rule export --out watch-output
 diamante watch run    --profile NAME --account pec@example.org --rule log --out watch-output --once
 diamante watch status --profile NAME --account pec@example.org
 ```
+</details>
 
-Compare (read-only; exit code 0 = identical, 1 = differences, 2 = error):
+<details>
+<summary><b>Compare and snapshots</b> (exit 0 = identical, 1 = differences)</summary>
 
-```
+```bash
 diamante compare account alice@example.org bob@example.org --profile NAME
 diamante compare account alice@example.org bob@example.org --profile NAME --set-only --all
 diamante compare account alice@example.org --profile prod --other-profile test
@@ -253,31 +270,32 @@ diamante compare cos default vip --profile NAME --json
 diamante compare dl staff@example.org team@example.org --profile NAME --export reports --format xlsx,pdf
 diamante compare calendar alice@example.org bob@example.org --profile NAME
 diamante compare events alice@example.org bob@example.org --profile NAME --from 2026-12-01 --to 2027-01-01
-```
-
-Who has access and snapshots (read-only on the server):
-
-```
-diamante access account alice@example.org --profile NAME --expand
-diamante access dl staff@example.org --profile NAME --no-members
-diamante access folder alice@example.org /Calendar --profile NAME
 diamante snapshot save account alice@example.org bob@example.org --profile NAME
 diamante snapshot list --profile NAME
 diamante snapshot diff account alice@example.org --profile NAME
 ```
+</details>
 
-Find (read-only; `owner`, `conflicts` and `tree` exit 1 when they find a problem):
+<details>
+<summary><b>Who has access and Find</b></summary>
 
-```
+`find owner`, `conflicts` and `tree` exit 1 when they find a problem.
+
+```bash
+diamante access account alice@example.org --profile NAME --expand
+diamante access dl staff@example.org --profile NAME --no-members
+diamante access folder alice@example.org /Calendar --profile NAME
 diamante find text alice --profile NAME --kind account --kind alias
 diamante find owner info@example.org --profile NAME
 diamante find conflicts --profile NAME --domain example.org
 diamante find tree staff@example.org --profile NAME --recipients
 ```
+</details>
 
-Doctor (read-only; `doctor run` exits 1 when it finds a warning or a critical problem):
+<details>
+<summary><b>Doctor</b> (exit 1 on a warning or critical finding)</summary>
 
-```
+```bash
 diamante doctor run --profile NAME --problems --explain
 diamante doctor run --profile NAME --section dns --domain example.org --dkim-selector sel1
 diamante doctor run --profile NAME --export reports --format xlsx,pdf
@@ -287,13 +305,17 @@ diamante check cert   --profile NAME --warn 30 --crit 7          # days left
 diamante check dns    --profile NAME --domain example.org
 ```
 
-DKIM keys can only be found with their selector (it is not discoverable from DNS):
-give the selectors your server signs with. DNS questions go to the resolver configured
-on this computer.
+DKIM keys can only be found with their selector (it is not discoverable from DNS): give
+the selectors your server signs with. DNS questions go to the resolver configured on this
+computer.
+</details>
 
-History (the server is only read; readings stay in a local file per profile):
+<details>
+<summary><b>History and forecast</b></summary>
 
-```
+The server is only read; readings stay in a local file per profile.
+
+```bash
 diamante history record   --profile NAME          # schedule it, e.g. every 30 minutes
 diamante history show     queue mta.example.org --profile NAME --days 7
 diamante history forecast --profile NAME --within 60
@@ -301,12 +323,13 @@ diamante check forecast   --profile NAME --warn 30 --crit 7   # days before a ma
 ```
 
 On Windows, schedule `diamante-cli.exe history record --profile NAME --quiet` with Task
-Scheduler, as the user who owns the profile (the password is read from that user's
-keyring).
+Scheduler, as the user who owns the profile (the password is read from that user's keyring).
+</details>
 
-Bulk changes (write mode in the receiving profile; `--dry-run` sends nothing):
+<details>
+<summary><b>Bulk changes</b></summary>
 
-```
+```bash
 diamante bulk align account model@example.org a@example.org b@example.org --profile NAME          # show the differences
 diamante bulk align account model@example.org a@example.org --profile NAME --pick attrs:zimbraFeatureMailEnabled --pick memberships
 diamante bulk align cos staff guests --profile NAME --pick attrs:zimbraMailQuota --dry-run
@@ -318,20 +341,21 @@ diamante bulk csv changes.csv --profile NAME --dry-run
 `--pick` is `section[:key[=value]]`: sections `attrs`, `aliases`, `memberships` (accounts),
 `members`, `owners` (lists), `shares` (calendars); without a key, every difference of the
 section. In the CSV an empty cell leaves the value as it is and `(empty)` removes it.
+</details>
 
-Calendars (read-only; exit code 0 = at least one common free slot, 1 = none):
+<details>
+<summary><b>Calendars</b> (exit 0 = a common free slot, 1 = none)</summary>
 
-```
+```bash
 diamante calendar freebusy alice@example.org bob@example.org --profile NAME --from 2026-12-07 --days 5 --start 09:00 --end 18:00 --min 60
 ```
+</details>
 
-Configuration lives in the user config folder (`%LOCALAPPDATA%\Diamante` on Windows).
-Portable mode: put an empty `portable.flag` file next to the executable and data goes to
-`diamante-data\` beside it.
+Distribution lists, resources and mailbox access are managed from the graphical interface.
 
 ## Development
 
-```
+```bash
 ruff check .
 ruff format --check .
 pytest
@@ -339,128 +363,150 @@ pytest
 
 Build the Windows executables (output in `dist/`):
 
-```
+```bash
 pip install -e .[build]
 python tools/build.py
 ```
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md).
+See [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md) and
+[CHANGELOG.md](CHANGELOG.md).
 
 ---
 
 ## Italiano
 
-*Suite di gestione e controllo dello stato per Carbonio.*
+<p align="center"><em>Suite di gestione e controllo dello stato per Carbonio</em></p>
 
-Diamante è una suite open source, con interfaccia grafica e riga di comando, per gestire e
-controllare i server di posta Carbonio tramite le API SOAP ufficiali. Funziona con qualsiasi
-installazione: nulla del tuo ambiente è scritto nel codice, tutto arriva dai profili di
-connessione che crei.
+Diamante è un'applicazione desktop e a riga di comando, open source, **per chi amministra
+server di posta Carbonio**. Parla con il server solo attraverso le API SOAP ufficiali e
+punta a sostituire la console web di amministrazione, aggiungendo gli strumenti furbi e
+spesso richiesti che la console non ha: chi ha accesso a cosa, confronti affiancati,
+modifiche in blocco da un modello, un "Doctor" che trova i problemi dimenticati, andamenti
+e previsione delle quote.
 
-**Stato: sviluppo iniziale (v0.13.0, milestone M12).** Sono pronti profili, salvataggio sicuro
-delle credenziali, autenticazione, interfaccia grafica, CLI e il modulo **Salute** (sola lettura):
-cruscotto con stato del server, servizi fermi, code di posta e caselle più piene, più i controlli
-`diamante check ...` per gli strumenti di monitoraggio (codici di uscita 0/1/2/3), e il modulo
-**Report** (sola lettura, XLSX/PDF): account inattivi, amministratori e permessi, cartelle
-condivise, liste di distribuzione, quota delle caselle (`diamante report ...` o scheda Report).
-I report contengono dati personali: conservali secondo la vostra policy privacy.
-Il modulo **Code di posta** mostra e filtra le code degli MTA; blocca, rilascia, rimetti in
-coda, elimina e flush funzionano solo con la modalità scrittura del profilo, dopo una conferma
-che elenca ogni messaggio, con simulazione e registrazione nel log di audit
-(`diamante queue ...` o scheda Code di posta).
-Il modulo **Account** permette di cercare, creare e modificare account, bloccarli, gestire
-alias, liste di distribuzione e reset password, la risposta automatica con date, l'inoltro
-(anche nascosto) e le deleghe "invia come" / "invia per conto di", e offre una procedura di **offboarding**
-(blocco, rubrica, inoltro, risposta automatica, rimozione da liste e alias): ogni modifica è
-un piano mostrato per intero, con simulazione, conferma e note per annullarla
-(`diamante account ...` o scheda Account).
-Il modulo **Liste di distribuzione** apre la scheda di una lista: membri (incollando molti
-indirizzi insieme per aggiungerli o toglierli), alias, proprietà, proprietari (solo
-mostrati) e tutti gli attributi; crea ed elimina liste. Ogni modifica è un piano confermato
-passo per passo, con simulazione, modalità scrittura e log di audit.
-Il modulo **Firme** genera firme istituzionali da un modello HTML e/o testo con segnaposto
-presi dagli attributi dell'account (`{{displayName}}`, `{{title}}`…): l'anteprima legge solo
-la directory; il controllo delle caselle e l'invio usano l'accesso delegato (modalità
-scrittura, conferma, una voce di audit per casella) e non sovrascrivono la firma di un
-utente senza una scelta esplicita (`diamante signature ...` o scheda Firme).
-Il modulo **Casella** sfoglia le cartelle, cerca e mostra i messaggi (senza mai segnarli
-come letti) e li esporta: EML originale, PDF riassuntivo e allegati, con il contenuto dei
-file firmati `.p7m` estratto (la firma non viene verificata). La casella di un altro utente
-si apre solo con accesso delegato registrato (profilo admin, modalità scrittura)
-(`diamante mailbox ...` o scheda Casella).
-Il modulo **Sorveglianza** controlla in tempo reale una cartella (WaitSet) ed esegue regole
-sui nuovi messaggi: registro CSV, esportazione, registro delle ricevute PEC (con
-`daticert.xml` e `postacert.eml`). Un checkpoint garantisce che nessun messaggio venga
-elaborato due volte, anche dopo un riavvio; `--once` per le esecuzioni pianificate
-(`diamante watch ...` o scheda Sorveglianza).
-Il modulo **Confronta** (sola lettura) mette affiancati da due a quattro account, classi di
-servizio o liste di distribuzione, anche presi da server diversi (per esempio produzione e
-test): attributi (effettivi o solo quelli impostati sull'account), COS, alias, liste di cui
-fanno parte, membri e proprietari. Le differenze sono indicate a parole e con simboli, non
-solo con il colore; attributi di identità e date sono nascosti salvo richiesta; degli
-attributi segreti si dice solo se sono uguali o diversi. Filtro, copia ed esportazione in
-XLSX/PDF (`diamante compare ...` o scheda Confronta; codice di uscita 1 se ci sono differenze).
-Confronta anche le agende: quali calendari condivide ogni account, con chi e con quali
-permessi, e gli eventi di più agende in un periodo (riunioni mancanti, in più o spostate;
-le agende di altri solo con accesso delegato registrato, profilo admin, modalità scrittura).
-Il modulo **Agende** (sola lettura) mostra il libero/occupato di più persone affiancato, una
-riga per persona e un carattere per intervallo (con legenda a parole), e gli orari in cui
-sono tutti liberi; orario di lavoro, fine settimana, impegni provvisori e durata minima si
-impostano (`diamante calendar freebusy ...` o scheda Agende).
-Le **istantanee** salvano in locale account, COS, liste o permessi delle agende (JSON,
-senza segreti) per vedere più avanti cosa è cambiato (`diamante snapshot ...` o pulsanti
-della scheda Confronta). Il modulo **Chi ha accesso** (sola lettura) mostra, per un
-account, una lista o una cartella, ogni permesso (anche sul dominio, con i divieti
-indicati), cartella condivisa, proprietario e membro; i gruppi si possono espandere nelle
-singole persone, con la catena delle liste annidate (`diamante access ...` o scheda Chi ha
-accesso). Il modulo **Trova** (sola lettura) cerca in un colpo solo tra account, liste,
-alias e risorse, dice di chi è un indirizzo, segnala indirizzi usati due volte e alias
-orfani e mostra l'albero di una lista annidata con i cicli e i destinatari effettivi
-(`diamante find ...` o scheda Trova). Il **Doctor** (sola lettura) segnala inoltri verso
-l'esterno o in ciclo, liste vuote o senza proprietari, account chiusi ancora in liste o con
-permessi e condivisioni, risposte automatiche dimenticate, account mai usati, password in
-scadenza, amministratori inattivi, il certificato TLS del server e il DNS di posta dei
-domini (MX, SPF, DMARC, DKIM con i selettori che indichi); ogni risultato ha la sua
-spiegazione ed è esportabile in XLSX/PDF (`diamante doctor ...`, `diamante check
-doctor|cert|dns` o scheda Doctor). Lo **Storico** registra nel tempo, sul tuo PC, code,
-servizi e quote delle caselle, mostra i grafici dell'andamento e stima il giorno in cui
-ogni casella raggiungerà la quota (`diamante history ...` da pianificare, ad esempio con
-l'Utilità di pianificazione di Windows, `diamante check forecast` o scheda Storico).
-Le **Operazioni massive** (profilo amministratore, modalità scrittura) rendono uno o più
-account, liste, classi di servizio o condivisioni di agenda uguali a un modello scegliendo
-esattamente cosa (un attributo intero, un solo valore, un alias, una lista, un membro, una
-condivisione o tutte le differenze di una sezione), anche tra server diversi; clonano un
-account (COS, liste, attributi) e applicano modifiche da un CSV con una riga per account
-(cella vuota = invariato, `(empty)` = rimuove). Attributi di identità, di sistema e
-segreti non vengono mai scritti; ogni modifica è un piano con conferma, simulazione e log
-di audit (`diamante bulk ...` o scheda Operazioni massive).
-Ogni [release](https://github.com/KonjikiNoYami1991/Diamante/releases) contiene
-`Diamante-<versione>-windows.exe` (interfaccia grafica), `diamante-cli-<versione>-windows.exe`
-(riga di comando) e uno zip "onedir" con entrambi in una cartella, da preferire dove un
-EDR/antivirus è severo (non estrae nulla in `%TEMP%` all'avvio); `SHA256SUMS.txt` per
-verificare i download. Gli eseguibili non sono ancora firmati: SmartScreen può chiedere
-conferma. Per l'uso portable crea un file vuoto `portable.flag` accanto all'eseguibile.
-Gli altri moduli arrivano per milestone: vedi [docs/ROADMAP.md](docs/ROADMAP.md).
+Funziona con qualsiasi installazione di Carbonio: nulla del tuo ambiente è scritto nel
+codice, tutto arriva dai profili di connessione che crei.
 
-- Le password stanno solo nel portachiavi del sistema operativo; i token solo in memoria.
-- I profili si esportano e importano in JSON **senza segreti**.
-- Verifica TLS attiva per impostazione predefinita; la modalità non sicura mostra un avviso rosso.
-- Sola lettura per impostazione predefinita: la modalità scrittura va attivata per profilo e
-  ogni modifica chiederà conferma, offrirà la simulazione e verrà registrata nel log di audit.
-- Interfaccia in italiano (predefinito) o inglese; temi chiaro, scuro e alto contrasto.
+> [!NOTE]
+> **Stato: sviluppo iniziale — v0.17.0, milestone M17 in corso** (ricerca mentre scrivi,
+> esportazione di ogni tabella, liste di distribuzione, risposta automatica / inoltro /
+> deleghe di invio, risorse e accesso alle caselle sono pronti). Ogni richiesta è scritta
+> dalla documentazione ufficiale delle API e provata con risposte simulate; non ancora
+> verificata su un server reale. I prossimi passi: [docs/ROADMAP.md](docs/ROADMAP.md).
 
-Avvio: `diamante-gui` (interfaccia grafica) oppure `diamante --help` (riga di comando).
-L'interfaccia (Qt) raggruppa le sezioni nella barra laterale (Monitoraggio, Utenti e
-gruppi, Caselle e calendari, Amministrazione). La Panoramica mostra a colpo d'occhio lo
-stato dei server; Ctrl+F cerca (con un profilo amministratore anche nella directory,
-mentre scrivi: account, liste, alias, risorse, domini), Ctrl+K apre la palette dei comandi, Ctrl+1…9 salta a
-una sezione; ogni elenco ha il menu del tasto destro (copia, esporta in Excel o CSV
-esattamente come lo vedi, più le azioni della pagina); preferiti e oggetti recenti sono
-salvati per profilo. Temi chiaro, scuro, alto contrasto o come il sistema. Ogni modifica
-a Carbonio chiede conferma, da qualunque punto parta.
+### Sicuro per progetto
+
+| | |
+|---|---|
+| 🔒 **Nessun segreto su disco** | Le password stanno solo nel portachiavi del sistema operativo (Gestione credenziali di Windows, Portachiavi di macOS, Secret Service); i token solo in memoria. I profili si esportano **senza segreti**. |
+| 👀 **Sola lettura per impostazione predefinita** | La modalità scrittura si attiva per profilo. Ogni modifica a Carbonio — da un pulsante, un menu, una scorciatoia o la palette — è un piano mostrato per intero, con **conferma, simulazione e log di audit locale**. |
+| 🕵️ **Accesso delegato registrato** | Aprire o modificare la casella di un altro (condivisioni, firme, esportazione) richiede un profilo amministratore e la modalità scrittura, e ogni accesso finisce nel log di audit. |
+| 🛡️ **TLS verificato** | Verifica (predefinita), bundle CA personalizzato oppure non sicuro solo per laboratorio, con un avviso rosso fisso. |
+| 🧹 **Log puliti** | Token, password, cookie e intestazioni `Authorization` vengono oscurati in ogni riga di log. |
+| 🧩 **Amico degli EDR** | Niente PowerShell, nessun codice generato durante l'esecuzione; una versione "onedir" che non estrae mai nulla in `%TEMP%`. |
+
+### Funzioni
+
+La barra laterale raggruppa le pagine come qui sotto. Le pagine di amministrazione
+richiedono un profilo amministratore; una pagina compare solo se è attiva nel profilo.
+
+#### 📈 Monitoraggio
+
+| Pagina | Cosa fa |
+|---|---|
+| **Salute** | Stato del server, servizi fermi, code di posta di ogni MTA, caselle più piene; aggiornamento manuale o automatico, soglie per profilo. |
+| **Storico** | Code, servizi e quote delle caselle registrati nel tempo sul tuo PC, grafici dell'andamento e giorno stimato in cui ogni casella si riempie. |
+| **Code di posta** | Mostra, filtra e scorre le code di ogni MTA; blocca, rilascia, rimetti in coda, elimina e flush (modalità scrittura, ogni messaggio elencato nella conferma). |
+| **Doctor** | Inoltri verso l'esterno o in ciclo, liste vuote o senza proprietari, account chiusi ancora in liste o con permessi, risposte automatiche dimenticate, account mai usati, password in scadenza, amministratori inattivi, certificato TLS e DNS di posta dei domini (MX, SPF, DMARC, DKIM). Ogni risultato spiegato, esportabile in XLSX/PDF. |
+| **Controlli di monitoraggio** | `diamante check health\|services\|queue\|quota\|doctor\|cert\|dns\|forecast` per Nagios / Icinga / strumenti RMM: una riga con perfdata, codici di uscita 0 OK / 1 WARNING / 2 CRITICAL / 3 UNKNOWN. |
+
+#### 👥 Utenti e gruppi
+
+| Pagina | Cosa fa |
+|---|---|
+| **Account** | La scheda di un account: crea, modifica, blocca/sblocca, alias, liste di distribuzione, reset password, **risposta automatica** con date, **inoltro** (anche nascosto), **deleghe di invio** ("invia come" / "invia per conto di"), **accesso** alla casella e alle sue cartelle (lettura, modifica, gestione) e una procedura di **offboarding**. Ogni modifica è un piano con l'esito di ogni passo e le note per annullarla. |
+| **Liste di distribuzione** | La scheda di una lista con membri (incollando molti indirizzi insieme), alias, proprietà, proprietari (mostrati) e tutti gli attributi; crea ed elimina liste. |
+| **Risorse** | Sale e attrezzature: regole di prenotazione (accettazione automatica, rifiuto se occupata, riunioni ricorrenti, conflitti ammessi), luogo (capienza, sede, edificio, piano, stanza), contatto e tutti gli attributi; crea ed elimina risorse. |
+| **Trova** | Una sola ricerca tra account, liste, alias e risorse; di chi è un indirizzo; indirizzi usati due volte e alias orfani; l'albero di una lista annidata con i cicli e i destinatari effettivi. |
+| **Chi ha accesso** | Per un account, una lista o una cartella: ogni permesso (anche sul dominio, con i divieti), cartella condivisa, proprietario e membro; i gruppi si espandono nelle persone, con la catena delle liste annidate. |
+
+#### 📬 Caselle e calendari
+
+| Pagina | Cosa fa |
+|---|---|
+| **Casella** | Cartelle, ricerca e anteprima (senza mai segnare come letto); esporta ogni messaggio come EML originale, PDF riassuntivo e allegati, con il contenuto dei file firmati `.p7m` estratto. |
+| **Agende** | Libero/occupato di più persone affiancato (legenda a parole) e gli orari in cui sono tutti liberi. |
+| **Firme** | Firme istituzionali HTML/testo riempite con gli attributi della directory (`{{displayName}}`, `{{title}}`…): anteprima, differenze per casella, invio; la firma di un utente non viene mai sovrascritta senza una scelta esplicita. |
+| **Sorveglianza** | Controlla una cartella in tempo reale (WaitSet) ed esegue regole sui nuovi messaggi: registro CSV, esportazione, registro delle ricevute PEC. Con checkpoint: nessun messaggio elaborato due volte. |
+
+#### 🛠️ Amministrazione
+
+| Pagina | Cosa fa |
+|---|---|
+| **Operazioni massive** | Rende account, liste, classi di servizio o condivisioni di agenda uguali a un modello scegliendo esattamente cosa (un attributo, un valore, un alias, un membro, una condivisione…), anche tra server diversi; clona un account; modifiche da CSV. Attributi di identità, di sistema e segreti non vengono mai scritti. |
+| **Confronta** | Da due a quattro account, classi di servizio, liste o agende affiancati, anche da server diversi (per esempio produzione e test); differenze indicate a parole e con simboli. Le **istantanee** li salvano in locale per vedere più avanti cosa è cambiato. |
+| **Report** | Report di audit in XLSX e PDF: account inattivi, amministratori e permessi, cartelle condivise, liste di distribuzione, quota delle caselle. |
+
+#### ✨ Ovunque
+
+- **Panoramica** con lo stato dei server a colpo d'occhio.
+- **Ricerca mentre scrivi** (Ctrl+F): account, liste, alias, risorse e domini nella
+  directory, accanto agli oggetti recenti.
+- **Palette dei comandi** (Ctrl+K), Ctrl+1…9 per saltare a una sezione, preferiti e
+  oggetti recenti per profilo.
+- **Tasto destro su ogni tabella**: copia, esporta in Excel o CSV esattamente come la vedi,
+  più le azioni della pagina. Le celle esportate sono sempre testo, mai formule.
+- Italiano (predefinito) o inglese; tema chiaro, scuro, alto contrasto o come il sistema
+  (contrasto verificato WCAG AA); lo stato è sempre icona **e** parole; ogni comando si
+  raggiunge da tastiera.
+
+### Scaricare (Windows)
+
+Ogni [release](https://github.com/KonjikiNoYami1991/Diamante/releases) contiene:
+
+| File | Cos'è |
+|---|---|
+| `Diamante-<versione>-windows.exe` | L'interfaccia grafica (file singolo). |
+| `diamante-cli-<versione>-windows.exe` | La riga di comando (file singolo), stessi comandi di `diamante`. |
+| `Diamante-<versione>-windows-onedir.zip` | Entrambi in una cartella. Gli eseguibili a file singolo si estraggono in `%TEMP%` a ogni avvio; questa versione no, quindi preferiscila dove un EDR/antivirus è severo. |
+| `SHA256SUMS.txt` | Verifica i download con `Get-FileHash <file>`. |
+
+Gli eseguibili non sono ancora firmati: SmartScreen può chiedere conferma. Per l'uso
+portable crea un file vuoto `portable.flag` accanto all'eseguibile: i dati vanno in
+`diamante-data\` accanto a esso.
+
+### Primi passi
+
+Serve Python 3.12 o successivo per l'avvio dai sorgenti (Windows è la piattaforma
+principale; Linux e macOS si avviano dai sorgenti); un account Carbonio e, per le funzioni
+di amministrazione, un account amministratore con la porta admin raggiungibile.
+
+```bash
+python -m venv .venv
+.venv\Scripts\activate          # Linux/macOS: source .venv/bin/activate
+pip install -e .[dev]
+diamante-gui                    # interfaccia grafica
+diamante --help                 # riga di comando
+```
+
+Al primo avvio una procedura guidata crea un profilo, prova la connessione (accesso e
+versione del server) e lo salva. La configurazione sta nella cartella utente
+(`%LOCALAPPDATA%\Diamante` su Windows).
+
+### Riga di comando
+
+I comandi sono gli stessi descritti nella [sezione inglese](#command-line), con esempi per
+ogni gruppo: `profile`, `check`, `report`, `queue`, `account`, `signature`, `mailbox`,
+`watch`, `compare`, `snapshot`, `access`, `find`, `doctor`, `history`, `bulk`, `calendar`.
+Le modifiche partono solo con la modalità scrittura attiva nel profilo (`--dry-run`
+funziona sempre e non invia nulla), chiedono conferma salvo `--yes` e vengono registrate
+in `audit.jsonl` nella cartella di configurazione. I report contengono dati personali:
+conservali secondo la vostra policy privacy e non metterli mai nel repository. Liste di
+distribuzione, risorse e accesso alle caselle si gestiscono dall'interfaccia grafica.
 
 ---
 
-License: [MIT](LICENSE) — Copyright (c) 2026 Diamante contributors.
-
-Not affiliated with or endorsed by Zextras. Carbonio and Zextras are trademarks of Zextras s.r.l.
+<p align="center">
+  License: <a href="LICENSE">MIT</a> — Copyright (c) 2026 Diamante contributors.<br>
+  Not affiliated with or endorsed by Zextras. Carbonio and Zextras are trademarks of Zextras s.r.l.
+</p>

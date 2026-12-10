@@ -30,8 +30,14 @@ from PySide6.QtWidgets import (
 
 from diamante.core.errors import DiamanteError
 from diamante.core.i18n import t
-from diamante.modules.accounts import MODULE_ID, api, plans
-from diamante.modules.accounts.qt_mail import ForwardingTab, OutOfOfficeTab, SendRightsTab
+from diamante.modules.accounts import MODULE_ID, api, plans, shares
+from diamante.modules.accounts.qt_mail import (
+    AccessTab,
+    ForwardingTab,
+    OutOfOfficeTab,
+    SendRightsTab,
+)
+from diamante.modules.audit_reports.api import Share, shares_of
 from diamante.qt.card import AttributeTable, ObjectCard
 from diamante.qt.page import (
     MenuEntry,
@@ -172,6 +178,13 @@ class AccountsPage(ModulePage):
         )
         self.rights_index = self.card.tabs.count()
         self.card.add_tab(self.rights, t("account.tab.rights"))
+        self.access = AccessTab(
+            self.button("account.access.grant", self.grant_access),
+            self.button("account.access.remove_selected", self.revoke_access),
+            self.revoke_access,
+        )
+        self.access_index = self.card.tabs.count()
+        self.card.add_tab(self.access, t("account.tab.access"))
         self.state = AttributeTable()
         self.card.add_tab(self.state, t("account.tab.state"))
 
@@ -266,7 +279,12 @@ class AccountsPage(ModulePage):
                 error = ""
             except DiamanteError as exc:
                 grants, error = None, str(exc)
-            return account, lists, cos, grants, error
+            try:  # GetShareInfo walks every folder; a failure only empties its tab
+                found: list[Share] | None = shares_of(client, account.name)
+                share_error = ""
+            except DiamanteError as exc:
+                found, share_error = None, str(exc)
+            return account, lists, cos, grants, error, found, share_error
 
         self.start(work, self.loaded, text=t("queue.loading"), failed_key="queue.error")
 
@@ -277,6 +295,7 @@ class AccountsPage(ModulePage):
     def loaded(self, result: tuple[Any, ...]) -> None:
         self.account, self.lists, self.cos = result[:3]
         grants, error = (result[3], result[4]) if len(result) > 3 else ([], "")
+        found, share_error = (result[5], result[6]) if len(result) > 5 else ([], "")
         a = self.account
         cos_names = {c.id: c.name for c in self.cos}
         sub = [
@@ -301,6 +320,9 @@ class AccountsPage(ModulePage):
         self.rights.show_grants(grants, error)
         count = f" ({len(grants)})" if grants is not None else ""
         self.card.tabs.setTabText(self.rights_index, t("account.tab.rights") + count)
+        self.access.show_shares(found, share_error)
+        count = f" ({len(found)})" if found is not None else ""
+        self.card.tabs.setTabText(self.access_index, t("account.tab.access") + count)
         self.reload_btn.setEnabled(True)
         self.status.set("ok", t("account.loaded", name=a.name))
         if hasattr(self.app, "remember"):
@@ -393,6 +415,32 @@ class AccountsPage(ModulePage):
             self.status.set("warning", t("account.rights.select_first"))
             return
         self.plan(lambda c, a: plans.plan_send_rights(a, api.send_grants(c, a.name), revoke=chosen))
+
+    def grant_access(self) -> None:
+        tab = self.access
+        grantee = tab.grantee.text().strip()
+        if not grantee:
+            self.status.set("warning", t("account.access.need_grantee"))
+            return
+        folder, level = tab.chosen_folder(), str(tab.level.currentData())
+        gt = str(tab.grantee_type.currentData())
+        self.plan(
+            lambda c, a: shares.plan_shares(
+                a,
+                shares_of(c, a.name),
+                folder=folder,
+                grantee=grantee,
+                grantee_type=gt,
+                level=level,
+            )
+        )
+
+    def revoke_access(self) -> None:
+        chosen = self.access.selected()
+        if not chosen:
+            self.status.set("warning", t("account.rights.select_first"))
+            return
+        self.plan(lambda c, a: shares.plan_shares(a, shares_of(c, a.name), revoke=chosen))
 
     def offboard(self) -> None:
         account = self._need_account()

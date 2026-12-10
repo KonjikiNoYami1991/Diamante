@@ -71,7 +71,17 @@ PAGE = "page"  # recents kind of a module page
 ROLE_ID = Qt.ItemDataRole.UserRole
 ROLE_GROUP = Qt.ItemDataRole.UserRole + 1
 ASSETS = Path(__file__).resolve().parent.parent / "assets"
-KINDS = ("account", "dl", "cos", "calendar", "mailbox", "domain", "server", "whohas")
+KINDS = (
+    "account",
+    "dl",
+    "resource",
+    "cos",
+    "calendar",
+    "mailbox",
+    "domain",
+    "server",
+    "whohas",
+)
 
 
 class MainWindow(QMainWindow):

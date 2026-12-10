@@ -31,6 +31,26 @@ uses [Semantic Versioning](https://semver.org/).
   `GrantRight` and `RevokeRight`. A badge shows when the automatic reply is on. Every
   change is a plan with confirmation, dry run, write mode and audit log. The right names
   follow Zimbra and are not yet verified on a real server (open point 22).
+- M17, step 17e — new **Resources** page: a card for rooms and equipment with booking
+  rules (automatic accept, decline if busy, decline recurring meetings, allowed
+  conflicts), place (capacity, site, building, floor, room), contact and every
+  attribute; list the resources of a domain, create (never with a password) and delete
+  them (type, properties and aliases kept in the audit log). Who may book is shown only
+  (open point 23). New requests `GetAllCalendarResources`, `GetCalendarResource`,
+  `CreateCalendarResource`, `ModifyCalendarResource`, `DeleteCalendarResource`.
+- M17, step 17e — new **Access** tab in the account card (e.g. shared mailboxes such
+  as office@): who may open the mailbox or which of its folders, with the level in
+  words (read, read and edit, manage); give access to a user or a group on the whole
+  mailbox or a folder and remove it, through audited delegated access. Whether
+  subfolders follow a grant is not documented (open point 24).
+- Every change of 17e is a plan with confirmation, dry run, write mode and audit log;
+  resources and lists open in their own cards from the search box, recents and Find.
+  Requests checked on the API reference 4.36.3; not yet verified on a real server.
+
+### Changed
+- README (English and Italian) reorganised: features grouped like the sidebar, a
+  "safe by design" summary, command-line examples in collapsible sections, and the
+  Italian section brought up to date with the English one.
 
 ## [0.17.0] - 2026-12-09 — M16 modern, accessible interface (Qt)
 

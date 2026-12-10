@@ -1,4 +1,5 @@
-"""Account card tabs for mail handling: automatic reply, forwarding and send rights.
+"""Account card tabs for mail handling: automatic reply, forwarding, send rights and
+access to the mailbox (folder shares, e.g. for a shared mailbox such as office@).
 
 The tabs only show values and collect what the administrator wants; the page builds the
 plan (``accounts.plans``) and runs it through ``PlanRunner`` like every other change.
@@ -13,6 +14,7 @@ from typing import Any
 from PySide6.QtCore import QDateTime
 from PySide6.QtWidgets import (
     QCheckBox,
+    QComboBox,
     QDateTimeEdit,
     QFormLayout,
     QHBoxLayout,
@@ -25,7 +27,8 @@ from PySide6.QtWidgets import (
 
 from diamante.core.i18n import t
 from diamante.core.values import parse_gentime
-from diamante.modules.accounts import api, plans
+from diamante.modules.accounts import api, plans, shares
+from diamante.modules.audit_reports.api import Share
 from diamante.qt.page import MenuEntry, fit_columns, item_data, make_tree, set_tree_menu, tree_item
 from diamante.qt.widgets import add_row, muted
 
@@ -188,4 +191,90 @@ class SendRightsTab(QWidget):
         return tuple(right for box, right in boxes if box.isChecked())
 
     def selected(self) -> tuple[api.SendGrant, ...]:
+        return tuple(item_data(i) for i in self.tree.selectedItems())
+
+
+class AccessTab(QWidget):
+    """Who may open the mailbox's folders: shares read with GetShareInfo; giving or
+    removing access is a plan run through delegated access (see ``accounts.shares``)."""
+
+    FOLDERS = (shares.ROOT, "/Inbox", "/Sent", "/Calendar", "/Contacts")
+
+    def __init__(self, grant: QWidget, remove: QWidget, remove_selected: Callable[[], Any]) -> None:
+        super().__init__()
+        box = QVBoxLayout(self)
+        self.tree = make_tree(
+            [
+                t("account.access.who"),
+                t("account.access.folder"),
+                t("account.access.level"),
+                t("account.rights.type"),
+            ],
+            multi=True,
+        )
+        self.tree.setAccessibleName(t("account.tab.access"))
+        self._remove_selected = remove_selected
+        set_tree_menu(self.tree, self._menu)
+        box.addWidget(self.tree, 1)
+        self.error = QLabel()
+        self.error.setWordWrap(True)
+        self.error.setVisible(False)
+        box.addWidget(self.error)
+        form = QFormLayout()
+        self.grantee = QLineEdit()
+        self.grantee.setPlaceholderText("colleague@example.org")
+        add_row(form, t("account.access.who"), self.grantee)
+        self.grantee_type = QComboBox()
+        for gt in shares.GRANTEE_TYPES:
+            self.grantee_type.addItem(t(f"account.access.gt.{gt}"), gt)
+        add_row(form, t("account.rights.type"), self.grantee_type)
+        self.folder = QComboBox()
+        self.folder.setEditable(True)
+        for folder in self.FOLDERS:
+            self.folder.addItem(self.folder_label(folder), folder)
+        self.folder.setCurrentIndex(1)
+        add_row(form, t("account.access.folder"), self.folder)
+        self.level = QComboBox()
+        for level, letters in shares.LEVELS.items():
+            self.level.addItem(f"{t(f'account.access.level.{level}')} ({letters})", level)
+        add_row(form, t("account.access.level"), self.level)
+        buttons = QHBoxLayout()
+        buttons.addWidget(grant)
+        buttons.addWidget(remove)
+        buttons.addStretch(1)
+        form.addRow("", buttons)
+        box.addLayout(form)
+        note = muted(t("account.access.note"))
+        note.setWordWrap(True)
+        box.addWidget(note)
+
+    @staticmethod
+    def folder_label(folder: str) -> str:
+        return t("account.access.whole") if folder == shares.ROOT else folder
+
+    def _menu(self) -> list[MenuEntry]:
+        if not self.tree.selectedItems():
+            return []
+        return [(t("account.access.remove_selected"), self._remove_selected, True)]
+
+    def show_shares(self, found: list[Share] | None, error: str = "") -> None:
+        self.tree.clear()
+        for s in found or []:
+            level = shares.level_of(s.rights)
+            shown = f"{t(f'account.access.level.{level}')} ({s.rights})" if level else s.rights
+            folder = self.folder_label(shares.normalize_folder(s.folder_path))
+            who = s.grantee_name or s.grantee_display or s.grantee_type
+            self.tree.addTopLevelItem(tree_item((who, folder, shown, s.grantee_type), s))
+        fit_columns(self.tree)
+        self.error.setText(t("account.access.unavailable", error=error) if error else "")
+        self.error.setVisible(bool(error))
+
+    def chosen_folder(self) -> str:
+        text = self.folder.currentText().strip()
+        index = self.folder.findText(text)
+        if index >= 0 and self.folder.itemData(index):
+            return str(self.folder.itemData(index))
+        return shares.normalize_folder(text)
+
+    def selected(self) -> tuple[Share, ...]:
         return tuple(item_data(i) for i in self.tree.selectedItems())
