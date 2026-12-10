@@ -169,3 +169,30 @@ def test_release_workflow_pins_the_appimage_tools():
     assert "if: startsWith(github.ref, 'refs/tags/v')" in text  # trial runs publish nothing
     for os_name in ("windows-latest", "ubuntu-22.04", "macos-latest"):
         assert os_name in text
+
+
+# --------------------------------------------------------------------------- release notes
+def test_release_notes_from_the_changelog():
+    from tools import release_notes
+
+    text = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
+    out = release_notes.notes(__version__, text)
+    assert out.startswith("### ") and "Not affiliated with or endorsed by Zextras" in out
+    assert "## [" not in out  # only this version's section
+    sample = "## [Unreleased]\n\n## [2.0.0] - x\n\n### Added\n- A.\n\n## [1.0.0]\n- old\n"
+    assert release_notes.section(sample, "2.0.0") == "### Added\n- A."
+    with pytest.raises(ValueError):
+        release_notes.section(sample, "3.0.0")  # no section
+    with pytest.raises(ValueError):
+        release_notes.section(sample, "Unreleased")  # empty
+    leaked = sample.replace("- A.", "- A. https://claude.ai/code/session_x")
+    with pytest.raises(ValueError):
+        release_notes.notes("2.0.0", leaked)
+
+
+def test_nothing_published_holds_a_claude_session_link():
+    text = (ROOT / ".github" / "workflows" / "release.yml").read_text(encoding="utf-8")
+    assert "--generate-notes" not in text and "tools/release_notes.py" in text
+    for path in ("CHANGELOG.md", "README.md", "SECURITY.md", "CONTRIBUTING.md", "CLAUDE.md"):
+        content = (ROOT / path).read_text(encoding="utf-8")
+        assert "claude.ai/code/session" not in content, path

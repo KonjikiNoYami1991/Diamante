@@ -57,6 +57,7 @@ jobs:
           if [ "${GITHUB_REF_NAME}" != "v${version}" ]; then
             echo "Tag ${GITHUB_REF_NAME} does not match __version__ ${version}"; exit 1
           fi
+          python tools/release_notes.py "${GITHUB_REF_NAME}" > /dev/null  # notes publishable
       - name: Test
         env:
           QT_QPA_PLATFORM: offscreen
@@ -92,6 +93,11 @@ jobs:
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v5
+      - name: Release notes from CHANGELOG.md
+        # Never GitHub generated notes: the notes are only the CHANGELOG section of this version,
+        # and the script refuses text holding a link to a Claude session.
+        run: python3 tools/release_notes.py "${GITHUB_REF_NAME}" > "$RUNNER_TEMP/notes.md"
       - uses: actions/download-artifact@v8
         with:
           pattern: diamante-*
@@ -111,12 +117,18 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           tag="${GITHUB_REF_NAME}"
+          notes="$RUNNER_TEMP/notes.md"
           if gh release view "$tag" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
             gh release upload "$tag" dist/* --repo "$GITHUB_REPOSITORY" --clobber
             if [ -z "$(gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json name --jq .name)" ]; then
               gh release edit "$tag" --repo "$GITHUB_REPOSITORY" --title "Diamante $tag"
             fi
+            body="$(gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json body --jq .body)"
+            # Empty notes, or notes holding a Claude session link: replaced by CHANGELOG's.
+            if [ -z "$body" ] || printf '%s' "$body" | grep -qiE 'claude\.ai/code|claude-session'; then
+              gh release edit "$tag" --repo "$GITHUB_REPOSITORY" --notes-file "$notes"
+            fi
           else
             gh release create "$tag" dist/* --repo "$GITHUB_REPOSITORY" \
-              --title "Diamante $tag" --generate-notes
+              --title "Diamante $tag" --notes-file "$notes"
           fi

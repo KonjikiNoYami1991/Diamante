@@ -256,8 +256,10 @@ must be able to continue from it alone. Keep it that way.
   file when relevant → propose the commit message and **wait for the maintainer's
   "Commit e push"** → commit, push to `main`, check CI, report.
 - **Commits**: `git add -A`, English message, ending with the trailer
-  `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`. Never create release tags
-  unless the maintainer asks.
+  `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>` and nothing else: **never a
+  link to a Claude session** (no `Claude-Session` trailer) in commits, release notes or
+  anything published. Release notes come only from CHANGELOG (`tools/release_notes.py`).
+  Never create release tags unless the maintainer asks.
 - **CI**: GitHub Actions "CI" (lint, tests on Windows + Ubuntu with Python 3.12/3.13,
   Windows onedir build). Check it after each push, e.g. `gh run list --commit <sha>` or
   `https://api.github.com/repos/KonjikiNoYami1991/Diamante/actions/runs?head_sha=<sha>`.

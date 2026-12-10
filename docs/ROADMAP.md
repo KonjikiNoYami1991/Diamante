@@ -699,6 +699,11 @@ to be agreed before starting.
   in the development container) and the whole macOS build → first trial run of the
   workflow.
 
+- ✅ Release notes only from CHANGELOG (`tools/release_notes.py`), checked on the tag
+  before building; text holding a Claude session link is refused. The first 1.1.0
+  release and its tag were deleted by the maintainer; 1.1.0 now also holds the M19
+  closing and clearing changes.
+
 Version 1.1.0 (no tag unless asked).
 
 ## M19 — Roles, reverse searches and a clearer interface (v1.2)

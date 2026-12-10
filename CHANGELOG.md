@@ -6,26 +6,6 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
-### Added
-- Closing and clearing (asked after the first tries on a real server):
-  - Mailbox: **Close mailbox** ends the delegated session in Diamante (the token is
-    forgotten) and empties folders, messages, preview and the account box; the
-    activity log notes it. Closing the window or changing profile ends it too.
-  - Object cards (account, list, resource, domain, class of service): a **✕ Close**
-    button empties the card and the name box.
-  - Overview: right-click on Favourites or Recently used to open or remove one object
-    (also the Delete key); **Clear** buttons for Recently used and for the activity log
-    (the audit log is never touched). Nothing changes on the server.
-
-### Changed
-- Release workflow: `actions/upload-artifact` v4 → v7 and `actions/download-artifact`
-  v4 → v8, which run on Node.js 24 (GitHub deprecates Node.js 20 on its runners; the
-  trial build of 1.1.0 warned about it). Same inputs; checkout v5 and setup-python v6
-  already run on Node.js 24.
-- Release workflow: a release written and published on the GitHub site (which creates
-  the tag) now gets the built files added to it, with "Diamante <tag>" as its title if
-  it has none; before, the workflow tried to create the same release again and failed.
-
 ## [1.1.0] - 2026-12-10 — M18 releases for every operating system
 
 ### Added
@@ -42,6 +22,15 @@ uses [Semantic Versioning](https://semver.org/).
   `Diamante.app`.
 - Release workflow "Run workflow": a trial build of all three systems that publishes
   nothing.
+- Closing and clearing (asked after the first tries on a real server):
+  - Mailbox: **Close mailbox** ends the delegated session in Diamante (the token is
+    forgotten) and empties folders, messages, preview and the account box; the
+    activity log notes it. Closing the window or changing profile ends it too.
+  - Object cards (account, list, resource, domain, class of service): a **✕ Close**
+    button empties the card and the name box.
+  - Overview: right-click on Favourites or Recently used to open or remove one object
+    (also the Delete key); **Clear** buttons for Recently used and for the activity log
+    (the audit log is never touched). Nothing changes on the server.
 
 ### Changed
 - The AppImage tools are downloaded at fixed versions (appimagetool 1.9.1, runtime
@@ -61,6 +50,16 @@ uses [Semantic Versioning](https://semver.org/).
     shown as "two-factor authentication, not supported yet" (open point 2).
   - Unauthenticated free/busy is off from 26.09: Diamante always asks it signed in, so
     nothing changes.
+- Release workflow: `actions/upload-artifact` v4 → v7 and `actions/download-artifact`
+  v4 → v8, which run on Node.js 24 (GitHub deprecates Node.js 20 on its runners; the
+  trial build of 1.1.0 warned about it). Same inputs; checkout v5 and setup-python v6
+  already run on Node.js 24.
+- Release workflow: a release written and published on the GitHub site (which creates
+  the tag) now gets the built files added to it, with "Diamante <tag>" as its title if
+  it has none; before, the workflow tried to create the same release again and failed.
+- Release notes come only from this file (`tools/release_notes.py`), never from GitHub's
+  generated notes, and the workflow refuses notes holding a link to a Claude session;
+  commit messages no longer carry the session link either.
 
 ## [1.0.0] - 2026-12-10 — M17 everyday tools for the IT service
 
