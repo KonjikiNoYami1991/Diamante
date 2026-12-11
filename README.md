@@ -56,6 +56,14 @@ everything comes from the connection profiles you create.
 The sidebar groups the pages as below. Admin pages need an admin profile; a page appears
 only if it is enabled in the profile.
 
+**Who is signed in.** At start, at every profile switch and with "Test connection"
+Diamante finds whether the account is a global administrator, a delegated (domain)
+administrator or a user, and the top bar shows it; you no longer tick "administrator" by
+hand. A delegated administrator sees its domains in the badge tooltip, and Health, Mail
+queues and History say they are for global administrators only. `diamante whoami
+--profile NAME` prints the role, the rights by object type and how they were found (no
+secrets), useful to check a delegated account.
+
 ### 📈 Monitoring
 
 | Page | What it does |
@@ -178,7 +186,8 @@ Profiles:
 ```bash
 diamante profile add            # asks for name, host, account, ports, password
 diamante profile list
-diamante profile test NAME      # authenticate + read the server version
+diamante profile test NAME      # authenticate, find the role, read the server version
+diamante whoami --profile NAME  # role (global / delegated admin / user) and rights
 diamante profile export FILE    # share profiles without passwords
 diamante profile import FILE
 ```
@@ -483,6 +492,14 @@ codice, tutto arriva dai profili di connessione che crei.
 
 La barra laterale raggruppa le pagine come qui sotto. Le pagine di amministrazione
 richiedono un profilo amministratore; una pagina compare solo se è attiva nel profilo.
+
+**Chi ha fatto l'accesso.** All'avvio, a ogni cambio di profilo e con "Test connessione"
+Diamante capisce se l'account è un amministratore globale, un amministratore delegato
+(di dominio) o un utente, e lo mostra nella barra in alto: "amministratore" non si spunta
+più a mano. Un amministratore delegato vede i suoi domini nel suggerimento del badge, e
+Salute, Code di posta e Storico spiegano che sono riservati agli amministratori globali.
+`diamante whoami --profile NOME` stampa ruolo, diritti per tipo di oggetto e come sono
+stati trovati (senza segreti), utile per verificare un account delegato.
 
 #### 📈 Monitoraggio
 

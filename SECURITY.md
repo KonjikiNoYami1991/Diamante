@@ -26,6 +26,13 @@ Only the latest release receives security fixes while the project is below 1.0.
   write mode, a confirmation listing the exact changes, a dry-run option, and are recorded
   in a local append-only audit log.
 - No code is generated or compiled at runtime; no shell or PowerShell is invoked.
+- Role detection signs in with the profile's own password, first on the admin port
+  (admin `AuthRequest`) and, if refused, on the user port: a user account's password is
+  therefore also sent to the admin port of the same host (TLS as configured in the
+  profile). It reads only the account itself and its own effective rights, changes
+  nothing, keeps the tokens in memory and drops them at once; `diamante whoami` prints
+  no token or password. The role decides which pages are offered, never what the server
+  allows: the server still checks every request.
 - Passwords set or generated for accounts are sent only in the request body (redacted
   from logs), never stored, and a generated one is shown once to the operator.
 - Audit reports (XLSX/PDF) contain personal data and are written only to the folder the user

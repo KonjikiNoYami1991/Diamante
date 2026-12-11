@@ -45,6 +45,7 @@ from diamante.core.profiles import (
     ProfileStore,
 )
 from diamante.core.redact import install_log_redaction, redact
+from diamante.core.role import Role, RoleReport, connection_text, detect_role, role_label
 from diamante.core.settings import load_settings
 from diamante.core.soap import SoapClient
 from diamante.core.tls import TlsMode
@@ -141,7 +142,9 @@ def profile_list(
         typer.echo(t("cli.no_profiles"))
         return
     for p in profiles:
-        mode = "admin" if p.use_admin else "user"
+        mode = ("admin" if p.use_admin else "user") + (
+            f"/{p.detected_role}" if p.detected_role else ""
+        )
         port = p.admin_port if p.use_admin else p.user_port
         flags = []
         if p.tls_mode is TlsMode.INSECURE:
@@ -260,15 +263,66 @@ def profile_test(name: str) -> None:
         profile = _store().get(name)
     except ConfigError as exc:
         _fail(str(exc))
-    report = check_connection(profile, lambda: secrets.require_password(profile.id))
+    report = check_connection(profile, lambda: secrets.require_password(profile.id), with_role=True)
     if profile.tls_mode is TlsMode.INSECURE:
         typer.secho(t("tls.insecure_warning"), fg=typer.colors.RED, err=True)
+    if report.role is not None:
+        _save_role(profile, report.role)
     if report.ok:
-        typer.secho(
-            t("conn.ok", version=report.version or "?", mode=report.mode), fg=typer.colors.GREEN
-        )
+        typer.secho(connection_text(report), fg=typer.colors.GREEN)
         return
     _fail(t(f"conn.err.{report.error_kind}", detail=report.message))
+
+
+def _save_role(profile: Profile, found: RoleReport) -> Profile:
+    """The profile follows the detected role (use_admin included)."""
+    if not found.ok or found.role is None:
+        return profile
+    return _store().update(profile.with_role(found.role.value, found.domains))
+
+
+@app.command()
+def whoami(
+    profile_name: Annotated[str, typer.Option("--profile", "-p", help="Profile name.")],
+    as_json: Annotated[bool, typer.Option("--json", help="JSON output.")] = False,
+) -> None:
+    """Role of the profile's account (global admin, delegated admin or user) and, for a
+    delegated admin, where it holds rights. Read-only; the profile follows the role."""
+    try:
+        profile = _store().get(profile_name)
+    except ConfigError as exc:
+        _fail(str(exc))
+    found = detect_role(profile, lambda: secrets.require_password(profile.id))
+    _save_role(profile, found)
+    if as_json:
+        typer.echo(json.dumps(found.to_dict(), indent=2))
+        raise typer.Exit(0 if found.ok else 1)
+    if not found.ok or found.role is None:
+        for note in found.notes:
+            typer.echo(f"  - {note}", err=True)
+        _fail(t(f"conn.err.{found.error_kind}", detail=found.message))
+    typer.echo(f"{found.account}: {role_label(found.role.value)}")
+    if found.role is Role.DELEGATED:
+        if not found.rights_known:
+            typer.echo(t("role.rights_unknown", detail=found.rights_error or "?"))
+        else:
+            typer.echo(
+                t("role.domains", domains=", ".join(found.domains))
+                if found.domains
+                else t("role.no_domains")
+            )
+            for target in found.targets:
+                parts = []
+                if target.on_all:
+                    parts.append(t("role.on_all"))
+                if target.domains:
+                    parts.append(t("role.in_domains", domains=", ".join(target.domains)))
+                if target.entries:
+                    parts.append(t("role.entries", count=len(target.entries)))
+                typer.echo(f"  {target.type}: {'; '.join(parts)} ({target.rights})")
+    typer.echo(t("role.steps"))
+    for note in found.notes:
+        typer.echo(f"  - {note}")
 
 
 # --------------------------------------------------------------------------- checks

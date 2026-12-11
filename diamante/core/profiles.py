@@ -7,8 +7,9 @@ import os
 import re
 import tempfile
 import uuid
+from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator, model_validator
 
@@ -76,6 +77,16 @@ class Thresholds(BaseModel):
         return self
 
 
+def role_fields(role: str, domains: list[str] | tuple[str, ...] = ()) -> dict[str, Any]:
+    """Profile fields set by a role detection; ``use_admin`` follows the role."""
+    return {
+        "detected_role": role,
+        "use_admin": role != "user",
+        "role_checked_at": datetime.now(UTC).replace(microsecond=0).isoformat(),
+        "role_domains": sorted({d.lower() for d in domains}) if role == "delegated" else [],
+    }
+
+
 class Profile(BaseModel):
     """A saved connection to a Carbonio server. Never contains secrets."""
 
@@ -101,6 +112,14 @@ class Profile(BaseModel):
     dkim_selectors: list[str] = Field(default_factory=list)
     # local history of health measures: rows older than this are pruned
     history_days: int = Field(400, ge=1, le=3660)
+    # role found by the last detection (diamante.core.role); use_admin follows it
+    detected_role: Literal["global", "delegated", "user"] | None = None
+    role_checked_at: str | None = None  # ISO 8601, UTC
+    role_domains: list[str] = Field(default_factory=list)  # delegated admin's domains
+
+    def with_role(self, role: str, domains: list[str] | tuple[str, ...] = ()) -> Profile:
+        """Copy with the detected role applied: ``use_admin`` follows the role."""
+        return self.model_copy(update=role_fields(role, domains))
 
     @field_validator("name", "username")
     @classmethod

@@ -20,6 +20,7 @@ INFO = ModuleInfo(
     title_key="health.title",
     description_key="health.description",
     requires_admin=True,
+    global_only=True,
     required_rights=("global admin",),
     writes=False,
     qt_factory=_qt_factory,

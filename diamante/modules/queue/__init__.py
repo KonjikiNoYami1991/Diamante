@@ -21,6 +21,7 @@ INFO = ModuleInfo(
     title_key="queue.title",
     description_key="queue.description",
     requires_admin=True,
+    global_only=True,
     required_rights=("global admin",),
     writes=True,
     qt_factory=_qt_factory,

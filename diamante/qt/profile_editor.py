@@ -6,6 +6,7 @@ from collections.abc import Callable
 from pathlib import Path
 
 from pydantic import ValidationError
+from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
     QCheckBox,
     QComboBox,
@@ -37,7 +38,9 @@ from diamante.core.profiles import (
     Profile,
     ProfileStore,
     Thresholds,
+    role_fields,
 )
+from diamante.core.role import RoleReport, connection_text, role_summary
 from diamante.core.tls import TlsMode
 from diamante.modules import all_modules
 from diamante.qt.widgets import StatusLabel, add_row, ask_yes_no, error, info, muted
@@ -90,9 +93,14 @@ class ProfileForm(QWidget):
         self.username = line("form.username", "admin@example.org")
         self.password = line("form.password")
         self.password.setEchoMode(QLineEdit.EchoMode.Password)
-        self.use_admin = QCheckBox()
-        self.use_admin.setChecked(True)
-        add_row(form, t("form.use_admin"), self.use_admin)
+        # the role is found by "Test connection" (diamante.core.role), never ticked by hand
+        self._role: dict = {"use_admin": True, "detected_role": None}
+        self.role_label = QLabel()
+        self.role_label.setWordWrap(True)
+        self.role_label.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
+        add_row(form, t("form.role"), self.role_label)
+        form.addRow("", muted(t("form.role_hint")))
+        self._show_role()
         self.user_port = line("form.user_port")
         self.admin_port = line("form.admin_port")
         form.addRow("", muted(t("form.admin_port_hint", alt=ALTERNATIVE_ADMIN_PORT)))
@@ -191,7 +199,13 @@ class ProfileForm(QWidget):
         self.name.setText(p.name)
         self.host.setText(p.host)
         self.username.setText(p.username)
-        self.use_admin.setChecked(p.use_admin)
+        self._role = {
+            "use_admin": p.use_admin,
+            "detected_role": p.detected_role,
+            "role_checked_at": p.role_checked_at,
+            "role_domains": list(p.role_domains),
+        }
+        self._show_role()
         self.user_port.setText(str(p.user_port))
         self.admin_port.setText(str(p.admin_port))
         self._select(self.tls_mode, p.tls_mode.value)
@@ -245,7 +259,7 @@ class ProfileForm(QWidget):
             "name": self.name.text(),
             "host": self.host.text(),
             "username": self.username.text(),
-            "use_admin": self.use_admin.isChecked(),
+            **self._role,
             "user_port": as_int(self.user_port, "form.user_port"),
             "admin_port": as_int(self.admin_port, "form.admin_port"),
             "tls_mode": self._tls_mode(),
@@ -282,7 +296,28 @@ class ProfileForm(QWidget):
             self.ca_bundle,
             self.timeout,
         )
-        return (*(e.text() for e in edits), self.use_admin.isChecked(), self._tls_mode())
+        return (*(e.text() for e in edits), self._tls_mode())
+
+    # -- role ------------------------------------------------------------------
+    @property
+    def use_admin(self) -> bool:
+        return bool(self._role.get("use_admin", True))
+
+    def set_role(self, found: RoleReport) -> None:
+        """Apply a detected role (after "Test connection"); saved with the profile."""
+        if not found.ok or found.role is None:
+            return
+        self._role = role_fields(found.role.value, found.domains)
+        self._show_role()
+
+    def _show_role(self) -> None:
+        self.role_label.setText(
+            role_summary(
+                self._role.get("detected_role"),
+                self._role.get("role_checked_at"),
+                self._role.get("role_domains") or [],
+            )
+        )
 
 
 class ProfileDialog(QDialog):
@@ -367,16 +402,16 @@ class ProfileDialog(QDialog):
                 self.result_label.set("danger", t("conn.err.server", detail=str(err)))
             elif report.ok:
                 self._tested = snapshot
-                self.result_label.set(
-                    "ok", t("conn.ok", version=report.version or "?", mode=report.mode)
-                )
+                if report.role is not None:
+                    self.form.set_role(report.role)
+                self.result_label.set("ok", connection_text(report))
             else:
                 self._tested = None
                 self.result_label.set(
                     "danger", t(f"conn.err.{report.error_kind}", detail=report.message)
                 )
 
-        run_in_background(self, lambda: check_connection(profile, provider), done)
+        run_in_background(self, lambda: check_connection(profile, provider, with_role=True), done)
 
     def _save(self) -> None:
         try:

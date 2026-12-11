@@ -22,6 +22,7 @@ INFO = ModuleInfo(
     title_key="hist.title",
     description_key="hist.description",
     requires_admin=True,
+    global_only=True,
     required_rights=(
         "admin (GetServiceStatus, GetMailQueueInfo, GetQuotaUsage, as the Health module)",
     ),

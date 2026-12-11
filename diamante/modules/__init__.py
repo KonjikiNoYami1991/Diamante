@@ -22,6 +22,9 @@ class ModuleInfo:
     requires_admin: bool = True
     required_rights: tuple[str, ...] = ()
     writes: bool = False  # True if the module can change server state
+    # server-wide data a delegated admin cannot read (queues, services, statistics):
+    # the page shows the reason instead of failing on every request
+    global_only: bool = False
     qt_factory: Callable[..., Any] | None = None  # (parent, main window) -> QWidget
     cli_factory: Callable[[], Any] | None = None  # () -> typer.Typer
     extra: dict[str, Any] = field(default_factory=dict)

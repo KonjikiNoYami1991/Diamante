@@ -1587,3 +1587,77 @@ def test_home_lists_remove_and_clear(window_for, admin_profile):
     assert "something" in window.log_box.toPlainText()
     window.home.clear_log_btn.click()
     assert window.log_box.toPlainText() == "" and window._log == []
+
+
+# --------------------------------------------------------------------------- role (M19)
+def test_role_badge_and_global_only_pages(window_for, admin_profile):
+    from diamante.core.role import Role, RoleReport, TargetRights
+
+    profile = admin_profile.model_copy(update={"enabled_modules": ["health", "queue", "finder"]})
+    window = window_for(profile)
+    assert t("role.unknown") in " ".join(window.badge_texts())  # not verified yet
+    assert window.pages["health"].property("global_only") is None
+    found = RoleReport(
+        ok=True,
+        role=Role.DELEGATED,
+        account=profile.username,
+        rights_known=True,
+        targets=(TargetRights(type="account", domains=("sales.example.org",), rights=3),),
+    )
+    window.apply_role(profile.id, found)
+    assert window.current.detected_role == "delegated"
+    assert window.current.role_domains == ["sales.example.org"]
+    assert ProfileStore().get(profile.id).detected_role == "delegated"  # saved
+    assert t("role.delegated") in " ".join(window.badge_texts())
+    for page_id in ("health", "queue"):  # rebuilt: the reason instead of the page
+        assert window.pages[page_id].property("global_only") is True
+    assert window.pages["finder"].property("global_only") is None
+    assert not window.home.available()
+    assert any(t("role.detected", role="").strip() in line for line in window._log)
+
+    user = RoleReport(ok=True, role=Role.USER, account=profile.username)
+    window.apply_role(profile.id, user)
+    assert not window.current.use_admin and "health" not in window.pages
+    failed = RoleReport(ok=False, account=profile.username, message="x", error_kind="network")
+    window.apply_role(profile.id, failed)  # nothing changes, a line in the activity log
+    assert window.current.detected_role == "user"
+    assert t("role.detect_failed", detail="").strip() in window._log[-1]
+
+
+def test_profile_form_shows_the_detected_role(qapp, admin_profile):
+    from diamante.core.role import Role, RoleReport
+    from diamante.qt.profile_editor import ProfileForm
+
+    form = ProfileForm(None, admin_profile)
+    assert form.role_label.text() == t("role.unknown") and form.use_admin
+    form.set_role(RoleReport(ok=True, role=Role.USER, account=admin_profile.username))
+    assert form.role_label.text().startswith(t("role.user"))
+    built = form.build_profile()
+    assert built.detected_role == "user" and not built.use_admin and built.role_checked_at
+    form.set_role(RoleReport(ok=False, account="x"))  # a failed detection changes nothing
+    assert form.build_profile().detected_role == "user"
+
+
+def test_role_detected_in_the_background(window_for, admin_profile, monkeypatch):
+    from diamante.core import secrets
+    from diamante.core.role import Role, RoleReport
+    from diamante.qt import app as app_module
+
+    window = window_for(admin_profile)
+    window.detect_role()  # no password saved: nothing to try
+    calls = []
+
+    def fake(profile, provider):
+        calls.append(provider())
+        return RoleReport(ok=True, role=Role.GLOBAL, account=profile.username)
+
+    monkeypatch.setattr(app_module, "detect_role", fake)
+    secrets.set_password(admin_profile.id, "pw-for-test")
+    window.select_profile(admin_profile.id)  # a switch detects the role again
+    deadline = time.monotonic() + 5
+    while window.current.detected_role is None:
+        assert time.monotonic() < deadline, "role not applied"
+        QApplication.processEvents()
+        time.sleep(0.01)
+    assert calls == ["pw-for-test"] and window.current.detected_role == "global"
+    assert t("role.global") in " ".join(window.badge_texts())

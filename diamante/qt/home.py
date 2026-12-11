@@ -191,6 +191,7 @@ class HomePage(QWidget):
         return bool(
             profile is not None
             and profile.use_admin
+            and profile.detected_role != "delegated"
             and "health" in [m.id for m in self.window_.modules()]
         )
 
@@ -198,7 +199,11 @@ class HomePage(QWidget):
         ok = self.available()
         self.refresh_btn.setEnabled(ok)
         if not ok:
-            self.tiles_note.set("info", t("qt.home.tiles_need_admin"))
+            profile = self.window_.current
+            delegated = profile is not None and profile.detected_role == "delegated"
+            self.tiles_note.set(
+                "info", t("role.global_only" if delegated else "qt.home.tiles_need_admin")
+            )
         for tile in self.tiles.values():
             tile.setEnabled(ok)
 

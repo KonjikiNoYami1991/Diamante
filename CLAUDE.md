@@ -82,6 +82,7 @@ diamante/
     profiles.py      # profile CRUD, pydantic models, import/export (without secrets)
     secrets.py       # keyring wrapper
     audit.py         # append-only JSONL audit log of write actions
+    role.py          # who is signed in: global / delegated admin / user, effective rights
     i18n.py
     tables.py        # export a table as shown to XLSX/CSV (cells always text, never formulas)
   modules/           # one package per feature, each exposes: info, required rights, GUI tab, CLI cmds
@@ -186,9 +187,9 @@ Requests currently used (re-check each page when it changes or before touching i
   Auth, CheckHealth, CountAccount, CreateAccount, CreateCalendarResource,
   CreateDistributionList, DelegateAuth, DeleteCalendarResource, DeleteDistributionList,
   GetAccount, GetAccountMembership, GetAllCalendarResources, GetAllCos,
-  GetAllDistributionLists, GetAllDomains, GetAllServers, GetCalendarResource, GetCos,
-  GetDistributionList, GetDomain, GetGrants, GetMailQueue, GetMailQueueInfo,
-  GetQuotaUsage, GetServerStats, GetServiceStatus, GetSessions, GetShareInfo,
+  GetAllDistributionLists, GetAllDomains, GetAllEffectiveRights, GetAllServers,
+  GetCalendarResource, GetCos, GetDistributionList, GetDomain, GetGrants, GetMailQueue,
+  GetMailQueueInfo, GetQuotaUsage, GetServerStats, GetServiceStatus, GetSessions, GetShareInfo,
   GetVersionInfo, GrantRight, MailQueueAction, MailQueueFlush, ModifyAccount,
   ModifyCalendarResource, ModifyCos, ModifyDistributionList, RemoveAccountAlias,
   RemoveDistributionListAlias, RemoveDistributionListMember, RevokeRight, SearchDirectory,
@@ -204,7 +205,8 @@ When a request is added or removed, update this list in the same commit.
 
 - Stored in `platformdirs.user_config_dir("Diamante")/profiles.json`
   (portable mode: `./diamante-data/` next to the exe if a `portable.flag` file exists).
-- Profile fields: name, host, user_port, admin_port, use_admin, username, tls_mode,
+- Profile fields: name, host, user_port, admin_port, use_admin (follows the detected
+  role: detected_role, role_checked_at, role_domains), username, tls_mode,
   ca_bundle_path, timeout, write_mode_enabled, enabled_modules, language, theme,
   thresholds (quota %, queue length, Doctor and forecast days…), report output folder, DKIM
   selectors, history retention (days).

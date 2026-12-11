@@ -6,6 +6,22 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- **Who is signed in** (M19): Diamante finds whether the profile's account is a global
+  administrator, a delegated (domain) administrator or a user, at start, at every
+  profile switch and with "Test connection" (admin login; `GetAccount` on itself for
+  `zimbraIsAdminAccount` / `zimbraIsDelegatedAdminAccount`; `GetAllEffectiveRights` for
+  a delegated admin's domains; user login when the admin login is refused). Not yet
+  verified on a real server.
+  - Role badge in the top bar, with the domains and the check time in its tooltip.
+  - The profile keeps the role found; "Administrator login" is no longer ticked by hand:
+    the form shows the role, read-only.
+  - For a delegated administrator, Health, Mail queues and History show why they are
+    for global administrators only, and the Overview tiles say so.
+  - `diamante whoami --profile NAME [--json]`: role, rights by object type and the
+    steps that found them, without secrets; `profile test` saves the role too and
+    `profile list` shows it.
+
 ## [1.1.0] - 2026-12-10 — M18 releases for every operating system
 
 ### Added

@@ -118,3 +118,21 @@ def fault_from_envelope(envelope: Any, http_status: int | None = None) -> SoapFa
     reason = _text(_dig(fault, "Reason", "Text")) or "SOAP fault"
     cls = _CODE_MAP.get(code, ServiceFault)
     return cls(code, reason, http_status)
+
+
+def error_kind(exc: Exception) -> str:
+    """Short kind of an error, for messages: 2fa, auth, permission, tls, network, config,
+    server."""
+    if isinstance(exc, TwoFactorRequired):
+        return "2fa"
+    if isinstance(exc, AuthFailed):
+        return "auth"
+    if isinstance(exc, PermissionDenied):
+        return "permission"
+    if isinstance(exc, TlsError):
+        return "tls"
+    if isinstance(exc, TransportError):
+        return "network"
+    if isinstance(exc, ConfigError):
+        return "config"
+    return "server"

@@ -1,6 +1,7 @@
 """The "Test connection" check: authenticate, then read the server version.
 
 - admin profile: admin AuthRequest + urn:zimbraAdmin GetVersionInfoRequest;
+- with ``with_role``: the role is detected first (``diamante.core.role``);
 - user profile: account AuthRequest + urn:zimbraAccount GetVersionInfoRequest, falling
   back to GetInfoRequest(sections="mbox") when the server does not expose its version
   (``zimbraSoapExposeVersion`` FALSE makes GetVersionInfo fault).
@@ -9,23 +10,15 @@
 from __future__ import annotations
 
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 import requests
 
 from diamante.core.auth import NS_ACCOUNT, NS_ADMIN, scalar
-from diamante.core.errors import (
-    AuthFailed,
-    ConfigError,
-    DiamanteError,
-    PermissionDenied,
-    ServiceFault,
-    TlsError,
-    TransportError,
-    TwoFactorRequired,
-)
+from diamante.core.errors import DiamanteError, ServiceFault, error_kind
 from diamante.core.profiles import Profile
 from diamante.core.redact import redact
+from diamante.core.role import RoleReport, detect_role
 from diamante.core.soap import SoapClient
 
 
@@ -40,6 +33,7 @@ class ConnectionReport:
     build_date: str | None = None
     server_host: str | None = None
     account: str | None = None
+    role: RoleReport | None = None  # set when the role was detected first
 
 
 def _info(response: dict) -> dict:
@@ -49,28 +43,29 @@ def _info(response: dict) -> dict:
     return info if isinstance(info, dict) else {}
 
 
-def _error_kind(exc: Exception) -> str:
-    if isinstance(exc, TwoFactorRequired):
-        return "2fa"
-    if isinstance(exc, AuthFailed):
-        return "auth"
-    if isinstance(exc, PermissionDenied):
-        return "permission"
-    if isinstance(exc, TlsError):
-        return "tls"
-    if isinstance(exc, TransportError):
-        return "network"
-    if isinstance(exc, ConfigError):
-        return "config"
-    return "server"
-
-
 def check_connection(
     profile: Profile,
     password_provider: Callable[[], str],
     *,
     session: requests.Session | None = None,
+    with_role: bool = False,
 ) -> ConnectionReport:
+    """Authenticate and read the version. With ``with_role`` the account's role is
+    detected first (:func:`diamante.core.role.detect_role`) and decides the login used:
+    admin for global and delegated admins, user otherwise."""
+    if with_role:
+        found = detect_role(profile, password_provider)
+        if not found.ok or found.role is None:
+            return ConnectionReport(
+                ok=False,
+                mode="admin" if profile.use_admin else "user",
+                message=found.message,
+                error_kind=found.error_kind,
+                role=found,
+            )
+        profile = profile.model_copy(update={"use_admin": found.role.is_admin})
+        report = check_connection(profile, password_provider, session=session)
+        return replace(report, role=found)
     mode = "admin" if profile.use_admin else "user"
     try:
         with SoapClient(profile, password_provider, session=session, retries=0) as client:
@@ -106,5 +101,5 @@ def check_connection(
             )
     except DiamanteError as exc:
         return ConnectionReport(
-            ok=False, mode=mode, message=str(redact(str(exc))), error_kind=_error_kind(exc)
+            ok=False, mode=mode, message=str(redact(str(exc))), error_kind=error_kind(exc)
         )

@@ -31,7 +31,7 @@ References:
 | 2 | 2FA / TOTP | Deferred; fault mapped to a clear "not supported yet" error (code mapping best-effort). Carbonio 26.06 (CO-3809): `AuthRequest` can no longer skip the second factor, so an account with 2FA on cannot sign in to Diamante. The reference 4.36.3 documents no 2FA field in either `AuthRequest` → support needs the maintainer's decision and a documented flow |
 | 3 | CSRF | `csrfTokenSecured` not requested; header token only |
 | 4 | `targetServer` in the JSON header (GetQuotaUsage) | Avoided: quota is read per domain with `allServers=1` (documented) |
-| 5 | Exact delegated-admin rights per request | Undocumented → runtime detection |
+| 5 | Exact delegated-admin rights per request | Undocumented → runtime detection. M19: `GetAllEffectiveRights` (grantee = the account itself) gives the domains and objects with rights; the admin `AuthResponse` carries no role, a non-admin gets `service.PERM_DENIED`; a delegated admin that cannot `GetAccount` itself is taken as delegated → verify with `diamante whoami` on a real server |
 | 6 | Meaning of `GetServiceStatus` status text ("0 \| 1") | Assumed 1 = running (Zimbra convention, maintainer-approved) → verify on a real server |
 | 7 | `zimbraLastLogonTimestamp` accuracy | Documented as a rough estimate (updated at most every `zimbraLastLogonTimestampFrequency`); the report says so |
 | 8 | `MailQueueAction by="id"`: JSON form of the ID list undocumented | Comma separated IDs as the text of `action` (`_content`), maintainer-approved → verify on a real server |
@@ -731,7 +731,18 @@ connects and works in general):
 - ✅ Closing and clearing: Close mailbox (delegated token forgotten, also on window
   close), ✕ Close on every object card, remove one / Clear on Recently used and
   Favourites, Clear on the activity log.
-- Next: read the official pages for role and rights detection (`GetInfo`, `GetAccount`,
-  `GetAllEffectiveRights` / `GetEffectiveRights`, `GetAdminConsoleUIComp`…) and propose
-  the flow; then the reverse searches; then the person card and the page review.
+- ✅ 19b Role detection (maintainer's choices 2026-12-11: "in steps + diagnosis", the
+  profile's admin choice is decided by the detection): `diamante.core.role` tries the
+  admin login, reads `zimbraIsAdminAccount` / `zimbraIsDelegatedAdminAccount` on the
+  account itself (`GetAccount`), reads a delegated admin's rights
+  (`GetAllEffectiveRights`, grantee = itself) and falls back to the user login. Run by
+  "Test connection" (GUI and `profile test`), at start and at every profile switch; the
+  profile stores role, domains and check time and `use_admin` follows the role (the
+  form shows it read-only). Role badge in the top bar; mail queues, health and history
+  show the reason for a delegated admin (`ModuleInfo.global_only`); `diamante whoami
+  --profile NAME [--json]` prints role, rights and the steps, for diagnosis on a real
+  server. Not yet verified on a real server.
+- Next: limit lists and searches of a delegated admin to its domains where the server
+  does not already do it (decide after `whoami` on a real server); then the reverse
+  searches; then the person card and the page review.
 

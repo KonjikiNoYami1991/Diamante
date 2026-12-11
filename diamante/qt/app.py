@@ -52,6 +52,7 @@ from diamante.core.i18n import set_language, t
 from diamante.core.profiles import Profile, ProfileStore
 from diamante.core.recents import Item, Recents
 from diamante.core.redact import install_log_redaction
+from diamante.core.role import RoleReport, connection_text, detect_role, role_label, role_summary
 from diamante.core.settings import AppSettings, load_settings, save_settings
 from diamante.core.tls import is_insecure
 from diamante.modules import ModuleInfo, enabled_for, load_builtin_modules
@@ -114,6 +115,7 @@ class MainWindow(QMainWindow):
         self.directory_text = ""
         self.directory_entries: list[Any] = []
         self._last_opened: tuple[str, float] = ("", 0.0)
+        self._role_checked_once = False
         self.directory = DirectorySearch(self, self.show_directory_results, self._search_error)
         self._build()
         self._install_shortcuts()
@@ -282,8 +284,23 @@ class MainWindow(QMainWindow):
         row.addWidget(menu_btn)
         return top
 
+    def is_delegated(self) -> bool:
+        return self.current is not None and self.current.detected_role == "delegated"
+
     def _module_page(self, module: ModuleInfo) -> QWidget:
         factory = getattr(module, "qt_factory", None)
+        if module.global_only and self.is_delegated():
+            page = QWidget()
+            layout = QVBoxLayout(page)
+            layout.addWidget(title_label(t(module.title_key)))
+            layout.addWidget(muted(t(module.description_key)))
+            reason = StatusLabel()
+            reason.set("info", t("role.global_only"))
+            reason.setWordWrap(True)
+            layout.addWidget(reason)
+            layout.addStretch(1)
+            page.setProperty("global_only", True)
+            return page
         if factory is None:
             page = QWidget()
             layout = QVBoxLayout(page)
@@ -379,6 +396,9 @@ class MainWindow(QMainWindow):
 
     def showEvent(self, event: QShowEvent) -> None:
         super().showEvent(event)
+        if not self._role_checked_once:
+            self._role_checked_once = True
+            QTimer.singleShot(200, self.detect_role)
         if not self.home.loaded_once and self.home.available():
             self.home.loaded_once = True
             QTimer.singleShot(400, self.home.refresh)
@@ -392,6 +412,13 @@ class MainWindow(QMainWindow):
         self.test_btn.setEnabled(p is not None)
         if p is None:
             return
+        role = Badge(
+            "warning" if p.detected_role is None else "ok",
+            role_label(p.detected_role),
+        )
+        role.setToolTip(role_summary(p.detected_role, p.role_checked_at, p.role_domains))
+        role.setAccessibleDescription(role.toolTip())
+        self.badges.addWidget(role)
         if is_insecure(p.tls_mode):
             self.badges.addWidget(Badge("danger", t("tls.insecure_badge")))
         if p.write_mode_enabled:
@@ -733,9 +760,11 @@ class MainWindow(QMainWindow):
         self.settings.last_profile_id = profile.id
         if (profile.language, profile.theme) != (self.settings.language, self.settings.theme):
             self.apply_prefs(profile.language, profile.theme, save_to_profile=False)
+            self.detect_role()
             return
         save_settings(self.settings)
         self._rebuild()
+        self.detect_role()
 
     def apply_prefs(self, language: str, theme_name: str, *, save_to_profile: bool = True) -> None:
         self.settings.language = language
@@ -795,17 +824,70 @@ class MainWindow(QMainWindow):
             if err is not None or report is None:
                 kind, text = "danger", t("conn.err.server", detail=str(err))
             elif report.ok:
-                kind, text = "ok", t("conn.ok", version=report.version or "?", mode=report.mode)
+                kind, text = "ok", connection_text(report)
             else:
                 kind, text = "danger", t(f"conn.err.{report.error_kind}", detail=report.message)
             self.status.set(kind, text)
             self.log_line(f"[{profile.name}] {text}")
+            if report is not None and report.role is not None:
+                self.apply_role(profile.id, report.role)
 
         run_in_background(
             self,
-            lambda: check_connection(profile, lambda: secrets.require_password(profile.id)),
+            lambda: check_connection(
+                profile, lambda: secrets.require_password(profile.id), with_role=True
+            ),
             done,
         )
+
+    # -- role ----------------------------------------------------------------
+    def detect_role(self) -> None:
+        """Find the role of the current profile's account in the background (at start
+        and at every profile switch); the profile follows what is found."""
+        profile = self.current
+        if profile is None or not secrets.has_password(profile.id):
+            return
+
+        def done(found: RoleReport | None, err: BaseException | None) -> None:
+            if err is not None or found is None:
+                self.log_line(f"[{profile.name}] " + t("role.detect_failed", detail=str(err)))
+                return
+            self.apply_role(profile.id, found)
+
+        run_in_background(
+            self, lambda: detect_role(profile, lambda: secrets.require_password(profile.id)), done
+        )
+
+    def apply_role(self, profile_id: str, found: RoleReport) -> None:
+        """Save a detected role in its profile; rebuild the pages when it changes them."""
+        try:
+            stored = self.store.get(profile_id)
+        except ConfigError:
+            return
+        if not found.ok or found.role is None:
+            why = t(f"conn.err.{found.error_kind}", detail=found.message)
+            self.log_line(f"[{stored.name}] " + t("role.detect_failed", detail=why))
+            return
+        updated = self.store.update(stored.with_role(found.role.value, found.domains))
+        if self.current is None or self.current.id != profile_id:
+            return
+        self.current = updated
+        before = (stored.detected_role, stored.role_domains)
+        if (updated.detected_role, updated.role_domains) != before:
+            self.log_line(
+                f"[{updated.name}] "
+                + t(
+                    "role.detected",
+                    role=role_summary(updated.detected_role, None, updated.role_domains),
+                )
+            )
+        if (stored.use_admin, stored.detected_role == "delegated") != (
+            updated.use_admin,
+            updated.detected_role == "delegated",
+        ):
+            self._rebuild()
+        else:
+            self._refresh_badges()
 
 
 def create_app(argv: list[str] | None = None) -> QApplication:
