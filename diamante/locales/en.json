@@ -1306,5 +1306,10 @@
   "account.sessions.row": "open since {created}, last used {used}",
   "account.sessions.none": "No open session on the server that answered.",
   "account.sessions.global_only": "Open sessions can be read by global administrators only.",
-  "account.sessions.loaded": "Open sessions of this person: {count}"
+  "account.sessions.loaded": "Open sessions of this person: {count}",
+  "write.read_only_short": "Read only: actions run as a dry run only",
+  "qt.clear_results": "Clear the results",
+  "qt.card.recent": "Recently opened",
+  "qt.card.favourite": "In favourites",
+  "qt.card.open_hint": "double-click or Enter to open"
 }

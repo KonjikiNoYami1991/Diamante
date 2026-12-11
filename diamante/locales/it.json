@@ -1306,5 +1306,10 @@
   "account.sessions.row": "aperta dal {created}, ultimo uso {used}",
   "account.sessions.none": "Nessuna sessione aperta sul server che ha risposto.",
   "account.sessions.global_only": "Le sessioni aperte le può leggere solo un amministratore globale.",
-  "account.sessions.loaded": "Sessioni aperte di questa persona: {count}"
+  "account.sessions.loaded": "Sessioni aperte di questa persona: {count}",
+  "write.read_only_short": "Sola lettura: le azioni girano solo in simulazione",
+  "qt.clear_results": "Svuota i risultati",
+  "qt.card.recent": "Aperti di recente",
+  "qt.card.favourite": "Nei preferiti",
+  "qt.card.open_hint": "doppio clic o Invio per aprire"
 }

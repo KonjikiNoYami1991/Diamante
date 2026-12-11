@@ -763,7 +763,8 @@ connects and works in general):
 - 19e Page review (maintainer's choices 2026-12-11: "page by page", each with
   before/after screenshots to approve; the "Dry run + read-only warning" bar at the
   bottom of every page that writes, the warning short; Overview quick actions grouped
-  by section): ✅ Overview. Next: Account, then the other pages.
+  by section): ✅ Overview, ✅ Account (shared pieces: `ModulePage.write_bar`,
+  `ModulePage.results_box`, `CardStart` on an empty card). Next: the other pages.
 - Next: the page review (19e); limiting a delegated admin's
   lists to its domains if `whoami` on a real server shows it is needed.
 

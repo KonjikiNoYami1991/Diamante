@@ -6,10 +6,13 @@ from __future__ import annotations
 
 from collections.abc import Callable, Iterable
 
+from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
     QHBoxLayout,
     QLabel,
     QLineEdit,
+    QListWidget,
+    QListWidgetItem,
     QMenu,
     QPushButton,
     QTabWidget,
@@ -24,10 +27,67 @@ from diamante.qt.page import make_tree, tree_item
 from diamante.qt.widgets import Badge, muted
 
 
+class CardStart(QWidget):
+    """What an empty card shows: how to start, and the objects of its kind opened
+    recently (favourites first, marked ★); Enter or a double click opens one."""
+
+    def __init__(self, hint: str, on_open: Callable[[str], None]) -> None:
+        super().__init__()
+        box = QVBoxLayout(self)
+        box.setContentsMargins(0, 8, 0, 0)
+        self.hint = muted(hint)
+        box.addWidget(self.hint)
+        self.title = QLabel(f"<b>{t('qt.card.recent')}</b>")
+        self.open_hint = muted(t("qt.card.open_hint"))
+        head = QHBoxLayout()
+        head.addWidget(self.title)
+        head.addWidget(self.open_hint)
+        head.addStretch(1)
+        box.addLayout(head)
+        self.list = QListWidget()
+        self.list.setAccessibleName(t("qt.card.recent"))
+        self.list.setMaximumWidth(520)
+        self.title.setBuddy(self.list)
+        self.list.itemActivated.connect(self._open)
+        box.addWidget(self.list, 1)
+        self.on_open = on_open
+        self.set_items([], [])
+
+    def set_items(self, recent: list[str], favourites: list[str]) -> None:
+        self.list.clear()
+        seen = set()
+        for name, star in [(n, True) for n in favourites] + [(n, False) for n in recent]:
+            if name.lower() in seen:
+                continue
+            seen.add(name.lower())
+            item = QListWidgetItem(f"★ {name}" if star else name)
+            item.setData(Qt.ItemDataRole.UserRole, name)
+            if star:
+                item.setToolTip(t("qt.card.favourite"))
+            self.list.addItem(item)
+        has = self.list.count() > 0
+        for widget in (self.title, self.open_hint, self.list):
+            widget.setVisible(has)
+
+    def names(self) -> list[str]:
+        return [self.list.item(i).data(Qt.ItemDataRole.UserRole) for i in range(self.list.count())]
+
+    def _open(self, item: QListWidgetItem) -> None:
+        self.on_open(item.data(Qt.ItemDataRole.UserRole))
+
+
 class ObjectCard(QWidget):
-    def __init__(self, empty_text: str, on_close: Callable[[], None] | None = None) -> None:
+    def __init__(
+        self,
+        empty_text: str,
+        on_close: Callable[[], None] | None = None,
+        *,
+        start: CardStart | None = None,
+    ) -> None:
         """``on_close``: the page empties itself (state, entry box) and calls
-        :meth:`reset`; without it the card has no close button."""
+        :meth:`reset`; without it the card has no close button. ``start``: shown
+        instead of ``empty_text`` while empty, and the actions are hidden, not just
+        disabled, until an object is open."""
         super().__init__()
         box = QVBoxLayout(self)
         box.setContentsMargins(0, 0, 0, 0)
@@ -54,16 +114,23 @@ class ObjectCard(QWidget):
         self.tabs = QTabWidget()
         self.tabs.setDocumentMode(True)
         box.addWidget(self.tabs, 1)
-        self.empty = muted(empty_text)
-        box.addWidget(self.empty)
+        self.start = start
+        self.empty: QWidget = start if start is not None else muted(empty_text)
+        box.addWidget(self.empty, 1 if start is not None else 0)
         self.action_widgets: list[QWidget] = []
         self.set_empty(True)
 
     def set_empty(self, empty: bool) -> None:
+        self.is_empty = empty
         self.empty.setVisible(empty)
+        if self.start is not None:  # no blank header lines above the start panel
+            self.title.setVisible(not empty)
+            self.subtitle.setVisible(not empty)
         self.tabs.setVisible(not empty)
         for w in self.action_widgets:
             w.setEnabled(not empty)
+            if self.start is not None:
+                w.setVisible(not empty)
         if self.close_btn is not None:
             self.close_btn.setVisible(not empty)
 
@@ -99,6 +166,9 @@ class ObjectCard(QWidget):
     def add_action(self, button: QWidget) -> QWidget:
         self.actions.addWidget(button)
         self.action_widgets.append(button)
+        button.setEnabled(not self.is_empty)
+        if self.start is not None:
+            button.setVisible(not self.is_empty)
         return button
 
     def add_menu_action(

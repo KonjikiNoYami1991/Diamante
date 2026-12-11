@@ -24,7 +24,6 @@ from PySide6.QtWidgets import (
     QDialog,
     QDialogButtonBox,
     QFormLayout,
-    QGroupBox,
     QHBoxLayout,
     QLabel,
     QLineEdit,
@@ -49,7 +48,7 @@ from diamante.modules.audit_reports.model import RunControl
 from diamante.modules.logins.api import LoginInfo, Sessions, all_sessions, login_info
 from diamante.modules.reverse.api import SEARCHES, Person, Result, add_shares, reverse_person
 from diamante.modules.reverse.qt import ReverseView
-from diamante.qt.card import AttributeTable, ObjectCard
+from diamante.qt.card import AttributeTable, CardStart, ObjectCard
 from diamante.qt.page import (
     MenuEntry,
     ModulePage,
@@ -60,7 +59,7 @@ from diamante.qt.page import (
     tree_item,
 )
 from diamante.qt.plans import PlanRunner
-from diamante.qt.widgets import ReadOnlyText, StatusLabel, add_row, muted
+from diamante.qt.widgets import StatusLabel, add_row, muted
 
 KIND = "account"
 POLL_MS = 150
@@ -237,7 +236,10 @@ class AccountsPage(ModulePage):
             )
         )
 
-        self.card = ObjectCard(t("account.press_load"), on_close=self.close_card)
+        self.start_panel = CardStart(t("account.press_load"), lambda name: self.load(name))
+        self.card = ObjectCard(
+            t("account.press_load"), on_close=self.close_card, start=self.start_panel
+        )
         self.card.add_menu_action(
             t("account.status_menu"),
             [(t("account.unlock"), self.unlock)]
@@ -250,10 +252,6 @@ class AccountsPage(ModulePage):
         self.card.add_action(self.button("account.reset_password", self.reset_password))
         self.card.add_action(self.danger(self.button("account.offboard", self.offboard)))
         self.card.end_actions()
-        self.card.actions.addWidget(self.make_dry_run())
-        hint = self.read_only_hint("queue.read_only_hint")
-        if hint is not None:
-            self.card.actions.addWidget(hint)
 
         self.general = AttributeTable()
         self.card.add_tab(self.general, t("account.tab.general"))
@@ -293,14 +291,11 @@ class AccountsPage(ModulePage):
 
         split = QSplitter(Qt.Orientation.Vertical)
         split.addWidget(self.card)
-        results_box = QGroupBox(t("qt.results"))
-        rb = QVBoxLayout(results_box)
-        self.results = ReadOnlyText(wrap=True)
-        self.results.setAccessibleName(t("qt.results"))
-        rb.addWidget(self.results)
-        split.addWidget(results_box)
+        self.results_group, self.results = self.results_box()
+        split.addWidget(self.results_group)
         split.setSizes([520, 140])
         self.root.addWidget(split, 1)
+        self.root.addWidget(self.write_bar("queue.read_only_hint"))
         self.root.addWidget(self.status)
         self.runner = PlanRunner(self, self.results)
         self.reload_btn.setEnabled(False)
@@ -444,6 +439,7 @@ class AccountsPage(ModulePage):
         self.reverse.set_result(None)
         self.card.tabs.setTabText(self.reverse_index, t("account.tab.reverse"))
         self.card.reset()
+        self.refresh_start()
         self.name.clear()
         self.reload_btn.setEnabled(False)
         if name:
@@ -491,6 +487,22 @@ class AccountsPage(ModulePage):
         self.status.set("ok", t("account.loaded", name=a.name))
         if hasattr(self.app, "remember"):
             self.app.remember(KIND, a.name)
+
+    def refresh_start(self) -> None:
+        """Recently opened accounts (and favourites) on the empty card."""
+        recents = getattr(self.app, "recents", None)
+        if recents is None:
+            self.start_panel.set_items([], [])
+            return
+        self.start_panel.set_items(
+            [i.name for i in recents.recent() if i.kind == KIND][:12],
+            [i.name for i in recents.favourites() if i.kind == KIND],
+        )
+
+    def showEvent(self, event: Any) -> None:
+        super().showEvent(event)
+        if self.account is None:
+            self.refresh_start()
 
     # -- the other side (person card) ---------------------------------------------
     def show_other_side(self, other: Result | None, error: str = "") -> None:

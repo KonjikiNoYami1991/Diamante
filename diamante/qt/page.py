@@ -13,6 +13,7 @@ from PySide6.QtWidgets import (
     QApplication,
     QCheckBox,
     QFileDialog,
+    QGroupBox,
     QHBoxLayout,
     QHeaderView,
     QMenu,
@@ -31,7 +32,7 @@ from diamante.core.redact import redact
 from diamante.core.soap import SoapClient
 from diamante.core.writes import PlannedChange
 from diamante.qt import confirm, theme
-from diamante.qt.widgets import StatusLabel, title_label
+from diamante.qt.widgets import ReadOnlyText, StatusLabel, title_label
 from diamante.qt.worker import run_in_background
 
 # Extra right-click entries of a table: (label, action, changes_carbonio). Entries that
@@ -57,6 +58,7 @@ class ModulePage(QWidget):
         self.status = StatusLabel()
         self._client: SoapClient | None = None
         self.dry_run: QCheckBox | None = None
+        self.write_hint: StatusLabel | None = None
 
     # -- helpers -----------------------------------------------------------------
     def button(self, key: str, slot: Callable[[], Any], *, busy: bool = True) -> QPushButton:
@@ -157,6 +159,44 @@ class ModulePage(QWidget):
         hint = StatusLabel()
         hint.set("warning", t(key))
         return hint
+
+    def write_bar(self, hint_key: str) -> QWidget:
+        """The bar at the bottom of a page that writes: Dry run and, on a read-only
+        profile, a short warning (the page's full explanation in its tooltip)."""
+        bar = QWidget()
+        bar.setObjectName("writeBar")
+        row = QHBoxLayout(bar)
+        row.setContentsMargins(0, 0, 0, 0)
+        row.addWidget(self.make_dry_run())
+        if not self.writable:
+            hint = StatusLabel()
+            hint.set("warning", t("write.read_only_short"))
+            hint.setWordWrap(False)
+            hint.setToolTip(t(hint_key))
+            hint.setAccessibleDescription(t(hint_key))
+            row.addWidget(hint)
+            self.write_hint = hint
+        row.addStretch(1)
+        return bar
+
+    def results_box(self) -> tuple[QGroupBox, ReadOnlyText]:
+        """ "Results" of the plans run from the page: hidden while empty, with Clear."""
+        box = QGroupBox(t("qt.results"))
+        layout = QVBoxLayout(box)
+        text = ReadOnlyText(wrap=True)
+        text.setAccessibleName(t("qt.results"))
+        layout.addWidget(text)
+        clear = QPushButton(t("qt.clear_short"))
+        clear.setAccessibleName(t("qt.clear_results"))
+        clear.setToolTip(t("qt.clear_results"))
+        clear.clicked.connect(lambda _c=False: text.clear())
+        foot = QHBoxLayout()
+        foot.addStretch(1)
+        foot.addWidget(clear)
+        layout.addLayout(foot)
+        text.textChanged.connect(lambda: box.setVisible(bool(text.toPlainText())))
+        box.setVisible(False)
+        return box, text
 
     def danger(self, btn: QPushButton) -> QPushButton:
         btn.setProperty("role", "danger")

@@ -202,6 +202,18 @@ def test_accounts_page_and_dialogs(window_for, admin_profile, confirmations, mon
     window = window_for(admin_profile.model_copy(update={"enabled_modules": ["accounts"]}))
     page = page_of(window, "accounts")
     assert page.dry_run.isChecked()
+    # empty card: the start panel, no actions, no empty results box
+    assert page.card.start is page.start_panel and not page.results_group.isVisibleTo(page)
+    assert not any(w.isVisibleTo(page) for w in page.card.action_widgets)
+    window.remember("account", "old@example.org")
+    window.toggle_favourite("account", "fav@example.org")
+    page.refresh_start()
+    assert page.start_panel.names() == ["fav@example.org", "old@example.org"]
+    opened = []
+    page.start_panel.on_open = opened.append
+    page.start_panel.list.itemActivated.emit(page.start_panel.list.item(1))
+    assert opened == ["old@example.org"]
+    assert page.write_hint is None or page.write_hint.toolTip()
     page.lock()  # nothing loaded
     assert page.status.kind == "warning"
 
@@ -212,8 +224,10 @@ def test_accounts_page_and_dialogs(window_for, admin_profile, confirmations, mon
     assert not page.card.empty.isVisible() or not page.isVisible()
     assert window.recent_list.item(0).text().endswith("u@example.org")  # remembered
 
+    assert any(w.isVisibleTo(page) for w in page.card.action_widgets)
     page.runner.confirm_and_run(plans.Plan("nothing", "u@example.org", notes=["n"]))
     assert "nothing" in page.results.toPlainText() and not confirmations
+    assert page.results_group.isVisibleTo(page)
 
     plan = plans.plan_status(account, "locked")
     monkeypatch.setattr(page, "client", lambda: pytest.fail("no session in a dry run"))

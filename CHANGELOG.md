@@ -59,6 +59,11 @@ uses [Semantic Versioning](https://semver.org/).
   - Overview: the quick actions are grouped by sidebar section (Monitoring, Users and
     groups, Mailboxes and calendars, Administration), the section's name before its
     buttons; the titles of Favourites, Recently used and Activity are on one line.
+  - Account: an empty page shows how to start and the accounts opened recently
+    (favourites first, ★; double-click or Enter opens one) instead of a blank card
+    with its buttons floating in the middle; the actions appear with the account.
+    "Dry run" and a short read-only warning (full text in the tooltip) sit at the
+    bottom of the page; Results appear only when a plan has run, with Clear.
 
 ### Fixed
 - Top bar badges ("Role to check", "READ ONLY"…) were cut on windows about 1200 pixels
