@@ -61,10 +61,14 @@ class Badge(QLabel):
 class ReadOnlyText(QPlainTextEdit):
     """Monospaced, selectable, read-only text (plans, logs, results)."""
 
-    def __init__(self, parent: QWidget | None = None, *, wrap: bool = False) -> None:
+    def __init__(
+        self, parent: QWidget | None = None, *, wrap: bool = False, prose: bool = False
+    ) -> None:
+        """``prose``: sentences, not columns of data: the normal font, not monospaced."""
         super().__init__(parent)
         self.setReadOnly(True)
-        self.setFont(QFontDatabase.systemFont(QFontDatabase.SystemFont.FixedFont))
+        if not prose:
+            self.setFont(QFontDatabase.systemFont(QFontDatabase.SystemFont.FixedFont))
         self.setLineWrapMode(
             QPlainTextEdit.LineWrapMode.WidgetWidth if wrap else QPlainTextEdit.LineWrapMode.NoWrap
         )

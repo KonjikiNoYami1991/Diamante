@@ -6,13 +6,13 @@ import time
 from datetime import datetime
 from typing import Any
 
-from PySide6.QtCore import QTimer
+from PySide6.QtCore import Qt, QTimer
 from PySide6.QtWidgets import QCheckBox, QGridLayout, QGroupBox, QLabel, QVBoxLayout
 
 from diamante.core.i18n import t
 from diamante.modules.health.checks import CHECKS, CheckResult, Status, run_dashboard
 from diamante.qt.page import STATUS_KIND, ModulePage
-from diamante.qt.widgets import Badge, ReadOnlyText
+from diamante.qt.widgets import Badge, ReadOnlyText, muted
 
 AUTO_REFRESH_S = 60
 
@@ -32,9 +32,13 @@ class Section(QGroupBox):
         layout = QVBoxLayout(self)
         self.badge_holder = QVBoxLayout()
         layout.addLayout(self.badge_holder)
+        self.hint = muted(t("health.not_read"))
+        self.hint.setAlignment(Qt.AlignmentFlag.AlignTop | Qt.AlignmentFlag.AlignLeft)
+        layout.addWidget(self.hint, 1)
         self.text = ReadOnlyText(wrap=True)
         self.text.setAccessibleName(t(title_key))
         layout.addWidget(self.text, 1)
+        self.text.setVisible(False)
         self.badge: QLabel | None = None
 
     def show_result(self, status: Status | None, lines: list[str]) -> None:
@@ -48,6 +52,8 @@ class Section(QGroupBox):
             )
             self.badge_holder.addWidget(self.badge)
         self.text.set_lines(lines)
+        self.hint.setVisible(False)
+        self.text.setVisible(True)
 
 
 class HealthPage(ModulePage):
@@ -67,8 +73,8 @@ class HealthPage(ModulePage):
             self.sections.values(), ((0, 0), (0, 1), (1, 0), (1, 1)), strict=True
         ):
             grid.addWidget(section, r, c)
-            section.show_result(None, [t("health.press_refresh")])
         self.root.addLayout(grid, 1)
+        self.status.set("info", t("health.press_refresh"))
         self.root.addWidget(self.status)
         self.timer = QTimer(self)
         self.timer.timeout.connect(self._tick)
@@ -98,6 +104,7 @@ class HealthPage(ModulePage):
 
     def show_results(self, results: dict[str, CheckResult]) -> None:
         self.updated.setText(t("health.updated_at", time=datetime.now().strftime("%H:%M:%S")))
+        self.status.clear_status()
         for check in CHECKS:
             result = results[check]
             renderer = getattr(self, f"render_{check}")

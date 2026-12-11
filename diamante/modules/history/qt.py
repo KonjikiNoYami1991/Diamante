@@ -60,15 +60,14 @@ class HistoryPage(ModulePage):
         self.auto_every.currentIndexChanged.connect(
             lambda _i: self.auto_changed(False, restart=True)
         )
+        show_label = QLabel(t("hist.show"))
+        range_label = QLabel(t("hist.period"))
+        range_label.setBuddy(self.range)
         self.root.addLayout(
-            self.row(
-                *view_buttons,
-                self.range,
-                self.record_btn,
-                self.auto,
-                self.auto_every,
-                QLabel(t("hist.minutes")),
-            )
+            self.row(show_label, *view_buttons, QLabel(" "), range_label, self.range)
+        )
+        self.root.addLayout(
+            self.row(self.record_btn, self.auto, self.auto_every, QLabel(t("hist.minutes")))
         )
 
         split = QSplitter(Qt.Orientation.Vertical)

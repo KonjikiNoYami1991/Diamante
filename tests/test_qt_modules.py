@@ -87,6 +87,9 @@ def test_health_page(window_for, admin_profile):
     window = window_for(admin_profile.model_copy(update={"enabled_modules": ["health"]}))
     page = page_of(window, "health")
     assert isinstance(page, HealthPage)
+    section = page.sections["health"]
+    assert section.hint.isVisibleTo(page) and not section.text.isVisibleTo(page)
+    assert page.status.kind == "info"  # "press Refresh" until the first read
     results = {
         "health": CheckResult("health", Status.OK, "ok", details={"healthy": True}),
         "services": CheckResult(
@@ -119,6 +122,8 @@ def test_health_page(window_for, admin_profile):
         "quota": CheckResult("quota", Status.UNKNOWN, "login failed"),
     }
     page.show_results(results)
+    assert section.text.isVisibleTo(page) and not section.hint.isVisibleTo(page)
+    assert not page.status.text()  # the hint goes once the server was read
     assert "mta @ mta1.example.org" in page.sections["services"].text.toPlainText()
     assert "login failed" in page.sections["quota"].text.toPlainText()
     assert "150" in page.sections["queue"].text.toPlainText()

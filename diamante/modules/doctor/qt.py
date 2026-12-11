@@ -19,6 +19,7 @@ from PySide6.QtWidgets import (
     QHBoxLayout,
     QLineEdit,
     QSplitter,
+    QVBoxLayout,
 )
 
 from diamante.core.errors import ConfigError
@@ -88,10 +89,13 @@ class DoctorPage(ModulePage):
         self.tree.itemSelectionChanged.connect(self.explain)
         set_tree_menu(self.tree, self._menu)
         split.addWidget(self.tree)
-        self.why = ReadOnlyText(wrap=True)
+        why_box = QGroupBox(t("doc.why"))
+        why_layout = QVBoxLayout(why_box)
+        self.why = ReadOnlyText(wrap=True, prose=True)
         self.why.setAccessibleName(t("doc.why"))
-        self.why.set_lines([t("doc.select_hint")])
-        split.addWidget(self.why)
+        self.why.setPlaceholderText(t("doc.select_hint"))
+        why_layout.addWidget(self.why)
+        split.addWidget(why_box)
         split.setSizes([420, 140])
         self.root.addWidget(split, 1)
         self.root.addWidget(self.status)
@@ -234,7 +238,7 @@ class DoctorPage(ModulePage):
     def explain(self) -> None:
         finding = self.selected_finding()
         if finding is None:
-            self.why.set_lines([t("doc.select_hint")])
+            self.why.clear()
         else:
             self.why.set_lines([finding.detail, "", finding.explanation])
 

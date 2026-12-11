@@ -765,7 +765,7 @@ connects and works in general):
   bottom of every page that writes, the warning short; Overview quick actions grouped
   by section): ✅ Overview, ✅ Account (shared pieces: `ModulePage.write_bar`,
   `ModulePage.results_box`, `CardStart` on an empty card), ✅ Lists, ✅ Resources, ✅ Mail queues,
-  ✅ Logins and lockouts. Next: the other pages.
+  ✅ Logins and lockouts, ✅ Health, ✅ History, ✅ Doctor. Next: the other pages.
 - Next: the page review (19e); limiting a delegated admin's
   lists to its domains if `whoami` on a real server shows it is needed.
 

@@ -72,6 +72,11 @@ uses [Semantic Versioning](https://semver.org/).
     write bar is at the bottom.
   - Logins and lockouts: Dry run and the read-only warning move from the top to the
     write bar at the bottom; Results appear on demand; the filter says what it filters.
+  - Health: before the first read each box says "Not read yet." in the normal font and
+    the "press Refresh" hint is in the status line (gone after the first read).
+  - History: the controls are on two lines, "Show: … Period: …" and recording.
+  - Doctor: the explanation of the selected result is in an "Explanation" box, in the
+    normal font, with a placeholder while nothing is selected.
 
 ### Fixed
 - Top bar badges ("Role to check", "READ ONLY"…) were cut on windows about 1200 pixels

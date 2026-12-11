@@ -1313,5 +1313,8 @@
   "qt.card.favourite": "In favourites",
   "qt.card.open_hint": "double-click or Enter to open",
   "queue.on_selected": "On the selected messages:",
-  "logins.filter_hint": "account, status or detail"
+  "logins.filter_hint": "account, status or detail",
+  "health.not_read": "Not read yet.",
+  "hist.show": "Show:",
+  "hist.period": "Period:"
 }
