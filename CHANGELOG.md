@@ -64,6 +64,9 @@ uses [Semantic Versioning](https://semver.org/).
     with its buttons floating in the middle; the actions appear with the account.
     "Dry run" and a short read-only warning (full text in the tooltip) sit at the
     bottom of the page; Results appear only when a plan has run, with Clear.
+  - Distribution lists and Resources: the same start panel (recent lists / resources),
+    write bar at the bottom and results on demand; the resource table's headers are
+    readable before anything is listed.
 
 ### Fixed
 - Top bar badges ("Role to check", "READ ONLY"…) were cut on windows about 1200 pixels

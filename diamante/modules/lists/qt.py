@@ -13,7 +13,6 @@ from PySide6.QtWidgets import (
     QCheckBox,
     QDialog,
     QFormLayout,
-    QGroupBox,
     QLabel,
     QLineEdit,
     QPlainTextEdit,
@@ -28,7 +27,7 @@ from diamante.modules.accounts.plans import Plan
 from diamante.modules.accounts.qt import _buttons
 from diamante.modules.lists import MODULE_ID, api, plans
 from diamante.modules.lists.api import DistList
-from diamante.qt.card import AttributeTable, ObjectCard
+from diamante.qt.card import AttributeTable, CardStart, ObjectCard
 from diamante.qt.page import (
     MenuEntry,
     ModulePage,
@@ -39,7 +38,7 @@ from diamante.qt.page import (
     tree_item,
 )
 from diamante.qt.plans import PlanRunner
-from diamante.qt.widgets import ReadOnlyText, StatusLabel, add_row, muted
+from diamante.qt.widgets import StatusLabel, add_row, muted
 
 KIND = "dl"
 # Booleans: (attribute, value when the attribute is not set) - see the attribute reference.
@@ -84,13 +83,12 @@ class ListsPage(ModulePage):
             )
         )
 
-        self.card = ObjectCard(t("dl.press_load"), on_close=self.close_card)
+        self.start_panel = CardStart(
+            t("dl.press_load"), lambda name: self.load(name), app=app, kind=KIND
+        )
+        self.card = ObjectCard(t("dl.press_load"), on_close=self.close_card, start=self.start_panel)
         self.card.add_action(self.danger(self.button("dl.delete", self.delete)))
         self.card.end_actions()
-        self.card.actions.addWidget(self.make_dry_run())
-        hint = self.read_only_hint("queue.read_only_hint")
-        if hint is not None:
-            self.card.actions.addWidget(hint)
         self.card.add_tab(self._members_tab(), t("dl.tab.members"))
         self.card.add_tab(self._aliases_tab(), t("account.aliases"))
         self.card.add_tab(self._properties_tab(), t("dl.tab.properties"))
@@ -100,14 +98,11 @@ class ListsPage(ModulePage):
 
         split = QSplitter(Qt.Orientation.Vertical)
         split.addWidget(self.card)
-        results_box = QGroupBox(t("qt.results"))
-        rb = QVBoxLayout(results_box)
-        self.results = ReadOnlyText(wrap=True)
-        self.results.setAccessibleName(t("qt.results"))
-        rb.addWidget(self.results)
-        split.addWidget(results_box)
+        self.results_group, self.results = self.results_box()
+        split.addWidget(self.results_group)
         split.setSizes([540, 130])
         self.root.addWidget(split, 1)
+        self.root.addWidget(self.write_bar("queue.read_only_hint"))
         self.root.addWidget(self.status)
         self.runner = PlanRunner(self, self.results)
         self.reload_btn.setEnabled(False)

@@ -5,6 +5,7 @@ through the page's plan / confirmation flow, never directly."""
 from __future__ import annotations
 
 from collections.abc import Callable, Iterable
+from typing import Any
 
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
@@ -29,16 +30,23 @@ from diamante.qt.widgets import Badge, muted
 
 class CardStart(QWidget):
     """What an empty card shows: how to start, and the objects of its kind opened
-    recently (favourites first, marked ★); Enter or a double click opens one."""
+    recently (favourites first, marked ★); Enter or a double click opens one. With
+    ``app`` and ``kind`` the list is read again each time the panel is shown."""
 
-    def __init__(self, hint: str, on_open: Callable[[str], None]) -> None:
+    LIMIT = 12
+
+    def __init__(
+        self, hint: str, on_open: Callable[[str], None], *, app: Any = None, kind: str = ""
+    ) -> None:
         super().__init__()
+        self.app, self.kind = app, kind
         box = QVBoxLayout(self)
         box.setContentsMargins(0, 8, 0, 0)
         self.hint = muted(hint)
         box.addWidget(self.hint)
         self.title = QLabel(f"<b>{t('qt.card.recent')}</b>")
         self.open_hint = muted(t("qt.card.open_hint"))
+        self.open_hint.setWordWrap(False)
         head = QHBoxLayout()
         head.addWidget(self.title)
         head.addWidget(self.open_hint)
@@ -68,6 +76,20 @@ class CardStart(QWidget):
         has = self.list.count() > 0
         for widget in (self.title, self.open_hint, self.list):
             widget.setVisible(has)
+
+    def refresh(self) -> None:
+        recents = getattr(self.app, "recents", None)
+        if recents is None or not self.kind:
+            self.set_items([], [])
+            return
+        self.set_items(
+            [i.name for i in recents.recent() if i.kind == self.kind][: self.LIMIT],
+            [i.name for i in recents.favourites() if i.kind == self.kind],
+        )
+
+    def showEvent(self, event: Any) -> None:
+        super().showEvent(event)
+        self.refresh()
 
     def names(self) -> list[str]:
         return [self.list.item(i).data(Qt.ItemDataRole.UserRole) for i in range(self.list.count())]

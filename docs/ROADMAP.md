@@ -764,7 +764,8 @@ connects and works in general):
   before/after screenshots to approve; the "Dry run + read-only warning" bar at the
   bottom of every page that writes, the warning short; Overview quick actions grouped
   by section): ✅ Overview, ✅ Account (shared pieces: `ModulePage.write_bar`,
-  `ModulePage.results_box`, `CardStart` on an empty card). Next: the other pages.
+  `ModulePage.results_box`, `CardStart` on an empty card), ✅ Lists, ✅ Resources.
+  Next: the other pages.
 - Next: the page review (19e); limiting a delegated admin's
   lists to its domains if `whoami` on a real server shows it is needed.
 

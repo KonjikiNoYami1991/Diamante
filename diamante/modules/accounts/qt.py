@@ -236,7 +236,9 @@ class AccountsPage(ModulePage):
             )
         )
 
-        self.start_panel = CardStart(t("account.press_load"), lambda name: self.load(name))
+        self.start_panel = CardStart(
+            t("account.press_load"), lambda name: self.load(name), app=app, kind=KIND
+        )
         self.card = ObjectCard(
             t("account.press_load"), on_close=self.close_card, start=self.start_panel
         )
@@ -439,7 +441,6 @@ class AccountsPage(ModulePage):
         self.reverse.set_result(None)
         self.card.tabs.setTabText(self.reverse_index, t("account.tab.reverse"))
         self.card.reset()
-        self.refresh_start()
         self.name.clear()
         self.reload_btn.setEnabled(False)
         if name:
@@ -487,22 +488,6 @@ class AccountsPage(ModulePage):
         self.status.set("ok", t("account.loaded", name=a.name))
         if hasattr(self.app, "remember"):
             self.app.remember(KIND, a.name)
-
-    def refresh_start(self) -> None:
-        """Recently opened accounts (and favourites) on the empty card."""
-        recents = getattr(self.app, "recents", None)
-        if recents is None:
-            self.start_panel.set_items([], [])
-            return
-        self.start_panel.set_items(
-            [i.name for i in recents.recent() if i.kind == KIND][:12],
-            [i.name for i in recents.favourites() if i.kind == KIND],
-        )
-
-    def showEvent(self, event: Any) -> None:
-        super().showEvent(event)
-        if self.account is None:
-            self.refresh_start()
 
     # -- the other side (person card) ---------------------------------------------
     def show_other_side(self, other: Result | None, error: str = "") -> None:

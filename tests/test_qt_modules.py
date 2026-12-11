@@ -207,7 +207,7 @@ def test_accounts_page_and_dialogs(window_for, admin_profile, confirmations, mon
     assert not any(w.isVisibleTo(page) for w in page.card.action_widgets)
     window.remember("account", "old@example.org")
     window.toggle_favourite("account", "fav@example.org")
-    page.refresh_start()
+    page.start_panel.refresh()
     assert page.start_panel.names() == ["fav@example.org", "old@example.org"]
     opened = []
     page.start_panel.on_open = opened.append
@@ -252,6 +252,23 @@ def test_accounts_page_and_dialogs(window_for, admin_profile, confirmations, mon
     assert dialog.field.isReadOnly() and dialog.field.text() == "Secret-1"
     for d in (off, new, dialog):
         d.deleteLater()
+
+
+@pytest.mark.parametrize(
+    ("module_id", "kind"), [("accounts", "account"), ("lists", "dl"), ("resources", "resource")]
+)
+def test_card_pages_start_panel(window_for, admin_profile, module_id, kind):
+    window = window_for(admin_profile.model_copy(update={"enabled_modules": [module_id]}))
+    page = page_of(window, module_id)
+    window.remember(kind, "one@example.org")
+    page.start_panel.refresh()
+    assert page.start_panel.names() == ["one@example.org"]
+    assert page.card.start is page.start_panel and not page.results_group.isVisibleTo(page)
+    assert not any(w.isVisibleTo(page) for w in page.card.action_widgets)
+    page.results.set_lines(["done"])
+    assert page.results_group.isVisibleTo(page)
+    page.results.clear()
+    assert not page.results_group.isVisibleTo(page)
 
 
 def test_accounts_page_mail_tabs(window_for, admin_profile, confirmations, monkeypatch):

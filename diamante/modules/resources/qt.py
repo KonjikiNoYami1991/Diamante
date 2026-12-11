@@ -15,11 +15,9 @@ from PySide6.QtWidgets import (
     QComboBox,
     QDialog,
     QFormLayout,
-    QGroupBox,
     QLabel,
     QLineEdit,
     QSplitter,
-    QVBoxLayout,
     QWidget,
 )
 
@@ -29,7 +27,7 @@ from diamante.modules.accounts.plans import Plan
 from diamante.modules.accounts.qt import _buttons
 from diamante.modules.resources import MODULE_ID, api, plans
 from diamante.modules.resources.api import Resource
-from diamante.qt.card import AttributeTable, ObjectCard
+from diamante.qt.card import AttributeTable, CardStart, ObjectCard
 from diamante.qt.page import (
     MenuEntry,
     ModulePage,
@@ -40,7 +38,7 @@ from diamante.qt.page import (
     tree_item,
 )
 from diamante.qt.plans import PlanRunner
-from diamante.qt.widgets import ReadOnlyText, StatusLabel, add_row, muted
+from diamante.qt.widgets import StatusLabel, add_row, muted
 
 KIND = "resource"
 TABS = ("booking", "place", "contact")
@@ -97,16 +95,19 @@ class ResourcesPage(ModulePage):
             [t("res.col.name"), t("res.col.type"), t("res.col.display"), t("res.col.place")]
         )
         self.table.setAccessibleName(t("res.all"))
+        for column in range(self.table.columnCount() - 1):  # headers readable when empty
+            self.table.resizeColumnToContents(column)
         self.table.itemActivated.connect(lambda item, _col: self.load(str(item_data(item))))
         set_tree_menu(self.table, self._table_menu)
 
-        self.card = ObjectCard(t("res.press_load"), on_close=self.close_card)
+        self.start_panel = CardStart(
+            t("res.press_load"), lambda name: self.load(name), app=app, kind=KIND
+        )
+        self.card = ObjectCard(
+            t("res.press_load"), on_close=self.close_card, start=self.start_panel
+        )
         self.card.add_action(self.danger(self.button("res.delete", self.delete)))
         self.card.end_actions()
-        self.card.actions.addWidget(self.make_dry_run())
-        hint = self.read_only_hint("queue.read_only_hint")
-        if hint is not None:
-            self.card.actions.addWidget(hint)
         self.props: dict[str, QLineEdit | QCheckBox] = {}
         for tab in TABS:
             self.card.add_tab(self._properties_tab(tab), t(f"res.tab.{tab}"))
@@ -116,17 +117,14 @@ class ResourcesPage(ModulePage):
         top = QSplitter(Qt.Orientation.Horizontal)
         top.addWidget(self.table)
         top.addWidget(self.card)
-        top.setSizes([360, 640])
+        top.setSizes([400, 600])
         split = QSplitter(Qt.Orientation.Vertical)
         split.addWidget(top)
-        results_box = QGroupBox(t("qt.results"))
-        rb = QVBoxLayout(results_box)
-        self.results = ReadOnlyText(wrap=True)
-        self.results.setAccessibleName(t("qt.results"))
-        rb.addWidget(self.results)
-        split.addWidget(results_box)
+        self.results_group, self.results = self.results_box()
+        split.addWidget(self.results_group)
         split.setSizes([540, 130])
         self.root.addWidget(split, 1)
+        self.root.addWidget(self.write_bar("queue.read_only_hint"))
         self.root.addWidget(self.status)
         self.runner = PlanRunner(self, self.results)
         self.reload_btn.setEnabled(False)
