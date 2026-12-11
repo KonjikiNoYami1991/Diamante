@@ -1,0 +1,57 @@
+# TODO
+
+Short checklist of what is left to do, in order. Details, decisions and open questions
+are in [docs/ROADMAP.md](docs/ROADMAP.md); what is done but not released is in
+[CHANGELOG.md](CHANGELOG.md) (`[Unreleased]`). Tick an item in the same commit as the
+work.
+
+## Now (M19)
+
+### Password not saved (like FileZilla's "Ask for password")
+
+Decided 2026-12-11: asked once, kept in memory for the session only.
+
+- [x] Core: `secrets.require_password` → keyring, then this session, then the asker;
+      `secrets.remember_session` / `forget_session`; GUI asker callable from any thread
+      (`diamante/qt/password.py`); tests (`tests/test_secrets_session.py`).
+- [ ] GUI: install the asker in the main window; forget the typed passwords when the
+      active profile changes; role detection once the password is typed.
+- [ ] Profile form: "Save the password in the system keyring" check box (on for new
+      profiles); unticked → the keyring entry is deleted, the typed password kept for
+      the session; Test connection works with it.
+- [ ] CLI: ask in the terminal; without a terminal, `check` commands exit UNKNOWN (3)
+      saying the password must be saved; `diamante profile forget-password NAME`.
+- [ ] README (EN + IT), SECURITY.md, CHANGELOG, ROADMAP.
+
+### Profile choosers
+
+Decided 2026-12-11: the active profile is changed from Menu → Profiles only.
+
+- [ ] Top bar: the profile drop-down becomes a label with the active profile's name.
+- [ ] Menu → Profiles: "Use this profile" button; the active profile marked in the list.
+- [ ] Bulk operations and Compare: profile menus shown only when more than one profile
+      is saved.
+
+### Page review (19e), page by page with before/after screenshots
+
+- [x] Overview, Account, Lists, Resources, Mail queues, Logins and lockouts
+- [x] Health, History, Doctor, Onboarding, Bulk operations, Signatures, Mailbox
+- [ ] Watcher (Sorveglianza)
+- [ ] Calendars (Agende)
+- [ ] Compare (Confronta): the From/To dates are cut ("-12-11")
+- [ ] Domains and classes of service: columns cut, empty space on the right
+- [ ] Who has access
+- [ ] Reverse searches
+- [ ] Find
+- [ ] Reports
+
+## Later
+
+- [ ] Limit a delegated admin's lists to its domains, if `diamante whoami` on a real
+      server shows it is needed (ROADMAP open point 5).
+- [ ] Verify the "→ verify on a real server" open points of the ROADMAP on a real
+      Carbonio server (nothing has been tested against one yet).
+- [ ] 2FA / TOTP sign-in (ROADMAP open point 2): needs a documented flow and the
+      maintainer's decision.
+- [ ] Unified quota (Carbonio 26.09+): adapt when a V2 quota request is documented
+      (ROADMAP open point 30); ask the maintainer first.

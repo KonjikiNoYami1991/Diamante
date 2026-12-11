@@ -8,13 +8,52 @@ from __future__ import annotations
 
 import base64
 import os
+import threading
+from collections.abc import Callable
 
 import keyring
 from keyring.errors import KeyringError, PasswordDeleteError
 
 from diamante.core.errors import ConfigError
+from diamante.core.i18n import t
 
 SERVICE_NAME = "Diamante"
+
+# A profile whose password is not saved: the password typed this session, in memory
+# only (never on disk, never in the keyring), until forget_session() or the app ends.
+_session: dict[str, str] = {}
+_session_lock = threading.Lock()
+# Asks for a password that is not saved (GUI dialog / CLI prompt); None = cancelled.
+Asker = Callable[[str], str | None]
+_asker: Asker | None = None
+
+
+def set_asker(asker: Asker | None) -> None:
+    """Install how a password that is not saved is asked (one per process)."""
+    global _asker
+    _asker = asker
+
+
+def remember_session(profile_id: str, password: str) -> None:
+    """Keep a password for this session only (the profile does not save it)."""
+    if not password:
+        raise ConfigError(t("password.empty"))
+    with _session_lock:
+        _session[profile_id] = password
+
+
+def session_password(profile_id: str) -> str | None:
+    with _session_lock:
+        return _session.get(profile_id)
+
+
+def forget_session(profile_id: str | None = None) -> None:
+    """Forget the passwords typed this session (one profile, or all)."""
+    with _session_lock:
+        if profile_id is None:
+            _session.clear()
+        else:
+            _session.pop(profile_id, None)
 
 
 def set_password(profile_id: str, password: str) -> None:
@@ -33,11 +72,24 @@ def get_password(profile_id: str) -> str | None:
         raise ConfigError(f"Cannot read the password from the OS keyring: {exc}") from exc
 
 
+def is_saved(profile_id: str) -> bool:
+    """True when the password is in the OS keyring ("save the password")."""
+    return bool(get_password(profile_id))
+
+
 def require_password(profile_id: str) -> str:
-    password = get_password(profile_id)
-    if not password:
-        raise ConfigError("No password stored for this profile: set it first")
-    return password
+    """The saved password; otherwise the one typed this session; otherwise ask once
+    (GUI dialog or terminal prompt) and remember it for this session only."""
+    password = get_password(profile_id) or session_password(profile_id)
+    if password:
+        return password
+    if _asker is None:
+        raise ConfigError(t("password.not_saved"))
+    asked = _asker(profile_id)
+    if not asked:
+        raise ConfigError(t("password.not_entered"))
+    remember_session(profile_id, asked)
+    return asked
 
 
 def delete_password(profile_id: str) -> None:
@@ -50,7 +102,8 @@ def delete_password(profile_id: str) -> None:
 
 
 def has_password(profile_id: str) -> bool:
-    return bool(get_password(profile_id))
+    """A password is at hand without asking: saved, or typed this session."""
+    return bool(get_password(profile_id) or session_password(profile_id))
 
 
 def local_key(name: str) -> bytes:

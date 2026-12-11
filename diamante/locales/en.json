@@ -1319,5 +1319,10 @@
   "logins.filter_hint": "account, status or detail",
   "health.not_read": "Not read yet.",
   "hist.show": "Show:",
-  "hist.period": "Period:"
+  "hist.period": "Period:",
+  "password.empty": "The password is empty.",
+  "password.not_saved": "This profile does not save its password and it cannot be asked here: save it with \"diamante profile set-password\".",
+  "password.not_entered": "Password not entered: operation cancelled.",
+  "password.prompt_title": "Password for {name}",
+  "password.prompt_label": "Password of {username} (profile {name}).\nIt is not saved: it stays in memory while Diamante is open."
 }

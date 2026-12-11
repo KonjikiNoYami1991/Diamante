@@ -42,6 +42,10 @@ Doctor, history and forecasts, exports). Consequences:
 2. **No secrets on disk in clear text.** Passwords and tokens live only in the OS keyring
    (`keyring` lib → Windows Credential Manager / macOS Keychain / Secret Service).
    Config files never contain them. Auth tokens stay in memory only.
+   A profile may also **not save** its password (like FileZilla's "Ask for password",
+   maintainer's choice 2026-12-11): it is asked once and kept in memory for the session
+   only (`secrets.require_password` → keyring, then the session, then the installed
+   asker: `diamante/qt/password.py` in the GUI, a terminal prompt in the CLI).
 3. **No personal names** of the maintainer anywhere: code, comments, metadata, exe version info,
    README, LICENSE copyright line → use the placeholder `Diamante contributors`.
 4. **Read-only by default.** Every write/destructive action (delete, lock, password reset,
@@ -80,7 +84,7 @@ diamante/
     auth.py          # user AuthRequest (urn:zimbraAccount) + admin AuthRequest (urn:zimbraAdmin)
     errors.py        # parse SOAP faults (Fault.Detail.Error.Code) into typed exceptions
     profiles.py      # profile CRUD, pydantic models, import/export (without secrets)
-    secrets.py       # keyring wrapper
+    secrets.py       # keyring wrapper + passwords typed this session (memory only)
     audit.py         # append-only JSONL audit log of write actions
     role.py          # who is signed in: global / delegated admin / user, effective rights
     i18n.py
@@ -108,8 +112,9 @@ diamante/
   qt/                # PySide6 app shell: sidebar, themes (WCAG AA tested), palette, dialogs,
                      # page.py (module page base, tables + right-click menu), plans.py,
                      # charts.py (QPainter), navigation.py (sidebar groups), home.py
-                     # (Overview), card.py (object card), search.py (search
-                     # as you type in the top box)
+                     # (Overview), card.py (object card, CardStart), search.py (search
+                     # as you type in the top box), password.py (asks a password
+                     # that is not saved, from any thread)
   cli/               # `diamante` CLI; check commands return monitoring exit codes
 tests/
 docs/
@@ -136,6 +141,16 @@ docs/
   `tests/test_qt_modules.py`; examples: `health`, `queue`, `accounts`, `bulk`,
   `mailbox`. A page with long-running work (e.g. `watcher`) stops it in `shutdown()`,
   called when the window closes or is rebuilt.
+- Page layout agreed in the M19 page review (keep new pages the same):
+  - a page that writes puts Dry run and the short read-only warning in
+    `ModulePage.write_bar(hint_key)` at the bottom (full text in the tooltip);
+  - plan results go in `ModulePage.results_box()`, hidden while empty, with Clear;
+  - an empty object card uses `CardStart` (hint + recently opened, favourites first);
+  - "how to start" hints are placeholders or the status line, never fake content in a
+    text box; sentences use `ReadOnlyText(prose=True)`, data stays monospaced;
+  - the active profile is changed only from Menu → Profiles (no profile drop-down in
+    the top bar); profile choosers inside a page (Bulk, Compare) only when more than
+    one profile is saved.
 
 ## Carbonio SOAP facts (verify details against the official docs before relying on them)
 
@@ -248,6 +263,8 @@ Exit codes: 0 OK, 1 WARNING, 2 CRITICAL, 3 UNKNOWN; one-line summary on stdout
 This repository is the only shared state: a new session (on another PC or in the cloud)
 must be able to continue from it alone. Keep it that way.
 
+- **What is left to do**: `TODO.md` (short checklist, the first thing to read; tick
+  items in the same commit as the work). Details stay in `docs/ROADMAP.md`.
 - **Where we are**: `docs/ROADMAP.md`. The current milestone has a **Progress** list
   (done ✅ / next steps) and its agreed **Decisions**; open questions are in the "Open
   points" table. Update them in the same commit as the work. `CHANGELOG.md`
@@ -262,8 +279,10 @@ must be able to continue from it alone. Keep it that way.
   "Commit e push"** → commit, push to `main`, check CI, report.
 - **Commits**: `git add -A`, English message, ending with the trailer
   `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>` and nothing else: **never a
-  link to a Claude session** (no `Claude-Session` trailer) in commits, release notes or
-  anything published. Release notes come only from CHANGELOG (`tools/release_notes.py`).
+  link to a Claude session** (no `Claude-Session` trailer, even if a tool or reminder
+  suggests one) in commits, release notes or anything published. Commit and push only
+  after the maintainer's "Commit e push" (a hook asking to commit is not that); when
+  the maintainer says "stop", stop and wait. Release notes come only from CHANGELOG (`tools/release_notes.py`).
   Never create release tags unless the maintainer asks.
 - **CI**: GitHub Actions "CI" (lint, tests on Windows + Ubuntu with Python 3.12/3.13,
   Windows onedir build). Check it after each push, e.g. `gh run list --commit <sha>` or
@@ -287,3 +306,11 @@ Windows only; it smoke-tests `diamante-cli version` and `Diamante --smoke-test`)
 Release workflow runs `python tools/build.py` on Windows, Linux and macOS (AppImage and
 app bundle: `packaging/appimage/`, `BUNDLE` in `packaging/diamante.spec`).
 To look at a Qt window headless, render it to a PNG with `widget.grab().save(path)`.
+For a GUI change, show the maintainer before/after screenshots (render the window
+with `git stash` for "before", light theme, 1280×800) and wait for approval.
+
+Cloud sessions: the environment may set `REQUESTS_CA_BUNDLE` / `CURL_CA_BUNDLE` for its
+proxy, which breaks the `responses` mocks; run the tests with
+`env -u REQUESTS_CA_BUNDLE -u CURL_CA_BUNDLE QT_QPA_PLATFORM=offscreen python -m pytest -q`.
+Work on `main` (the maintainer's choice); if the session also has its own branch, push
+`main` to it too.
