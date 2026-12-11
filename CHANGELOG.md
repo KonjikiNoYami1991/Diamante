@@ -54,6 +54,12 @@ uses [Semantic Versioning](https://semver.org/).
     every session of the server that answers; the person's are kept); global
     administrators only, a delegated administrator is told why.
 
+### Changed
+- Page review (M19), one page at a time with before/after screenshots:
+  - Overview: the quick actions are grouped by sidebar section (Monitoring, Users and
+    groups, Mailboxes and calendars, Administration), the section's name before its
+    buttons; the titles of Favourites, Recently used and Activity are on one line.
+
 ### Fixed
 - Top bar badges ("Role to check", "READ ONLY"…) were cut on windows about 1200 pixels
   wide: they keep their full words now and the search box gives way.

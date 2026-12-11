@@ -59,7 +59,7 @@ from diamante.modules import ModuleInfo, enabled_for, load_builtin_modules
 from diamante.qt import theme
 from diamante.qt.about import DIAMOND_GLYPH, AboutDialog, SettingsDialog
 from diamante.qt.home import HomePage
-from diamante.qt.navigation import GROUP_ICONS, arrange
+from diamante.qt.navigation import GROUP_ICONS, arrange, group_of
 from diamante.qt.palette import Command, open_palette
 from diamante.qt.profile_editor import ProfileDialog, ProfilesDialog
 from diamante.qt.search import DirectorySearch, Target, row_text, target_of
@@ -207,7 +207,7 @@ class MainWindow(QMainWindow):
         self.sidebar.itemCollapsed.connect(lambda item: self._group_toggled(item, False))
         self.sidebar.currentItemChanged.connect(self._show_item)
         self.sidebar.setCurrentItem(self.sidebar.topLevelItem(0))
-        self.home.set_quick_actions(self.quick_actions())
+        self.home.set_quick_actions(self.quick_actions(), self.quick_groups())
         self.home.update_availability()
         self._refresh_badges()
         self._refresh_home_lists()
@@ -674,6 +674,16 @@ class MainWindow(QMainWindow):
                     s()
 
                 out.append((label, run))
+        return out
+
+    def quick_groups(self) -> list[str]:
+        """The sidebar group of each quick action, in the order of `quick_actions`."""
+        out: list[str] = []
+        for page_id in self.page_ids():
+            actions = getattr(self.pages.get(page_id), "quick_actions", None)
+            if page_id == HOME or actions is None:
+                continue
+            out.extend(group_of(page_id) for _ in actions())
         return out
 
     def page_title(self, page_id: str) -> str:

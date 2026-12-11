@@ -760,6 +760,10 @@ connects and works in general):
   (`add_shares`, progress and Stop), "Open mailbox" (Mailbox page, same confirmation)
   and "Show open sessions" in Status and access (`GetSessions` of the server that
   answers, filtered; global admins only). Not yet verified on a real server.
-- Next: the page review with before/after screenshots; limiting a delegated admin's
+- 19e Page review (maintainer's choices 2026-12-11: "page by page", each with
+  before/after screenshots to approve; the "Dry run + read-only warning" bar at the
+  bottom of every page that writes, the warning short; Overview quick actions grouped
+  by section): ✅ Overview. Next: Account, then the other pages.
+- Next: the page review (19e); limiting a delegated admin's
   lists to its domains if `whoami` on a real server shows it is needed.
 

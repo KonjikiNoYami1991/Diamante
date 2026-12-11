@@ -134,7 +134,7 @@ class HomePage(QWidget):
 
         root.addWidget(QLabel(f"<b>{t('qt.home.quick')}</b>"))
         self.quick = QGridLayout()  # wraps: labels are never cut, however many modules
-        for column in range(QUICK_COLUMNS):
+        for column in range(1, QUICK_COLUMNS + 1):  # column 0: the group's name
             self.quick.setColumnStretch(column, 1)
         root.addLayout(self.quick)
 
@@ -174,6 +174,9 @@ class HomePage(QWidget):
         box.addWidget(self.log_box)
         split.addWidget(holder)
         split.setSizes([260, 260, 420])
+        row_height = self.clear_log_btn.sizeHint().height()  # the three titles on one line
+        for label in split.findChildren(QLabel):
+            label.setMinimumHeight(row_height)
         root.addWidget(split, 1)
         self.update_availability()
 
@@ -238,18 +241,36 @@ class HomePage(QWidget):
         self.updated.setText(t("health.updated_at", time=datetime.now().strftime("%H:%M:%S")))
 
     # -- quick actions -----------------------------------------------------------
-    def set_quick_actions(self, actions: list[tuple[str, Callable[[], None]]]) -> None:
+    def set_quick_actions(
+        self, actions: list[tuple[str, Callable[[], None]]], groups: list[str] | None = None
+    ) -> None:
+        """One row per sidebar group: the group's name, then its buttons (wrapping)."""
         while self.quick.count():
             item = self.quick.takeAt(0)
             if item.widget() is not None:
                 item.widget().deleteLater()
-        for index, (label, slot) in enumerate(actions):
+        if not actions:
+            self.quick.addWidget(muted(t("qt.empty_list")), 0, 0)
+            return
+        groups = groups if groups and len(groups) == len(actions) else [""] * len(actions)
+        row, column, current = -1, QUICK_COLUMNS, None
+        for (label, slot), group in zip(actions, groups, strict=True):
+            if group != current or column == QUICK_COLUMNS:
+                row, column = row + 1, 0
+                if group != current:
+                    current = group
+                    if group:
+                        name = muted(t(f"qt.group.{group}"))
+                        font = name.font()
+                        font.setBold(True)
+                        name.setFont(font)
+                        name.setAlignment(Qt.AlignmentFlag.AlignVCenter)
+                        self.quick.addWidget(name, row, 0)
             button = QPushButton(label)
             button.setToolTip(label)
             button.clicked.connect(lambda _c=False, s=slot: s())
-            self.quick.addWidget(button, index // QUICK_COLUMNS, index % QUICK_COLUMNS)
-        if not actions:
-            self.quick.addWidget(muted(t("qt.empty_list")), 0, 0)
+            self.quick.addWidget(button, row, column + 1)
+            column += 1
 
     def quick_labels(self) -> list[str]:
         out = []

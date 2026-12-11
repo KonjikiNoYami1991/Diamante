@@ -16,7 +16,7 @@ import pytest
 
 pytest.importorskip("PySide6.QtWidgets")
 
-from PySide6.QtWidgets import QApplication
+from PySide6.QtWidgets import QApplication, QLabel
 
 from diamante.core.i18n import t
 from diamante.core.profiles import ProfileStore
@@ -489,6 +489,10 @@ def test_global_search_and_quick_actions(window_for, admin_profile, monkeypatch)
     labels = [label for label, _slot in window.quick_actions()]
     assert any("account" in label.lower() for label in labels)
     assert window.home.quick_labels() == labels
+    groups = window.quick_groups()
+    assert len(groups) == len(labels) and set(groups) <= {"users", "other"}
+    names = [w.text() for w in window.home.findChildren(QLabel)]
+    assert "Utenti e gruppi" in names or "Users and groups" in names
     assert any(c.label in labels for c in window.commands())
 
 
