@@ -41,6 +41,19 @@ uses [Semantic Versioning](https://semver.org/).
   - `diamante reverse all|access|send|forward|appear NAME --profile P [--all-domains]
     [--no-shares] [--json]`.
 
+- **Person card** (M19): the account card, opened from the top search too, now also
+  shows the person from the other side. Not yet verified on a real server.
+  - New tab *Seen from the other side*: what the person can open, for whom they can
+    send, who forwards mail to them and where they appear (the reverse searches),
+    read with the card. The folders shared with the person are searched only with
+    "Find folders shared with this person" (every mailbox of the domain, or of every
+    domain), with progress and Stop.
+  - *Open mailbox* in the action bar goes to the Mailbox page, which asks for write
+    mode and confirmation as before (delegated access).
+  - *Show open sessions* in Status and access: read on request (`GetSessions` lists
+    every session of the server that answers; the person's are kept); global
+    administrators only, a delegated administrator is told why.
+
 ### Fixed
 - Top bar badges ("Role to check", "READ ONLY"…) were cut on windows about 1200 pixels
   wide: they keep their full words now and the search box gives way.

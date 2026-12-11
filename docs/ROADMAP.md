@@ -752,7 +752,14 @@ connects and works in general):
   Forwarding: `SearchDirectory` on `zimbraPrefMailForwardingAddress` (substring, split
   on commas: open point 18) and `zimbraMailForwardingAddress` for every address of the
   person, checked again client-side. Not yet verified on a real server.
-- Next: the person card from the top search (it reuses the reverse searches); the page
-  review with before/after screenshots; limiting a delegated admin's lists to its
-  domains if `whoami` on a real server shows it is needed.
+- ✅ 19d Person card (maintainer's choices 2026-12-11: "enrich the account card",
+  received shares "on request", open sessions "on request"): the account card, also
+  opened by the top search, gets the tab "Seen from the other side" (the reverse
+  searches without the mailbox walk, read with the card; `reverse_person` reuses the
+  aliases and lists already read), the button "Find folders shared with this person"
+  (`add_shares`, progress and Stop), "Open mailbox" (Mailbox page, same confirmation)
+  and "Show open sessions" in Status and access (`GetSessions` of the server that
+  answers, filtered; global admins only). Not yet verified on a real server.
+- Next: the page review with before/after screenshots; limiting a delegated admin's
+  lists to its domains if `whoami` on a real server shows it is needed.
 

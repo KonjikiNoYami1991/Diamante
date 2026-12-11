@@ -333,7 +333,27 @@ def reverse(
     unknown = set(searches) - set(SEARCHES)
     if unknown:
         raise ValueError(f"Unknown search: {', '.join(sorted(unknown))}")
-    me = person(client, name)
+    return reverse_person(
+        client,
+        person(client, name),
+        searches,
+        all_domains=all_domains,
+        control=control,
+        walk_shares=walk_shares,
+    )
+
+
+def reverse_person(
+    client: SoapClient,
+    me: Person,
+    searches: tuple[str, ...] = SEARCHES,
+    *,
+    all_domains: bool = False,
+    control: RunControl | None = None,
+    walk_shares: bool = True,
+) -> Result:
+    """As :func:`reverse` for a person already read (the account card has its aliases
+    and lists)."""
     result = Result(person=me, all_domains=all_domains)
     if "access" in searches or "send" in searches:
         links = grant_links(client, me)
@@ -348,3 +368,24 @@ def reverse(
             client, me, all_domains=all_domains, control=control, result=result
         )
     return result
+
+
+def add_shares(
+    client: SoapClient,
+    result: Result,
+    *,
+    all_domains: bool = False,
+    control: RunControl | None = None,
+) -> Result:
+    """A copy of ``result`` with the folders shared with the person (mailboxes walked),
+    replacing shares found before; ``result`` itself is left unchanged."""
+    out = Result(
+        person=result.person,
+        links=[link for link in result.links if link.kind != "share"],
+        all_domains=all_domains,
+        walked=True,
+    )
+    out.links += share_links(
+        client, out.person, all_domains=all_domains, control=control, result=out
+    )
+    return out

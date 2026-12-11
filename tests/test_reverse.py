@@ -349,3 +349,21 @@ def test_cli_reverse_bad_address(admin_profile, mocked):
     _save(admin_profile)
     result = runner.invoke(app, ["reverse", "appear", "nobody", "-p", admin_profile.name])
     assert result.exit_code == 2
+
+
+def test_reverse_person_and_add_shares(client, mocked):
+    """The account card passes the person it already read, and asks for shares later."""
+    mocked.on("GetGrantsRequest", grants_reply(("account", BOB, "usr", ALICE, "sendAs", False)))
+    mocked.on_call("SearchDirectoryRequest", directory)
+    mocked.on_call("GetShareInfoRequest", shares_by_owner)
+    mocked.on("GetAllDistributionListsRequest", env("GetAllDistributionListsResponse", {}))
+    me = api.Person(ALICE, [ALIAS], {STAFF: "", IT: STAFF})
+    first = api.reverse_person(client, me, walk_shares=False)
+    assert "GetAccountRequest" not in mocked.names()  # the person is not read again
+    assert not first.walked and all(x.kind != "share" for x in first.links)
+    second = api.add_shares(client, first, all_domains=True)
+    assert second.walked and second.all_domains and second.mailboxes_failed == [CAROL]
+    assert [x.where for x in second.links if x.kind == "share"] == ["/Calendar", "/Contacts"]
+    assert len(second.links) == len(first.links) + 2 and not first.walked
+    again = api.add_shares(client, second)  # earlier shares are replaced, not doubled
+    assert len([x for x in again.links if x.kind == "share"]) == 2

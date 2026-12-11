@@ -1293,5 +1293,18 @@
   "rev.open": "Apri scheda {kind}",
   "rev.lookup_this": "Ricerche inverse su questa persona",
   "qt.quick.reverse": "Cosa può aprire questa persona…",
-  "qt.kind.reverse": "Ricerche inverse"
+  "qt.kind.reverse": "Ricerche inverse",
+  "account.open_mailbox": "Apri casella",
+  "account.mailbox_unavailable": "La pagina Casella non è attiva in questo profilo.",
+  "account.tab.reverse": "Dall'altra parte",
+  "account.rev.shares": "Cerca le cartelle condivise con questa persona",
+  "account.rev.unavailable": "Impossibile leggere l'altra parte: {detail}",
+  "account.rev.shares_found": "Cartelle condivise con questa persona: {count}",
+  "account.sessions.load": "Mostra sessioni aperte",
+  "account.sessions.hint": "Lette su richiesta: il server che risponde elenca tutte le sue sessioni, Diamante tiene quelle di questa persona.",
+  "account.sessions.title": "Sessioni aperte",
+  "account.sessions.row": "aperta dal {created}, ultimo uso {used}",
+  "account.sessions.none": "Nessuna sessione aperta sul server che ha risposto.",
+  "account.sessions.global_only": "Le sessioni aperte le può leggere solo un amministratore globale.",
+  "account.sessions.loaded": "Sessioni aperte di questa persona: {count}"
 }

@@ -1700,24 +1700,97 @@ def test_reverse_page(window_for, admin_profile, monkeypatch):
     assert seen == [("alice@example.org", reverse_qt.SEARCHES, True, True)]
     assert not page.stop_btn.isEnabled() and not page.timer.isActive()
     assert page.status.kind == "warning"  # stopped: partial, said in words below
-    assert t("rev.stopped") in page.note.text()
-    assert page.tabs.tabText(0) == f"{t('rev.tab.access')} (2)"
-    assert page.tabs.tabText(3) == f"{t('rev.tab.appear')} (1)"
-    send = page.trees["send"].topLevelItem(0).child(0)
+    assert t("rev.stopped") in page.view.note.text()
+    assert page.view.tabs.tabText(0) == f"{t('rev.tab.access')} (2)"
+    assert page.view.tabs.tabText(3) == f"{t('rev.tab.appear')} (1)"
+    send = page.view.trees["send"].topLevelItem(0).child(0)
     assert send.text(1).startswith("DENY")  # deny in words
     # right-click: open the card of the right kind, run again on a person
-    access = page.trees["access"]
+    access = page.view.trees["access"]
     grant = access.topLevelItem(0).child(0)
     access.clearSelection()
     grant.setSelected(True)
-    labels = [label for label, _slot, changes in page._menu(access) if not changes]
+    labels = [label for label, _slot, changes in page.view.menu(access) if not changes]
     assert labels == [
         t("rev.open", kind=t("qt.kind.account")),
         t("rev.lookup_this"),
     ]
-    appear = page.trees["appear"]
+    appear = page.view.trees["appear"]
     appear.topLevelItem(0).child(0).setSelected(True)
-    assert [x[0] for x in page._menu(appear)] == [t("rev.open", kind=t("qt.kind.dl"))]
-    page.filter.setText("/cal")
-    assert page.tabs.tabText(0) == f"{t('rev.tab.access')} (1)"
+    assert [x[0] for x in page.view.menu(appear)] == [t("rev.open", kind=t("qt.kind.dl"))]
+    page.view.filter.setText("/cal")
+    assert page.view.tabs.tabText(0) == f"{t('rev.tab.access')} (1)"
     page.shutdown()  # nothing running: no error
+
+
+def test_account_person_card(window_for, admin_profile, monkeypatch):
+    """M19 person card: the other side, shares on request, open mailbox, sessions."""
+    from diamante.modules.accounts import api
+    from diamante.modules.accounts import qt as accounts_qt
+    from diamante.modules.logins.api import Session, Sessions
+    from diamante.modules.reverse.api import Link, Person, Result
+
+    window = window_for(
+        admin_profile.model_copy(update={"enabled_modules": ["accounts", "mailbox", "reverse"]})
+    )
+    page = page_of(window, "accounts")
+    page.find_shares()  # nothing loaded
+    assert page.status.kind == "warning"
+    account = api.Account("u@example.org", "id1", {"zimbraAccountStatus": ["active"]})
+    me = Person("u@example.org", [], {"staff@example.org": ""})
+    other = Result(
+        me,
+        [
+            Link("access", "grant", "boss@example.org", "sendAs", obj_type="account"),
+            Link("send", "send", "boss@example.org", "sendAs", obj_type="account"),
+            Link("appear", "member", "staff@example.org", obj_type="dl"),
+        ],
+    )
+    page.loaded((account, [], [], [], "", [], "", None, other, ""))
+    tab = page.card.tabs.tabText(page.reverse_index)
+    assert tab == f"{t('account.tab.reverse')} (3)"
+    assert t("rev.not_walked") in page.reverse.note.text()
+
+    seen = []
+
+    def fake_shares(client, result, *, all_domains, control):
+        seen.append((result is other, all_domains))
+        control.step(0, 1, "boss@example.org")
+        share = Link("access", "share", "boss@example.org", "r", where="/Calendar")
+        return Result(me, [*result.links, share], mailboxes_walked=1, walked=True)
+
+    monkeypatch.setattr(accounts_qt, "add_shares", fake_shares)
+    monkeypatch.setattr(page, "client", lambda: None)
+    page.shares_all.setChecked(True)
+    page.find_shares()
+    wait_idle(page)
+    assert seen == [(True, True)]
+    assert page.status.kind == "ok" and not page.shares_stop.isEnabled()
+    assert page.reverse.tabs.tabText(0) == f"{t('rev.tab.access')} (2)"
+    assert t("rev.walked", count=1, scope="example.org") in page.reverse.note.text()
+
+    created = datetime(2026, 12, 1, 8, 0, tzinfo=UTC)
+    sessions = Sessions(
+        [
+            Session("soap", "u@example.org", "id1", "s1", created, created),
+            Session("imap", "other@example.org", "id2", "s2", created, created),
+        ],
+        errors={"admin": "denied"},
+    )
+    monkeypatch.setattr(accounts_qt, "all_sessions", lambda client: sessions)
+    page.load_sessions()
+    wait_idle(page)
+    tree = page.state.tree
+    values = [tree.topLevelItem(i).text(0) for i in range(tree.topLevelItemCount())]
+    assert t("logins.session.soap") in values and t("logins.session.imap") not in values
+    assert page.status.kind == "ok"
+    monkeypatch.setattr(window, "is_delegated", lambda: True)
+    page.load_sessions()
+    assert page.status.kind == "info"  # global admins only, said in words
+
+    page.open_mailbox()
+    assert window.pages["mailbox"].account_entry.text() == "u@example.org"
+
+    page.close_card()
+    assert page.reverse.result is None
+    assert page.card.tabs.tabText(page.reverse_index) == t("account.tab.reverse")

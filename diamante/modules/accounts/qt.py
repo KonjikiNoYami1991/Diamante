@@ -3,14 +3,20 @@
 Looking an account up is read-only. Every change is built as a plan in the background
 (read-only calls), confirmed in a dialog that lists every step, then run (or dry-run) in
 the background; per-step results are shown and the account is reloaded.
+
+The card is also the person card (M19): the "Seen from the other side" tab shows what the
+person can open, for whom they can send, who forwards mail to them and where they appear
+(the folders shared with them only on request: every mailbox of the domain is asked),
+"Open mailbox" goes to the Mailbox page, and the open sessions are read on request.
 """
 
 from __future__ import annotations
 
+import queue
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
-from PySide6.QtCore import Qt
+from PySide6.QtCore import Qt, QTimer
 from PySide6.QtWidgets import (
     QApplication,
     QCheckBox,
@@ -39,7 +45,10 @@ from diamante.modules.accounts.qt_mail import (
     SendRightsTab,
 )
 from diamante.modules.audit_reports.api import Share, shares_of
-from diamante.modules.logins.api import LoginInfo, login_info
+from diamante.modules.audit_reports.model import RunControl
+from diamante.modules.logins.api import LoginInfo, Sessions, all_sessions, login_info
+from diamante.modules.reverse.api import SEARCHES, Person, Result, add_shares, reverse_person
+from diamante.modules.reverse.qt import ReverseView
 from diamante.qt.card import AttributeTable, ObjectCard
 from diamante.qt.page import (
     MenuEntry,
@@ -54,6 +63,7 @@ from diamante.qt.plans import PlanRunner
 from diamante.qt.widgets import ReadOnlyText, StatusLabel, add_row, muted
 
 KIND = "account"
+POLL_MS = 150
 
 
 STATUS_BADGE = {
@@ -79,6 +89,27 @@ STATE_ATTRS = (
 
 def _when(value: datetime | None) -> str:
     return f"{value.astimezone():%Y-%m-%d %H:%M}" if value else "—"
+
+
+def session_rows(found: Sessions, name: str) -> list[tuple[str, str]]:
+    """Open sessions of ``name`` as rows of the "Status and access" tab."""
+    rows = [
+        (
+            t(f"logins.session.{s.kind}"),
+            t("account.sessions.row", created=_when(s.created), used=_when(s.accessed)),
+        )
+        for s in sorted(
+            found.of(name), key=lambda s: (s.kind, s.created.timestamp() if s.created else 0)
+        )
+    ] or [(t("account.sessions.title"), t("account.sessions.none"))]
+    if found.errors:
+        rows.append(
+            (
+                t("account.sessions.title"),
+                t("logins.sessions_partial", types=", ".join(sorted(found.errors))),
+            )
+        )
+    return rows
 
 
 def login_rows(info: LoginInfo | None, now: datetime | None = None) -> list[tuple[str, str]]:
@@ -181,6 +212,11 @@ class AccountsPage(ModulePage):
         self.account: api.Account | None = None
         self.lists: list[api.Membership] = []
         self.cos: list[api.Cos] = []
+        self.state_rows: list[tuple[str, str]] = []
+        self.control: RunControl | None = None  # the walk for received shares
+        self.events: queue.Queue[tuple[int, int, str]] = queue.Queue()
+        self.timer = QTimer(self)
+        self.timer.timeout.connect(self.poll)
 
         self.name = QLineEdit()
         self.name.setPlaceholderText("user@example.org")
@@ -210,6 +246,7 @@ class AccountsPage(ModulePage):
                 for s in plans.LOCK_STATUSES
             ],
         )
+        self.card.add_action(self.button("account.open_mailbox", self.open_mailbox))
         self.card.add_action(self.button("account.reset_password", self.reset_password))
         self.card.add_action(self.danger(self.button("account.offboard", self.offboard)))
         self.card.end_actions()
@@ -245,7 +282,14 @@ class AccountsPage(ModulePage):
         self.access_index = self.card.tabs.count()
         self.card.add_tab(self.access, t("account.tab.access"))
         self.state = AttributeTable()
+        self.sessions_btn = self.button("account.sessions.load", self.load_sessions)
+        self.sessions_btn.setToolTip(t("account.sessions.hint"))
+        self.state.layout().addLayout(
+            self.row(self.sessions_btn, muted(t("account.sessions.hint")))
+        )
         self.card.add_tab(self.state, t("account.tab.state"))
+        self.reverse_index = self.card.tabs.count()
+        self.card.add_tab(self._reverse_tab(), t("account.tab.reverse"))
 
         split = QSplitter(Qt.Orientation.Vertical)
         split.addWidget(self.card)
@@ -264,6 +308,20 @@ class AccountsPage(ModulePage):
             app.register_opener(KIND, MODULE_ID, self.load)
 
     # -- tabs --------------------------------------------------------------------
+    def _reverse_tab(self) -> QWidget:
+        tab = QWidget()
+        box = QVBoxLayout(tab)
+        self.shares_btn = self.button("account.rev.shares", self.find_shares)
+        self.shares_btn.setToolTip(t("rev.walk_shares_hint"))
+        self.shares_all = QCheckBox(t("rev.all_domains"))
+        self.shares_all.setToolTip(t("rev.all_domains_hint"))
+        self.shares_stop = self.button("rev.stop", self.stop_shares, busy=False)
+        self.shares_stop.setEnabled(False)
+        box.addLayout(self.row(self.shares_btn, self.shares_all, self.shares_stop))
+        self.reverse = ReverseView(self.app)
+        box.addWidget(self.reverse, 1)
+        return tab
+
     def _aliases_tab(self) -> QWidget:
         tab = QWidget()
         box = QVBoxLayout(tab)
@@ -347,7 +405,24 @@ class AccountsPage(ModulePage):
                 login: LoginInfo | None = login_info(client, account.name)
             except DiamanteError:
                 login = None
-            return account, lists, cos, grants, error, found, share_error, login
+            me = Person(account.name, sorted(account.aliases), {m.name: m.via for m in lists})
+            try:  # the other side, without walking the mailboxes (on request)
+                other: Result | None = reverse_person(client, me, SEARCHES, walk_shares=False)
+                other_error = ""
+            except DiamanteError as exc:
+                other, other_error = None, str(exc)
+            return (
+                account,
+                lists,
+                cos,
+                grants,
+                error,
+                found,
+                share_error,
+                login,
+                other,
+                other_error,
+            )
 
         self.start(work, self.loaded, text=t("queue.loading"), failed_key="queue.error")
 
@@ -365,6 +440,9 @@ class AccountsPage(ModulePage):
             tree.clear()
         self.general.set_rows([])
         self.state.set_rows([])
+        self.state_rows = []
+        self.reverse.set_result(None)
+        self.card.tabs.setTabText(self.reverse_index, t("account.tab.reverse"))
         self.card.reset()
         self.name.clear()
         self.reload_btn.setEnabled(False)
@@ -385,12 +463,13 @@ class AccountsPage(ModulePage):
         self.card.set_header(a.name, " · ".join(x for x in sub if x), status_badges(a))
         self.general.set_rows([("ID", a.id), *attribute_rows(a, self.cos)])
         login = result[7] if len(result) > 7 else None
-        self.state.set_rows(
-            [
-                *login_rows(login),
-                *((k, ", ".join(a.values(k)) or "—") for k in STATE_ATTRS),
-            ]
-        )
+        self.state_rows = [
+            *login_rows(login),
+            *((k, ", ".join(a.values(k)) or "—") for k in STATE_ATTRS),
+        ]
+        self.state.set_rows(self.state_rows)
+        other = result[8] if len(result) > 8 else None
+        self.show_other_side(other, result[9] if len(result) > 9 else "")
         self.alias_tree.clear()
         for alias in a.aliases:
             self.alias_tree.addTopLevelItem(tree_item((alias,), alias))
@@ -412,6 +491,105 @@ class AccountsPage(ModulePage):
         self.status.set("ok", t("account.loaded", name=a.name))
         if hasattr(self.app, "remember"):
             self.app.remember(KIND, a.name)
+
+    # -- the other side (person card) ---------------------------------------------
+    def show_other_side(self, other: Result | None, error: str = "") -> None:
+        self.reverse.set_result(other)
+        if other is None and error:
+            self.reverse.note.setText(t("account.rev.unavailable", detail=error))
+        count = f" ({len(other.links)})" if other is not None else ""
+        self.card.tabs.setTabText(self.reverse_index, t("account.tab.reverse") + count)
+
+    def find_shares(self) -> None:
+        """Walk the mailboxes of the domain (or of every domain) for folders shared with
+        the person: progress, Stop keeps what was found."""
+        other = self.reverse.result
+        if self.busy or other is None:
+            self.status.set("warning", t("account.press_load"))
+            return
+        all_domains = self.shares_all.isChecked()
+        control = RunControl(progress=lambda d, n, i: self.events.put((d, n, i)))
+        self.control = control
+
+        def work() -> Result:
+            try:
+                return add_shares(self.client(), other, all_domains=all_domains, control=control)
+            except Exception:
+                self.drop_client()
+                raise
+
+        def done(found: Result) -> None:
+            self.show_other_side(found)
+            if self.reverse.partial:
+                self.status.set("warning", t("rev.partial"))
+            else:
+                shared = len([x for x in found.links if x.kind == "share"])
+                self.status.set("ok", t("account.rev.shares_found", count=shared))
+
+        if self.start(work, done, text=t("rev.running"), failed_key="rev.failed"):
+            self.shares_stop.setEnabled(True)
+            self.timer.start(POLL_MS)
+
+    def stop_shares(self) -> None:
+        if self.control is not None:
+            self.control.cancel()
+            self.shares_stop.setEnabled(False)
+            self.status.set("busy", t("rev.stopping"))
+
+    def set_busy(self, busy: bool, text: str = "") -> None:
+        super().set_busy(busy, text)
+        if not busy:
+            self.timer.stop()
+            self.shares_stop.setEnabled(False)
+            self.control = None
+
+    def poll(self) -> None:
+        last = None
+        while True:
+            try:
+                last = self.events.get_nowait()
+            except queue.Empty:
+                break
+        if last is not None and self.busy:
+            done, total, item = last
+            self.status.set("busy", t("rev.progress", done=done, total=total, item=item))
+
+    def shutdown(self) -> None:
+        self.stop_shares()
+
+    def open_mailbox(self) -> None:
+        """The Mailbox page opens it (delegated access: write mode and confirmation)."""
+        account = self._need_account()
+        if account is None:
+            return
+        if "mailbox" not in getattr(self.app, "openers", {}):
+            self.status.set("warning", t("account.mailbox_unavailable"))
+            return
+        self.app.open_object("mailbox", account.name)
+
+    def load_sessions(self) -> None:
+        """Open sessions of this person (``GetSessions`` lists those of the whole server
+        that answers: they are read on request and filtered here)."""
+        account = self._need_account()
+        if account is None or self.busy:
+            return
+        if getattr(self.app, "is_delegated", lambda: False)():
+            self.status.set("info", t("account.sessions.global_only"))
+            return
+        name = account.name
+
+        def work() -> Sessions:
+            try:
+                return all_sessions(self.client())
+            except Exception:
+                self.drop_client()
+                raise
+
+        def done(found: Sessions) -> None:
+            self.state.set_rows(self.state_rows + session_rows(found, name))
+            self.status.set("ok", t("account.sessions.loaded", count=len(found.of(name))))
+
+        self.start(work, done, text=t("logins.loading_sessions"), failed_key="queue.error")
 
     # -- actions -----------------------------------------------------------------
     def quick_actions(self) -> list[tuple[str, Any]]:

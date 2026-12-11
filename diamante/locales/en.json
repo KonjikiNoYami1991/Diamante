@@ -1293,5 +1293,18 @@
   "rev.open": "Open {kind} card",
   "rev.lookup_this": "Reverse searches on this person",
   "qt.quick.reverse": "What can this person open…",
-  "qt.kind.reverse": "Reverse searches"
+  "qt.kind.reverse": "Reverse searches",
+  "account.open_mailbox": "Open mailbox",
+  "account.mailbox_unavailable": "The Mailbox page is not enabled in this profile.",
+  "account.tab.reverse": "Seen from the other side",
+  "account.rev.shares": "Find folders shared with this person",
+  "account.rev.unavailable": "Could not read the other side: {detail}",
+  "account.rev.shares_found": "Folders shared with this person: {count}",
+  "account.sessions.load": "Show open sessions",
+  "account.sessions.hint": "Read on request: the server that answers lists all its sessions, Diamante keeps this person's.",
+  "account.sessions.title": "Open sessions",
+  "account.sessions.row": "open since {created}, last used {used}",
+  "account.sessions.none": "No open session on the server that answered.",
+  "account.sessions.global_only": "Open sessions can be read by global administrators only.",
+  "account.sessions.loaded": "Open sessions of this person: {count}"
 }

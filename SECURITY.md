@@ -37,6 +37,9 @@ Only the latest release receives security fixes while the project is below 1.0.
   mailbox of the person's domain (every domain only when chosen) for its shares with the
   admin `GetShareInfo` request, one request per mailbox, without delegated access and
   without opening any mailbox; the results (who can open what) are shown, not stored.
+  On the account card this walk runs only when asked. "Open mailbox" on the card only
+  goes to the Mailbox page, whose delegated access keeps its write mode, confirmation
+  and audit entry; open sessions are read (`GetSessions`) only when asked.
 - Passwords set or generated for accounts are sent only in the request body (redacted
   from logs), never stored, and a generated one is shown once to the operator.
 - Audit reports (XLSX/PDF) contain personal data and are written only to the folder the user

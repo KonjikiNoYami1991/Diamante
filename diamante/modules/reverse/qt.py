@@ -5,15 +5,28 @@ who forwards mail to them, where they appear), each grouped by kind. Walking the
 mailboxes for received shares shows its progress and can be stopped: the shares found
 so far are kept and the page says the list is partial. Right-click an object to open
 its card or to run the searches on another person.
+
+:class:`ReverseView` (the tabs, the filter and the note) is shared with the account
+card, where the same answers fill its "Seen from the other side" tab.
 """
 
 from __future__ import annotations
 
 import queue
+from collections.abc import Callable
 from typing import Any
 
 from PySide6.QtCore import QTimer
-from PySide6.QtWidgets import QCheckBox, QLabel, QLineEdit, QTabWidget, QTreeWidget
+from PySide6.QtWidgets import (
+    QCheckBox,
+    QHBoxLayout,
+    QLabel,
+    QLineEdit,
+    QTabWidget,
+    QTreeWidget,
+    QVBoxLayout,
+    QWidget,
+)
 
 from diamante.core.i18n import t
 from diamante.core.soap import SoapClient
@@ -46,10 +59,121 @@ def link_values(link: Link) -> tuple[str, str, str, str]:
     return (link.obj, detail, link.via, link.where)
 
 
+class ReverseView(QWidget):
+    """The four answers about a person: a filter, one tab per search grouped by kind and
+    a note on how complete the shares are. ``lookup(name)`` runs the searches on another
+    person (right-click); without it the entry is not offered."""
+
+    def __init__(self, app: Any, lookup: Callable[[str], None] | None = None) -> None:
+        super().__init__()
+        self.app = app
+        self.lookup = lookup
+        self.result: Result | None = None
+        box = QVBoxLayout(self)
+        box.setContentsMargins(0, 0, 0, 0)
+        self.filter = QLineEdit()
+        self.filter.setAccessibleName(t("cmp.filter").rstrip(":"))
+        self.filter.setClearButtonEnabled(True)
+        self.filter.textChanged.connect(lambda _s: self.render())
+        filter_label = QLabel(t("cmp.filter"))
+        filter_label.setBuddy(self.filter)
+        row = QHBoxLayout()
+        row.addWidget(filter_label)
+        row.addWidget(self.filter)
+        row.addStretch(1)
+        box.addLayout(row)
+        self.tabs = QTabWidget()
+        self.tabs.setAccessibleName(t("rev.title"))
+        self.trees: dict[str, QTreeWidget] = {}
+        for search in SEARCHES:
+            tree = make_tree([t(f"rev.col.{c}") for c in COLUMNS], multi=True)
+            tree.setRootIsDecorated(True)
+            tree.setAccessibleName(t(f"rev.tab.{search}"))
+            set_tree_menu(tree, lambda tree=tree: self.menu(tree))
+            self.trees[search] = tree
+            self.tabs.addTab(tree, t(f"rev.tab.{search}"))
+        box.addWidget(self.tabs, 1)
+        self.note = QLabel("")
+        self.note.setWordWrap(True)
+        box.addWidget(self.note)
+
+    def set_result(self, result: Result | None) -> None:
+        self.result = result
+        self.render()
+
+    @property
+    def partial(self) -> bool:
+        r = self.result
+        return r is not None and bool(r.stopped or r.truncated or r.mailboxes_failed)
+
+    def render(self) -> int:
+        """Fill the tabs; returns how many rows are shown."""
+        needle = self.filter.text().strip().lower()
+        result = self.result
+        total = 0
+        for index, search in enumerate(SEARCHES):
+            tree = self.trees[search]
+            tree.clear()
+            shown = 0
+            links = result.of(search) if result else []
+            for kind in KINDS[search]:
+                group = sorted(
+                    (link for link in links if link.kind == kind),
+                    key=lambda x: (x.via != "", x.obj.lower(), x.where),
+                )
+                rows = [
+                    (link_values(link), (link.obj_type, link.obj), "danger" if link.deny else None)
+                    for link in group
+                ]
+                shown += add_group(tree, t(f"rev.kind.{kind}"), rows, needle=needle)
+            fit_columns(tree)
+            self.tabs.setTabText(index, f"{t(f'rev.tab.{search}')} ({shown})")
+            total += shown
+        self.note.setText(self.notes())
+        return total
+
+    def notes(self) -> str:
+        result = self.result
+        if result is None:
+            return ""
+        lines = [t("rev.person_of", name=result.person.name)]
+        if result.walked:
+            scope = t("rev.scope_all") if result.all_domains else result.person.domain
+            lines.append(t("rev.walked", count=result.mailboxes_walked, scope=scope))
+        else:
+            lines.append(t("rev.not_walked"))
+        if result.stopped:
+            lines.append(t("rev.stopped"))
+        if result.truncated:
+            lines.append(t("rev.truncated"))
+        if result.mailboxes_failed:
+            lines.append(t("rev.failed_mailboxes", count=len(result.mailboxes_failed)))
+        return "\n".join(lines)
+
+    def menu(self, tree: QTreeWidget) -> list[MenuEntry]:
+        picked = [item_data(i) for i in tree.selectedItems()]
+        objects = [d for d in picked if isinstance(d, tuple)]
+        if len(objects) != 1:
+            return []
+        obj_type, name = objects[0]
+        entries: list[MenuEntry] = []
+        if obj_type in getattr(self.app, "openers", {}):
+            entries.append(
+                (
+                    t("rev.open", kind=t(f"qt.kind.{obj_type}")),
+                    lambda: self.app.open_object(obj_type, name),
+                    False,
+                )
+            )
+        lookup = self.lookup
+        if obj_type == "account" and lookup is not None:
+            entries.append((t("rev.lookup_this"), lambda: lookup(name), False))
+        return entries
+
+
 class ReversePage(ModulePage):
     def __init__(self, app: Any) -> None:
         super().__init__(app, "rev.title")
-        self.result: Result | None = None
         self.control: RunControl | None = None
         self.events: queue.Queue[tuple[int, int, str]] = queue.Queue()
         self.timer = QTimer(self)
@@ -75,28 +199,8 @@ class ReversePage(ModulePage):
         self.root.addLayout(self.row(name_label, self.name, self.run_btn, self.stop_btn))
         self.root.addLayout(self.row(self.shares, self.all_domains))
 
-        self.filter = QLineEdit()
-        self.filter.setAccessibleName(t("cmp.filter").rstrip(":"))
-        self.filter.setClearButtonEnabled(True)
-        self.filter.textChanged.connect(lambda _s: self.render())
-        filter_label = QLabel(t("cmp.filter"))
-        filter_label.setBuddy(self.filter)
-        self.root.addLayout(self.row(filter_label, self.filter))
-
-        self.tabs = QTabWidget()
-        self.tabs.setAccessibleName(t("rev.title"))
-        self.trees: dict[str, QTreeWidget] = {}
-        for search in SEARCHES:
-            tree = make_tree([t(f"rev.col.{c}") for c in COLUMNS], multi=True)
-            tree.setRootIsDecorated(True)
-            tree.setAccessibleName(t(f"rev.tab.{search}"))
-            set_tree_menu(tree, lambda tree=tree: self._menu(tree))
-            self.trees[search] = tree
-            self.tabs.addTab(tree, t(f"rev.tab.{search}"))
-        self.root.addWidget(self.tabs, 1)
-        self.note = QLabel("")
-        self.note.setWordWrap(True)
-        self.root.addWidget(self.note)
+        self.view = ReverseView(app, self.lookup)
+        self.root.addWidget(self.view, 1)
         self.root.addWidget(self.status)
         if hasattr(app, "register_opener"):
             app.register_opener(KIND, MODULE_ID, self.lookup)
@@ -139,7 +243,7 @@ class ReversePage(ModulePage):
                 )
 
         def done(result: Result) -> None:
-            self.result = result
+            self.view.result = result
             self.render()
             if hasattr(self.app, "remember"):
                 self.app.remember(KIND, result.person.name)
@@ -174,73 +278,21 @@ class ReversePage(ModulePage):
             self.status.set("busy", t("rev.progress", done=done, total=total, item=item))
 
     # -- results -----------------------------------------------------------------
+    @property
+    def result(self) -> Result | None:
+        return self.view.result
+
     def render(self) -> None:
-        needle = self.filter.text().strip().lower()
-        result = self.result
-        for index, search in enumerate(SEARCHES):
-            tree = self.trees[search]
-            tree.clear()
-            shown = 0
-            links = result.of(search) if result else []
-            for kind in KINDS[search]:
-                group = sorted(
-                    (link for link in links if link.kind == kind),
-                    key=lambda x: (x.via != "", x.obj.lower(), x.where),
-                )
-                rows = [
-                    (link_values(link), (link.obj_type, link.obj), "danger" if link.deny else None)
-                    for link in group
-                ]
-                shown += add_group(tree, t(f"rev.kind.{kind}"), rows, needle=needle)
-            fit_columns(tree)
-            self.tabs.setTabText(index, f"{t(f'rev.tab.{search}')} ({shown})")
-        self.note.setText(self.notes())
+        self.view.render()
+        result = self.view.result
         if result is None:
             return
         if result.links:
             self.status.set("ok", t("rev.count", count=len(result.links)))
         else:
             self.status.set("info", t("rev.none"))
-        if result.stopped or result.truncated or result.mailboxes_failed:
+        if self.view.partial:
             self.status.set("warning", t("rev.partial"))
-
-    def notes(self) -> str:
-        result = self.result
-        if result is None:
-            return ""
-        lines = [t("rev.person_of", name=result.person.name)]
-        if result.walked:
-            scope = t("rev.scope_all") if result.all_domains else result.person.domain
-            lines.append(t("rev.walked", count=result.mailboxes_walked, scope=scope))
-        else:
-            lines.append(t("rev.not_walked"))
-        if result.stopped:
-            lines.append(t("rev.stopped"))
-        if result.truncated:
-            lines.append(t("rev.truncated"))
-        if result.mailboxes_failed:
-            lines.append(t("rev.failed_mailboxes", count=len(result.mailboxes_failed)))
-        return "\n".join(lines)
-
-    # -- right-click -------------------------------------------------------------
-    def _menu(self, tree: QTreeWidget) -> list[MenuEntry]:
-        picked = [item_data(i) for i in tree.selectedItems()]
-        objects = [d for d in picked if isinstance(d, tuple)]
-        if len(objects) != 1:
-            return []
-        obj_type, name = objects[0]
-        entries: list[MenuEntry] = []
-        if obj_type in getattr(self.app, "openers", {}):
-            entries.append(
-                (
-                    t("rev.open", kind=t(f"qt.kind.{obj_type}")),
-                    lambda: self.app.open_object(obj_type, name),
-                    False,
-                )
-            )
-        if obj_type == "account":
-            entries.append((t("rev.lookup_this"), lambda: self.lookup(name), False))
-        return entries
 
     def shutdown(self) -> None:
         self.stop()
