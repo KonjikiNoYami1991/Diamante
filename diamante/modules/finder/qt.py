@@ -269,6 +269,10 @@ class FinderPage(ModulePage):
             entries.append(
                 (t("find.who_has_access"), lambda: self.app.open_object("whohas", name), False)
             )
+        if kind in ("account", "member") and "reverse" in openers:
+            entries.append(
+                (t("rev.lookup_this"), lambda: self.app.open_object("reverse", name), False)
+            )
         if kind == "dl" and openers.get("dl", (MODULE_ID,))[0] != MODULE_ID:
             entries.append((t("find.open_list"), lambda: self.app.open_object("dl", name), False))
         if kind == "resource" and "resource" in openers:

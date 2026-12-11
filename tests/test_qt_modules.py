@@ -1661,3 +1661,63 @@ def test_role_detected_in_the_background(window_for, admin_profile, monkeypatch)
         time.sleep(0.01)
     assert calls == ["pw-for-test"] and window.current.detected_role == "global"
     assert t("role.global") in " ".join(window.badge_texts())
+
+
+# --------------------------------------------------------------------------- M19 reverse
+def test_reverse_page(window_for, admin_profile, monkeypatch):
+    from diamante.core import secrets
+    from diamante.modules.reverse import qt as reverse_qt
+    from diamante.modules.reverse.api import Link, Person, Result
+
+    window = window_for(
+        admin_profile.model_copy(update={"enabled_modules": ["accounts", "lists", "reverse"]})
+    )
+    page = page_of(window, "reverse")
+    page.run()  # nothing entered
+    assert page.status.kind == "warning" and not page.busy
+    me = Person("alice@example.org", ["a@example.org"], {"staff@example.org": ""})
+    links = [
+        Link("access", "grant", "bob@example.org", "sendAs", obj_type="account"),
+        Link("access", "share", "bob@example.org", "r", via="staff@example.org", where="/Cal"),
+        Link("send", "send", "carol@example.org", "sendAs", deny=True, obj_type="account"),
+        Link("forward", "forward-hidden", "room@example.org", "alice@example.org"),
+        Link("appear", "member", "staff@example.org", obj_type="dl"),
+    ]
+    seen = []
+
+    def fake(client, name, searches, *, all_domains, control, walk_shares):
+        seen.append((name, searches, all_domains, walk_shares))
+        control.step(0, 3, "bob@example.org")
+        return Result(me, links, mailboxes_walked=1, stopped=True, walked=True)
+
+    monkeypatch.setattr(reverse_qt, "reverse", fake)
+    monkeypatch.setattr(reverse_qt.SoapClient, "login", lambda self: None)
+    secrets.set_password(admin_profile.id, "pw-for-test")
+    page.name.setText("alice@example.org")
+    page.all_domains.setChecked(True)
+    page.run()
+    wait_idle(page)
+    assert seen == [("alice@example.org", reverse_qt.SEARCHES, True, True)]
+    assert not page.stop_btn.isEnabled() and not page.timer.isActive()
+    assert page.status.kind == "warning"  # stopped: partial, said in words below
+    assert t("rev.stopped") in page.note.text()
+    assert page.tabs.tabText(0) == f"{t('rev.tab.access')} (2)"
+    assert page.tabs.tabText(3) == f"{t('rev.tab.appear')} (1)"
+    send = page.trees["send"].topLevelItem(0).child(0)
+    assert send.text(1).startswith("DENY")  # deny in words
+    # right-click: open the card of the right kind, run again on a person
+    access = page.trees["access"]
+    grant = access.topLevelItem(0).child(0)
+    access.clearSelection()
+    grant.setSelected(True)
+    labels = [label for label, _slot, changes in page._menu(access) if not changes]
+    assert labels == [
+        t("rev.open", kind=t("qt.kind.account")),
+        t("rev.lookup_this"),
+    ]
+    appear = page.trees["appear"]
+    appear.topLevelItem(0).child(0).setSelected(True)
+    assert [x[0] for x in page._menu(appear)] == [t("rev.open", kind=t("qt.kind.dl"))]
+    page.filter.setText("/cal")
+    assert page.tabs.tabText(0) == f"{t('rev.tab.access')} (1)"
+    page.shutdown()  # nothing running: no error

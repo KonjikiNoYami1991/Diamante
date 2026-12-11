@@ -46,7 +46,7 @@ GUI_ONLY = [
     "diamante.qt",
     *(f"diamante.modules.{m}.qt" for m in
       ("accounts", "audit_reports", "bulk", "calendar", "compare", "doctor", "domains", "finder",
-       "health", "history", "lists", "logins", "mailbox", "onboarding", "queue", "resources", "signatures", "watcher", "whohas")),
+       "health", "history", "lists", "logins", "mailbox", "onboarding", "queue", "resources", "reverse", "signatures", "watcher", "whohas")),
 ]
 COMMON_EXCLUDES = ["pytest", "responses", "ruff", "IPython", "matplotlib", "numpy"]
 

@@ -82,6 +82,7 @@ KINDS = (
     "domain",
     "server",
     "whohas",
+    "reverse",
 )
 
 
@@ -250,7 +251,7 @@ class MainWindow(QMainWindow):
         self.search.setPlaceholderText(t("qt.search_hint"))
         self.search.setAccessibleName(t("qt.search"))
         self.search.setClearButtonEnabled(True)
-        self.search.setMinimumWidth(260)
+        self.search.setMinimumWidth(160)
         self.search.returnPressed.connect(lambda: self.global_search(self.search.text()))
         self.search.textEdited.connect(self._search_edited)
         self.completer_model = QStringListModel(self)

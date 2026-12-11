@@ -30,6 +30,7 @@ from diamante.cli.history_cmd import history_app
 from diamante.cli.logins_cmd import logins_app
 from diamante.cli.mailbox_cmd import mailbox_app
 from diamante.cli.onboard_cmd import onboard_app
+from diamante.cli.reverse_cmd import reverse_app
 from diamante.cli.signatures_cmd import signature_app
 from diamante.cli.snapshot_cmd import snapshot_app
 from diamante.cli.watch_cmd import watch_app
@@ -89,6 +90,7 @@ app.add_typer(watch_app, name="watch")
 app.add_typer(compare_app, name="compare")
 app.add_typer(calendar_app, name="calendar")
 app.add_typer(access_app, name="access")
+app.add_typer(reverse_app, name="reverse")
 app.add_typer(snapshot_app, name="snapshot")
 app.add_typer(find_app, name="find")
 app.add_typer(doctor_app, name="doctor")

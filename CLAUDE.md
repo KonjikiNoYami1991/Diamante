@@ -96,6 +96,8 @@ diamante/
                      # end web sessions, `check lockouts`
     domains/         # domains and classes of service (read-only): accounts by COS
                      # (CountAccount), account limits, who uses a COS, `check domain-limits`
+    reverse/         # reverse searches from a person: can open (grants, shares received by
+                     # walking GetShareInfo per mailbox), can send for, forwarded by, appears in
     lists/           # distribution list card: create/delete, members, aliases, properties
     resources/       # calendar resources (rooms, equipment): card, create/modify/delete
     signatures/      # templated institutional signatures pushed to many accounts

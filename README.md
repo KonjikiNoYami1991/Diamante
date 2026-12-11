@@ -85,6 +85,7 @@ secrets), useful to check a delegated account.
 | **Resources** | Rooms and equipment: booking rules (automatic accept, decline if busy, recurring meetings, allowed conflicts), place (capacity, site, building, floor, room), contact and every attribute; create and delete resources. |
 | **Find** | One search over accounts, lists, aliases and resources; whose an address is; addresses used twice and aliases pointing nowhere; the tree of a nested list with cycles and its actual recipients. |
 | **Who has access** | For an account, a list or a folder: every grant (domain grants and denials too), shared folder, owner and member; groups expanded into people, with the chain of nested lists. |
+| **Reverse searches** | Starting from a person: what they can open (rights, also through their lists, and folders shared with them, found by asking every mailbox of the domain, with progress and Stop), for whom they can send, who forwards mail to them (visible or hidden forwarding), where they appear (lists also nested, aliases, lists they own, resources they are the contact of). |
 
 ### 📬 Mailboxes and calendars
 
@@ -357,7 +358,7 @@ diamante snapshot diff account alice@example.org --profile NAME
 </details>
 
 <details>
-<summary><b>Who has access and Find</b></summary>
+<summary><b>Who has access, Reverse searches and Find</b></summary>
 
 `find owner`, `conflicts` and `tree` exit 1 when they find a problem.
 
@@ -365,6 +366,9 @@ diamante snapshot diff account alice@example.org --profile NAME
 diamante access account alice@example.org --profile NAME --expand
 diamante access dl staff@example.org --profile NAME --no-members
 diamante access folder alice@example.org /Calendar --profile NAME
+diamante reverse all alice@example.org --profile NAME            # what she can open, send, ...
+diamante reverse access alice@example.org --profile NAME --all-domains
+diamante reverse forward alice@example.org --profile NAME --json
 diamante find text alice --profile NAME --kind account --kind alias
 diamante find owner info@example.org --profile NAME
 diamante find conflicts --profile NAME --domain example.org
@@ -522,6 +526,7 @@ stati trovati (senza segreti), utile per verificare un account delegato.
 | **Risorse** | Sale e attrezzature: regole di prenotazione (accettazione automatica, rifiuto se occupata, riunioni ricorrenti, conflitti ammessi), luogo (capienza, sede, edificio, piano, stanza), contatto e tutti gli attributi; crea ed elimina risorse. |
 | **Trova** | Una sola ricerca tra account, liste, alias e risorse; di chi è un indirizzo; indirizzi usati due volte e alias orfani; l'albero di una lista annidata con i cicli e i destinatari effettivi. |
 | **Chi ha accesso** | Per un account, una lista o una cartella: ogni permesso (anche sul dominio, con i divieti), cartella condivisa, proprietario e membro; i gruppi si espandono nelle persone, con la catena delle liste annidate. |
+| **Ricerche inverse** | A partire da una persona: cosa può aprire (diritti, anche tramite le sue liste, e cartelle condivise con lei, trovate chiedendo a ogni casella del dominio, con avanzamento e Stop), per chi può inviare, chi le inoltra la posta (inoltro visibile o nascosto), dove compare (liste anche annidate, alias, liste di cui è proprietaria, risorse di cui è referente). |
 
 #### 📬 Caselle e calendari
 

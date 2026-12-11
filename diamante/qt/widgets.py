@@ -8,6 +8,7 @@ from PySide6.QtWidgets import (
     QLabel,
     QMessageBox,
     QPlainTextEdit,
+    QSizePolicy,
     QWidget,
 )
 
@@ -49,6 +50,12 @@ class Badge(QLabel):
         super().__init__(f"{ICONS.get(kind, '')} {text}".strip(), parent)
         self.setProperty("badge", kind)
         self.setAccessibleName(text)
+        # Bold in code too (the style sheet's bold is not in the size hint), and never let
+        # the search box squeeze the badge: a cut badge would hide its words.
+        font = self.font()
+        font.setBold(True)
+        self.setFont(font)
+        self.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
 
 
 class ReadOnlyText(QPlainTextEdit):

@@ -33,6 +33,10 @@ Only the latest release receives security fixes while the project is below 1.0.
   nothing, keeps the tokens in memory and drops them at once; `diamante whoami` prints
   no token or password. The role decides which pages are offered, never what the server
   allows: the server still checks every request.
+- Reverse searches are read-only. Finding the folders shared with a person asks every
+  mailbox of the person's domain (every domain only when chosen) for its shares with the
+  admin `GetShareInfo` request, one request per mailbox, without delegated access and
+  without opening any mailbox; the results (who can open what) are shown, not stored.
 - Passwords set or generated for accounts are sent only in the request body (redacted
   from logs), never stored, and a generated one is shown once to the operator.
 - Audit reports (XLSX/PDF) contain personal data and are written only to the folder the user

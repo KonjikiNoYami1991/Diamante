@@ -21,6 +21,29 @@ uses [Semantic Versioning](https://semver.org/).
   - `diamante whoami --profile NAME [--json]`: role, rights by object type and the
     steps that found them, without secrets; `profile test` saves the role too and
     `profile list` shows it.
+- **Reverse searches** (M19), a new page in Users and groups and `diamante reverse`:
+  starting from a person, four answers in four tabs, read-only. Not yet verified on a
+  real server.
+  - *Can open*: rights held by the person or by the lists they belong to
+    (`GetGrants`, grantee with `all=1`), and folders shared with them. No request lists
+    the shares an account received, so the mailboxes of the person's domain (or of every
+    domain, on request) are asked one by one (`GetShareInfo` with `owner`), keeping the
+    shares for the person, an alias, one of their lists, their domain, every user or the
+    public. Progress and Stop: a stopped walk keeps what it found and says the list is
+    partial; mailboxes that cannot be read are counted.
+  - *Can send for*: the `sendAs` / `sendOnBehalfOf` grants among those rights.
+  - *Forwarded by*: accounts and resources whose forwarding (set by the user, or hidden
+    and set by an administrator) points to the person or an alias (`SearchDirectory`).
+  - *Appears in*: lists (also nested, with the list it comes through), aliases, lists
+    the person owns, resources they are the contact of.
+  - Right-click opens the account, list or resource card, or runs the searches on
+    another person; Find and Who has access offer "Reverse searches on this person".
+  - `diamante reverse all|access|send|forward|appear NAME --profile P [--all-domains]
+    [--no-shares] [--json]`.
+
+### Fixed
+- Top bar badges ("Role to check", "READ ONLY"…) were cut on windows about 1200 pixels
+  wide: they keep their full words now and the search box gives way.
 
 ## [1.1.0] - 2026-12-10 — M18 releases for every operating system
 

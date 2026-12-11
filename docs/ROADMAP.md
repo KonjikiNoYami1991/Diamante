@@ -742,7 +742,17 @@ connects and works in general):
   show the reason for a delegated admin (`ModuleInfo.global_only`); `diamante whoami
   --profile NAME [--json]` prints role, rights and the steps, for diagnosis on a real
   server. Not yet verified on a real server.
-- Next: limit lists and searches of a delegated admin to its domains where the server
-  does not already do it (decide after `whoami` on a real server); then the reverse
-  searches; then the person card and the page review.
+- ✅ 19c Reverse searches (maintainer's choices 2026-12-11: "walk the mailboxes" for
+  the shares received, "a new page"): `diamante.modules.reverse`, page "Reverse
+  searches" in Users and groups (one tab per search, grouped by kind, right-click to
+  the cards) and `diamante reverse all|access|send|forward|appear`. Received shares:
+  `GetShareInfo` per mailbox of the person's domain (every domain on request; at most
+  20000 mailboxes), with progress and Stop keeping partial results; no delegated
+  access. Send rights: the `sendAs` / `sendOnBehalfOf` grants (open point 22).
+  Forwarding: `SearchDirectory` on `zimbraPrefMailForwardingAddress` (substring, split
+  on commas: open point 18) and `zimbraMailForwardingAddress` for every address of the
+  person, checked again client-side. Not yet verified on a real server.
+- Next: the person card from the top search (it reuses the reverse searches); the page
+  review with before/after screenshots; limiting a delegated admin's lists to its
+  domains if `whoami` on a real server shows it is needed.
 

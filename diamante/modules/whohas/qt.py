@@ -170,4 +170,8 @@ class WhoHasPage(ModulePage):
                 (t("qt.open_account"), lambda: self.app.open_object("account", who), False)
             )
         entries.append((t("who.lookup_this"), lambda: self.lookup_account(who), False))
+        if "reverse" in getattr(self.app, "openers", {}):
+            entries.append(
+                (t("rev.lookup_this"), lambda: self.app.open_object("reverse", who), False)
+            )
         return entries
