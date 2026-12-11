@@ -17,6 +17,9 @@ from PySide6.QtWidgets import (
     QCheckBox,
     QComboBox,
     QFileDialog,
+    QFormLayout,
+    QGroupBox,
+    QHBoxLayout,
     QLabel,
     QLineEdit,
     QPlainTextEdit,
@@ -87,10 +90,15 @@ class PlanPanel(QWidget):
         self.apply_btn.setEnabled(False)
         self.apply_btn.clicked.connect(lambda _c=False: self.apply())
         self.status = StatusLabel()
-        box.addLayout(owner.row(self.dry_run, self.apply_btn, self.status))
+        group = QGroupBox(t("bulk.plans_title"))
+        inner = QVBoxLayout(group)
         self.box = ReadOnlyText()
-        self.box.setAccessibleName(t("bulk.plan"))
-        box.addWidget(self.box, 1)
+        self.box.setAccessibleName(t("bulk.plans_title"))
+        self.box.setPlaceholderText(t("bulk.plan_empty"))
+        inner.addWidget(self.box, 1)
+        # Dry run and Apply under the plan they act on
+        inner.addLayout(owner.row(self.dry_run, self.apply_btn, self.status))
+        box.addWidget(group, 1)
 
     def show_plans(self, pending: Pending, errors: list[str]) -> None:
         self.pending = [(p, plan) for p, plan in pending if plan.steps]
@@ -239,6 +247,15 @@ class BulkPage(ModulePage):
             status.set("danger", str(exc))
             return
         self.run(status, lambda: work(password), done)
+
+    @staticmethod
+    def pair(*widgets: QWidget) -> QHBoxLayout:
+        """Widgets side by side at their natural width, the rest of the row empty."""
+        row = QHBoxLayout()
+        for w in widgets:
+            row.addWidget(w)
+        row.addStretch(1)
+        return row
 
     @staticmethod
     def entry(placeholder: str, name_key: str, width: int = 240) -> QLineEdit:
@@ -404,21 +421,21 @@ class BulkPage(ModulePage):
     def _build_clone(self) -> QWidget:
         tab = QWidget()
         box = QVBoxLayout(tab)
+        form = QFormLayout()
         src_label, self.clone_src_profile = self.profile_menu("bulk.clone_source")
         self.clone_src = self.entry("model@example.org", "bulk.clone_source", 260)
-        box.addLayout(self.row(src_label, self.clone_src_profile, self.clone_src))
+        form.addRow(src_label, self.pair(self.clone_src_profile, self.clone_src))
         dst_label, self.clone_dst_profile = self.profile_menu("bulk.clone_new")
         self.clone_new = self.entry("new@example.org", "bulk.clone_new", 260)
-        box.addLayout(self.row(dst_label, self.clone_dst_profile, self.clone_new))
+        form.addRow(dst_label, self.pair(self.clone_dst_profile, self.clone_new))
         self.clone_own: dict[str, QLineEdit] = {}
-        widgets: list[QWidget] = []
         for attr in ("displayName", "givenName", "sn"):
             label = QLabel(t(f"bulk.own.{attr}"))
-            entry = self.entry("", f"bulk.own.{attr}", 150)
+            entry = self.entry("", f"bulk.own.{attr}", 260)
             label.setBuddy(entry)
-            widgets += [label, entry]
+            form.addRow(label, self.pair(entry))
             self.clone_own[attr] = entry
-        box.addLayout(self.row(*widgets))
+        box.addLayout(form)
         self.clone_lists = QCheckBox(t("bulk.clone_lists"))
         self.clone_lists.setChecked(True)
         self.clone_password = QCheckBox(t("bulk.clone_password"))

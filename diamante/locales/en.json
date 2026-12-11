@@ -718,6 +718,8 @@
   "bulk.read": "Read and compare",
   "bulk.plan": "Prepare the plan",
   "bulk.apply": "Apply...",
+  "bulk.plans_title": "Plans to apply",
+  "bulk.plan_empty": "The plan appears here: prepare it, check it, then Apply (with Dry run on nothing changes).",
   "bulk.pick_hint": "Select the rows to align (Ctrl/Shift for several; a section title = all its differences; a value = only that value).",
   "bulk.whole_section": "all differences",
   "bulk.read_first": "Read the objects first.",

@@ -42,7 +42,7 @@ from diamante.qt.page import (
     tree_item,
 )
 from diamante.qt.plans import PlanRunner
-from diamante.qt.widgets import ReadOnlyText, add_row, muted
+from diamante.qt.widgets import add_row, muted
 
 KIND = "account"
 FILE_FILTER = "JSON (*.json)"
@@ -117,14 +117,11 @@ class OnboardingPage(ModulePage):
         top.setSizes([340, 660])
         split = QSplitter(Qt.Orientation.Vertical)
         split.addWidget(top)
-        results_box = QGroupBox(t("qt.results"))
-        rb = QVBoxLayout(results_box)
-        self.results = ReadOnlyText(wrap=True)
-        self.results.setAccessibleName(t("qt.results"))
-        rb.addWidget(self.results)
-        split.addWidget(results_box)
-        split.setSizes([560, 120])
+        self.results_group, self.results = self.results_box()
+        split.addWidget(self.results_group)
+        split.setSizes([560, 160])
         self.root.addWidget(split, 1)
+        self.root.addWidget(self.write_bar("queue.read_only_hint"))
         self.root.addWidget(self.status)
         self.runner = PlanRunner(self, self.results)
         self.refresh()
@@ -207,11 +204,7 @@ class OnboardingPage(ModulePage):
         note = muted(t("onb.person_note"))
         note.setWordWrap(True)
         form.addRow(note)
-        actions = self.row(self.button("onb.build", self.onboard), self.make_dry_run())
-        hint = self.read_only_hint("queue.read_only_hint")
-        if hint is not None:
-            actions.addWidget(hint)
-        form.addRow(actions)
+        form.addRow(self.row(self.button("onb.build", self.onboard)))
         return widget
 
     def update_preview(self) -> None:

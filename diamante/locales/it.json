@@ -718,6 +718,8 @@
   "bulk.read": "Leggi e confronta",
   "bulk.plan": "Prepara il piano",
   "bulk.apply": "Applica...",
+  "bulk.plans_title": "Piani da applicare",
+  "bulk.plan_empty": "Il piano appare qui: preparalo, controllalo, poi Applica (con Simulazione attiva non cambia nulla).",
   "bulk.pick_hint": "Seleziona le righe da allineare (Ctrl/Maiusc per più righe; il titolo di una sezione = tutte le sue differenze; un valore = solo quel valore).",
   "bulk.whole_section": "tutte le differenze",
   "bulk.read_first": "Prima leggi gli oggetti.",

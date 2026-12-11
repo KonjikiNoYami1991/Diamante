@@ -77,6 +77,11 @@ uses [Semantic Versioning](https://semver.org/).
   - History: the controls are on two lines, "Show: … Period: …" and recording.
   - Doctor: the explanation of the selected result is in an "Explanation" box, in the
     normal font, with a placeholder while nothing is selected.
+  - Onboarding: Dry run and the read-only warning move from the form to the write bar
+    at the bottom; Results appear on demand.
+  - Bulk operations: each tab's plan is in a "Plans to apply" box that says what will
+    appear there, with Dry run and Apply under it; the Clone account fields are aligned
+    in a form.
 
 ### Fixed
 - Top bar badges ("Role to check", "READ ONLY"…) were cut on windows about 1200 pixels

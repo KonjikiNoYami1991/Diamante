@@ -376,6 +376,7 @@ def test_bulk_page_picks_and_plans(window_for, admin_profile):
         Step(PlannedChange("x", "b@example.org", "set 1 attribute(s)", ("a: 1 -> 2",)), run=print)
     )
     empty = Plan("Align c", "c@example.org")
+    assert page.align_panel.box.placeholderText()  # says what will appear there
     page.align_panel.show_plans([(profile, plan), (profile, empty)], ["d@example.org: not found"])
     assert page.align_panel.apply_btn.isEnabled()
     text = page.align_panel.box.toPlainText()
@@ -1300,6 +1301,8 @@ def test_onboarding_page(window_for, admin_profile, confirmations, monkeypatch, 
     window = window_for(profile)
     page = page_of(window, "onboarding")
     assert page.table.topLevelItemCount() == 0
+    assert not page.results_group.isVisibleTo(page)  # Results appear on demand
+    assert page.dry_run.isVisibleTo(page) and page.write_hint is None  # bar at the bottom
     page.onboard()  # no template yet
     assert page.status.kind == "warning"
 
@@ -1355,6 +1358,7 @@ def test_onboarding_page(window_for, admin_profile, confirmations, monkeypatch, 
     assert confirmations[-1][1] is False
     assert len(shown) == 1 and len(shown[0]) >= 12
     assert page.given.text() == ""  # cleared after success
+    assert page.results_group.isVisibleTo(page)
 
 
 def test_logins_page(window_for, admin_profile, confirmations, monkeypatch):
