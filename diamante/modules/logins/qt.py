@@ -13,7 +13,7 @@ from datetime import UTC, datetime
 from typing import Any
 
 from PySide6.QtCore import Qt
-from PySide6.QtWidgets import QGroupBox, QLabel, QLineEdit, QSplitter, QVBoxLayout
+from PySide6.QtWidgets import QLabel, QLineEdit, QSplitter
 
 from diamante.core.i18n import t
 from diamante.modules.accounts import api as acc_api
@@ -29,7 +29,6 @@ from diamante.qt.page import (
     set_tree_menu,
 )
 from diamante.qt.plans import PlanRunner
-from diamante.qt.widgets import ReadOnlyText
 
 COLUMNS = ("account", "state", "when", "detail")
 
@@ -53,18 +52,13 @@ class LoginsPage(ModulePage):
         domain_label.setBuddy(self.domain)
         self.load_btn = self.button("logins.load", self.load)
         self.sessions_btn = self.button("logins.load_sessions", self.load_sessions)
-        self.root.addLayout(
-            self.row(
-                domain_label, self.domain, self.load_btn, self.sessions_btn, self.make_dry_run()
-            )
-        )
-        hint = self.read_only_hint("logins.read_only")
-        if hint is not None:
-            self.root.addWidget(hint)
+        self.root.addLayout(self.row(domain_label, self.domain, self.load_btn, self.sessions_btn))
 
         self.filter = QLineEdit()
         self.filter.setAccessibleName(t("cmp.filter").rstrip(":"))
         self.filter.setClearButtonEnabled(True)
+        self.filter.setPlaceholderText(t("logins.filter_hint"))
+        self.filter.setMinimumWidth(320)
         self.filter.textChanged.connect(lambda _s: self.render())
         filter_label = QLabel(t("cmp.filter"))
         filter_label.setBuddy(self.filter)
@@ -76,14 +70,11 @@ class LoginsPage(ModulePage):
         set_tree_menu(self.tree, self._menu)
         split = QSplitter(Qt.Orientation.Vertical)
         split.addWidget(self.tree)
-        results_box = QGroupBox(t("qt.results"))
-        rb = QVBoxLayout(results_box)
-        self.results = ReadOnlyText(wrap=True)
-        self.results.setAccessibleName(t("qt.results"))
-        rb.addWidget(self.results)
-        split.addWidget(results_box)
+        self.results_group, self.results = self.results_box()
+        split.addWidget(self.results_group)
         split.setSizes([560, 120])
         self.root.addWidget(split, 1)
+        self.root.addWidget(self.write_bar("logins.read_only"))
         self.root.addWidget(self.status)
         self.runner = PlanRunner(self, self.results)
         self.status.set("info", t("logins.hint"))

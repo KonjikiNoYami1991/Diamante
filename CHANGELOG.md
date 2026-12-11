@@ -67,6 +67,11 @@ uses [Semantic Versioning](https://semver.org/).
   - Distribution lists and Resources: the same start panel (recent lists / resources),
     write bar at the bottom and results on demand; the resource table's headers are
     readable before anything is listed.
+  - Mail queues: the actions on the selected messages share one line with the paging,
+    under "On the selected messages:", and Flush (the whole queue) stands apart; the
+    write bar is at the bottom.
+  - Logins and lockouts: Dry run and the read-only warning move from the top to the
+    write bar at the bottom; Results appear on demand; the filter says what it filters.
 
 ### Fixed
 - Top bar badges ("Role to check", "READ ONLY"…) were cut on windows about 1200 pixels

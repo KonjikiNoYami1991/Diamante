@@ -1311,5 +1311,7 @@
   "qt.clear_results": "Svuota i risultati",
   "qt.card.recent": "Aperti di recente",
   "qt.card.favourite": "Nei preferiti",
-  "qt.card.open_hint": "doppio clic o Invio per aprire"
+  "qt.card.open_hint": "doppio clic o Invio per aprire",
+  "queue.on_selected": "Sui messaggi selezionati:",
+  "logins.filter_hint": "account, stato o dettaglio"
 }

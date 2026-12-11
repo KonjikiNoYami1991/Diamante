@@ -103,7 +103,6 @@ class QueuePage(ModulePage):
         self.prev_btn = self.button("queue.prev", self.prev_page)
         self.next_btn = self.button("queue.next", self.next_page)
         self.page_label = QLabel("")
-        self.root.addLayout(self.row(self.prev_btn, self.next_btn, self.page_label))
 
         self.action_btns = {}
         for op in api.OPERATIONS:
@@ -112,14 +111,15 @@ class QueuePage(ModulePage):
                 self.danger(btn)
             self.action_btns[op] = btn
         self.flush_btn = self.button("queue.op.flush", self.flush)
-        self.root.addLayout(
-            self.row(
-                self.make_dry_run(),
-                *self.action_btns.values(),
-                self.flush_btn,
-                self.read_only_hint("queue.read_only_hint"),
-            )
-        )
+        selected = QLabel(t("queue.on_selected"))
+        actions = self.row(self.prev_btn, self.next_btn, self.page_label)
+        actions.addWidget(selected)
+        for btn in self.action_btns.values():
+            actions.addWidget(btn)
+        actions.addSpacing(16)
+        actions.addWidget(self.flush_btn)  # the whole queue, not the selection
+        self.root.addLayout(actions)
+        self.root.addWidget(self.write_bar("queue.read_only_hint"))
         self.root.addWidget(self.status)
         self.update_paging()
 
