@@ -630,6 +630,7 @@ def test_signatures_page(window_for, admin_profile, tmp_path):
     assert window.page_group("signatures") == "mailboxes"
     # Read-only profile: preview only.
     assert not page.check_btn.isEnabled() and not page.apply_btn.isEnabled()
+    assert page.write_hint is not None and page.status.kind == "info"  # how to start
     page.boxes["text"].setPlainText("{{unknown}}")
     assert page.current_template() is None and page.status.kind == "warning"
     page.boxes["text"].setPlainText("{{displayName}}")
@@ -655,6 +656,8 @@ def test_mailbox_page(window_for, admin_profile, confirmations):
     window = window_for(admin_profile.model_copy(update={"enabled_modules": ["mailbox"]}))
     page = page_of(window, "mailbox")
     assert page.delegated and not page.search_btn.isEnabled()
+    assert not page.query_entry.isEnabled() and page.preview.placeholderText()
+    assert page.write_hint is not None  # read-only: why Open is refused, next to it
     page.account_entry.setText("u@example.org")
     page.open()  # read-only admin profile: refused before any dialog or request
     assert page.status.kind == "warning" and not confirmations and page.session is None

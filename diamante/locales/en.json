@@ -331,6 +331,7 @@
   "mbx.account": "Mailbox",
   "mbx.open": "Open",
   "mbx.read_only_hint": "Read-only profile: opening another user's mailbox needs delegated access (write mode).",
+  "mbx.read_only_short": "Read only: opening another user's mailbox needs write mode",
   "mbx.query_hint": "Search (e.g. from:someone@example.org has:attachment)",
   "mbx.search": "Search",
   "mbx.export_selected": "Export selected...",

@@ -331,6 +331,7 @@
   "mbx.account": "Casella",
   "mbx.open": "Apri",
   "mbx.read_only_hint": "Profilo in sola lettura: aprire la casella di un altro utente richiede l'accesso delegato (modalità scrittura).",
+  "mbx.read_only_short": "Sola lettura: serve la modalità scrittura per aprire la casella di un altro utente",
   "mbx.query_hint": "Cerca (es. from:qualcuno@example.org has:attachment)",
   "mbx.search": "Cerca",
   "mbx.export_selected": "Esporta selezionati...",

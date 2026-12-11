@@ -12,7 +12,7 @@ from pathlib import Path
 from typing import Any
 
 from PySide6.QtCore import Qt
-from PySide6.QtWidgets import QFileDialog, QLabel, QLineEdit, QSplitter
+from PySide6.QtWidgets import QFileDialog, QLabel, QLineEdit, QSplitter, QWidget
 
 from diamante.core.i18n import t
 from diamante.core.redact import redact
@@ -28,7 +28,7 @@ from diamante.qt.page import (
     set_tree_menu,
     tree_item,
 )
-from diamante.qt.widgets import ReadOnlyText
+from diamante.qt.widgets import ReadOnlyText, StatusLabel
 
 log = logging.getLogger(__name__)
 
@@ -79,11 +79,17 @@ class MailboxPage(ModulePage):
         label.setBuddy(self.account_entry)
         self.open_btn = self.button("mbx.open", lambda: self.open())
         self.close_btn = self.button("mbx.close", self.close_mailbox)
-        self.root.addLayout(self.row(label, self.account_entry, self.open_btn, self.close_btn))
-        if self.delegated:
-            hint = self.read_only_hint("mbx.read_only_hint")
-            if hint is not None:
-                self.root.addWidget(hint)
+        widgets: list[QWidget] = [label, self.account_entry, self.open_btn, self.close_btn]
+        if self.delegated and not self.writable:
+            # why Open is refused, short; the full explanation in the tooltip
+            hint = StatusLabel()
+            hint.set("warning", t("mbx.read_only_short"))
+            hint.setWordWrap(False)
+            hint.setToolTip(t("mbx.read_only_hint"))
+            hint.setAccessibleDescription(t("mbx.read_only_hint"))
+            widgets.append(hint)
+            self.write_hint = hint
+        self.root.addLayout(self.row(*widgets))
 
         self.query_entry = QLineEdit()
         self.query_entry.setPlaceholderText(t("mbx.query_hint"))
@@ -115,7 +121,7 @@ class MailboxPage(ModulePage):
         inner.addWidget(self.tree)
         self.preview = ReadOnlyText(wrap=True)
         self.preview.setAccessibleName(t("mbx.preview"))
-        self.preview.set_lines([t("mbx.hint")])
+        self.preview.setPlaceholderText(t("mbx.hint"))
         inner.addWidget(self.preview)
         inner.setSizes([320, 260])
         outer.addWidget(inner)
@@ -132,6 +138,7 @@ class MailboxPage(ModulePage):
         self.open_btn.setEnabled(not self.busy)
         self.close_btn.setEnabled(opened)
         self.search_btn.setEnabled(opened)
+        self.query_entry.setEnabled(self.session is not None)  # keeps focus while loading
         self.prev_btn.setEnabled(opened and self.offset > 0)
         self.next_btn.setEnabled(opened and self.more)
         self.export_btn.setEnabled(opened and bool(self.tree.selectedItems()))
@@ -172,7 +179,7 @@ class MailboxPage(ModulePage):
         self.folder_tree.clear()
         self.tree.clear()
         self.query_entry.clear()
-        self.preview.set_lines([t("mbx.hint")])
+        self.preview.clear()
         if self.delegated:
             self.account_entry.clear()
             if self.profile is not None:

@@ -105,23 +105,22 @@ class SignaturesPage(ModulePage):
                 self.apply_btn,
             )
         )
-        sb.addLayout(self.row(self.make_dry_run(), self.overwrite, self.set_default))
-        hint = self.read_only_hint("sig.read_only_hint")
-        if hint is not None:
-            sb.addWidget(hint)
+        sb.addLayout(self.row(self.overwrite, self.set_default))
         self.result_tabs = QTabWidget()
         self.accounts_tree = make_tree(
             [t("sig.col.account"), t("sig.col.state"), t("sig.col.detail")], multi=True
         )
         self.result_tabs.addTab(self.accounts_tree, t("sig.tab.accounts"))
         self.results = ReadOnlyText()
-        self.results.set_lines([t("sig.hint")])
+        self.results.setPlaceholderText(t("sig.hint"))
         self.result_tabs.addTab(self.results, t("sig.tab.details"))
         sb.addWidget(self.result_tabs, 1)
         split.addWidget(steps)
         split.setSizes([300, 320])
         self.root.addWidget(split, 1)
+        self.root.addWidget(self.write_bar("sig.read_only_hint"))
         self.root.addWidget(self.status)
+        self.status.set("info", t("sig.hint"))
         self.update_buttons()
 
     # -- helpers -----------------------------------------------------------------

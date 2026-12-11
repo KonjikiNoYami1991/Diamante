@@ -82,6 +82,11 @@ uses [Semantic Versioning](https://semver.org/).
   - Bulk operations: each tab's plan is in a "Plans to apply" box that says what will
     appear there, with Dry run and Apply under it; the Clone account fields are aligned
     in a form.
+  - Signatures: Dry run and the read-only warning move to the write bar at the bottom;
+    the "how to start" hint is in the status line and a placeholder of Details.
+  - Mailbox: the read-only warning is short and next to Open (full text in its tooltip),
+    one line less; the search box is enabled once a mailbox is open; the "how to start"
+    hint is a placeholder of the preview.
 
 ### Fixed
 - Top bar badges ("Role to check", "READ ONLY"…) were cut on windows about 1200 pixels
