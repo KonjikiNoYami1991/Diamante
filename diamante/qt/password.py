@@ -10,6 +10,7 @@ from dataclasses import dataclass, field
 from PySide6.QtCore import QObject, QThread, Signal
 from PySide6.QtWidgets import QInputDialog, QLineEdit, QWidget
 
+from diamante.core import secrets
 from diamante.core.errors import ConfigError
 from diamante.core.i18n import t
 from diamante.core.profiles import ProfileStore
@@ -17,12 +18,15 @@ from diamante.core.profiles import ProfileStore
 
 def ask_password_dialog(parent: QWidget | None, name: str, username: str) -> str | None:
     """The dialog itself (replaced in tests); None when cancelled."""
-    text, ok = QInputDialog.getText(
-        parent,
-        t("password.prompt_title", name=name),
-        t("password.prompt_label", name=name, username=username),
-        QLineEdit.EchoMode.Password,
-    )
+    dialog = QInputDialog(parent)
+    dialog.setWindowTitle(t("password.prompt_title", name=name))
+    dialog.setLabelText(t("password.prompt_label", name=name, username=username))
+    dialog.setTextEchoMode(QLineEdit.EchoMode.Password)
+    dialog.setCancelButtonText(t("dialog.cancel"))
+    dialog.setAccessibleName(t("password.prompt_title", name=name))
+    ok = dialog.exec() == QInputDialog.DialogCode.Accepted
+    text = dialog.textValue()
+    dialog.deleteLater()
     return text if ok and text else None
 
 
@@ -34,9 +38,12 @@ class _Request:
 
 
 class PasswordAsker(QObject):
-    """Installed with ``secrets.set_asker``; callable from any thread."""
+    """Installed with ``secrets.set_asker``; callable from any thread. ``typed`` is
+    emitted on the GUI thread with the profile id once a password has been typed (and
+    is already remembered for the session), e.g. to find the role then."""
 
     _asked = Signal(object)
+    typed = Signal(str)
 
     def __init__(self, parent: QWidget, store: ProfileStore) -> None:
         super().__init__(parent)
@@ -48,8 +55,6 @@ class PasswordAsker(QObject):
     def __call__(self, profile_id: str) -> str | None:
         if QThread.currentThread() is self.thread():
             return self._ask(profile_id)
-        from diamante.core import secrets
-
         with self._lock:
             known = secrets.session_password(profile_id)  # typed while we waited
             if known:
@@ -70,4 +75,8 @@ class PasswordAsker(QObject):
             profile = self.store.get(profile_id)
         except ConfigError:
             return None
-        return ask_password_dialog(self.parent_widget, profile.name, profile.username)
+        value = ask_password_dialog(self.parent_widget, profile.name, profile.username)
+        if value:
+            secrets.remember_session(profile_id, value)  # before anyone hears of it
+            self.typed.emit(profile_id)
+        return value

@@ -799,6 +799,7 @@
   "qt.home.title": "Panoramica",
   "qt.home.open": "Apri",
   "qt.home.not_loaded": "Non ancora letto: premi Aggiorna.",
+  "qt.home.password_asked": "Questo profilo non salva la password: premi Aggiorna per inserirla.",
   "qt.home.quick": "Azioni rapide",
   "qt.home.tiles_need_admin": "I riquadri di stato richiedono un profilo amministratore con la sezione Salute attiva.",
   "qt.home.quota_top": "Più piena: {name} ({percent}%)",

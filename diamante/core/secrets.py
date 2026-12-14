@@ -34,6 +34,10 @@ def set_asker(asker: Asker | None) -> None:
     _asker = asker
 
 
+def current_asker() -> Asker | None:
+    return _asker
+
+
 def remember_session(profile_id: str, password: str) -> None:
     """Keep a password for this session only (the profile does not save it)."""
     if not password:

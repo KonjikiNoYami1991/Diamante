@@ -61,6 +61,7 @@ from diamante.qt.about import DIAMOND_GLYPH, AboutDialog, SettingsDialog
 from diamante.qt.home import HomePage
 from diamante.qt.navigation import GROUP_ICONS, arrange, group_of
 from diamante.qt.palette import Command, open_palette
+from diamante.qt.password import PasswordAsker
 from diamante.qt.profile_editor import ProfileDialog, ProfilesDialog
 from diamante.qt.search import DirectorySearch, Target, row_text, target_of
 from diamante.qt.widgets import Badge, StatusLabel, error, muted, title_label
@@ -116,7 +117,13 @@ class MainWindow(QMainWindow):
         self.directory_text = ""
         self.directory_entries: list[Any] = []
         self._last_opened: tuple[str, float] = ("", 0.0)
-        self._role_checked_once = False
+        self._shown_once = False
+        self._role_checked = False  # a role check ran for the active profile
+        self._role_busy = False  # a role check (or Test connection) is running
+        # A profile that does not save its password: asked here, from any page or thread.
+        self.password_asker = PasswordAsker(self, self.store)
+        self.password_asker.typed.connect(self._password_typed)
+        secrets.set_asker(self.password_asker)
         self.directory = DirectorySearch(self, self.show_directory_results, self._search_error)
         self._build()
         self._install_shortcuts()
@@ -397,12 +404,15 @@ class MainWindow(QMainWindow):
 
     def showEvent(self, event: QShowEvent) -> None:
         super().showEvent(event)
-        if not self._role_checked_once:
-            self._role_checked_once = True
+        if not self._shown_once:
+            self._shown_once = True
             QTimer.singleShot(200, self.detect_role)
         if not self.home.loaded_once and self.home.available():
             self.home.loaded_once = True
-            QTimer.singleShot(400, self.home.refresh)
+            if self.current is not None and secrets.has_password(self.current.id):
+                QTimer.singleShot(400, self.home.refresh)
+            else:  # not saved: asked when the user presses Refresh, not at start
+                self.home.tiles_note.set("info", t("qt.home.password_asked"))
 
     def _refresh_badges(self) -> None:
         while self.badges.count():
@@ -443,6 +453,8 @@ class MainWindow(QMainWindow):
 
     def closeEvent(self, event: Any) -> None:
         self.shutdown_pages()
+        if secrets.current_asker() is self.password_asker:
+            secrets.set_asker(None)
         super().closeEvent(event)
 
     def _rebuild(self) -> None:
@@ -762,12 +774,20 @@ class MainWindow(QMainWindow):
         if profile_id:
             self.select_profile(profile_id)
 
+    def _set_current(self, profile: Profile | None) -> None:
+        """Change the active profile; the passwords typed this session are forgotten
+        when it is another profile (like closing a FileZilla connection)."""
+        if (self.current and self.current.id) != (profile and profile.id):
+            secrets.forget_session()
+            self._role_checked = False
+        self.current = profile
+
     def select_profile(self, profile_id: str) -> None:
         try:
             profile = self.store.get(profile_id)
         except ConfigError:
             return
-        self.current = profile
+        self._set_current(profile)
         self.settings.last_profile_id = profile.id
         if (profile.language, profile.theme) != (self.settings.language, self.settings.theme):
             self.apply_prefs(profile.language, profile.theme, save_to_profile=False)
@@ -793,16 +813,16 @@ class MainWindow(QMainWindow):
 
     def profiles_changed(self, profile: Profile | None) -> None:
         if profile is not None:
-            self.current = profile
+            self._set_current(profile)
             self.settings.last_profile_id = profile.id
             save_settings(self.settings)
         elif self.current is not None:
             try:
-                self.current = self.store.get(self.current.id)
+                self._set_current(self.store.get(self.current.id))
             except ConfigError:
-                self.current = self._initial_profile()
+                self._set_current(self._initial_profile())
         else:
-            self.current = self._initial_profile()
+            self._set_current(self._initial_profile())
         self._rebuild()
 
     def open_wizard(self) -> None:
@@ -830,7 +850,10 @@ class MainWindow(QMainWindow):
         self.test_btn.setEnabled(False)
         self.status.set("busy", t("conn.testing"))
 
+        self._role_busy = True
+
         def done(report: ConnectionReport | None, err: BaseException | None) -> None:
+            self._role_busy = False
             self.test_btn.setEnabled(True)
             if err is not None or report is None:
                 kind, text = "danger", t("conn.err.server", detail=str(err))
@@ -841,6 +864,8 @@ class MainWindow(QMainWindow):
             self.status.set(kind, text)
             self.log_line(f"[{profile.name}] {text}")
             if report is not None and report.role is not None:
+                if self.current is not None and self.current.id == profile.id:
+                    self._role_checked = True
                 self.apply_role(profile.id, report.role)
 
         run_in_background(
@@ -857,9 +882,12 @@ class MainWindow(QMainWindow):
         and at every profile switch); the profile follows what is found."""
         profile = self.current
         if profile is None or not secrets.has_password(profile.id):
-            return
+            return  # not saved: found once the password is typed (_password_typed)
+        self._role_busy = True
+        self._role_checked = True
 
         def done(found: RoleReport | None, err: BaseException | None) -> None:
+            self._role_busy = False
             if err is not None or found is None:
                 self.log_line(f"[{profile.name}] " + t("role.detect_failed", detail=str(err)))
                 return
@@ -868,6 +896,15 @@ class MainWindow(QMainWindow):
         run_in_background(
             self, lambda: detect_role(profile, lambda: secrets.require_password(profile.id)), done
         )
+
+    def _password_typed(self, profile_id: str) -> None:
+        """A password that is not saved was just typed: find the role now, if nothing
+        has found it yet this session (after the work that asked for it starts)."""
+        if self.current is None or self.current.id != profile_id:
+            return
+        if self._role_busy or self._role_checked:
+            return
+        QTimer.singleShot(0, self.detect_role)
 
     def apply_role(self, profile_id: str, found: RoleReport) -> None:
         """Save a detected role in its profile; rebuild the pages when it changes them."""

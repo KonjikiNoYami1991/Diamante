@@ -14,6 +14,7 @@ pytest.importorskip("PySide6.QtWidgets")
 
 from PySide6.QtWidgets import QApplication, QWidget
 
+from diamante.core.i18n import t
 from diamante.core.profiles import ProfileStore, TlsMode
 from diamante.core.recents import MAX_RECENT, Recents
 from diamante.core.writes import PlannedChange
@@ -212,6 +213,51 @@ def test_main_window(qapp, config_dir, admin_profile):
         from diamante.core.i18n import set_language
 
         set_language("it")
+
+
+def test_main_window_asks_a_password_that_is_not_saved(
+    qapp, config_dir, admin_profile, monkeypatch
+):
+    from diamante.core import secrets
+    from diamante.qt import password
+    from diamante.qt.app import MainWindow
+
+    store = ProfileStore()
+    store.add(admin_profile.model_copy(update={"enabled_modules": ["health"]}))
+    other = store.add(
+        admin_profile.model_copy(
+            update={"id": "00000000-0000-0000-0000-0000000000aa", "name": "lab-other"}
+        )
+    )
+    shown: list[str] = []
+    monkeypatch.setattr(
+        password, "ask_password_dialog", lambda _p, name, _user: shown.append(name) or "typed"
+    )
+    secrets.forget_session()
+    window = MainWindow(open_wizard=False)
+    roles: list[str] = []
+    monkeypatch.setattr(window, "detect_role", lambda: roles.append("role"))
+    try:
+        assert secrets.current_asker() is window.password_asker
+        window.show()
+        wait_until(qapp, lambda: window.home.loaded_once)
+        QApplication.processEvents()
+        assert shown == []  # nothing asked at start
+        assert window.home.tiles_note.text().endswith(t("qt.home.password_asked"))
+        # any page asks once; the role is then found
+        assert secrets.require_password(admin_profile.id) == "typed"
+        assert secrets.require_password(admin_profile.id) == "typed"
+        wait_until(qapp, lambda: roles == ["role"])
+        assert shown == ["lab-admin"] and not secrets.is_saved(admin_profile.id)
+        # another active profile: the typed passwords are forgotten
+        window.select_profile(other.id)
+        assert not secrets.has_password(admin_profile.id)
+    finally:
+        window.close()
+        window.deleteLater()
+        QApplication.processEvents()
+        secrets.forget_session()
+    assert secrets.current_asker() is None
 
 
 def test_smoke_test_entry(qapp, config_dir, monkeypatch):

@@ -766,6 +766,13 @@ connects and works in general):
   by section): ✅ Overview, ✅ Account (shared pieces: `ModulePage.write_bar`,
   `ModulePage.results_box`, `CardStart` on an empty card), ✅ Lists, ✅ Resources, ✅ Mail queues,
   ✅ Logins and lockouts, ✅ Health, ✅ History, ✅ Doctor, ✅ Onboarding, ✅ Bulk operations, ✅ Signatures, ✅ Mailbox. Next: the other pages.
+- 19f Password not saved (maintainer's choice 2026-12-11: like FileZilla's "Ask for
+  password", asked once and kept in memory for the session only): ✅ core
+  (`secrets.require_password`: keyring, then the session, then the installed asker),
+  ✅ main window (`PasswordAsker` installed by `MainWindow`, callable from any page or
+  worker thread; nothing asked at start, the Overview says to press Refresh; the role
+  is found once the password is typed; the typed passwords are forgotten when the
+  active profile changes). Next: the profile form check box, the CLI, the docs.
 - Next: the page review (19e); limiting a delegated admin's
   lists to its domains if `whoami` on a real server shows it is needed.
 

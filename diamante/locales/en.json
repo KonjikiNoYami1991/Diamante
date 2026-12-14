@@ -799,6 +799,7 @@
   "qt.home.title": "Overview",
   "qt.home.open": "Open",
   "qt.home.not_loaded": "Not read yet: press Refresh.",
+  "qt.home.password_asked": "This profile does not save its password: press Refresh to type it.",
   "qt.home.quick": "Quick actions",
   "qt.home.tiles_need_admin": "The status tiles need an admin profile with the Health section enabled.",
   "qt.home.quota_top": "Fullest: {name} ({percent}%)",
