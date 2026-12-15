@@ -23,6 +23,7 @@ from PySide6.QtWidgets import (
     QLineEdit,
     QProgressBar,
     QSpinBox,
+    QVBoxLayout,
 )
 
 from diamante.core.i18n import t
@@ -46,6 +47,7 @@ class ReportsPage(ModulePage):
 
         box = QGroupBox(t("report.settings"))
         form = QFormLayout(box)
+        self.form = form
         self.kind = QComboBox()
         for rid in REPORTS:
             self.kind.addItem(t(f"report.{rid}.title"), rid)
@@ -55,10 +57,12 @@ class ReportsPage(ModulePage):
         form.addRow(self.description)
         self.domain = QLineEdit()
         self.domain.setPlaceholderText(t("report.all_domains"))
+        self.domain.setMaximumWidth(360)  # a domain name, not a whole line
         add_row(form, t("report.param.domain"), self.domain)
         self.days = QSpinBox()
         self.days.setRange(1, 3650)
         self.days.setValue(DEFAULT_INACTIVE_DAYS)
+        self.days.setMaximumWidth(120)
         add_row(form, t("report.param.days"), self.days)
         self.mailboxes = QCheckBox(t("report.param.include_mailboxes"))
         form.addRow("", self.mailboxes)
@@ -81,16 +85,24 @@ class ReportsPage(ModulePage):
         self.generate_btn = self.button("report.generate", self.generate, busy=False)
         self.cancel_btn = self.button("report.cancel", self.cancel, busy=False)
         self.open_btn = self.button("report.open_folder", self.open_folder, busy=False)
-        self.root.addLayout(self.row(self.generate_btn, self.cancel_btn, self.open_btn))
+        privacy = muted(t("report.privacy"))
+        privacy.setWordWrap(False)
+        self.root.addLayout(self.row(self.generate_btn, self.cancel_btn, self.open_btn, privacy))
         self.progress = QProgressBar()
         self.progress.setRange(0, 1000)
         self.progress.setTextVisible(True)
         self.progress.setAccessibleName(t("report.progress_name"))
+        self.progress.setVisible(False)  # shown from the first Generate
         self.root.addWidget(self.progress)
-        self.root.addWidget(muted(t("report.privacy")))
+        # the last report (its tables and files): hidden until there is one
+        self.result_box = QGroupBox(t("report.last"))
+        result_layout = QVBoxLayout(self.result_box)
         self.result = make_tree([t("report.col.item"), t("report.col.value")])
-        self.result.setAccessibleName(t("report.col.item"))
-        self.root.addWidget(self.result, 1)
+        self.result.setAccessibleName(t("report.last"))
+        result_layout.addWidget(self.result)
+        self.result_box.setVisible(False)
+        self.root.addWidget(self.result_box, 1)
+        self.root.addStretch(0)  # takes the space while the box is hidden
         self.root.addWidget(self.status)
         self.timer = QTimer(self)
         self.timer.timeout.connect(self.poll)
@@ -104,8 +116,9 @@ class ReportsPage(ModulePage):
     def on_kind(self) -> None:
         rid = self.report_id
         self.description.setText(t(f"report.{rid}.description"))
-        self.days.setEnabled(rid == "inactive")
-        self.mailboxes.setEnabled(rid == "grants")
+        # a parameter that does not apply to the report is hidden, not just disabled
+        self.form.setRowVisible(self.days, rid == "inactive")
+        self.form.setRowVisible(self.mailboxes, rid == "grants")
 
     def update_buttons(self) -> None:
         running = self.control is not None
@@ -150,7 +163,9 @@ class ReportsPage(ModulePage):
         self.control = control
         self.paths = []
         self.result.clear()
+        self.result_box.setVisible(False)
         self.progress.setValue(0)
+        self.progress.setVisible(True)
         self.update_buttons()
         self.status.set("busy", t("report.running"))
 
@@ -183,12 +198,12 @@ class ReportsPage(ModulePage):
         self.timer.stop()
         self.control = None
         if isinstance(error, Cancelled):
-            self.progress.setValue(0)
+            self.progress.setVisible(False)
             self.status.set("info", t("report.cancelled"))
         elif error is not None:
             from diamante.core.redact import redact
 
-            self.progress.setValue(0)
+            self.progress.setVisible(False)
             self.status.set("danger", t("report.failed", detail=str(redact(str(error)))))
         else:
             self.show(*result)
@@ -204,6 +219,7 @@ class ReportsPage(ModulePage):
             self.result.addTopLevelItem(tree_item((t("report.file"), str(path)), path))
             self.log(t("report.saved", path=str(path)))
         fit_columns(self.result, max_width=520)
+        self.result_box.setVisible(True)
         self.status.set("ok", t("report.done", count=len(paths)))
         self.update_buttons()
 

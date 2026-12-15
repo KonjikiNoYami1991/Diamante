@@ -41,10 +41,10 @@ Decided 2026-12-11: the active profile is changed from Menu → Profiles only.
 - [x] Calendars (Agende)
 - [x] Compare (Confronta): the From/To dates are cut ("-12-11")
 - [x] Domains and classes of service: columns cut, empty space on the right
-- [ ] Who has access
-- [ ] Reverse searches
-- [ ] Find
-- [ ] Reports
+- [x] Who has access
+- [x] Reverse searches
+- [x] Find
+- [x] Reports
 
 ## Later
 

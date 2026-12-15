@@ -374,6 +374,23 @@ def test_page_review_first_block_layout(window_for, admin_profile):
     assert domains.cos_card.start is domains.cos_start
 
 
+def test_page_review_second_block_layout(window_for, admin_profile):
+    """M19 page review: the filter shares a line with the search or its options."""
+    profile = admin_profile.model_copy(update={"enabled_modules": ["whohas", "reverse", "finder"]})
+    window = window_for(profile)
+    who, rev, find = (page_of(window, m) for m in ("whohas", "reverse", "finder"))
+    for page_filter, neighbour in (
+        (who.filter, who.expand),
+        (rev.view.filter, rev.shares),
+        (find.filter, find.run_btn),
+    ):
+        here = page_filter.mapTo(window, page_filter.rect().center()).y()
+        there = neighbour.mapTo(window, neighbour.rect().center()).y()
+        assert here > 0 and abs(here - there) < 8  # same line, laid out
+    who.target.setCurrentIndex(who.target.findData("folder"))
+    assert not who.folder.isHidden() and who.members.isHidden()
+
+
 def test_bulk_page_picks_and_plans(window_for, admin_profile):
     from diamante.modules.accounts.plans import Plan, Step
     from diamante.modules.bulk.align import ALL, Pick, Snapshot
@@ -787,7 +804,7 @@ def test_whohas_page(window_for, admin_profile):
     page = page_of(window, "whohas")
     page.run()  # nothing entered
     assert page.status.kind == "warning" and not page.busy
-    assert not page.folder.isEnabled()
+    assert page.folder.isHidden() and page.members.isHidden()  # only for their target
     entries = [
         AccessEntry("bob@example.org", "usr", "grant", "a@example.org", "sendAs"),
         AccessEntry("all", "all", "grant", "a@example.org", "sendToDistList", deny=True),
@@ -902,7 +919,9 @@ def test_reports_page(window_for, admin_profile, tmp_path):
     assert window.page_group("audit_reports") == "admin"
     for i in range(page.kind.count()):
         page.kind.setCurrentIndex(i)
-        assert page.days.isEnabled() == (page.report_id == "inactive")
+        assert page.days.isHidden() == (page.report_id != "inactive")  # only where it applies
+        assert page.mailboxes.isHidden() == (page.report_id != "grants")
+    assert page.progress.isHidden() and page.result_box.isHidden()  # nothing generated yet
     page.xlsx.setChecked(False)
     page.pdf.setChecked(False)
     page.generate()  # no format
@@ -914,6 +933,7 @@ def test_reports_page(window_for, admin_profile, tmp_path):
     page.finished((Report("quota", "report.quota.title", "p", "h"), [tmp_path / "r.xlsx"]), None)
     assert page.status.kind == "ok" and page.open_btn.isEnabled()
     assert page.result.topLevelItem(0).text(1).endswith("r.xlsx")
+    assert not page.result_box.isHidden()
     page.finished(None, Cancelled())
     assert page.status.kind == "info"
     page.finished(None, RuntimeError("authToken=abc boom"))

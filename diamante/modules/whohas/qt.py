@@ -48,13 +48,15 @@ class WhoHasPage(ModulePage):
         self.name.returnPressed.connect(self.run)
         self.folder = QLineEdit()
         self.folder.setPlaceholderText("/Calendar")
-        self.folder.setAccessibleName("/Calendar")
+        self.folder.setAccessibleName(t("who.folder").rstrip(":"))
+        self.folder_label = QLabel(t("who.folder"))
+        self.folder_label.setBuddy(self.folder)
         self.expand = QCheckBox(t("who.expand"))
         self.members = QCheckBox(t("who.members"))
         self.members.setChecked(True)
         self.run_btn = self.button("who.run", self.run)
         self.root.addLayout(
-            self.row(self.target, self.name, self.folder, self.run_btn, self.expand, self.members)
+            self.row(self.target, self.name, self.folder_label, self.folder, self.run_btn)
         )
 
         self.filter = QLineEdit()
@@ -63,7 +65,11 @@ class WhoHasPage(ModulePage):
         self.filter.textChanged.connect(lambda _s: self.render())
         filter_label = QLabel(t("cmp.filter"))
         filter_label.setBuddy(self.filter)
-        self.root.addLayout(self.row(filter_label, self.filter))
+        # the options, then the filter of the results on the right: no row of its own
+        options = self.row(self.expand, self.members)
+        options.addWidget(filter_label)
+        options.addWidget(self.filter)
+        self.root.addLayout(options)
 
         self.tree = make_tree([t(f"who.col.{c}") for c in COLUMNS], multi=True)
         self.tree.setRootIsDecorated(True)
@@ -80,8 +86,10 @@ class WhoHasPage(ModulePage):
         return str(self.target.currentData())
 
     def on_target(self) -> None:
-        self.folder.setEnabled(self.target_id == "folder")
-        self.members.setEnabled(self.target_id == "dl")
+        # what does not apply to the target is hidden, not just disabled
+        for widget in (self.folder_label, self.folder):
+            widget.setHidden(self.target_id != "folder")
+        self.members.setHidden(self.target_id != "dl")
 
     def quick_actions(self) -> list[tuple[str, Any]]:
         return [(t("qt.quick.whohas"), self.name.setFocus)]

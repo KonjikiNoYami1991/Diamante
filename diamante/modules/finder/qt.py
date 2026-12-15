@@ -53,17 +53,17 @@ class FinderPage(ModulePage):
         domain_label = QLabel(t("find.domain"))
         domain_label.setBuddy(self.domain)
         self.run_btn = self.button("find.run", self.run)
-        self.root.addLayout(
-            self.row(self.mode, self.query, domain_label, self.domain, self.run_btn)
-        )
-
         self.filter = QLineEdit()
         self.filter.setAccessibleName(t("cmp.filter").rstrip(":"))
         self.filter.setClearButtonEnabled(True)
         self.filter.textChanged.connect(lambda _s: self.render())
         filter_label = QLabel(t("cmp.filter"))
         filter_label.setBuddy(self.filter)
-        self.root.addLayout(self.row(filter_label, self.filter))
+        # the search, then the filter of the results on the right: no row of its own
+        top = self.row(self.mode, self.query, domain_label, self.domain, self.run_btn)
+        top.addWidget(filter_label)
+        top.addWidget(self.filter)
+        self.root.addLayout(top)
 
         self.tree = make_tree([t(f"find.col.{c}") for c in COLUMNS], multi=True)
         self.tree.setRootIsDecorated(True)

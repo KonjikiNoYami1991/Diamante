@@ -118,6 +118,15 @@ uses [Semantic Versioning](https://semver.org/).
     than the card, and an empty card starts at the top with the domains / classes of
     service opened recently (the start panel of every card stays at the top when the
     list is empty).
+  - Who has access, Reverse searches, Find: the results filter is on the right of the
+    search options (or of the search), no longer on a line of its own. Who has access
+    shows "Folder:" only for an account's folder and "Show the list members" only
+    for a distribution list (hidden, no longer just disabled). The person card's
+    "Reverse searches" tab has its filter on the right too.
+  - Reports: the domain and days boxes are short; "Days without login" and the
+    "Also grants on every mailbox" are shown only for the report they apply to; the
+    privacy note is on the button line; the progress bar appears with the first
+    Generate and the "Last report generated" box once there is one.
 
 ### Fixed
 - Top bar badges ("Role to check", "READ ONLY"…) were cut on windows about 1200 pixels

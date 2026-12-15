@@ -64,7 +64,13 @@ class ReverseView(QWidget):
     a note on how complete the shares are. ``lookup(name)`` runs the searches on another
     person (right-click); without it the entry is not offered."""
 
-    def __init__(self, app: Any, lookup: Callable[[str], None] | None = None) -> None:
+    def __init__(
+        self,
+        app: Any,
+        lookup: Callable[[str], None] | None = None,
+        options: list[QWidget] | None = None,
+    ) -> None:
+        """``options``: widgets shown on the filter's line, on the left."""
         super().__init__()
         self.app = app
         self.lookup = lookup
@@ -78,9 +84,11 @@ class ReverseView(QWidget):
         filter_label = QLabel(t("cmp.filter"))
         filter_label.setBuddy(self.filter)
         row = QHBoxLayout()
+        for widget in options or []:
+            row.addWidget(widget)
+        row.addStretch(1)
         row.addWidget(filter_label)
         row.addWidget(self.filter)
-        row.addStretch(1)
         box.addLayout(row)
         self.tabs = QTabWidget()
         self.tabs.setAccessibleName(t("rev.title"))
@@ -197,9 +205,8 @@ class ReversePage(ModulePage):
         self.stop_btn = self.button("rev.stop", self.stop, busy=False)
         self.stop_btn.setEnabled(False)
         self.root.addLayout(self.row(name_label, self.name, self.run_btn, self.stop_btn))
-        self.root.addLayout(self.row(self.shares, self.all_domains))
 
-        self.view = ReverseView(app, self.lookup)
+        self.view = ReverseView(app, self.lookup, options=[self.shares, self.all_domains])
         self.root.addWidget(self.view, 1)
         self.root.addWidget(self.status)
         if hasattr(app, "register_opener"):

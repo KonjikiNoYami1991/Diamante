@@ -767,8 +767,8 @@ connects and works in general):
   `ModulePage.results_box`, `CardStart` on an empty card), ✅ Lists, ✅ Resources, ✅ Mail queues,
   ✅ Logins and lockouts, ✅ Health, ✅ History, ✅ Doctor, ✅ Onboarding, ✅ Bulk operations, ✅ Signatures, ✅ Mailbox,
   ✅ Watcher, ✅ Calendars, ✅ Compare, ✅ Domains and classes of service (from here in
-  blocks of pages, one approval per block: maintainer's choice 2026-12-15). Next: Who
-  has access, Reverse searches, Find, Reports.
+  blocks of pages, one approval per block: maintainer's choice 2026-12-15), ✅ Who has
+  access, ✅ Reverse searches, ✅ Find, ✅ Reports. The page review is complete.
 - ✅ 19g Profile choosers (maintainer's choice 2026-12-11: the active profile is changed
   from Menu → Profiles only): the top bar shows the active profile's name (a label);
   Menu → Profiles marks it (✔ + "active", bold) and has "Use this profile" (the dialog
@@ -788,6 +788,6 @@ connects and works in general):
   profile that does not save its password may be saved without one), ✅ CLI (asked in
   the terminal, prompt on stderr; without a terminal `check` is UNKNOWN; `profile
   forget-password`), ✅ README, SECURITY, CHANGELOG. Not yet verified on a real server.
-- Next: the page review (19e); limiting a delegated admin's
+- Next: limiting a delegated admin's
   lists to its domains if `whoami` on a real server shows it is needed.
 
