@@ -161,5 +161,7 @@ class HealthPage(ModulePage):
                 f"{mark} {acc['percent']:5.1f}%  {acc['name']}  "
                 f"({size(acc['used'])} / {size(acc['limit'])})"
             )
+        if r.details.get("unlimited"):  # nothing to rank: no thresholds, no list
+            lines = [t("health.quota_unlimited")]
         lines += [f"? {e}" for e in r.details.get("errors", [])]
         return lines

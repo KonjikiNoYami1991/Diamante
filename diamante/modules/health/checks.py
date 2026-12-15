@@ -176,6 +176,7 @@ def eval_quota(
     found: list[api.QuotaEntry] = []
     fullest: list[api.QuotaEntry] = []
     errors: list[str] = []
+    accounts = 0
     for domain in domains:
         try:
             if top:
@@ -183,6 +184,7 @@ def eval_quota(
                 found.extend(e for e in page.accounts if e.limit > 0)
             scan = api.quota_scan(client, domain, floor)
             found.extend(scan.above)
+            accounts += scan.total
             if scan.fullest is not None:
                 fullest.append(scan.fullest)
         except PermissionDenied:
@@ -197,8 +199,14 @@ def eval_quota(
     if errors and status is Status.OK:
         status = Status.UNKNOWN
     max_pct = max((e.percent for e in (*ranked, *fullest)), default=0.0)
+    unlimited = not found and not fullest and not errors
     if over_warn:
         summary = f"{len(over_warn)} account(s) >= {warn:g}% (max {max_pct:.1f}% {ranked[0].name})"
+    elif unlimited:  # no percentage to show: every mailbox read has no quota limit
+        summary = (
+            f"no quota limit found in {len(domains)} domain(s), {accounts} account(s): "
+            "mailboxes unlimited"
+        )
     else:
         summary = (
             f"no account above {floor:g}% of quota in {len(domains)} domain(s), max {max_pct:.1f}%"
@@ -217,6 +225,7 @@ def eval_quota(
         ],
         {
             "domains": len(domains),
+            "unlimited": unlimited,
             "errors": errors,
             "accounts": [
                 {"name": e.name, "used": e.used, "limit": e.limit, "percent": round(e.percent, 2)}

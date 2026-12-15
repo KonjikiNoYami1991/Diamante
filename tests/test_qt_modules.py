@@ -127,6 +127,12 @@ def test_health_page(window_for, admin_profile):
     assert "mta @ mta1.example.org" in page.sections["services"].text.toPlainText()
     assert "login failed" in page.sections["quota"].text.toPlainText()
     assert "150" in page.sections["queue"].text.toPlainText()
+    unlimited = CheckResult(
+        "quota", Status.OK, "u", details={"accounts": [], "errors": [], "unlimited": True}
+    )
+    page.show_results({**results, "quota": unlimited})
+    assert t("health.quota_unlimited") in page.sections["quota"].text.toPlainText()
+    page.show_results(results)
     badge = page.sections["services"].badge
     assert badge is not None and badge.text().startswith("✖")  # icon + words
 

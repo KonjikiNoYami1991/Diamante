@@ -238,6 +238,28 @@ def test_quota_check(admin_profile, mocked, pct, expected):
     assert f"max_pct={pct}%;85;95" in result.line()
 
 
+def test_quota_check_says_when_no_account_has_a_limit(admin_profile, mocked):
+    mocked.on(
+        "GetAllDomainsRequest",
+        env("GetAllDomainsResponse", {"domain": [{"name": "example.org", "id": "d1"}]}),
+    )
+    mocked.on(
+        "GetQuotaUsageRequest",
+        quota_env([("u@example.org", 50 * GB, 0), ("v@example.org", GB, 0)], total=2),
+    )
+    result = run_check("quota", admin_profile, lambda: PASSWORD)
+    assert result.status is Status.OK and result.details["unlimited"] is True
+    assert "no quota limit found in 1 domain(s), 2 account(s): mailboxes unlimited" in (
+        result.summary
+    )
+    assert "max 0.0%" not in result.summary and "max_pct=0%;85;95" in result.line()
+    mocked.script["GetQuotaUsageRequest"] = [
+        (200, quota_env([("a@example.org", 10 * MB, 100 * MB), ("u@example.org", GB, 0)]))
+    ]
+    limited = run_check("quota", admin_profile, lambda: PASSWORD)
+    assert limited.details["unlimited"] is False and "max 10.0%" in limited.summary
+
+
 def test_quota_top_for_dashboard(admin_profile, mocked):
     mocked.on(
         "GetQuotaUsageRequest",

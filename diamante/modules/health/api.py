@@ -170,6 +170,7 @@ def quota_usage(
 class QuotaScan:
     above: list[QuotaEntry]  # accounts at or above the threshold
     fullest: QuotaEntry | None  # highest percentage seen (finite quota), even if below
+    total: int = 0  # accounts in the domain (searchTotal of the first page)
 
 
 def quota_scan(client: SoapClient, domain: str, min_percent: float) -> QuotaScan:
@@ -180,9 +181,11 @@ def quota_scan(client: SoapClient, domain: str, min_percent: float) -> QuotaScan
     """
     above: list[QuotaEntry] = []
     fullest: QuotaEntry | None = None
+    total = 0
     offset = 0
     while True:
         page = quota_usage(client, domain, offset=offset)
+        total = total or page.total
         for entry in page.accounts:
             if entry.limit <= 0:
                 continue
@@ -195,7 +198,7 @@ def quota_scan(client: SoapClient, domain: str, min_percent: float) -> QuotaScan
         if page.accounts[-1].percent < min_percent:  # unlimited accounts count as 0 %
             break
         offset += len(page.accounts)
-    return QuotaScan(above=above, fullest=fullest)
+    return QuotaScan(above=above, fullest=fullest, total=total)
 
 
 def quota_above(client: SoapClient, domain: str, min_percent: float) -> Iterator[QuotaEntry]:

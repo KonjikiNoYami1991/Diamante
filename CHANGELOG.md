@@ -23,6 +23,14 @@ uses [Semantic Versioning](https://semver.org/).
   DKIM results may not be what other mail servers see. Not yet verified on a real
   server.
 
+### Changed
+- `check quota`: when no account read has a quota limit (`GetQuotaUsage` returns
+  `limit` 0, "unlimited"), the line says "no quota limit found in N domain(s), M
+  account(s): mailboxes unlimited" instead of "max 0.0%"; `--json` adds `unlimited`.
+  Status and perfdata unchanged (OK, `max_pct=0%`). Seen on a real server.
+- Health page, mailbox quotas: the same case reads "No mailbox has a quota limit
+  (unlimited): no percentage to check." instead of an empty "fullest mailboxes" list.
+
 ## [1.2.0] - 2026-12-15 — M19 roles, reverse searches and a clearer interface
 
 ### Added

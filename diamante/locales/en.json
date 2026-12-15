@@ -104,6 +104,7 @@
   "health.unhealthy": "The server reports it is NOT healthy.",
   "health.services_summary": "Stopped services: {down} of {total}",
   "health.queue_thresholds": "Per-server thresholds: warning {warn}, critical {crit} messages",
+  "health.quota_unlimited": "No mailbox has a quota limit (unlimited): no percentage to check.",
   "health.quota_thresholds": "Thresholds: warning {warn}%, critical {crit}% - fullest mailboxes:",
   "form.module": "Module",
   "form.thresholds": "Thresholds",

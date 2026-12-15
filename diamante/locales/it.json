@@ -104,6 +104,7 @@
   "health.unhealthy": "Il server si dichiara NON in salute.",
   "health.services_summary": "Servizi fermi: {down} su {total}",
   "health.queue_thresholds": "Soglie per server: attenzione {warn}, critico {crit} messaggi",
+  "health.quota_unlimited": "Nessuna casella ha un limite di quota (illimitate): nessuna percentuale da controllare.",
   "health.quota_thresholds": "Soglie: attenzione {warn}%, critico {crit}% - caselle più piene:",
   "form.module": "Modulo",
   "form.thresholds": "Soglie",
