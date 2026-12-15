@@ -74,6 +74,17 @@ class DoctorPage(ModulePage):
         selectors_row.addWidget(self.selectors, 1)
         selectors_row.addWidget(self.button("doc.save_selectors", self.save_selectors, busy=False))
         form.addRow(t("doc.selectors"), selectors_row)
+        dns_row = QHBoxLayout()
+        self.dns_servers = QLineEdit()
+        self.dns_servers.setPlaceholderText(t("doc.dns_servers_hint"))
+        self.dns_servers.setAccessibleName(t("doc.dns_servers").rstrip(":"))
+        if self.profile and self.profile.dns_servers:
+            self.dns_servers.setText(", ".join(self.profile.dns_servers))
+        dns_row.addWidget(self.dns_servers, 1)
+        save_dns = self.button("doc.save_selectors", self.save_dns_servers, busy=False)
+        save_dns.setAccessibleName(t("doc.save_dns_servers"))
+        dns_row.addWidget(save_dns)
+        form.addRow(t("doc.dns_servers"), dns_row)
         self.root.addWidget(box)
         self.add_scope_note()
 
@@ -131,6 +142,23 @@ class DoctorPage(ModulePage):
         self.profile = updated
         self.status.set("ok", t("doc.selectors_saved"))
 
+    def dns_server_list(self) -> list[str]:
+        return [s.strip() for s in self.dns_servers.text().split(",") if s.strip()]
+
+    def save_dns_servers(self) -> None:
+        if self.profile is None:
+            return
+        try:
+            updated = Profile.model_validate(
+                {**self.profile.model_dump(), "dns_servers": self.dns_server_list()}
+            )
+            ProfileStore().update(updated)
+        except (ValueError, ConfigError) as exc:
+            self.status.set("danger", str(exc).splitlines()[0])
+            return
+        self.profile = updated
+        self.status.set("ok", t("doc.dns_servers_saved"))
+
     def run(self) -> None:
         if self.busy or self.profile is None:
             return
@@ -140,12 +168,17 @@ class DoctorPage(ModulePage):
             return
         domains = [d.strip() for d in self.domains.text().replace(";", ",").split(",") if d.strip()]
         try:
-            selectors = Profile.model_validate(
-                {**self.profile.model_dump(), "dkim_selectors": self.selector_list()}
-            ).dkim_selectors
+            checked = Profile.model_validate(
+                {
+                    **self.profile.model_dump(),
+                    "dkim_selectors": self.selector_list(),
+                    "dns_servers": self.dns_server_list(),
+                }
+            )
         except ValueError as exc:
             self.status.set("warning", str(exc).splitlines()[0])
             return
+        selectors, servers = checked.dkim_selectors, checked.dns_servers
         profile = self.profile
         password: Any = lambda: ""  # noqa: E731 - DNS and certificates need no login
         if {"directory", "access"} & set(sections) or ("dns" in sections and not domains):
@@ -160,6 +193,7 @@ class DoctorPage(ModulePage):
                 sections=sections,
                 domains=domains or None,
                 dkim_selectors=selectors,
+                dns_servers=servers,
             )
 
         self.start(work, self.show, text=t("doc.running"), failed_key="doc.failed")
@@ -222,9 +256,7 @@ class DoctorPage(ModulePage):
             info=report.count(Severity.INFO),
             ok=report.count(Severity.OK),
         )
-        extra = [t(n) for n in report.notes] + [
-            t("doc.not_checked", detail=e) for e in report.errors
-        ]
+        extra = report.note_texts() + [t("doc.not_checked", detail=e) for e in report.errors]
         worst = max((f.severity for f in report.findings), default=Severity.OK)
         kind = STATUS.get(worst, "ok")
         if report.errors and kind == "ok":

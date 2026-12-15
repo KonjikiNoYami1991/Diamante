@@ -44,6 +44,8 @@ def to_result(check: str, report: DoctorReport, perf: list[Perf] | None = None) 
         "errors": report.errors,
         "notes": report.notes,
     }
+    if report.dns_source:
+        details["dns"] = {"source": report.dns_source, "servers": list(report.dns_servers)}
     perfdata = perf or [
         Perf("critical", report.count(Severity.CRITICAL)),
         Perf("warning", report.count(Severity.WARNING)),

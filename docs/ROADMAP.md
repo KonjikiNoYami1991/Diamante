@@ -802,3 +802,16 @@ connects and works in general):
 
 Version 1.2.0 (no tag unless asked).
 
+## After 1.2.0 — fixes from the first real-server checks
+
+**Progress**:
+- ✅ Doctor DNS servers and split DNS (maintainer's choice 2026-12-15, "all three
+  points", after `check dns` on a real server reported SPF/DMARC missing that exist in
+  public DNS: the computer asked an internal DNS server with its own copy of the zones):
+  1. profile field `dns_servers` (IP addresses; empty = this computer's DNS), set in
+     the profile form, on the Doctor page, with `doctor dns-servers`, or for one run
+     with `--dns-server` (`doctor run`, `check dns`);
+  2. the Doctor names the DNS servers that answered (page, export, CLI, `--json`);
+  3. "Internal DNS" warning when the zone's SOA primary name server has an internal
+     name or address. Not yet verified on a real server.
+

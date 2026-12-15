@@ -76,7 +76,7 @@ secrets), useful to check a delegated account.
 | **Health** | Server health, stopped services, mail queues of every MTA, fullest mailboxes; manual or automatic refresh, thresholds per profile. |
 | **History** | Queues, services and mailbox quotas recorded over time on your computer, trend charts and the estimated day each mailbox gets full. |
 | **Mail queue** | Browse, filter and page the queues of every MTA; hold, release, requeue, delete and flush (write mode, every message listed in the confirmation). |
-| **Doctor** | Forwarding outside or in loops, empty or ownerless lists, closed accounts still in lists or holding rights, forgotten auto-replies, never-used accounts, expiring passwords, inactive administrators, the TLS certificate and the mail DNS of the domains (MX, SPF, DMARC, DKIM). Each finding explained, exportable to XLSX/PDF. |
+| **Doctor** | Forwarding outside or in loops, empty or ownerless lists, closed accounts still in lists or holding rights, forgotten auto-replies, never-used accounts, expiring passwords, inactive administrators, the TLS certificate and the mail DNS of the domains (MX, SPF, DMARC, DKIM; it names the DNS servers asked, which can be set per profile, and warns about internal copies of a zone). Each finding explained, exportable to XLSX/PDF. |
 | **Monitoring checks** | `diamante check health\|services\|queue\|quota\|doctor\|cert\|dns\|forecast\|lockouts\|domain-limits` for Nagios / Icinga / RMM tools: one line with perfdata, exit codes 0 OK / 1 WARNING / 2 CRITICAL / 3 UNKNOWN. |
 
 ### 👥 Users and groups
@@ -396,6 +396,8 @@ diamante doctor run --profile NAME --problems --explain
 diamante doctor run --profile NAME --section dns --domain example.org --dkim-selector sel1
 diamante doctor run --profile NAME --export reports --format xlsx,pdf
 diamante doctor selectors sel1 example.org:sel2 --profile NAME   # saved in the profile
+diamante doctor dns-servers 192.0.2.53 --profile NAME   # DNS servers to ask (--clear: this computer's)
+diamante check dns --profile NAME --dns-server 192.0.2.53   # for this run only
 diamante check doctor --profile NAME
 diamante check cert   --profile NAME --warn 30 --crit 7          # days left
 diamante check dns    --profile NAME --domain example.org
@@ -529,7 +531,7 @@ stati trovati (senza segreti), utile per verificare un account delegato.
 | **Salute** | Stato del server, servizi fermi, code di posta di ogni MTA, caselle più piene; aggiornamento manuale o automatico, soglie per profilo. |
 | **Storico** | Code, servizi e quote delle caselle registrati nel tempo sul tuo PC, grafici dell'andamento e giorno stimato in cui ogni casella si riempie. |
 | **Code di posta** | Mostra, filtra e scorre le code di ogni MTA; blocca, rilascia, rimetti in coda, elimina e flush (modalità scrittura, ogni messaggio elencato nella conferma). |
-| **Doctor** | Inoltri verso l'esterno o in ciclo, liste vuote o senza proprietari, account chiusi ancora in liste o con permessi, risposte automatiche dimenticate, account mai usati, password in scadenza, amministratori inattivi, certificato TLS e DNS di posta dei domini (MX, SPF, DMARC, DKIM). Ogni risultato spiegato, esportabile in XLSX/PDF. |
+| **Doctor** | Inoltri verso l'esterno o in ciclo, liste vuote o senza proprietari, account chiusi ancora in liste o con permessi, risposte automatiche dimenticate, account mai usati, password in scadenza, amministratori inattivi, certificato TLS e DNS di posta dei domini (MX, SPF, DMARC, DKIM; indica i server DNS interrogati, impostabili per profilo, e avvisa delle copie interne di una zona). Ogni risultato spiegato, esportabile in XLSX/PDF. |
 | **Controlli di monitoraggio** | `diamante check health\|services\|queue\|quota\|doctor\|cert\|dns\|forecast\|lockouts\|domain-limits` per Nagios / Icinga / strumenti RMM: una riga con perfdata, codici di uscita 0 OK / 1 WARNING / 2 CRITICAL / 3 UNKNOWN. |
 
 #### 👥 Utenti e gruppi

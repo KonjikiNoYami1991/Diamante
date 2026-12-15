@@ -1,21 +1,37 @@
 """Doctor: the mail DNS records of a domain, read and explained (read-only).
 
-Uses ``dnspython`` with the resolver configured on this computer (no public resolver is
-hardcoded). Records read: ``MX`` (and ``A``/``AAAA`` of each mail host), ``TXT`` of the
-domain (SPF, RFC 7208), ``TXT`` of ``_dmarc.<domain>`` (DMARC, RFC 7489) and ``TXT`` of
-``<selector>._domainkey.<domain>`` for the DKIM selectors given by the user (RFC 6376:
-selectors cannot be discovered from DNS).
+Uses ``dnspython`` with the resolver configured on this computer, or with the DNS servers
+saved in the profile (no public resolver is hardcoded). Records read: ``SOA`` of the
+domain (to notice an internal "split DNS" copy of the zone), ``MX`` (and ``A``/``AAAA``
+of each mail host), ``TXT`` of the domain (SPF, RFC 7208), ``TXT`` of
+``_dmarc.<domain>`` (DMARC, RFC 7489) and ``TXT`` of ``<selector>._domainkey.<domain>``
+for the DKIM selectors given by the user (RFC 6376: selectors cannot be discovered from
+DNS).
 """
 
 from __future__ import annotations
 
+import ipaddress
 import re
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 
 from diamante.modules.doctor.model import Finding, Severity
 
 Lookup = Callable[[str, str], list[str]]
 SPF_LOOKUP_LIMIT = 10  # RFC 7208 section 4.6.4
+# Name suffixes that never exist in public DNS (RFC 6762 .local, RFC 8375 home.arpa,
+# ICANN SAC-113 .internal) and names commonly used inside companies.
+INTERNAL_SUFFIXES = (
+    "local",
+    "localdomain",
+    "internal",
+    "home.arpa",
+    "lan",
+    "home",
+    "corp",
+    "intranet",
+    "private",
+)
 _SPF_LOOKUPS = re.compile(r"^[+?~-]?(include:|a\b|a:|a/|mx\b|mx:|mx/|ptr|exists:|redirect=)", re.I)
 
 
@@ -23,12 +39,26 @@ class DnsError(Exception):
     """The resolver failed (timeout, no reachable name server): the answer is unknown."""
 
 
-def system_lookup(timeout: float = 10.0) -> Lookup:
-    """A lookup function using the system resolver configuration."""
+def system_servers() -> list[str]:
+    """The DNS servers this computer is configured with (empty when unknown)."""
+    import dns.resolver
+
+    try:
+        return [str(s) for s in dns.resolver.Resolver().nameservers]
+    except Exception:  # no readable resolver configuration
+        return []
+
+
+def system_lookup(timeout: float = 10.0, servers: Sequence[str] = ()) -> Lookup:
+    """A lookup function using ``servers`` or, when empty, the system resolver."""
     import dns.exception
     import dns.resolver
 
-    resolver = dns.resolver.Resolver()
+    if servers:
+        resolver = dns.resolver.Resolver(configure=False)
+        resolver.nameservers = list(servers)
+    else:
+        resolver = dns.resolver.Resolver()
     resolver.lifetime = timeout
 
     def lookup(name: str, rdtype: str) -> list[str]:
@@ -70,6 +100,53 @@ def _tags(record: str) -> dict[str, str]:
         if sep:
             tags[key.strip().lower()] = value.strip()
     return tags
+
+
+def internal_name(host: str) -> bool:
+    """A host name that cannot be in public DNS (no dot, or an internal suffix)."""
+    host = host.lower().rstrip(".")
+    return "." not in host or any(host == s or host.endswith("." + s) for s in INTERNAL_SUFFIXES)
+
+
+# Networks used inside companies (RFC 1918, shared CGNAT RFC 6598, unique local RFC 4193),
+# plus loopback and link-local. Listed explicitly: ``ip_address().is_private`` also covers
+# the documentation and reserved ranges.
+INTERNAL_NETWORKS = tuple(
+    ipaddress.ip_network(n)
+    for n in ("10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "100.64.0.0/10", "fc00::/7")
+)
+
+
+def _private(address: str) -> bool:
+    try:
+        ip = ipaddress.ip_address(address)
+    except ValueError:
+        return False
+    if ip.is_loopback or ip.is_link_local:
+        return True
+    return any(ip.version == n.version and ip in n for n in INTERNAL_NETWORKS)
+
+
+def check_split(domain: str, lookup: Lookup) -> list[Finding]:
+    """Warn when the zone's primary name server (SOA) is internal: split DNS.
+
+    The resolver then answers from a company copy of the zone, whose SPF, DMARC and DKIM
+    records may differ from the public ones other mail servers see.
+    """
+    soa = lookup(domain, "SOA")
+    if not soa or not soa[0].split():
+        return []
+    mname = soa[0].split()[0].rstrip(".").lower()
+    internal = internal_name(mname)
+    if not internal:
+        try:
+            addresses = lookup(mname, "A") + lookup(mname, "AAAA")
+        except DnsError:
+            addresses = []  # the name server's own address is not needed for the rest
+        internal = any(_private(a) for a in addresses)
+    if not internal:
+        return []
+    return [Finding("dns_split", Severity.WARNING, domain, "doc.f.dns_split", {"mname": mname})]
 
 
 def check_mx(domain: str, lookup: Lookup) -> list[Finding]:
@@ -183,6 +260,7 @@ def dns_findings(domain: str, selectors: list[str], lookup: Lookup) -> list[Find
     domain = domain.strip().lower().rstrip(".")
     out: list[Finding] = []
     for check in (
+        lambda: check_split(domain, lookup),
         lambda: check_mx(domain, lookup),
         lambda: check_spf(domain, lookup),
         lambda: check_dmarc(domain, lookup),

@@ -76,8 +76,9 @@ Only the latest release receives security fixes while the project is below 1.0.
 - The Doctor only reads. Its certificate check opens a TLS connection to the profile's
   host and ports without validation only to read the certificate, sends nothing on it, and
   checks trust separately with the profile's TLS settings. Its DNS checks send the names
-  of your domains (and DKIM selectors) to the DNS resolver configured on this computer;
-  no public resolver is built in.
+  of your domains (and DKIM selectors) to the DNS resolver configured on this computer,
+  or to the DNS servers set in the profile or with `--dns-server`; no public resolver is
+  built in. A public resolver chosen there learns which domains and selectors are asked.
 - The Bulk module writes only after write mode, a confirmation listing every step of
   every plan, and records each step in the audit log (dry runs too). It never writes
   identity, system or secret attributes (deny-list, checked again when each request is

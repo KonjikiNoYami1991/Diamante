@@ -459,7 +459,14 @@ def _save(profile) -> None:
 
 def test_cli_doctor_dns_and_selectors(admin_profile, monkeypatch, tmp_path):
     _save(admin_profile)
-    monkeypatch.setattr(dnscheck, "system_lookup", lambda timeout=10.0: fake_dns(GOOD))
+    asked: list[list[str]] = []
+
+    def fake_system_lookup(timeout=10.0, servers=()):
+        asked.append(list(servers))
+        return fake_dns(GOOD)
+
+    monkeypatch.setattr(dnscheck, "system_lookup", fake_system_lookup)
+    monkeypatch.setattr(dnscheck, "system_servers", lambda: ["192.0.2.53"])
     saved = cli.invoke(app, ["doctor", "selectors", "sel1", "-p", admin_profile.name])
     assert saved.exit_code == 0 and "sel1" in saved.output
     assert ProfileStore().get(admin_profile.name).dkim_selectors == ["sel1"]
@@ -495,3 +502,163 @@ def test_cli_doctor_dns_and_selectors(admin_profile, monkeypatch, tmp_path):
     assert check.exit_code == 0 and check.output.startswith("DNS OK")
     cleared = cli.invoke(app, ["doctor", "selectors", "--clear", "-p", admin_profile.name])
     assert cleared.exit_code == 0 and ProfileStore().get(admin_profile.name).dkim_selectors == []
+
+
+# --------------------------------------------------------------------------- split DNS
+SPLIT = {
+    **GOOD,
+    ("example.org", "SOA"): [
+        "dc01.corp.internal. hostmaster.corp.internal. 318 900 600 86400 3600"
+    ],
+}
+
+
+def test_split_dns_is_reported():
+    found = dnscheck.dns_findings("example.org", ["sel1"], fake_dns(SPLIT))
+    split = [f for f in found if f.check == "dns_split"]
+    assert len(split) == 1 and split[0].severity is Severity.WARNING
+    assert split[0].params == {"mname": "dc01.corp.internal"} and "dc01.corp.internal" in (
+        split[0].detail
+    )
+    assert split[0].explanation and split[0].section == "dns"
+
+
+def test_split_dns_by_private_address_and_public_zone():
+    private = {
+        **GOOD,
+        ("example.org", "SOA"): ["ns1.example.org. hostmaster.example.org. 1 2 3 4 5"],
+        ("ns1.example.org", "A"): ["172.17.100.1"],
+    }
+    assert [f.check for f in dnscheck.check_split("example.org", fake_dns(private))] == [
+        "dns_split"
+    ]
+    public = {
+        **GOOD,
+        ("example.org", "SOA"): ["ns1.example.net. hostmaster.example.net. 1 2 3 4 5"],
+        ("ns1.example.net", "A"): ["198.51.100.7"],
+    }
+    assert dnscheck.check_split("example.org", fake_dns(public)) == []
+    unreachable = {**public, ("ns1.example.net", "A"): ["TIMEOUT"]}
+    assert dnscheck.check_split("example.org", fake_dns(unreachable)) == []
+    assert dnscheck.check_split("example.org", fake_dns(GOOD)) == []  # no SOA: nothing
+    for host in ("dc01", "ns.corp", "ns.home.arpa", "srv.internal"):
+        assert dnscheck.internal_name(host)
+    assert not dnscheck.internal_name("ns1.example.net")
+
+
+def test_profile_dns_servers_are_ip_addresses(admin_profile):
+    p = Profile.model_validate(
+        {**admin_profile.model_dump(), "dns_servers": [" 192.0.2.53", "2001:db8::53", "192.0.2.53"]}
+    )
+    assert p.dns_servers == ["192.0.2.53", "2001:db8::53"]
+    with pytest.raises(ValueError):
+        Profile.model_validate({**admin_profile.model_dump(), "dns_servers": ["dns.example.net"]})
+
+
+def test_doctor_asks_the_profile_dns_servers(admin_profile, monkeypatch):
+    asked: list[list[str]] = []
+
+    def fake_system_lookup(timeout=10.0, servers=()):
+        asked.append(list(servers))
+        return fake_dns(SPLIT)
+
+    monkeypatch.setattr(dnscheck, "system_lookup", fake_system_lookup)
+    monkeypatch.setattr(dnscheck, "system_servers", lambda: ["192.0.2.1"])
+    report = runner.run_doctor(
+        admin_profile, lambda: "", sections=("dns",), domains=["example.org"]
+    )
+    assert asked == [[]] and report.dns_source == "system"
+    assert report.dns_servers == ("192.0.2.1",) and "192.0.2.1" in report.note_texts()[-1]
+    with_servers = admin_profile.model_copy(update={"dns_servers": ["192.0.2.53"]})
+    report = runner.run_doctor(with_servers, lambda: "", sections=("dns",), domains=["example.org"])
+    assert asked[-1] == ["192.0.2.53"] and report.dns_source == "profile"
+    report = runner.run_doctor(
+        with_servers, lambda: "", sections=("dns",), domains=["example.org"], dns_servers=[]
+    )
+    assert asked[-1] == [] and report.dns_source == "system"
+    assert DoctorReport().dns_note() is None  # the DNS section did not run
+
+
+def test_cli_dns_servers(admin_profile, monkeypatch):
+    _save(admin_profile)
+    asked: list[list[str]] = []
+
+    def fake_system_lookup(timeout=10.0, servers=()):
+        asked.append(list(servers))
+        return fake_dns(SPLIT)
+
+    monkeypatch.setattr(dnscheck, "system_lookup", fake_system_lookup)
+    monkeypatch.setattr(dnscheck, "system_servers", lambda: ["192.0.2.1"])
+    shown = cli.invoke(app, ["doctor", "dns-servers", "-p", admin_profile.name])
+    assert shown.exit_code == 0 and shown.output.strip()
+    saved = cli.invoke(app, ["doctor", "dns-servers", "192.0.2.53", "-p", admin_profile.name])
+    assert saved.exit_code == 0 and "192.0.2.53" in saved.output
+    assert ProfileStore().get(admin_profile.name).dns_servers == ["192.0.2.53"]
+    bad = cli.invoke(app, ["doctor", "dns-servers", "dns.example.net", "-p", admin_profile.name])
+    assert bad.exit_code == 2
+    run = cli.invoke(
+        app, ["doctor", "run", "-p", admin_profile.name, "-s", "dns", "-d", "example.org"]
+    )
+    assert asked[-1] == ["192.0.2.53"] and "192.0.2.53" in run.output
+    assert "dc01.corp.internal" in run.output and run.exit_code == 1  # split DNS: a warning
+    once = cli.invoke(
+        app,
+        [
+            "doctor",
+            "run",
+            "-p",
+            admin_profile.name,
+            "-s",
+            "dns",
+            "-d",
+            "example.org",
+            "--dns-server",
+            "198.51.100.53",
+            "--json",
+        ],
+    )
+    assert asked[-1] == ["198.51.100.53"]
+    assert json.loads(once.stdout)["dns_servers"] == ["198.51.100.53"]
+    check = cli.invoke(
+        app,
+        [
+            "check",
+            "dns",
+            "-p",
+            admin_profile.name,
+            "-d",
+            "example.org",
+            "--dns-server",
+            "198.51.100.53",
+            "--json",
+        ],
+    )
+    data = json.loads(check.stdout)
+    assert check.exit_code == 1 and asked[-1] == ["198.51.100.53"]
+    assert data["details"]["dns"] == {"source": "profile", "servers": ["198.51.100.53"]}
+    assert "dns_split" in data["summary"]
+    wrong = cli.invoke(
+        app, ["check", "dns", "-p", admin_profile.name, "--dns-server", "nope", "--json"]
+    )
+    assert wrong.exit_code == 3
+    cleared = cli.invoke(app, ["doctor", "dns-servers", "--clear", "-p", admin_profile.name])
+    assert cleared.exit_code == 0 and ProfileStore().get(admin_profile.name).dns_servers == []
+
+
+def test_system_lookup_uses_the_servers_given(monkeypatch):
+    import dns.resolver
+
+    made: list = []
+
+    class FakeResolver:
+        def __init__(self, configure=True):
+            self.configure, self.nameservers = configure, ["192.0.2.1"]
+            made.append(self)
+
+    monkeypatch.setattr(dns.resolver, "Resolver", FakeResolver)
+    dnscheck.system_lookup(5.0, ["192.0.2.53", "2001:db8::53"])
+    assert not made[-1].configure and made[-1].nameservers == ["192.0.2.53", "2001:db8::53"]
+    assert made[-1].lifetime == 5.0
+    dnscheck.system_lookup()
+    assert made[-1].configure and made[-1].nameservers == ["192.0.2.1"]  # this computer's DNS
+    assert dnscheck.system_servers() == ["192.0.2.1"]

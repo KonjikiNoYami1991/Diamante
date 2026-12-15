@@ -81,6 +81,12 @@ diamante check lockouts --profile NAME
 diamante check domain-limits --profile NAME
 ```
 
+If `check dns` reports SPF/DMARC missing that exist on the Internet, this computer's
+DNS may be a company server with internal copies of the zones (an "Internal DNS"
+warning says so): ask a public DNS server for that run, e.g.
+`diamante check dns --profile NAME --dns-server <IP of a public resolver>`, or save it
+in the profile with `diamante doctor dns-servers <IP> --profile NAME`.
+
 To find out: the Carbonio version (printed by `profile test`; for the unified quota,
 open point 30, 26.06, 26.09 or later matters). Are the services reported as stopped
 really stopped (open point 6)?

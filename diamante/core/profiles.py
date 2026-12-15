@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import ipaddress
 import json
 import os
 import re
@@ -114,6 +115,8 @@ class Profile(BaseModel):
     report_output_folder: str | None = None
     # DKIM selectors to check: "selector" (every domain) or "domain:selector"
     dkim_selectors: list[str] = Field(default_factory=list)
+    # DNS servers (IP addresses) for the Doctor's DNS checks; empty = this computer's DNS
+    dns_servers: list[str] = Field(default_factory=list)
     # local history of health measures: rows older than this are pruned
     history_days: int = Field(400, ge=1, le=3660)
     # role found by the last detection (diamante.core.role); use_admin follows it
@@ -162,6 +165,22 @@ class Profile(BaseModel):
                 raise ValueError(
                     f"invalid DKIM selector: {raw!r} (use selector or domain:selector)"
                 )
+            if value not in out:
+                out.append(value)
+        return out
+
+    @field_validator("dns_servers")
+    @classmethod
+    def _dns_servers(cls, values: list[str]) -> list[str]:
+        out = []
+        for raw in values:
+            value = raw.strip()
+            if not value:
+                continue
+            try:
+                value = str(ipaddress.ip_address(value))
+            except ValueError:
+                raise ValueError(f"invalid DNS server: {raw!r} (use an IP address)") from None
             if value not in out:
                 out.append(value)
         return out

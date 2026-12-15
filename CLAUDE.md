@@ -228,7 +228,8 @@ When a request is added or removed, update this list in the same commit.
   admin's domain lists are filtered by `core/scope.py`), username, tls_mode,
   ca_bundle_path, timeout, write_mode_enabled, enabled_modules, language, theme,
   thresholds (quota %, queue length, Doctor and forecast days…), report output folder, DKIM
-  selectors, history retention (days).
+  selectors, DNS servers for the Doctor (IP addresses; empty = this computer's DNS),
+  history retention (days).
 - Import/export profiles as JSON **without** secrets, so they can be shared.
 - First run: wizard → create profile → "Test connection" (auth + GetVersionInfo) → save.
 

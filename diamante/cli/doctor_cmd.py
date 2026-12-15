@@ -71,6 +71,13 @@ def doctor_run(
             "--dkim-selector", help="selector or domain:selector (default: from the profile)."
         ),
     ] = None,
+    dns_server: Annotated[
+        list[str] | None,
+        typer.Option(
+            "--dns-server",
+            help="DNS: ask this server, an IP address (repeatable; default: from the profile).",
+        ),
+    ] = None,
     problems: Annotated[
         bool, typer.Option("--problems", help="Only warnings and critical findings.")
     ] = False,
@@ -100,12 +107,18 @@ def doctor_run(
             if dkim_selector
             else None
         )
+        servers = (
+            Profile.model_validate({**prof.model_dump(), "dns_servers": dns_server}).dns_servers
+            if dns_server
+            else None
+        )
         report = run_doctor(
             prof,
             lambda: secrets.require_password(prof.id),
             sections=sections or SECTIONS,
             domains=domain,
             dkim_selectors=selectors,
+            dns_servers=servers,
             progress=lambda item: typer.echo(f"\r{item[:70]:<70}", nl=False, err=True),
         )
     except ValueError as exc:
@@ -118,7 +131,8 @@ def doctor_run(
         data = {
             "findings": [f.as_dict() | {"why": f.explanation} for f in shown],
             "errors": report.errors,
-            "notes": [t(n) for n in report.notes],
+            "notes": report.note_texts(),
+            "dns_servers": list(report.dns_servers),
         }
         typer.echo(json.dumps(data, indent=2, ensure_ascii=False, default=str))
     else:
@@ -126,8 +140,8 @@ def doctor_run(
             typer.secho(finding_line(f), fg=_COLORS.get(f.severity))
             if explain:
                 typer.echo(f"    {f.explanation}")
-        for note in report.notes:
-            typer.secho(t(note), fg=typer.colors.YELLOW)
+        for note in report.note_texts():
+            typer.secho(note, fg=typer.colors.YELLOW)
         for error in report.errors:
             typer.secho(t("doc.not_checked", detail=error), fg=typer.colors.RED)
         typer.echo(
@@ -175,3 +189,27 @@ def doctor_selectors(
             typer.echo(sel)
     else:
         typer.echo(t("doc.no_selectors"))
+
+
+@doctor_app.command("dns-servers")
+def doctor_dns_servers(
+    servers: Annotated[list[str] | None, typer.Argument(help="IP addresses; none = show.")] = None,
+    profile: ProfileOpt = None,
+    clear: Annotated[bool, typer.Option("--clear", help="Use this computer's DNS again.")] = False,
+) -> None:
+    """Show or set the DNS servers the DNS checks ask (empty: this computer's DNS)."""
+    prof = _profile(profile)
+    if servers or clear:
+        try:
+            updated = Profile.model_validate(
+                {**prof.model_dump(), "dns_servers": [] if clear else servers}
+            )
+            ProfileStore().update(updated)
+        except (ValueError, ConfigError) as exc:
+            _fail(str(exc))
+        prof = updated
+    if prof.dns_servers:
+        for server in prof.dns_servers:
+            typer.echo(server)
+    else:
+        typer.echo(t("doc.no_dns_servers"))

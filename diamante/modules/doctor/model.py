@@ -38,6 +38,7 @@ CHECKS: dict[str, str] = {
     "cert_expiry": "cert",
     "cert_untrusted": "cert",
     "cert_unreachable": "cert",
+    "dns_split": "dns",
     "dns_mx": "dns",
     "dns_spf": "dns",
     "dns_dmarc": "dns",
@@ -84,6 +85,22 @@ class DoctorReport:
     errors: list[str] = field(default_factory=list)  # a section that could not run
     notes: list[str] = field(default_factory=list)  # e.g. caps reached
     sections: tuple[str, ...] = ()
+    # DNS servers asked by the DNS section; source "profile" or "system"
+    dns_servers: tuple[str, ...] = ()
+    dns_source: str = ""
+
+    def dns_note(self) -> str | None:
+        """Which DNS servers answered the DNS section (None when it did not run)."""
+        if not self.dns_source:
+            return None
+        servers = ", ".join(self.dns_servers) or "?"
+        return t(f"doc.note.dns_{self.dns_source}", servers=servers)
+
+    def note_texts(self) -> list[str]:
+        """The notes, translated, with the DNS servers line."""
+        out = [t(n) for n in self.notes]
+        dns = self.dns_note()
+        return [*out, dns] if dns else out
 
     @property
     def worst(self) -> Severity:

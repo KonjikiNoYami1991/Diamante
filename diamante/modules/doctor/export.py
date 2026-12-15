@@ -29,7 +29,7 @@ def to_report(doctor: DoctorReport, *, host: str, profile_name: str) -> Report:
         }
         for f in doctor.sorted()
     ]
-    notes = list(doctor.notes) + [t("doc.not_checked", detail=e) for e in doctor.errors]
+    notes = doctor.note_texts() + [t("doc.not_checked", detail=e) for e in doctor.errors]
     return Report(
         report_id="doctor",
         title_key="doc.title",

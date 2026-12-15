@@ -926,6 +926,33 @@ def test_doctor_page(window_for, admin_profile, tmp_path):
     page.save_selectors()  # invalid: refused with a message, profile unchanged
     assert page.status.kind == "danger"
     assert ProfileStore().get(profile.name).dkim_selectors == ["sel1", "example.org:s2"]
+    assert page.dns_servers.accessibleName() and not page.dns_servers.text()
+    page.dns_servers.setText("192.0.2.53, 2001:db8::53")
+    page.save_dns_servers()
+    assert page.status.kind == "ok"
+    assert ProfileStore().get(profile.name).dns_servers == ["192.0.2.53", "2001:db8::53"]
+    page.dns_servers.setText("dns.example.net")
+    page.save_dns_servers()  # not an IP address: refused, profile unchanged
+    assert page.status.kind == "danger"
+    assert ProfileStore().get(profile.name).dns_servers == ["192.0.2.53", "2001:db8::53"]
+    page.show(
+        DoctorReport(
+            findings=[
+                Finding(
+                    "dns_split",
+                    Severity.WARNING,
+                    "example.org",
+                    "doc.f.dns_split",
+                    {"mname": "dc01.corp.internal"},
+                )
+            ],
+            sections=("dns",),
+            dns_servers=("192.0.2.53",),
+            dns_source="profile",
+        )
+    )
+    assert page.status.kind == "warning" and "192.0.2.53" in page.status.text()
+    assert page.tree.topLevelItemCount() == 1
     assert page.export_to(tmp_path) and any(tmp_path.iterdir())
 
 

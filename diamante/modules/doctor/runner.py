@@ -31,11 +31,13 @@ def run_doctor(
     client_factory: ClientFactory = _default_factory,
     cert_fetcher: cert.Fetcher = cert.fetch,
     lookup: dnscheck.Lookup | None = None,
+    dns_servers: list[str] | None = None,
     now: datetime | None = None,
 ) -> DoctorReport:
     """Run ``sections``; a section that fails is listed in ``errors``, the others go on.
 
-    DNS checks the ``domains`` given, or every domain of the server (admin profile).
+    DNS checks the ``domains`` given, or every domain of the server (admin profile), asking
+    ``dns_servers`` (default: the profile's; none: this computer's DNS).
     """
     unknown = [s for s in sections if s not in SECTIONS]
     if unknown or not sections:
@@ -85,7 +87,10 @@ def run_doctor(
         report.findings += cert.cert_findings(profile, fetcher=cert_fetcher, now=now)
 
     if "dns" in sections:
-        resolve = lookup or dnscheck.system_lookup(profile.timeout)
+        servers = list(profile.dns_servers if dns_servers is None else dns_servers)
+        report.dns_source = "profile" if servers else "system"
+        report.dns_servers = tuple(servers or dnscheck.system_servers())
+        resolve = lookup or dnscheck.system_lookup(profile.timeout, servers)
         for domain in dns_domains:
             step(domain)
             report.findings += dnscheck.dns_findings(domain, selectors, resolve)

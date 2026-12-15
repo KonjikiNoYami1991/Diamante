@@ -6,6 +6,23 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- **Doctor DNS servers**: a profile can name the DNS servers (IP addresses) its DNS
+  checks ask, for a computer whose own DNS is a company server with internal copies of
+  the zones (split DNS). Empty = this computer's DNS, as before. Set in the profile form,
+  on the Doctor page ("DNS servers", Save in profile) or with
+  `diamante doctor dns-servers IP... --profile NAME` (`--clear` to empty it); for one
+  run only, `--dns-server IP` on `doctor run` and `check dns`.
+- The Doctor says which DNS servers answered ("DNS answers from this computer's DNS
+  servers (…)" or "… from the profile's DNS servers (…)"), on the page, in the export,
+  in `doctor run` and as `dns` in `check dns|doctor --json`.
+- **Internal DNS** finding (warning): when the primary name server of a domain's zone
+  (SOA) has an internal name (no dot, `.local`, `.lan`, `.internal`, `.corp`,
+  `home.arpa`…) or an internal address (RFC 1918, RFC 6598, RFC 4193, loopback,
+  link-local), the answers come from a company copy of the zone and the SPF, DMARC and
+  DKIM results may not be what other mail servers see. Not yet verified on a real
+  server.
+
 ## [1.2.0] - 2026-12-15 — M19 roles, reverse searches and a clearer interface
 
 ### Added

@@ -487,6 +487,7 @@ def _run_doctor_check(
     crit: float | None,
     as_json: bool,
     domains: list[str] | None = None,
+    dns_servers: list[str] | None = None,
 ) -> None:
     from diamante.modules.doctor.checks import run_doctor_check
 
@@ -498,6 +499,16 @@ def _run_doctor_check(
         except ConfigError as exc:
             result = unknown(check, str(exc))
         else:
+            servers = None
+            if dns_servers:
+                try:
+                    servers = Profile.model_validate(
+                        {**profile.model_dump(), "dns_servers": dns_servers}
+                    ).dns_servers
+                except ValueError as exc:
+                    result = unknown(check, str(exc).splitlines()[0])
+                    _echo_check(result, profile_name, as_json)
+                    raise typer.Exit(result.exit_code) from None
             result = run_doctor_check(
                 check,
                 profile,
@@ -505,6 +516,7 @@ def _run_doctor_check(
                 warn=warn,
                 crit=crit,
                 domains=domains,
+                **({"dns_servers": servers} if servers else {}),
             )
     _echo_check(result, profile_name, as_json)
     raise typer.Exit(result.exit_code)
@@ -537,10 +549,14 @@ def check_dns(
     domain: Annotated[
         list[str] | None, typer.Option("--domain", "-d", help="Only these domains.")
     ] = None,
+    dns_server: Annotated[
+        list[str] | None,
+        typer.Option("--dns-server", help="Ask this DNS server (IP; default: from the profile)."),
+    ] = None,
     as_json: JsonOpt = False,
 ) -> None:
     """MX, SPF, DMARC and DKIM (selectors from the profile) of the domains."""
-    _run_doctor_check("dns", profile, None, None, as_json, domain)
+    _run_doctor_check("dns", profile, None, None, as_json, domain, dns_server)
 
 
 @check_app.command("lockouts")
