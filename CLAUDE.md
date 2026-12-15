@@ -313,5 +313,5 @@ with `git stash` for "before", light theme, 1280×800) and wait for approval.
 Cloud sessions: the environment may set `REQUESTS_CA_BUNDLE` / `CURL_CA_BUNDLE` for its
 proxy, which breaks the `responses` mocks; run the tests with
 `env -u REQUESTS_CA_BUNDLE -u CURL_CA_BUNDLE QT_QPA_PLATFORM=offscreen python -m pytest -q`.
-Work on `main` (the maintainer's choice); if the session also has its own branch, push
-`main` to it too.
+Work and push only on `main` (the maintainer's choice), also when the session has its
+own branch.
