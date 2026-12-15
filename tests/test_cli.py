@@ -166,7 +166,7 @@ def test_output_survives_a_code_page_without_the_symbol(monkeypatch):
 
     from diamante.cli.main import safe_streams
 
-    out = io.TextIOWrapper(io.BytesIO(), encoding="cp1252")
+    out = io.TextIOWrapper(io.BytesIO(), encoding="cp1252", newline="\n")
     monkeypatch.setattr(sys, "stdout", out)
     monkeypatch.setattr(sys, "stderr", io.TextIOWrapper(io.BytesIO(), encoding="cp850"))
     safe_streams()
