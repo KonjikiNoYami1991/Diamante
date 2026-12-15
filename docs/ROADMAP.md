@@ -776,8 +776,9 @@ connects and works in general):
   password in the system keyring", on for new profiles and for profiles whose password
   is in the keyring; unticked, the keyring entry is deleted and the password kept for
   the session; ticked again with nothing typed, the session password is saved; a new
-  profile that does not save its password may be saved without one). Next: the CLI,
-  the docs.
+  profile that does not save its password may be saved without one), ✅ CLI (asked in
+  the terminal, prompt on stderr; without a terminal `check` is UNKNOWN; `profile
+  forget-password`), ✅ README, SECURITY, CHANGELOG. Not yet verified on a real server.
 - Next: the page review (19e); limiting a delegated admin's
   lists to its domains if `whoami` on a real server shows it is needed.
 

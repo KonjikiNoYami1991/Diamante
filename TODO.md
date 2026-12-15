@@ -20,9 +20,9 @@ Decided 2026-12-11: asked once, kept in memory for the session only.
 - [x] Profile form: "Save the password in the system keyring" check box (on for new
       profiles); unticked → the keyring entry is deleted, the typed password kept for
       the session; Test connection works with it.
-- [ ] CLI: ask in the terminal; without a terminal, `check` commands exit UNKNOWN (3)
+- [x] CLI: ask in the terminal; without a terminal, `check` commands exit UNKNOWN (3)
       saying the password must be saved; `diamante profile forget-password NAME`.
-- [ ] README (EN + IT), SECURITY.md, CHANGELOG, ROADMAP.
+- [x] README (EN + IT), SECURITY.md, CHANGELOG, ROADMAP.
 
 ### Profile choosers
 

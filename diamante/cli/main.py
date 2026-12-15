@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 import logging
+import sys
 from dataclasses import asdict
 from datetime import datetime
 from pathlib import Path
@@ -105,6 +106,33 @@ def _store() -> ProfileStore:
         raise typer.Exit(2) from exc
 
 
+def _stdin_is_terminal() -> bool:
+    try:
+        return sys.stdin.isatty()
+    except (AttributeError, ValueError):  # no stdin, or closed
+        return False
+
+
+def _ask_in_terminal(profile_id: str) -> str | None:
+    """A password the profile does not save, typed in the terminal (prompt on stderr,
+    so a check's one-line summary stays alone on stdout); kept for this run only."""
+    try:
+        profile = ProfileStore().get(profile_id)
+    except ConfigError:
+        return None
+    try:
+        typed = typer.prompt(
+            t("password.prompt_label", name=profile.name, username=profile.username),
+            hide_input=True,
+            default="",
+            show_default=False,
+            err=True,
+        )
+    except typer.Abort:
+        return None
+    return typed or None
+
+
 def _fail(message: str, code: int = 1) -> None:
     typer.secho(message, fg=typer.colors.RED, err=True)
     raise typer.Exit(code)
@@ -121,6 +149,9 @@ def _main(
         format="%(asctime)s %(levelname)s %(name)s: %(message)s",
     )
     install_log_redaction()
+    # A profile that does not save its password: asked in the terminal; without one
+    # (monitoring, scheduled tasks) it is an error, and `check` commands are UNKNOWN.
+    secrets.set_asker(_ask_in_terminal if _stdin_is_terminal() else None)
 
 
 @app.command()
@@ -172,7 +203,9 @@ def profile_add(
         Path | None, typer.Option(help="CA bundle for tls-mode ca_bundle.")
     ] = None,
     timeout: Annotated[float, typer.Option()] = SUGGESTED_TIMEOUT,
-    no_password: Annotated[bool, typer.Option(help="Do not ask for the password now.")] = False,
+    no_password: Annotated[
+        bool, typer.Option(help="Do not save the password: it is asked when needed.")
+    ] = False,
 ) -> None:
     """Create a profile; the password goes to the OS keyring."""
     store = _store()
@@ -227,6 +260,17 @@ def profile_set_password(name: str) -> None:
     password = typer.prompt(t("cli.password_prompt"), hide_input=True)
     secrets.set_password(profile.id, password)
     typer.echo(t("cli.password_saved"))
+
+
+@profile_app.command("forget-password")
+def profile_forget_password(name: str) -> None:
+    """Delete the saved password of a profile: it is asked when needed from now on."""
+    try:
+        profile = _store().get(name)
+    except ConfigError as exc:
+        _fail(str(exc))
+    secrets.delete_password(profile.id)
+    typer.echo(t("cli.password_forgotten"))
 
 
 @profile_app.command("export")

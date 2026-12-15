@@ -122,3 +122,39 @@ def test_cli_does_not_import_gui():
         "for m in sys.modules) else 0)"
     )
     assert subprocess.run([sys.executable, "-c", code], check=False).returncode == 0
+
+
+@responses.activate
+def test_password_not_saved_asked_in_terminal_or_unknown(router, memory_keyring, monkeypatch):
+    from diamante.cli import main
+
+    add_profile()
+    result = runner.invoke(app, ["profile", "forget-password", "lab"])
+    assert result.exit_code == 0 and memory_keyring.store == {}
+    assert "lab" in runner.invoke(app, ["profile", "list"]).output
+    assert runner.invoke(app, ["profile", "forget-password", "nope"]).exit_code == 1
+    responses.add_callback(responses.POST, ADMIN_URL, callback=router)
+    try:
+        # no terminal (monitoring): UNKNOWN, saying the password must be saved
+        result = runner.invoke(app, ["check", "health", "--profile", "lab"])
+        assert result.exit_code == 3 and result.output.startswith("HEALTH UNKNOWN")
+        assert "set-password" in result.output and router.seen == []
+        # a terminal: asked once (prompt on stderr), never saved
+        monkeypatch.setattr(main, "_stdin_is_terminal", lambda: True)
+        router.on("AuthRequest", auth_ok())
+        router.on(
+            "CheckHealthRequest",
+            envelope("CheckHealthResponse", {"healthy": True}, "urn:zimbraAdmin"),
+        )
+        result = runner.invoke(app, ["check", "health", "--profile", "lab"], input=f"{PASSWORD}\n")
+        assert result.exit_code == 0, result.output
+        assert result.stdout.strip().startswith("HEALTH OK")  # the summary alone on stdout
+        auth = router.bodies("AuthRequest")[0]
+        assert PASSWORD in json.dumps(auth) and memory_keyring.store == {}
+        # the next run asks again (one process per run); nothing typed: UNKNOWN
+        secrets.forget_session()
+        result = runner.invoke(app, ["check", "health", "--profile", "lab"], input="\n")
+        assert result.exit_code == 3
+    finally:
+        secrets.set_asker(None)
+        secrets.forget_session()

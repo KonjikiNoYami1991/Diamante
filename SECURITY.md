@@ -18,6 +18,11 @@ Only the latest release receives security fixes while the project is below 1.0.
 
 - Passwords are stored only in the OS keyring; profile files and exports never contain
   secrets, and importing a file that contains secret fields is refused.
+- A profile may not save its password at all: it is then asked once (GUI dialog or
+  terminal prompt, on stderr) and kept in process memory only, never in the keyring or
+  on disk; the GUI forgets it when another profile becomes active, and it is gone when
+  Diamante closes. Without a terminal it cannot be asked: the command fails (`check`
+  commands report UNKNOWN).
 - Auth tokens live in memory only and are redacted (together with passwords, CSRF tokens,
   cookies and `Authorization` headers) from logs and debug output.
 - TLS certificate validation is on by default. "Insecure" mode exists for labs only and is

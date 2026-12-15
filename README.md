@@ -44,7 +44,7 @@ everything comes from the connection profiles you create.
 
 | | |
 |---|---|
-| 🔒 **No secrets on disk** | Passwords live only in the OS keyring (Windows Credential Manager, macOS Keychain, Secret Service); auth tokens stay in memory. Profiles are exported **without secrets**. |
+| 🔒 **No secrets on disk** | Passwords live only in the OS keyring (Windows Credential Manager, macOS Keychain, Secret Service); auth tokens stay in memory. A profile may also **not save** its password: it is asked once and kept in memory while Diamante is open. Profiles are exported **without secrets**. |
 | 👀 **Read-only by default** | Write mode is an explicit switch per profile. Every change to Carbonio — from a button, a menu, a shortcut or the palette — is a plan shown in full, with **confirmation, dry run and a local audit log**. |
 | 🕵️ **Delegated access is audited** | Opening or changing someone else's mailbox (shares, signatures, export) needs an admin profile and write mode, and every access is written to the audit log. |
 | 🛡️ **TLS verified** | Verify (default), custom CA bundle, or insecure for labs only — with a permanent red badge. |
@@ -191,7 +191,13 @@ diamante profile test NAME      # authenticate, find the role, read the server v
 diamante whoami --profile NAME  # role (global / delegated admin / user) and rights
 diamante profile export FILE    # share profiles without passwords
 diamante profile import FILE
+diamante profile forget-password NAME  # stop saving it: asked when needed
 ```
+
+A profile that does not save its password (GUI: untick "Save the password in the system
+keyring"; CLI: `profile add --no-password` or `profile forget-password`) asks for it once,
+in a dialog or in the terminal, and keeps it in memory only until Diamante closes; the GUI
+forgets it when another profile becomes active.
 
 Changes refuse to run unless write mode is enabled in the profile (`--dry-run` always
 works and sends nothing), ask for confirmation unless `--yes` is given, and are written to
@@ -221,6 +227,7 @@ QUOTA WARNING - 2 account(s) >= 85% (max 91.3% user@example.org) | over_warn=2;;
 Any error (unreachable server, wrong password, missing rights, missing profile) gives
 `UNKNOWN` and exit code 3. Passwords live in the keyring of the OS user that stored them:
 run `diamante profile set-password NAME` as the same user your monitoring agent runs as.
+Without a terminal a password that is not saved cannot be asked: the check is `UNKNOWN`.
 </details>
 
 <details>
@@ -485,7 +492,7 @@ codice, tutto arriva dai profili di connessione che crei.
 
 | | |
 |---|---|
-| 🔒 **Nessun segreto su disco** | Le password stanno solo nel portachiavi del sistema operativo (Gestione credenziali di Windows, Portachiavi di macOS, Secret Service); i token solo in memoria. I profili si esportano **senza segreti**. |
+| 🔒 **Nessun segreto su disco** | Le password stanno solo nel portachiavi del sistema operativo (Gestione credenziali di Windows, Portachiavi di macOS, Secret Service); i token solo in memoria. Un profilo può anche **non salvare** la password: viene chiesta una volta e tenuta in memoria finché Diamante resta aperto (nei controlli di monitoraggio senza terminale il risultato è UNKNOWN). I profili si esportano **senza segreti**. |
 | 👀 **Sola lettura per impostazione predefinita** | La modalità scrittura si attiva per profilo. Ogni modifica a Carbonio — da un pulsante, un menu, una scorciatoia o la palette — è un piano mostrato per intero, con **conferma, simulazione e log di audit locale**. |
 | 🕵️ **Accesso delegato registrato** | Aprire o modificare la casella di un altro (condivisioni, firme, esportazione) richiede un profilo amministratore e la modalità scrittura, e ogni accesso finisce nel log di audit. |
 | 🛡️ **TLS verificato** | Verifica (predefinita), bundle CA personalizzato oppure non sicuro solo per laboratorio, con un avviso rosso fisso. |

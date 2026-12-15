@@ -7,6 +7,19 @@ uses [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- **Password not saved** (M19, like FileZilla's "Ask for password"): a profile may keep
+  its password out of the OS keyring. It is asked once, when first needed, and kept in
+  memory only while Diamante is open. Not yet verified on a real server.
+  - GUI: the dialog opens from any page, also for background work; nothing is asked
+    at start (the Overview says to press Refresh) and the role is found once the
+    password is typed; the typed passwords are forgotten when another profile becomes
+    active.
+  - Profile form: "Save the password in the system keyring" (on by default); unticked,
+    the keyring entry is deleted and the password kept for the session.
+  - CLI: asked in the terminal (prompt on stderr); without a terminal `check` commands
+    exit UNKNOWN (3) saying the password must be saved;
+    `diamante profile forget-password NAME`; `profile add --no-password` now means a
+    profile that does not save it.
 - **Who is signed in** (M19): Diamante finds whether the profile's account is a global
   administrator, a delegated (domain) administrator or a user, at start, at every
   profile switch and with "Test connection" (admin login; `GetAccount` on itself for
