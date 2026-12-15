@@ -52,7 +52,8 @@ Decided 2026-12-11: the active profile is changed from Menu → Profiles only.
 ## Later
 
 - [ ] Verify the "→ verify on a real server" open points of the ROADMAP on a real
-      Carbonio server (nothing has been tested against one yet).
+      Carbonio server (nothing has been tested against one yet): read-only checks in
+      [docs/REAL_SERVER_CHECKS.md](docs/REAL_SERVER_CHECKS.md).
 - [ ] 2FA / TOTP sign-in (ROADMAP open point 2): needs a documented flow and the
       maintainer's decision.
 - [ ] Unified quota (Carbonio 26.09+): adapt when a V2 quota request is documented

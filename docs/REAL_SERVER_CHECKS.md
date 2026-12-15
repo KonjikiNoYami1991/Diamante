@@ -1,0 +1,174 @@
+# Checks on a real Carbonio server
+
+Every request in Diamante is written from the official API reference and tested against
+mocked responses only. This list checks, on a real server, the open points of
+[ROADMAP.md](ROADMAP.md) marked "→ verify on a real server" that can be checked by
+**reading**. Every command below is read-only: nothing changes on Carbonio. Keep
+**write mode off** in the profile for the whole run; Diamante refuses every command that
+writes anyway.
+
+`NAME` is the profile name. `user@example.org`, `list@example.org` and `example.org`
+stand for real objects of your server: pick an ordinary user that has at least one
+list, one alias and one shared folder.
+
+## How to report the results
+
+- Paste the output command by command (an issue, or the session you are working with).
+  Mask real names and addresses if you prefer (e.g. `jane.doe@…` → `user1@…`): the shape
+  and the values matter, not the people. Never commit real output, exports or
+  screenshots with real data.
+- If a command fails, run it again with `-v` right after `diamante`
+  (e.g. `diamante -v whoami --profile NAME`). It prints the SOAP requests and responses
+  with tokens and passwords redacted, but with real names and addresses: mask them
+  before sharing.
+- For each point, record in ROADMAP "Open points" what was found and the Carbonio
+  version it was found on.
+
+## 0. Setup
+
+Until a release is tagged, run the version to check from source:
+
+```
+git clone https://github.com/KonjikiNoYami1991/Diamante.git
+cd Diamante
+python -m venv .venv
+.venv\Scripts\activate            (Windows)
+. .venv/bin/activate              (macOS / Linux)
+pip install -e .
+diamante version
+```
+
+Profiles saved by an earlier version are read as they are. Otherwise:
+
+```
+diamante profile add --name NAME --host mail.example.org --username admin@example.org
+```
+
+## 1. Connection and role (open point 5)
+
+```
+diamante profile test NAME
+diamante whoami --profile NAME --json
+```
+
+With a **delegated admin** account too (or a test one), in a second profile:
+
+```
+diamante whoami --profile NAME-DELEGATED --json
+diamante domains list --profile NAME-DELEGATED
+diamante -v domains list --profile NAME-DELEGATED
+diamante check quota --profile NAME-DELEGATED
+```
+
+To find out: is the role right? Are the delegated admin's domains right? Does
+`domains list` show only its domains? Does the server already filter `GetAllDomains`
+for a delegated admin (visible in the `-v` output, before Diamante's own filter)?
+
+## 2. Monitoring checks (open points 6, 30)
+
+```
+diamante check health   --profile NAME
+diamante check services --profile NAME --json
+diamante check queue    --profile NAME
+diamante check quota    --profile NAME --json
+diamante check cert     --profile NAME
+diamante check dns      --profile NAME
+diamante check lockouts --profile NAME
+diamante check domain-limits --profile NAME
+```
+
+To find out: the Carbonio version (printed by `profile test`; for the unified quota,
+open point 30, 26.06, 26.09 or later matters). Are the services reported as stopped
+really stopped (open point 6)?
+
+## 3. Directory: domains, classes of service, searches (open point 31)
+
+```
+diamante domains list --profile NAME
+diamante domains show example.org --profile NAME --json
+diamante cos list --profile NAME
+diamante cos usage default --profile NAME
+diamante account show user@example.org --profile NAME
+diamante find text doe --profile NAME
+diamante find owner info@example.org --profile NAME
+diamante find conflicts --profile NAME
+diamante find tree list@example.org --profile NAME
+```
+
+To find out: do the numbers (accounts per domain and per class of service, limits)
+match the Carbonio admin console?
+
+## 4. Logins and lockouts (open points 7, 28, 29)
+
+```
+diamante logins locked   --profile NAME
+diamante logins expiring --profile NAME
+diamante logins inactive --profile NAME --days 90
+diamante logins sessions --profile NAME --json
+```
+
+To find out: is the last login of someone you know plausible? Is anyone who uses mail
+reported as "never logged in"? Are the session start and last-use dates right (this
+year, not 1970 or far in the future)?
+
+## 5. Mail queues (open points 9, 10)
+
+```
+diamante queue list --profile NAME
+```
+
+If a queue has messages (usually `deferred`), with the MTA name shown by `queue list`:
+
+```
+diamante queue show --server MTA-NAME --queue deferred --profile NAME --json
+diamante queue show --server MTA-NAME --queue deferred --filter todomain=example.net --profile NAME
+```
+
+To find out: are the message dates right? Does the filter narrow the list?
+
+## 6. Reverse searches and who has access (open points 18, 22, 24)
+
+```
+diamante reverse all user@example.org --profile NAME --no-shares
+diamante reverse access user@example.org --profile NAME
+diamante access account user@example.org --profile NAME
+diamante access dl list@example.org --profile NAME
+diamante access folder user@example.org /Calendar --profile NAME
+```
+
+`reverse access` without `--no-shares` asks every mailbox of the domain: on large
+domains it takes a while (Ctrl+C stops it; in the GUI, the Stop button of Reverse
+searches keeps the partial results).
+
+To find out: does it find the shares, the "send as" / "send on behalf of" rights and
+the forwarding to that person you know of (also forwarding with several addresses)?
+
+## 7. Doctor and reports
+
+```
+diamante doctor run --profile NAME --problems --explain
+diamante report inactive --profile NAME --format xlsx --output FOLDER
+diamante report dl --profile NAME --format xlsx --output FOLDER
+```
+
+To find out: any false alarms in the Doctor? Do the reports open in Excel? (Keep the
+files local; describe what is wrong instead of sharing them.)
+
+## 8. Optional: your own mailbox (open points 13, 14, 17)
+
+Only with a **user** profile (your own account, `profile add … --user`), which reads
+your own mailbox and opens no one else's:
+
+```
+diamante mailbox folders --profile NAME-USER
+diamante mailbox search --profile NAME-USER --query "in:inbox" --limit 5 --json
+diamante calendar freebusy user@example.org colleague@example.org --profile NAME
+```
+
+To find out: are the message dates right? Does the free/busy match the calendars?
+
+## Left out on purpose
+
+Open points 8, 11, 12, 20, 25, 26 and 27 can be checked only by **writing** to the
+server (queue actions, offboarding, delegated access, shares, unlock, ending
+sessions). Check them in a second round, on a test account, once reading works.

@@ -25,6 +25,9 @@ References:
 
 ## Open points
 
+The points to verify on a real server by reading are checked with the commands in
+[REAL_SERVER_CHECKS.md](REAL_SERVER_CHECKS.md).
+
 | # | Topic | Decision / status |
 |---|-------|-------------------|
 | 1 | Admin `AuthRequest` accepts `name` or `account by=…` | Uses `account by="name"` |

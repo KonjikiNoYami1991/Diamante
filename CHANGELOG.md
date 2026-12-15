@@ -6,6 +6,10 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- `docs/REAL_SERVER_CHECKS.md`: read-only commands to check the open points of the
+  ROADMAP on a real Carbonio server, phase by phase.
+
 ## [1.2.0] - 2026-12-15 — M19 roles, reverse searches and a clearer interface
 
 ### Added
