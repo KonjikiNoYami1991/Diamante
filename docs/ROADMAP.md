@@ -31,7 +31,7 @@ References:
 | 2 | 2FA / TOTP | Deferred; fault mapped to a clear "not supported yet" error (code mapping best-effort). Carbonio 26.06 (CO-3809): `AuthRequest` can no longer skip the second factor, so an account with 2FA on cannot sign in to Diamante. The reference 4.36.3 documents no 2FA field in either `AuthRequest` → support needs the maintainer's decision and a documented flow |
 | 3 | CSRF | `csrfTokenSecured` not requested; header token only |
 | 4 | `targetServer` in the JSON header (GetQuotaUsage) | Avoided: quota is read per domain with `allServers=1` (documented) |
-| 5 | Exact delegated-admin rights per request | Undocumented → runtime detection. M19: `GetAllEffectiveRights` (grantee = the account itself) gives the domains and objects with rights; the admin `AuthResponse` carries no role, a non-admin gets `service.PERM_DENIED`; a delegated admin that cannot `GetAccount` itself is taken as delegated → verify with `diamante whoami` on a real server |
+| 5 | Exact delegated-admin rights per request | Undocumented → runtime detection. M19: `GetAllEffectiveRights` (grantee = the account itself) gives the domains and objects with rights; the admin `AuthResponse` carries no role, a non-admin gets `service.PERM_DENIED`; a delegated admin that cannot `GetAccount` itself is taken as delegated Domain lists (Domains, Doctor, Reports, `check quota|doctor|dns|domain-limits|forecast`) are filtered by Diamante to the domains found, with a visible line; not filtered with rights on every domain or when the rights could not be read (then a line says so); whether the server already filters `GetAllDomains` is not documented → verify with `diamante whoami` on a real server |
 | 6 | Meaning of `GetServiceStatus` status text ("0 \| 1") | Assumed 1 = running (Zimbra convention, maintainer-approved) → verify on a real server |
 | 7 | `zimbraLastLogonTimestamp` accuracy | Documented as a rough estimate (updated at most every `zimbraLastLogonTimestampFrequency`); the report says so |
 | 8 | `MailQueueAction by="id"`: JSON form of the ID list undocumented | Comma separated IDs as the text of `action` (`_content`), maintainer-approved → verify on a real server |
@@ -788,6 +788,12 @@ connects and works in general):
   profile that does not save its password may be saved without one), ✅ CLI (asked in
   the terminal, prompt on stderr; without a terminal `check` is UNKNOWN; `profile
   forget-password`), ✅ README, SECURITY, CHANGELOG. Not yet verified on a real server.
-- Next: limiting a delegated admin's
-  lists to its domains if `whoami` on a real server shows it is needed.
+- ✅ 19h Domain lists of a delegated admin (maintainer's choice 2026-12-15: Diamante
+  filters, always saying so): `diamante.core.scope.scope_of(profile)` keeps the domains
+  found by `GetAllEffectiveRights` (`role_domains`); a delegated admin with rights on
+  every domain (new profile field `role_all_domains`) or whose rights could not be read
+  is not filtered (then a warning line says the full list is shown). Domains and classes
+  of service, Doctor and Reports show an info line; the CLI domain checks add it as a
+  second output line and as `scope` in `--json`. The Doctor still uses every domain to
+  tell internal from external forwarding. Not yet verified on a real server.
 

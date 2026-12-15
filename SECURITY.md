@@ -37,7 +37,8 @@ Only the latest release receives security fixes while the project is below 1.0.
   profile). It reads only the account itself and its own effective rights, changes
   nothing, keeps the tokens in memory and drops them at once; `diamante whoami` prints
   no token or password. The role decides which pages are offered, never what the server
-  allows: the server still checks every request.
+  allows: the server still checks every request. Likewise, limiting a delegated admin's
+  domain lists to its own domains is a view in Diamante, not a protection.
 - Reverse searches are read-only. Finding the folders shared with a person asks every
   mailbox of the person's domain (every domain only when chosen) for its shares with the
   admin `GetShareInfo` request, one request per mailbox, without delegated access and

@@ -391,6 +391,24 @@ def test_page_review_second_block_layout(window_for, admin_profile):
     assert not who.folder.isHidden() and who.members.isHidden()
 
 
+def test_pages_with_domains_say_a_delegated_admin_sees_its_own(window_for, admin_profile):
+    modules = ["domains", "doctor", "audit_reports"]  # Health, History: global only
+    delegated = admin_profile.model_copy(update={"enabled_modules": modules}).with_role(
+        "delegated", ["example.org"]
+    )
+    window = window_for(delegated)
+    for module in modules:
+        note = page_of(window, module).scope_note
+        assert note is not None and note.kind == "info" and "example.org" in note.text()
+
+
+def test_pages_with_domains_no_scope_line_for_a_global_admin(window_for, admin_profile):
+    modules = ["domains", "doctor", "audit_reports"]
+    plain = admin_profile.model_copy(update={"enabled_modules": modules}).with_role("global")
+    window = window_for(plain)
+    assert all(page_of(window, m).scope_note is None for m in modules)
+
+
 def test_bulk_page_picks_and_plans(window_for, admin_profile):
     from diamante.modules.accounts.plans import Plan, Step
     from diamante.modules.bulk.align import ALL, Pick, Snapshot

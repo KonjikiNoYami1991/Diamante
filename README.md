@@ -61,7 +61,9 @@ profile") and with "Test connection"
 Diamante finds whether the account is a global administrator, a delegated (domain)
 administrator or a user, and the top bar shows it; you no longer tick "administrator" by
 hand. A delegated administrator sees its domains in the badge tooltip, and Health, Mail
-queues and History say they are for global administrators only. `diamante whoami
+queues and History say they are for global administrators only. Its domain lists
+(Domains, Doctor, Reports and the domain `check` commands) keep only the domains it
+manages, and a line says so. `diamante whoami
 --profile NAME` prints the role, the rights by object type and how they were found (no
 secrets), useful to check a delegated account.
 
@@ -511,6 +513,8 @@ Diamante capisce se l'account è un amministratore globale, un amministratore de
 (di dominio) o un utente, e lo mostra nella barra in alto: "amministratore" non si spunta
 più a mano. Un amministratore delegato vede i suoi domini nel suggerimento del badge, e
 Salute, Code di posta e Storico spiegano che sono riservati agli amministratori globali.
+I suoi elenchi di domini (Domini, Doctor, Report e i comandi `check` sui domini) tengono
+solo i domini che gestisce, e una riga lo dice.
 `diamante whoami --profile NOME` stampa ruolo, diritti per tipo di oggetto e come sono
 stati trovati (senza segreti), utile per verificare un account delegato.
 

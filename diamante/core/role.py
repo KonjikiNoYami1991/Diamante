@@ -92,6 +92,12 @@ class RoleReport:
         return tuple(sorted(names))
 
     @property
+    def all_domains(self) -> bool:
+        """Rights on every entry of a type that lives in domains (accounts, lists...):
+        the delegated admin's lists are not limited to :attr:`domains`."""
+        return any(t.on_all for t in self.targets if t.type in DOMAIN_TARGETS)
+
+    @property
     def global_targets(self) -> tuple[str, ...]:
         """Target types with rights on every entry (``all``), e.g. ``server``."""
         return tuple(sorted(t.type for t in self.targets if t.on_all))
@@ -106,6 +112,7 @@ class RoleReport:
             "rights_known": self.rights_known,
             "rights_error": self.rights_error,
             "domains": list(self.domains),
+            "all_domains": self.all_domains,
             "global_targets": list(self.global_targets),
             "targets": [
                 {
@@ -292,13 +299,18 @@ def role_label(role: str | None) -> str:
     return t(f"role.{role or 'unknown'}")
 
 
-def role_summary(role: str | None, checked_at: str | None, domains: list[str]) -> str:
+def role_summary(
+    role: str | None, checked_at: str | None, domains: list[str], *, all_domains: bool = False
+) -> str:
     """One line for forms and tooltips: role, its domains, when it was checked."""
     text = role_label(role)
     if role == "delegated":
-        text += " - " + (
-            t("role.domains", domains=", ".join(domains)) if domains else t("role.no_domains")
-        )
+        if all_domains:
+            text += " - " + t("role.all_domains")
+        else:
+            text += " - " + (
+                t("role.domains", domains=", ".join(domains)) if domains else t("role.no_domains")
+            )
     if checked_at:
         text += " - " + t("role.checked_at", when=checked_at.replace("T", " ")[:16])
     return text

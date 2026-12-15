@@ -29,6 +29,7 @@ from typing import Any
 from diamante.core.auth import NS_ADMIN
 from diamante.core.errors import DiamanteError
 from diamante.core.redact import redact
+from diamante.core.scope import scope_of
 from diamante.core.soap import SoapClient
 from diamante.core.values import as_bool, as_int, as_list, attrs_dict, first
 from diamante.modules.audit_reports.api import search_accounts
@@ -243,9 +244,11 @@ def _nodes(resp: dict[str, Any], key: str) -> list[dict[str, Any]]:
 
 # --------------------------------------------------------------------------- requests
 def all_domains(client: SoapClient) -> list[Domain]:
-    """Every domain the admin may see, with the attributes set on it."""
+    """Every domain the admin may see, with the attributes set on it (a delegated
+    admin's own only: :mod:`diamante.core.scope`)."""
     resp = client.call("GetAllDomainsRequest", NS_ADMIN, {"applyConfig": 0})
-    return sorted((_domain(d) for d in _nodes(resp, "domain")), key=lambda d: d.name)
+    domains = sorted((_domain(d) for d in _nodes(resp, "domain")), key=lambda d: d.name)
+    return scope_of(getattr(client, "profile", None)).keep(domains, lambda d: d.name)
 
 
 def get_domain(client: SoapClient, name: str) -> Domain:

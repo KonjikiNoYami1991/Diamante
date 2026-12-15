@@ -52,6 +52,7 @@ from diamante.core.profiles import Profile, ProfileStore
 from diamante.core.recents import Item, Recents
 from diamante.core.redact import install_log_redaction
 from diamante.core.role import RoleReport, connection_text, detect_role, role_label, role_summary
+from diamante.core.scope import scope_of
 from diamante.core.settings import AppSettings, load_settings, save_settings
 from diamante.core.tls import is_insecure
 from diamante.modules import ModuleInfo, enabled_for, load_builtin_modules
@@ -427,7 +428,14 @@ class MainWindow(QMainWindow):
             "warning" if p.detected_role is None else "ok",
             role_label(p.detected_role),
         )
-        role.setToolTip(role_summary(p.detected_role, p.role_checked_at, p.role_domains))
+        role.setToolTip(
+            role_summary(
+                p.detected_role,
+                p.role_checked_at,
+                p.role_domains,
+                all_domains=p.role_all_domains,
+            )
+        )
         role.setAccessibleDescription(role.toolTip())
         self.badges.addWidget(role)
         if is_insecure(p.tls_mode):
@@ -923,22 +931,30 @@ class MainWindow(QMainWindow):
             why = t(f"conn.err.{found.error_kind}", detail=found.message)
             self.log_line(f"[{stored.name}] " + t("role.detect_failed", detail=why))
             return
-        updated = self.store.update(stored.with_role(found.role.value, found.domains))
+        updated = self.store.update(
+            stored.with_role(found.role.value, found.domains, found.all_domains)
+        )
         if self.current is None or self.current.id != profile_id:
             return
         self.current = updated
-        before = (stored.detected_role, stored.role_domains)
-        if (updated.detected_role, updated.role_domains) != before:
+        before = (stored.detected_role, stored.role_domains, stored.role_all_domains)
+        if (updated.detected_role, updated.role_domains, updated.role_all_domains) != before:
             self.log_line(
                 f"[{updated.name}] "
                 + t(
                     "role.detected",
-                    role=role_summary(updated.detected_role, None, updated.role_domains),
+                    role=role_summary(
+                        updated.detected_role,
+                        None,
+                        updated.role_domains,
+                        all_domains=updated.role_all_domains,
+                    ),
                 )
             )
-        if (stored.use_admin, stored.detected_role == "delegated") != (
+        if (stored.use_admin, stored.detected_role == "delegated", scope_of(stored)) != (
             updated.use_admin,
             updated.detected_role == "delegated",
+            scope_of(updated),  # the pages say which domains they show
         ):
             self._rebuild()
         else:

@@ -123,6 +123,7 @@ class DomainsPage(ModulePage):
         note = muted(t("dom.note"))
         note.setWordWrap(True)
         self.root.addWidget(note)
+        self.add_scope_note()
 
         self.tabs = QTabWidget()
         self.tabs.addTab(self._domains_tab(), t("dom.tab.domains"))

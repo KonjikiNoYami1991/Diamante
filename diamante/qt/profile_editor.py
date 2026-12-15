@@ -218,6 +218,7 @@ class ProfileForm(QWidget):
             "detected_role": p.detected_role,
             "role_checked_at": p.role_checked_at,
             "role_domains": list(p.role_domains),
+            "role_all_domains": p.role_all_domains,
         }
         self._show_role()
         self.user_port.setText(str(p.user_port))
@@ -325,7 +326,7 @@ class ProfileForm(QWidget):
         """Apply a detected role (after "Test connection"); saved with the profile."""
         if not found.ok or found.role is None:
             return
-        self._role = role_fields(found.role.value, found.domains)
+        self._role = role_fields(found.role.value, found.domains, found.all_domains)
         self._show_role()
 
     def _show_role(self) -> None:
@@ -334,6 +335,7 @@ class ProfileForm(QWidget):
                 self._role.get("detected_role"),
                 self._role.get("role_checked_at"),
                 self._role.get("role_domains") or [],
+                all_domains=bool(self._role.get("role_all_domains")),
             )
         )
 

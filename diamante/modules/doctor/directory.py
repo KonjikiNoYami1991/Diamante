@@ -107,7 +107,7 @@ def collect(client: SoapClient, *, progress: Progress | None = None) -> Director
     """Read what the directory checks need (a few paged searches, one call per list)."""
     step = progress or (lambda _s: None)
     step("domains")
-    domains = {d.lower() for d in domain_names(client)}
+    domains = {d.lower() for d in domain_names(client, scoped=False)}  # internal ones
     step("accounts")
     accounts = []
     for acc in search_accounts(client, attrs=ACCOUNT_ATTRS, apply_cos=True):

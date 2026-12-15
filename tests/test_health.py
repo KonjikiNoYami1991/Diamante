@@ -364,3 +364,38 @@ def test_cli_unreachable_is_unknown(admin_profile):
     result = runner.invoke(app, ["check", "services", "-p", admin_profile.name])
     assert result.exit_code == 3
     assert PASSWORD not in result.output
+
+
+# --------------------------------------------------------------------------- domain scope
+def test_delegated_admin_sees_only_its_domains(admin_profile, mocked):
+    """A delegated admin's domain lists keep to its domains (core.scope), said in the CLI."""
+    delegated = admin_profile.with_role("delegated", ["Example.org"])
+    _save(delegated)
+    domains = [{"name": "example.org", "id": "d1"}, {"name": "other.example.net", "id": "d2"}]
+    for _ in range(3):
+        mocked.on("GetAllDomainsRequest", env("GetAllDomainsResponse", {"domain": domains}))
+    with SoapClient(delegated, lambda: PASSWORD, retry_backoff_s=0) as c:
+        assert api.domain_names(c) == ["example.org"]
+        assert api.domain_names(c, scoped=False) == ["example.org", "other.example.net"]
+    mocked.on("GetQuotaUsageRequest", quota_env([("a@example.org", 10 * MB, 100 * MB)]))
+    result = runner.invoke(app, ["check", "quota", "--profile", delegated.name])
+    assert result.exit_code == 0, result.output
+    lines = result.output.splitlines()
+    assert lines[0].startswith("QUOTA OK") and "example.org" in lines[1]  # Nagios long output
+    quota_bodies = mocked.bodies("GetQuotaUsageRequest")
+    assert {b["domain"] for b in quota_bodies} == {"example.org"}  # the other is not read
+    mocked.on("GetAllDomainsRequest", env("GetAllDomainsResponse", {"domain": domains}))
+    mocked.on("GetQuotaUsageRequest", quota_env([("a@example.org", 10 * MB, 100 * MB)]))
+    data = json.loads(runner.invoke(app, ["check", "quota", "-p", delegated.name, "--json"]).output)
+    assert data["scope"] == {"limited": True, "domains": ["example.org"], "unknown": False}
+
+
+def test_global_admin_check_has_no_scope_line(admin_profile, mocked):
+    _save(admin_profile.with_role("global"))
+    mocked.on(
+        "GetAllDomainsRequest",
+        env("GetAllDomainsResponse", {"domain": [{"name": "example.org", "id": "d1"}]}),
+    )
+    mocked.on("GetQuotaUsageRequest", quota_env([("a@example.org", 10 * MB, 100 * MB)]))
+    result = runner.invoke(app, ["check", "quota", "--profile", admin_profile.name])
+    assert result.output.count("\n") == 1

@@ -75,6 +75,7 @@ class DoctorPage(ModulePage):
         selectors_row.addWidget(self.button("doc.save_selectors", self.save_selectors, busy=False))
         form.addRow(t("doc.selectors"), selectors_row)
         self.root.addWidget(box)
+        self.add_scope_note()
 
         self.run_btn = self.button("doc.run", self.run)
         self.problems_only = QCheckBox(t("doc.problems_only"))

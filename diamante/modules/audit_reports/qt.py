@@ -81,6 +81,7 @@ class ReportsPage(ModulePage):
         out_row.addWidget(self.button("report.browse", self.browse, busy=False))
         form.addRow(t("report.output"), out_row)
         self.root.addWidget(box)
+        self.add_scope_note()
 
         self.generate_btn = self.button("report.generate", self.generate, busy=False)
         self.cancel_btn = self.button("report.cancel", self.cancel, busy=False)

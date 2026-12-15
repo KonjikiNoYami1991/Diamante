@@ -29,6 +29,7 @@ from diamante.core.errors import DiamanteError
 from diamante.core.i18n import t
 from diamante.core.profiles import Profile
 from diamante.core.redact import redact
+from diamante.core.scope import scope_of
 from diamante.core.soap import SoapClient
 from diamante.core.writes import PlannedChange
 from diamante.qt import confirm, theme
@@ -51,6 +52,7 @@ class ModulePage(QWidget):
         self.app = app
         self.profile: Profile | None = getattr(app, "current", None)
         self.busy = False
+        self.scope_note: StatusLabel | None = None
         self._busy_widgets: list[QWidget] = []
         self.root = QVBoxLayout(self)
         self.title_text = t(title_key)
@@ -152,6 +154,20 @@ class ModulePage(QWidget):
 
     def is_dry_run(self) -> bool:
         return not self.writable or self.dry_run is None or self.dry_run.isChecked()
+
+    def add_scope_note(self) -> StatusLabel | None:
+        """On a page that lists domains: a line saying a delegated admin sees only its
+        own domains (or every domain, when its rights could not be read). Nothing for
+        a global admin. Added to the page where it is called."""
+        text = scope_of(self.profile).note()
+        if text is None:
+            return None
+        label = StatusLabel()
+        label.set("warning" if scope_of(self.profile).unknown else "info", text)
+        label.setAccessibleName(t("scope.name"))
+        self.root.addWidget(label)
+        self.scope_note = label
+        return label
 
     def read_only_hint(self, key: str) -> QWidget | None:
         if self.writable:

@@ -224,7 +224,8 @@ When a request is added or removed, update this list in the same commit.
 - Stored in `platformdirs.user_config_dir("Diamante")/profiles.json`
   (portable mode: `./diamante-data/` next to the exe if a `portable.flag` file exists).
 - Profile fields: name, host, user_port, admin_port, use_admin (follows the detected
-  role: detected_role, role_checked_at, role_domains), username, tls_mode,
+  role: detected_role, role_checked_at, role_domains, role_all_domains; a delegated
+  admin's domain lists are filtered by `core/scope.py`), username, tls_mode,
   ca_bundle_path, timeout, write_mode_enabled, enabled_modules, language, theme,
   thresholds (quota %, queue length, Doctor and forecast days…), report output folder, DKIM
   selectors, history retention (days).

@@ -45,11 +45,10 @@ Decided 2026-12-11: the active profile is changed from Menu → Profiles only.
 - [x] Reverse searches
 - [x] Find
 - [x] Reports
+- [x] Limit a delegated admin's domain lists to its domains (ROADMAP open point 5)
 
 ## Later
 
-- [ ] Limit a delegated admin's lists to its domains, if `diamante whoami` on a real
-      server shows it is needed (ROADMAP open point 5).
 - [ ] Verify the "→ verify on a real server" open points of the ROADMAP on a real
       Carbonio server (nothing has been tested against one yet).
 - [ ] 2FA / TOTP sign-in (ROADMAP open point 2): needs a documented flow and the

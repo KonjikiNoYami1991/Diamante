@@ -14,7 +14,7 @@ import sys
 from dataclasses import asdict
 from datetime import datetime
 from pathlib import Path
-from typing import Annotated
+from typing import Annotated, Any
 
 import typer
 
@@ -48,6 +48,7 @@ from diamante.core.profiles import (
 )
 from diamante.core.redact import install_log_redaction, redact
 from diamante.core.role import Role, RoleReport, connection_text, detect_role, role_label
+from diamante.core.scope import scope_of
 from diamante.core.settings import load_settings
 from diamante.core.soap import SoapClient
 from diamante.core.tls import TlsMode
@@ -324,7 +325,7 @@ def _save_role(profile: Profile, found: RoleReport) -> Profile:
     """The profile follows the detected role (use_admin included)."""
     if not found.ok or found.role is None:
         return profile
-    return _store().update(profile.with_role(found.role.value, found.domains))
+    return _store().update(profile.with_role(found.role.value, found.domains, found.all_domains))
 
 
 @app.command()
@@ -352,11 +353,14 @@ def whoami(
         if not found.rights_known:
             typer.echo(t("role.rights_unknown", detail=found.rights_error or "?"))
         else:
-            typer.echo(
-                t("role.domains", domains=", ".join(found.domains))
-                if found.domains
-                else t("role.no_domains")
-            )
+            if found.all_domains:
+                typer.echo(t("role.all_domains"))
+            else:
+                typer.echo(
+                    t("role.domains", domains=", ".join(found.domains))
+                    if found.domains
+                    else t("role.no_domains")
+                )
             for target in found.targets:
                 parts = []
                 if target.on_all:
@@ -369,6 +373,33 @@ def whoami(
     typer.echo(t("role.steps"))
     for note in found.notes:
         typer.echo(f"  - {note}")
+
+
+# checks that read the domains: a delegated admin is told which ones (core.scope)
+DOMAIN_CHECKS = frozenset({"quota", "doctor", "dns", "domain-limits", "forecast"})
+
+
+def _echo_check(result: Any, profile_name: str | None, as_json: bool) -> None:
+    """The check's line (or JSON); for a domain check of a delegated admin, a second
+    line (Nagios long output) or a ``scope`` key says which domains were read."""
+    scope = None
+    if profile_name and result.check in DOMAIN_CHECKS:
+        try:
+            scope = scope_of(ProfileStore().get(profile_name))
+        except ConfigError:
+            scope = None
+    note = scope.note() if scope is not None else None
+    if as_json:
+        if note is None:
+            typer.echo(result.to_json())
+        else:
+            data = json.loads(result.to_json())
+            data["scope"] = scope.to_dict()
+            typer.echo(json.dumps(data, ensure_ascii=False))
+        return
+    typer.echo(result.line())
+    if note is not None:
+        typer.echo(note)
 
 
 # --------------------------------------------------------------------------- checks
@@ -391,7 +422,7 @@ def _run_check(
                 warn=warn,
                 crit=crit,
             )
-    typer.echo(result.to_json() if as_json else result.line())
+    _echo_check(result, profile_name, as_json)
     raise typer.Exit(result.exit_code)
 
 
@@ -475,7 +506,7 @@ def _run_doctor_check(
                 crit=crit,
                 domains=domains,
             )
-    typer.echo(result.to_json() if as_json else result.line())
+    _echo_check(result, profile_name, as_json)
     raise typer.Exit(result.exit_code)
 
 
@@ -539,7 +570,7 @@ def check_lockouts(
             result = run_lockouts_check(
                 prof, lambda: secrets.require_password(prof.id), warn=warn, crit=crit
             )
-    typer.echo(result.to_json() if as_json else result.line())
+    _echo_check(result, profile, as_json)
     raise typer.Exit(result.exit_code)
 
 
@@ -570,7 +601,7 @@ def check_domain_limits(
             result = run_domain_limits_check(
                 prof, lambda: secrets.require_password(prof.id), warn=warn, crit=crit
             )
-    typer.echo(result.to_json() if as_json else result.line())
+    _echo_check(result, profile, as_json)
     raise typer.Exit(result.exit_code)
 
 
@@ -607,7 +638,7 @@ def check_forecast(
                 crit=crit,
                 record_first=record_first,
             )
-    typer.echo(result.to_json() if as_json else result.line())
+    _echo_check(result, profile, as_json)
     raise typer.Exit(result.exit_code)
 
 

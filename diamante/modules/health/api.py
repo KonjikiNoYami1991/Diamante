@@ -17,6 +17,7 @@ from dataclasses import dataclass
 from diamante.core.auth import NS_ADMIN, scalar
 from diamante.core.errors import DiamanteError
 from diamante.core.redact import redact
+from diamante.core.scope import scope_of
 from diamante.core.soap import SoapClient
 from diamante.core.values import as_bool, as_int, as_list
 
@@ -117,11 +118,15 @@ def mail_queues_parallel(client: SoapClient, servers: list[str]) -> list[QueueIn
         return list(pool.map(one, servers))
 
 
-def domain_names(client: SoapClient) -> list[str]:
+def domain_names(client: SoapClient, *, scoped: bool = True) -> list[str]:
+    """The domains, limited to a delegated admin's own (:mod:`diamante.core.scope`);
+    ``scoped=False`` for every domain the server returns (e.g. to tell an internal
+    address from an external one)."""
     resp = client.call("GetAllDomainsRequest", NS_ADMIN)
-    return sorted(
+    names = sorted(
         str(d["name"]) for d in as_list(resp.get("domain")) if isinstance(d, dict) and d.get("name")
     )
+    return scope_of(getattr(client, "profile", None)).keep(names) if scoped else names
 
 
 def quota_usage(

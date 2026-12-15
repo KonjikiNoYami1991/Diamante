@@ -77,13 +77,17 @@ class Thresholds(BaseModel):
         return self
 
 
-def role_fields(role: str, domains: list[str] | tuple[str, ...] = ()) -> dict[str, Any]:
-    """Profile fields set by a role detection; ``use_admin`` follows the role."""
+def role_fields(
+    role: str, domains: list[str] | tuple[str, ...] = (), all_domains: bool = False
+) -> dict[str, Any]:
+    """Profile fields set by a role detection; ``use_admin`` follows the role.
+    ``all_domains``: a delegated admin with rights on every domain (no domain limit)."""
     return {
         "detected_role": role,
         "use_admin": role != "user",
         "role_checked_at": datetime.now(UTC).replace(microsecond=0).isoformat(),
         "role_domains": sorted({d.lower() for d in domains}) if role == "delegated" else [],
+        "role_all_domains": role == "delegated" and all_domains,
     }
 
 
@@ -116,10 +120,13 @@ class Profile(BaseModel):
     detected_role: Literal["global", "delegated", "user"] | None = None
     role_checked_at: str | None = None  # ISO 8601, UTC
     role_domains: list[str] = Field(default_factory=list)  # delegated admin's domains
+    role_all_domains: bool = False  # delegated admin with rights on every domain
 
-    def with_role(self, role: str, domains: list[str] | tuple[str, ...] = ()) -> Profile:
+    def with_role(
+        self, role: str, domains: list[str] | tuple[str, ...] = (), all_domains: bool = False
+    ) -> Profile:
         """Copy with the detected role applied: ``use_admin`` follows the role."""
-        return self.model_copy(update=role_fields(role, domains))
+        return self.model_copy(update=role_fields(role, domains, all_domains))
 
     @field_validator("name", "username")
     @classmethod

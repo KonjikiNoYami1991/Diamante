@@ -20,6 +20,16 @@ uses [Semantic Versioning](https://semver.org/).
     exit UNKNOWN (3) saying the password must be saved;
     `diamante profile forget-password NAME`; `profile add --no-password` now means a
     profile that does not save it.
+- **Domain lists of a delegated administrator** (M19): Diamante shows only the domains
+  the delegated admin has rights on (found with `GetAllEffectiveRights`), and says so.
+  Not yet verified on a real server.
+  - Domains and classes of service, Doctor and Reports show the line "Delegated admin:
+    only the domains you manage are shown (…)".
+  - `diamante check quota|doctor|dns|domain-limits|forecast`: the same note as a second
+    output line and as `scope` in `--json`; only those domains are checked.
+  - Not filtered for a global admin, for a delegated admin with rights on every domain
+    (`whoami` says so) or when the rights could not be read (then the line says the full
+    list is shown).
 - **Who is signed in** (M19): Diamante finds whether the profile's account is a global
   administrator, a delegated (domain) administrator or a user, at start, at every
   profile switch and with "Test connection" (admin login; `GetAccount` on itself for
