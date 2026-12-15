@@ -202,6 +202,8 @@ def test_release_notes_print_utf8_whatever_the_console(tmp_path):
     import subprocess
     import sys
 
+    from tools import release_notes
+
     env = {**os.environ, "PYTHONIOENCODING": "cp1252"}  # the Windows runner's default
     out = subprocess.run(
         [sys.executable, str(ROOT / "tools" / "release_notes.py"), f"v{__version__}"],
@@ -209,4 +211,6 @@ def test_release_notes_print_utf8_whatever_the_console(tmp_path):
         env=env,
         check=True,
     ).stdout.decode("utf-8")
-    assert "✕" in out and "Zextras s.r.l." in out
+    expected = release_notes.notes(__version__, (ROOT / "CHANGELOG.md").read_text("utf-8"))
+    assert any(ord(c) > 255 for c in expected)  # something cp1252 alone could not print
+    assert out.strip() == expected.strip()

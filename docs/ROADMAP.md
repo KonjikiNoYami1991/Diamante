@@ -655,7 +655,7 @@ currently used" in CLAUDE.md, and stop and ask where the docs are unclear. Versi
 Documentation check 2026-12-10 (Carbonio changelogs 26.06.0 and 26.09.0, reference
 4.36.3): no code change; open points 2 (2FA) and 30 (unified quota) updated.
 
-## M18 — Releases for every operating system, portable (v1.x)
+## M18 — Releases for every operating system, portable ✅ (v1.1.0)
 
 **Scope** (maintainer request, after M16 and M17): release builds for Windows, Linux and macOS
 from the public GitHub Actions workflow, portable where possible (Windows onedir zip and
@@ -704,9 +704,9 @@ to be agreed before starting.
   release and its tag were deleted by the maintainer; 1.1.0 now also holds the M19
   closing and clearing changes.
 
-Version 1.1.0 (no tag unless asked).
+Version 1.1.0 (released 2026-12-10).
 
-## M19 — Roles, reverse searches and a clearer interface (v1.2)
+## M19 — Roles, reverse searches and a clearer interface ✅ (v1.2.0)
 
 **Scope** (maintainer, 2026-12-10, after the first tries of 1.1.0 on a real server: it
 connects and works in general):
@@ -796,4 +796,6 @@ connects and works in general):
   of service, Doctor and Reports show an info line; the CLI domain checks add it as a
   second output line and as `scope` in `--json`. The Doctor still uses every domain to
   tell internal from external forwarding. Not yet verified on a real server.
+
+Version 1.2.0 (no tag unless asked).
 

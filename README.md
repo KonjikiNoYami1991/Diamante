@@ -33,8 +33,10 @@ It works with any Carbonio installation: nothing about your environment is hardc
 everything comes from the connection profiles you create.
 
 > [!NOTE]
-> **Status: v1.1.0 — releases for Windows, Linux (AppImage) and macOS (Apple Silicon)**
-> (M18), after the everyday tools of M17 (search as you type, export of every table,
+> **Status: v1.2.0 — who is signed in (global or delegated admin, user), reverse
+> searches from a person, a reviewed interface and passwords that need not be saved**
+> (M19), after the releases for Windows, Linux (AppImage) and macOS (Apple Silicon) of
+> M18 and the everyday tools of M17 (search as you type, export of every table,
 > distribution lists, automatic reply / forwarding / send rights, resources, mailbox
 > access, domains and classes of service). Every request is written from the official API
 > reference and tested against mocked responses; not yet verified on a real server.
@@ -484,8 +486,10 @@ Funziona con qualsiasi installazione di Carbonio: nulla del tuo ambiente è scri
 codice, tutto arriva dai profili di connessione che crei.
 
 > [!NOTE]
-> **Stato: v1.1.0 — release per Windows, Linux (AppImage) e macOS (Apple Silicon)**
-> (M18), dopo gli strumenti quotidiani dell'M17 (ricerca mentre scrivi, esportazione di
+> **Stato: v1.2.0 — chi ha fatto l'accesso (admin globale o delegato, utente), ricerche
+> inverse a partire da una persona, interfaccia rivista e password che si possono non
+> salvare** (M19), dopo le release per Windows, Linux (AppImage) e macOS (Apple Silicon)
+> dell'M18 e gli strumenti quotidiani dell'M17 (ricerca mentre scrivi, esportazione di
 > ogni tabella, liste di distribuzione, risposta automatica / inoltro / deleghe di invio,
 > risorse, accesso alle caselle, domini e classi di servizio). Ogni richiesta è scritta
 > dalla documentazione ufficiale delle API e provata con risposte simulate; non ancora

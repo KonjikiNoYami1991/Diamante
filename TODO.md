@@ -5,7 +5,9 @@ are in [docs/ROADMAP.md](docs/ROADMAP.md); what is done but not released is in
 [CHANGELOG.md](CHANGELOG.md) (`[Unreleased]`). Tick an item in the same commit as the
 work.
 
-## Now (M19)
+## Done: M19 (v1.2.0)
+
+- [x] Close M19: version 1.2.0 (CHANGELOG, ROADMAP, README; no tag unless asked)
 
 ### Password not saved (like FileZilla's "Ask for password")
 

@@ -6,6 +6,8 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-15 — M19 roles, reverse searches and a clearer interface
+
 ### Added
 - **Password not saved** (M19, like FileZilla's "Ask for password"): a profile may keep
   its password out of the OS keyring. It is asked once, when first needed, and kept in
