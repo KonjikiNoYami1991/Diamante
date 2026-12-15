@@ -26,17 +26,21 @@ list, one alias and one shared folder.
 
 ## 0. Setup
 
-Until a release is tagged, run the version to check from source:
+Download the command line of the release to check from the GitHub Releases page and
+check it against `SHA256SUMS.txt` (see "Download" in the README):
+
+- Windows: `diamante-cli-<version>-windows.exe` (SmartScreen may ask for confirmation).
+- Linux: the AppImage with `--cli` first (`./Diamante-<version>-linux-x86_64.AppImage --cli`).
+- macOS: `Diamante.app/Contents/MacOS/diamante-cli` from the app bundle zip.
+
+Below, `diamante` stands for that command. First:
 
 ```
-git clone https://github.com/KonjikiNoYami1991/Diamante.git
-cd Diamante
-python -m venv .venv
-.venv\Scripts\activate            (Windows)
-. .venv/bin/activate              (macOS / Linux)
-pip install -e .
 diamante version
 ```
+
+It must print the version of the release. To check changes not yet released, run from
+source instead: clone the repository, `pip install -e .` in a virtual environment.
 
 Profiles saved by an earlier version are read as they are. Otherwise:
 

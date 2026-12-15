@@ -6,13 +6,11 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
-### Added
-- `docs/REAL_SERVER_CHECKS.md`: read-only commands to check the open points of the
-  ROADMAP on a real Carbonio server, phase by phase.
-
 ## [1.2.0] - 2026-12-15 — M19 roles, reverse searches and a clearer interface
 
 ### Added
+- `docs/REAL_SERVER_CHECKS.md`: read-only commands to check the open points of the
+  ROADMAP on a real Carbonio server, phase by phase.
 - **Password not saved** (M19, like FileZilla's "Ask for password"): a profile may keep
   its password out of the OS keyring. It is asked once, when first needed, and kept in
   memory only while Diamante is open. Not yet verified on a real server.
