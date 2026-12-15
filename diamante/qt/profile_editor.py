@@ -93,6 +93,12 @@ class ProfileForm(QWidget):
         self.username = line("form.username", "admin@example.org")
         self.password = line("form.password")
         self.password.setEchoMode(QLineEdit.EchoMode.Password)
+        # like FileZilla's "Ask for password": unticked, asked once and kept in memory
+        self.save_password = QCheckBox(t("form.save_password"))
+        self.save_password.setChecked(True)
+        add_row(form, "", self.save_password)
+        self.save_password.setAccessibleName(t("form.save_password"))
+        form.addRow("", muted(t("form.save_password_hint")))
         # the role is found by "Test connection" (diamante.core.role), never ticked by hand
         self._role: dict = {"use_admin": True, "detected_role": None}
         self.role_label = QLabel()
@@ -152,7 +158,15 @@ class ProfileForm(QWidget):
             self._select(self.theme, "dark")
         else:
             self._load(profile)
-            self.password.setPlaceholderText(t("form.password_keep_hint"))
+            saved = secrets.is_saved(profile.id)
+            self.save_password.setChecked(saved)
+            if saved:
+                hint = "form.password_keep_hint"
+            elif secrets.session_password(profile.id):
+                hint = "form.password_session_hint"
+            else:
+                hint = "form.password_ask_hint"
+            self.password.setPlaceholderText(t(hint))
         self.tls_mode.currentIndexChanged.connect(self._tls_changed)
         self._tls_changed()
 
@@ -283,6 +297,10 @@ class ProfileForm(QWidget):
 
     def entered_password(self) -> str:
         return self.password.text()
+
+    @property
+    def saves_password(self) -> bool:
+        return self.save_password.isChecked()
 
     def snapshot(self) -> tuple:
         """Connection-relevant values: a change after a passed test requires a new test."""
@@ -423,22 +441,41 @@ class ProfileDialog(QDialog):
             self.result_label.set("danger", t("dialog.must_test"))
             return
         password = self.form.entered_password()
-        if self.profile is None and not password:
-            self.result_label.set("danger", t("form.password_required"))
-            return
+        if self.form.saves_password:
+            # ticking the box saves the password typed this session, if there is one
+            known = password or (
+                self.profile is not None
+                and (secrets.get_password(profile.id) or secrets.session_password(profile.id))
+            )
+            if not known:
+                self.result_label.set("danger", t("form.password_required"))
+                return
         try:
             if self.profile is None:
                 self.store.add(profile)
             else:
                 self.store.update(profile)
-            if password:
-                secrets.set_password(profile.id, password)
+            self._store_password(profile.id, password)
         except ConfigError as exc:
             self.result_label.set("danger", str(exc))
             return
         self.accept()
         if self.on_saved:
             self.on_saved(profile)
+
+    def _store_password(self, profile_id: str, typed: str) -> None:
+        """Saved: in the OS keyring. Not saved: the keyring entry is deleted and the
+        password (typed now, or the one saved until now) is kept for this session only."""
+        if self.form.saves_password:
+            value = typed or secrets.session_password(profile_id)
+            if value:
+                secrets.set_password(profile_id, value)
+            secrets.forget_session(profile_id)
+            return
+        value = typed or secrets.get_password(profile_id)
+        secrets.delete_password(profile_id)
+        if value:
+            secrets.remember_session(profile_id, value)
 
 
 class ProfilesDialog(QDialog):

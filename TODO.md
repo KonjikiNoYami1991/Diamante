@@ -17,7 +17,7 @@ Decided 2026-12-11: asked once, kept in memory for the session only.
 - [x] GUI: install the asker in the main window; forget the typed passwords when the
       active profile changes; role detection once the password is typed (nothing is
       asked at start: the Overview says to press Refresh).
-- [ ] Profile form: "Save the password in the system keyring" check box (on for new
+- [x] Profile form: "Save the password in the system keyring" check box (on for new
       profiles); unticked → the keyring entry is deleted, the typed password kept for
       the session; Test connection works with it.
 - [ ] CLI: ask in the terminal; without a terminal, `check` commands exit UNKNOWN (3)

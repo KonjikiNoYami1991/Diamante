@@ -778,7 +778,11 @@ class MainWindow(QMainWindow):
         """Change the active profile; the passwords typed this session are forgotten
         when it is another profile (like closing a FileZilla connection)."""
         if (self.current and self.current.id) != (profile and profile.id):
+            # the new profile's own (e.g. typed in its form just now) is kept
+            kept = secrets.session_password(profile.id) if profile is not None else None
             secrets.forget_session()
+            if kept and profile is not None:
+                secrets.remember_session(profile.id, kept)
             self._role_checked = False
         self.current = profile
 

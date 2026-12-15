@@ -124,6 +124,52 @@ def test_profile_form_round_trip(qapp, admin_profile):
     assert all(w.accessibleName() for w in (new.name, new.host, new.password, new.tls_mode))
 
 
+def test_profile_dialog_save_password_box(qapp, admin_profile):
+    from diamante.core import secrets
+    from diamante.qt.profile_editor import ProfileDialog
+
+    store = ProfileStore()
+    profile = store.add(admin_profile)
+    secrets.set_password(profile.id, "saved")
+    secrets.forget_session()
+    try:
+        dialog = ProfileDialog(None, store, profile=profile)
+        assert dialog.form.save_password.isChecked()
+        # unticked: out of the keyring, kept for this session
+        dialog.form.save_password.setChecked(False)
+        dialog._save()
+        assert not secrets.is_saved(profile.id)
+        assert secrets.session_password(profile.id) == "saved"
+        dialog = ProfileDialog(None, store, profile=profile)
+        assert not dialog.form.save_password.isChecked()
+        assert dialog.form.password.placeholderText() == t("form.password_session_hint")
+        # typed while not saved: replaces the session one, still not saved
+        dialog.form.password.setText("typed")
+        dialog._save()
+        assert secrets.session_password(profile.id) == "typed" and not secrets.is_saved(profile.id)
+        # ticked again with nothing typed: the session password goes to the keyring
+        dialog = ProfileDialog(None, store, profile=profile)
+        dialog.form.save_password.setChecked(True)
+        dialog._save()
+        assert secrets.get_password(profile.id) == "typed"
+        assert secrets.session_password(profile.id) is None
+        # a new profile that saves needs a password; one that does not, can wait
+        new = ProfileDialog(None, store)
+        assert new.form.save_password.isChecked()
+        new.form.name.setText("lab-new")
+        new.form.host.setText("mail.example.org")
+        new.form.username.setText("new@example.org")
+        new._save()
+        assert new.result_label.text().endswith(t("form.password_required"))
+        assert not store.exists("lab-new")
+        new.form.save_password.setChecked(False)
+        new._save()
+        added = next(p for p in store.all() if p.name == "lab-new")
+        assert not secrets.has_password(added.id)
+    finally:
+        secrets.forget_session()
+
+
 # --------------------------------------------------------------------------- recents
 def test_recents(config_dir, admin_profile):
     r = Recents(admin_profile.id)
@@ -250,8 +296,10 @@ def test_main_window_asks_a_password_that_is_not_saved(
         wait_until(qapp, lambda: roles == ["role"])
         assert shown == ["lab-admin"] and not secrets.is_saved(admin_profile.id)
         # another active profile: the typed passwords are forgotten
+        secrets.remember_session(other.id, "other")  # e.g. typed in its form
         window.select_profile(other.id)
         assert not secrets.has_password(admin_profile.id)
+        assert secrets.session_password(other.id) == "other"  # the new profile's own stays
     finally:
         window.close()
         window.deleteLater()

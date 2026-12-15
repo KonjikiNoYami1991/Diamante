@@ -772,7 +772,12 @@ connects and works in general):
   ✅ main window (`PasswordAsker` installed by `MainWindow`, callable from any page or
   worker thread; nothing asked at start, the Overview says to press Refresh; the role
   is found once the password is typed; the typed passwords are forgotten when the
-  active profile changes). Next: the profile form check box, the CLI, the docs.
+  active profile changes; the new profile's own is kept), ✅ profile form ("Save the
+  password in the system keyring", on for new profiles and for profiles whose password
+  is in the keyring; unticked, the keyring entry is deleted and the password kept for
+  the session; ticked again with nothing typed, the session password is saved; a new
+  profile that does not save its password may be saved without one). Next: the CLI,
+  the docs.
 - Next: the page review (19e); limiting a delegated admin's
   lists to its domains if `whoami` on a real server shows it is needed.
 
