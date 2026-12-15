@@ -54,7 +54,9 @@ class CalendarPage(ModulePage):
         top = QHBoxLayout(form_box)
         self.people = QPlainTextEdit()
         self.people.setTabChangesFocus(True)
-        self.people.setPlaceholderText("anna@example.org, bruno@example.org")
+        # how to fill it in: a placeholder, plus the tooltip once something is typed
+        self.people.setPlaceholderText(t("cal.hint") + "\nanna@example.org, bruno@example.org")
+        self.people.setToolTip(t("cal.hint"))
         self.people.setMaximumHeight(90)
         left = QFormLayout()
         add_row(left, t("cal.people"), self.people)
@@ -95,7 +97,7 @@ class CalendarPage(ModulePage):
         self.root.addWidget(form_box)
 
         self.run_btn = self.button("cal.run", self.run)
-        self.root.addLayout(self.row(self.run_btn, muted(t("cal.hint"))))
+        self.root.addLayout(self.row(self.run_btn))
 
         split = QSplitter(Qt.Orientation.Horizontal)
         grid_box = QGroupBox(t("cal.grid"))
@@ -109,6 +111,7 @@ class CalendarPage(ModulePage):
         fb = QFormLayout(free_box)
         self.free = make_tree([t("cal.col.day"), t("cal.col.from"), t("cal.col.to")], multi=True)
         self.free.setAccessibleName(t("cal.free_slots"))
+        fit_columns(self.free)  # headers too: none is cut while empty
         fb.addRow(self.free)
         split.addWidget(free_box)
         split.setSizes([760, 320])

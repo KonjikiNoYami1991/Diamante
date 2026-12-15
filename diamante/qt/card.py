@@ -58,6 +58,8 @@ class CardStart(QWidget):
         self.title.setBuddy(self.list)
         self.list.itemActivated.connect(self._open)
         box.addWidget(self.list, 1)
+        # takes the space only while the list is hidden: the hint stays at the top
+        box.addStretch(0)
         self.on_open = on_open
         self.set_items([], [])
 

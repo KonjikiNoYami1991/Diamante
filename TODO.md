@@ -37,10 +37,10 @@ Decided 2026-12-11: the active profile is changed from Menu → Profiles only.
 
 - [x] Overview, Account, Lists, Resources, Mail queues, Logins and lockouts
 - [x] Health, History, Doctor, Onboarding, Bulk operations, Signatures, Mailbox
-- [ ] Watcher (Sorveglianza)
-- [ ] Calendars (Agende)
-- [ ] Compare (Confronta): the From/To dates are cut ("-12-11")
-- [ ] Domains and classes of service: columns cut, empty space on the right
+- [x] Watcher (Sorveglianza)
+- [x] Calendars (Agende)
+- [x] Compare (Confronta): the From/To dates are cut ("-12-11")
+- [x] Domains and classes of service: columns cut, empty space on the right
 - [ ] Who has access
 - [ ] Reverse searches
 - [ ] Find

@@ -31,7 +31,7 @@ from diamante.modules.watcher.rules import RULES
 from diamante.modules.watcher.setup import WatchSpec, build_watcher
 from diamante.qt import confirm
 from diamante.qt.page import ModulePage
-from diamante.qt.widgets import Badge, ReadOnlyText, add_row
+from diamante.qt.widgets import Badge, ReadOnlyText, StatusLabel, add_row
 from diamante.qt.worker import run_in_background
 
 POLL_MS = 250
@@ -78,18 +78,27 @@ class WatcherPage(ModulePage):
 
         self.start_btn = self.button("watch.start", self.start_watch, busy=False)
         self.stop_btn = self.danger(self.button("watch.stop", self.stop, busy=False))
+        # Start, Stop, the state and, when refused, why (short; full text in the tooltip)
         self.state_holder = QHBoxLayout()
-        self.state_holder.addStretch(1)
-        self.root.addLayout(self.row(self.start_btn, self.stop_btn))
-        self.root.addLayout(self.state_holder)
-        if self.delegated:
-            hint = self.read_only_hint("mbx.read_only_hint")
-            if hint is not None:
-                self.root.addWidget(hint)
+        self.state_holder.setContentsMargins(0, 0, 0, 0)
+        controls = QHBoxLayout()
+        for widget in (self.start_btn, self.stop_btn):
+            controls.addWidget(widget)
+        controls.addLayout(self.state_holder)
+        if self.delegated and not self.writable:
+            hint = StatusLabel()
+            hint.set("warning", t("mbx.read_only_short"))
+            hint.setWordWrap(False)
+            hint.setToolTip(t("mbx.read_only_hint"))
+            hint.setAccessibleDescription(t("mbx.read_only_hint"))
+            controls.addWidget(hint)
+            self.write_hint = hint
+        controls.addStretch(1)
+        self.root.addLayout(controls)
         self.log_view = ReadOnlyText()
         self.log_view.setAccessibleName(t("watch.events"))
         self.log_view.setMaximumBlockCount(MAX_LOG_LINES)
-        self.log_view.set_lines([t("watch.hint")])
+        self.log_view.setPlaceholderText(t("watch.hint"))  # how to start, not an event
         self.root.addWidget(self.log_view, 1)
         self.root.addWidget(self.status)
         self.badge: Badge | None = None

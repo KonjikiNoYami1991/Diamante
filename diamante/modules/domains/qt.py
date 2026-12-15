@@ -26,7 +26,7 @@ from PySide6.QtWidgets import (
 from diamante.core.i18n import t
 from diamante.core.redact import redact
 from diamante.modules.domains import MODULE_ID, api
-from diamante.qt.card import AttributeTable, ObjectCard
+from diamante.qt.card import AttributeTable, CardStart, ObjectCard
 from diamante.qt.page import (
     MenuEntry,
     ModulePage,
@@ -144,11 +144,15 @@ class DomainsPage(ModulePage):
             ]
         )
         self.domain_tree.setAccessibleName(t("dom.tab.domains"))
+        fit_columns(self.domain_tree)  # the headers are long: none is cut while empty
         self.domain_tree.itemActivated.connect(
             lambda item, _c: self.open_domain(str(item_data(item) or ""))
         )
         set_tree_menu(self.domain_tree, self._domain_menu)
-        card = ObjectCard(t("dom.press_load"), on_close=self.close_domain)
+        self.domain_start = CardStart(
+            t("dom.press_load"), self.open_domain, app=self.app, kind=KIND_DOMAIN
+        )
+        card = ObjectCard(t("dom.press_load"), on_close=self.close_domain, start=self.domain_start)
         self.domain_card = card
         self.domain_settings = AttributeTable()
         card.add_tab(self.domain_settings, t("dom.card.settings"))
@@ -177,7 +181,7 @@ class DomainsPage(ModulePage):
         split = QSplitter(Qt.Orientation.Horizontal)
         split.addWidget(self.domain_tree)
         split.addWidget(card)
-        split.setSizes([480, 560])
+        split.setSizes([600, 420])  # the list wider: its columns are long
         return split
 
     def _cos_tab(self) -> QWidget:
@@ -185,11 +189,13 @@ class DomainsPage(ModulePage):
             [t("dom.col.cos"), t("dom.col.accounts"), t("dom.col.domains"), t("dom.col.default_of")]
         )
         self.cos_tree.setAccessibleName(t("dom.tab.cos"))
+        fit_columns(self.cos_tree)
         self.cos_tree.itemActivated.connect(
             lambda item, _c: self.open_cos(str(item_data(item) or ""))
         )
         set_tree_menu(self.cos_tree, self._cos_menu)
-        card = ObjectCard(t("dom.press_load"), on_close=self.close_cos)
+        self.cos_start = CardStart(t("dom.press_load"), self.open_cos, app=self.app, kind=KIND_COS)
+        card = ObjectCard(t("dom.press_load"), on_close=self.close_cos, start=self.cos_start)
         self.cos_card = card
         self.members_btn = self.button("dom.list_members", self.list_members)
         card.add_action(self.members_btn)
@@ -218,7 +224,7 @@ class DomainsPage(ModulePage):
         split = QSplitter(Qt.Orientation.Horizontal)
         split.addWidget(self.cos_tree)
         split.addWidget(card)
-        split.setSizes([480, 560])
+        split.setSizes([600, 420])  # the list wider: its columns are long
         return split
 
     def close_cos(self) -> None:

@@ -17,10 +17,12 @@ from PySide6.QtWidgets import (
     QComboBox,
     QFileDialog,
     QGridLayout,
+    QHBoxLayout,
     QLabel,
     QLineEdit,
     QTreeWidget,
     QTreeWidgetItem,
+    QWidget,
 )
 
 from diamante.core import secrets
@@ -131,19 +133,23 @@ class ComparePage(ModulePage):
         from_label.setBuddy(self.range_from)
         to_label = QLabel(t("cal.to"))
         to_label.setBuddy(self.range_to)
-        self.root.addLayout(
-            self.row(
-                kind_label,
-                self.kind,
-                self.effective,
-                self.show_hidden,
-                from_label,
-                self.range_from,
-                to_label,
-                self.range_to,
-                self.range_folder,
-            )
-        )
+        self.root.addLayout(self.row(kind_label, self.kind, self.effective, self.show_hidden))
+        # the period of the events, on its own row, shown only for the events
+        self.range_row = QWidget()
+        range_layout = QHBoxLayout(self.range_row)
+        range_layout.setContentsMargins(0, 0, 0, 0)
+        self.range_folder.setMinimumWidth(220)
+        for widget in (
+            QLabel(t("cmp.range")),
+            from_label,
+            self.range_from,
+            to_label,
+            self.range_to,
+            self.range_folder,
+        ):
+            range_layout.addWidget(widget)
+        range_layout.addStretch(1)
+        self.root.addWidget(self.range_row)
 
         grid = QGridLayout()
         names = [p.name for p in self.profiles]
@@ -208,7 +214,9 @@ class ComparePage(ModulePage):
     def _date_edit(self, value: date, key: str) -> QLineEdit:
         edit = QLineEdit(value.isoformat())
         edit.setPlaceholderText("YYYY-MM-DD")
-        edit.setMaximumWidth(110)
+        # wide enough for a whole date (it was cut to "-12-15")
+        edit.setMinimumWidth(edit.fontMetrics().horizontalAdvance("0000-00-00") + 24)
+        edit.setMaximumWidth(edit.minimumWidth() + 20)
         edit.setAccessibleName(t(key).rstrip(":"))
         return edit
 
@@ -221,8 +229,7 @@ class ComparePage(ModulePage):
         kind = self.kind_id
         self.effective.setEnabled(kind == "account")
         self.show_hidden.setEnabled(kind in ("account", "cos", "dl"))
-        for widget in (self.range_from, self.range_to, self.range_folder):
-            widget.setEnabled(kind in DELEGATED_KINDS)
+        self.range_row.setHidden(kind not in DELEGATED_KINDS)
         placeholder = "cos-name" if kind == "cos" else "name@example.org"
         for entry in self.slot_names:
             entry.setPlaceholderText(placeholder)

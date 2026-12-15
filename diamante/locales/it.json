@@ -386,6 +386,7 @@
   "cmp.title": "Confronta",
   "cmp.description": "Account, classi di servizio e liste di distribuzione a confronto, anche tra server diversi (sola lettura).",
   "cmp.kind": "Confronta:",
+  "cmp.range": "Periodo degli eventi:",
   "cmp.kind.account": "Account",
   "cmp.kind.cos": "Classi di servizio (COS)",
   "cmp.kind.dl": "Liste di distribuzione",

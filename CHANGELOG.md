@@ -106,6 +106,18 @@ uses [Semantic Versioning](https://semver.org/).
   - Mailbox: the read-only warning is short and next to Open (full text in its tooltip),
     one line less; the search box is enabled once a mailbox is open; the "how to start"
     hint is a placeholder of the preview.
+  - Watcher: Start, Stop, the state and the short read-only warning are on one line
+    (full text in the tooltip); the "how to start" hint is a placeholder of the event
+    list, no longer a fake first event.
+  - Calendars: "Addresses separated by commas, spaces or new lines" is the placeholder
+    (and tooltip) of People, not a note next to the button; the columns of "Common
+    free slots" fit their headers.
+  - Compare: the event period (From, To, calendars) is on its own line, shown only for
+    "Calendar events"; the dates are no longer cut.
+  - Domains and classes of service: the columns fit their headers, the list is wider
+    than the card, and an empty card starts at the top with the domains / classes of
+    service opened recently (the start panel of every card stays at the top when the
+    list is empty).
 
 ### Fixed
 - Top bar badges ("Role to check", "READ ONLY"…) were cut on windows about 1200 pixels

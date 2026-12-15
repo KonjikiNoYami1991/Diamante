@@ -765,7 +765,10 @@ connects and works in general):
   bottom of every page that writes, the warning short; Overview quick actions grouped
   by section): ✅ Overview, ✅ Account (shared pieces: `ModulePage.write_bar`,
   `ModulePage.results_box`, `CardStart` on an empty card), ✅ Lists, ✅ Resources, ✅ Mail queues,
-  ✅ Logins and lockouts, ✅ Health, ✅ History, ✅ Doctor, ✅ Onboarding, ✅ Bulk operations, ✅ Signatures, ✅ Mailbox. Next: the other pages.
+  ✅ Logins and lockouts, ✅ Health, ✅ History, ✅ Doctor, ✅ Onboarding, ✅ Bulk operations, ✅ Signatures, ✅ Mailbox,
+  ✅ Watcher, ✅ Calendars, ✅ Compare, ✅ Domains and classes of service (from here in
+  blocks of pages, one approval per block: maintainer's choice 2026-12-15). Next: Who
+  has access, Reverse searches, Find, Reports.
 - ✅ 19g Profile choosers (maintainer's choice 2026-12-11: the active profile is changed
   from Menu → Profiles only): the top bar shows the active profile's name (a label);
   Menu → Profiles marks it (✔ + "active", bold) and has "Use this profile" (the dialog

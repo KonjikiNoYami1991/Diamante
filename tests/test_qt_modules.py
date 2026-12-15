@@ -348,6 +348,32 @@ def test_profile_choosers_only_with_more_than_one_profile(window_for, admin_prof
     assert not any(c.isHidden() for c in cmp.slot_profiles)
 
 
+def test_page_review_first_block_layout(window_for, admin_profile):
+    """M19 page review: hints are placeholders, no cut date or column, card hint at top."""
+    profile = admin_profile.model_copy(
+        update={"enabled_modules": ["watcher", "calendar", "compare", "domains"]}
+    )
+    window = window_for(profile)
+    watcher = page_of(window, "watcher")
+    assert watcher.log_view.toPlainText() == ""  # the hint is no fake event
+    assert watcher.log_view.placeholderText() == t("watch.hint")
+    calendar = page_of(window, "calendar")
+    assert t("cal.hint") in calendar.people.placeholderText()
+    header = calendar.free.header()
+    assert all(calendar.free.columnWidth(c) >= header.sectionSizeHint(c) for c in range(3))
+    cmp = page_of(window, "compare")
+    assert cmp.range_row.isHidden()  # the period only for the events
+    cmp.kind.setCurrentIndex(cmp.kind.findData("events"))
+    assert not cmp.range_row.isHidden()
+    edit = cmp.range_from
+    assert edit.minimumWidth() > edit.fontMetrics().horizontalAdvance("0000-00-00")
+    domains = page_of(window, "domains")
+    header = domains.domain_tree.header()
+    assert all(domains.domain_tree.columnWidth(c) >= header.sectionSizeHint(c) for c in range(4))
+    assert domains.domain_card.start is domains.domain_start
+    assert domains.cos_card.start is domains.cos_start
+
+
 def test_bulk_page_picks_and_plans(window_for, admin_profile):
     from diamante.modules.accounts.plans import Plan, Step
     from diamante.modules.bulk.align import ALL, Pick, Snapshot

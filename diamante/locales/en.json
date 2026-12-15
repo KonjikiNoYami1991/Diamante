@@ -386,6 +386,7 @@
   "cmp.title": "Compare",
   "cmp.description": "Accounts, classes of service and distribution lists side by side, also across servers (read-only).",
   "cmp.kind": "Compare:",
+  "cmp.range": "Period of the events:",
   "cmp.kind.account": "Accounts",
   "cmp.kind.cos": "Classes of service (COS)",
   "cmp.kind.dl": "Distribution lists",
