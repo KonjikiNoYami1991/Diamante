@@ -367,3 +367,56 @@ def test_server_names_by_id(mocked, admin_profile):
 def test_server_names_by_id_is_best_effort(mocked, admin_profile):
     mocked.on("GetAllServersRequest", fault("service.PERM_DENIED", "denied"), status=500)
     assert api.server_names_by_id(client(admin_profile)) == {}
+
+
+# --------------------------------------------------------------------------- seats by size
+def seats_view() -> api.Overview:
+    """A provider selling seats per mailbox size: a 6 GB and a 25 GB class of service."""
+    small = api.Cos("mail-6gb", "c-6", attrs={"zimbraMailQuota": [str(6 * 1024**3)]})
+    large = api.Cos("mail-25gb", "c-25", attrs={"zimbraMailQuota": [str(25 * 1024**3)]})
+    domain = api.Domain("example.org", "d1", {"zimbraDomainCOSMaxAccounts": ["c-6:20", "c-25:1"]})
+    counts = api.DomainCounts(
+        "example.org", [api.CosCount("c-6", "mail-6gb", 12), api.CosCount("c-25", "mail-25gb", 3)]
+    )
+    return api.Overview([domain], [small, large], {"example.org": counts})
+
+
+def test_seats_by_size():
+    view = seats_view()
+    assert view.cos_size("c-25") == 25 * 1024**3 and view.cos_size("missing") is None
+    by_cos = {x.cos_name: x for x in view.limits()}
+    large, small = by_cos["mail-25gb"], by_cos["mail-6gb"]
+    assert large.size == 25 * 1024**3 and large.over == 2 and large.free == 0
+    assert small.free == 8 and small.over == 0
+    assert checks._shown(large) == "example.org [mail-25gb, 25 GB] 3/1 (2 over)"
+    assert checks._shown(small) == "example.org [mail-6gb, 6 GB] 12/20"
+    from diamante.modules.domains import text
+
+    assert text.free_text(large) == "2 oltre il limite" and text.free_text(small) == "8"
+    assert text.size_text(None) == "non indicata" and text.size_text(0) == "illimitata"
+
+
+def test_cli_domains_show_seats(cli, mocked):
+    from diamante.cli.main import app
+
+    view = seats_view()
+    mocked.on(
+        "GetDomainRequest",
+        env("GetDomainResponse", {"domain": [obj("example.org", "d1", **{
+            "zimbraDomainCOSMaxAccounts": ["c-6:20", "c-25:1"]})]}),
+    )  # fmt: skip
+    cos_nodes = [obj(c.name, c.id, zimbraMailQuota=c.attrs["zimbraMailQuota"][0]) for c in view.cos]
+    mocked.on("GetAllCosRequest", env("GetAllCosResponse", {"cos": cos_nodes}))
+    reply = {"cos": [{"id": "c-6", "name": "mail-6gb", "_content": "12"},
+                     {"id": "c-25", "name": "mail-25gb", "_content": "3"}]}  # fmt: skip
+    mocked.on("CountAccountRequest", env("CountAccountResponse", reply))
+    out = cli.invoke(app, ["domains", "show", "example.org", "-p", "x"])
+    assert out.exit_code == 0, out.output
+    assert "Posti per taglia:" in out.output
+    assert "mail-25gb (25.00 GB): 3/1 · 2 oltre il limite" in out.output
+    assert "mail-6gb (6.00 GB): 12/20 · liberi 8" in out.output
+    data = json.loads(
+        cli.invoke(app, ["domains", "show", "example.org", "-p", "x", "--json"]).output
+    )
+    large = next(x for x in data["limits"] if x["cos"] == "mail-25gb")
+    assert large["over"] == 2 and large["free"] == 0 and large["size"] == 25 * 1024**3

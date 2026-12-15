@@ -16,7 +16,7 @@ from diamante.core.errors import DiamanteError, PermissionDenied
 from diamante.core.profiles import Profile
 from diamante.core.redact import redact
 from diamante.core.soap import SoapClient
-from diamante.modules.domains.api import overview
+from diamante.modules.domains.api import Limit, overview
 from diamante.modules.health.checks import (
     CheckResult,
     Perf,
@@ -28,6 +28,21 @@ from diamante.modules.health.checks import (
 )
 
 CHECK = "domain-limits"
+
+
+def _shown(limit: Limit) -> str:
+    """``example.org [pro, 25 GB] 3/1 (2 over)``: seats by mailbox size, plain English
+    for monitoring tools."""
+    label = limit.domain
+    if limit.cos_id:
+        size = ""
+        if limit.size == 0:
+            size = ", unlimited"
+        elif limit.size:
+            size = f", {limit.size / 1024**3:g} GB"
+        label = f"{limit.domain} [{limit.cos_name}{size}]"
+    over = f" ({limit.over} over)" if limit.over else ""
+    return f"{label} {limit.used}/{limit.max}{over}"
 
 
 def eval_domain_limits(client: SoapClient, warn: float | None, crit: float | None) -> CheckResult:
@@ -42,6 +57,9 @@ def eval_domain_limits(client: SoapClient, warn: float | None, crit: float | Non
                 "cos": x.cos_name or None,
                 "used": x.used,
                 "max": x.max,
+                "free": x.free,
+                "over": x.over,
+                "size": x.size,
                 "percent": round(x.percent, 1),
             }
             for x in limits
@@ -60,11 +78,11 @@ def eval_domain_limits(client: SoapClient, warn: float | None, crit: float | Non
     status = _level(top.percent, warn, crit)
     over = [x for x in limits if _level(x.percent, warn, crit) is not Status.OK]
     if over:
-        shown = ", ".join(f"{x.label} {x.used}/{x.max}" for x in over[:5])
+        shown = ", ".join(_shown(x) for x in over[:5])
         more = f" (+{len(over) - 5} more)" if len(over) > 5 else ""
         summary = f"{len(over)} account limit(s) near full: {shown}{more}"
     else:
-        summary = f"{len(limits)} account limit(s) OK; fullest {top.label} {top.used}/{top.max}"
+        summary = f"{len(limits)} account limit(s) OK; fullest {_shown(top)}"
     if errors:
         summary += f"; accounts not counted in {', '.join(errors)}"
         limited = {d.name for d in view.domains if d.max_accounts or d.cos_max}

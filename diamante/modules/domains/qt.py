@@ -26,7 +26,14 @@ from PySide6.QtWidgets import (
 from diamante.core.i18n import t
 from diamante.core.redact import redact
 from diamante.modules.domains import MODULE_ID, api
-from diamante.modules.domains.text import policy_rows, setting_rows, size, status_text
+from diamante.modules.domains.text import (
+    free_text,
+    policy_rows,
+    setting_rows,
+    size,
+    size_text,
+    status_text,
+)
 from diamante.qt.card import AttributeTable, CardStart, ObjectCard
 from diamante.qt.page import (
     MenuEntry,
@@ -46,6 +53,8 @@ KIND_COS = "cos"
 
 def limit_state(limit: api.Limit, warn: float, crit: float) -> tuple[str, str | None]:
     """Words and mark kind for an account limit."""
+    if limit.over:
+        return t("dom.limit.over"), "danger"
     if limit.percent >= crit:
         return t("dom.limit.crit"), "danger"
     if limit.percent >= warn:
@@ -110,9 +119,17 @@ class DomainsPage(ModulePage):
         self.domain_settings = AttributeTable()
         card.add_tab(self.domain_settings, t("dom.card.settings"))
         self.by_cos = make_tree(
-            [t("dom.col.cos"), t("dom.col.accounts"), t("dom.col.limit"), t("dom.col.state")]
+            [
+                t("dom.col.cos"),
+                t("dom.col.size"),
+                t("dom.col.accounts"),
+                t("dom.col.seats"),
+                t("dom.col.free"),
+                t("dom.col.state"),
+            ]
         )
         self.by_cos.setAccessibleName(t("dom.card.accounts"))
+        self.by_cos.setToolTip(t("dom.seats_tip"))
         self.by_cos.itemActivated.connect(
             lambda item, _c: self.open_cos(str(item_data(item) or ""))
         )
@@ -157,7 +174,16 @@ class DomainsPage(ModulePage):
         card.add_tab(self.policies, t("dom.card.policies"))
         usage = QWidget()
         ub = QVBoxLayout(usage)
-        self.usage = make_tree([t("dom.col.domain"), t("dom.col.accounts"), t("dom.col.how")])
+        self.usage = make_tree(
+            [
+                t("dom.col.domain"),
+                t("dom.col.accounts"),
+                t("dom.col.seats"),
+                t("dom.col.free"),
+                t("dom.col.how"),
+            ]
+        )
+        self.usage.setToolTip(t("dom.seats_tip"))
         self.usage.setAccessibleName(t("dom.card.usage"))
         self.usage.itemActivated.connect(
             lambda item, _c: self.open_domain(str(item_data(item) or ""))
@@ -354,29 +380,29 @@ class DomainsPage(ModulePage):
 
         self.by_cos.clear()
         if counts.error:
-            item = tree_item((t("dom.not_counted_short"), "", "", counts.error), None)
+            item = tree_item((t("dom.not_counted_short"), "", "", "", "", counts.error), None)
             self.by_cos.addTopLevelItem(mark(item, "warning"))
-        limits = {x.cos_id: x for x in view.limits()}
-        if "" in limits:
-            x = limits[""]
+        limits = {x.cos_id: x for x in view.limits_of_domain(domain)}
+
+        def seat_row(name: str, size_shown: str, used: int, x: api.Limit | None) -> None:
+            if x is None:
+                row = (name, size_shown, str(used), t("dom.seats.none"), "", "")
+                self.by_cos.addTopLevelItem(tree_item(row, name or None))
+                return
             words, level = limit_state(x, warn, crit)
-            row = (t("dom.all_cos"), str(x.used), str(x.max), f"{words} ({x.percent:.0f}%)")
-            self.by_cos.addTopLevelItem(mark(tree_item(row, None), level))
+            state = f"{words} ({x.percent:.0f}%)"
+            row = (name, size_shown, str(used), str(x.max), free_text(x), state)
+            self.by_cos.addTopLevelItem(mark(tree_item(row, x.cos_name or None), level))
+
+        if "" in limits:
+            seat_row(t("dom.all_cos"), "", limits[""].used, limits[""])
         seen = set()
         for c in counts.counts:
             seen.add(c.cos_id)
-            x = limits.get(c.cos_id)
-            state, level = ("", None)
-            if x is not None:
-                words, level = limit_state(x, warn, crit)
-                state = f"{words} ({x.percent:.0f}%)"
-            row = (c.cos_name, str(c.count), str(x.max) if x else "", state)
-            self.by_cos.addTopLevelItem(mark(tree_item(row, c.cos_name), level))
+            seat_row(c.cos_name, size_text(view.cos_size(c.cos_id)), c.count, limits.get(c.cos_id))
         for cos_id, x in limits.items():
             if cos_id and cos_id not in seen:
-                words, level = limit_state(x, warn, crit)
-                row = (x.cos_name, "0", str(x.max), f"{words} ({x.percent:.0f}%)")
-                self.by_cos.addTopLevelItem(mark(tree_item(row, x.cos_name), level))
+                seat_row(x.cos_name, size_text(x.size), 0, x)
         fit_columns(self.by_cos)
 
         self.quota.clear()
@@ -447,7 +473,12 @@ class DomainsPage(ModulePage):
         self.tabs.setCurrentIndex(1)
         usage = view.usage(cos.id)
         badges = [("info", t("dom.server_default_short"))] if cos.default else []
-        sub = t("dom.cos_usage", accounts=sum(n for _d, n in usage), domains=len(usage))
+        sub = " · ".join(
+            (
+                t("dom.cos_size", size=size_text(view.cos_size(cos.id))),
+                t("dom.cos_usage", accounts=sum(n for _d, n in usage), domains=len(usage)),
+            )
+        )
         self.cos_card.set_header(cos.name, sub, badges)
         self.policies.set_rows(policy_rows(cos, servers))
         self.cos_general.set_rows(all_rows(cos.name, cos.id, cos.attrs))
@@ -455,16 +486,27 @@ class DomainsPage(ModulePage):
         defaults = {
             d.name for d in view.domains if d.alias_of is None and view.effective_default(d) == cos
         }
-        for domain, count in usage:
+        seats = {x.domain: x for x in view.limits() if x.cos_id == cos.id}
+
+        def usage_row(domain: str, count: int) -> None:
             how = t("dom.via_default_domain") if domain in defaults else ""
-            self.usage.addTopLevelItem(tree_item((domain, str(count), how), domain))
-        for domain in sorted(defaults - {d for d, _n in usage}):
-            self.usage.addTopLevelItem(
-                tree_item((domain, "0", t("dom.via_default_domain")), domain)
-            )
+            x = seats.get(domain)
+            seats_shown, free, level = t("dom.seats.none"), "", None
+            if x is not None:
+                words, level = limit_state(x, *self.thresholds())
+                seats_shown, free = str(x.max), free_text(x)
+                if level and not x.over:
+                    free = f"{free} · {words}"  # words too, never colour alone
+            row = (domain, str(count), seats_shown, free, how)
+            self.usage.addTopLevelItem(mark(tree_item(row, domain), level))
+
+        for domain, count in usage:
+            usage_row(domain, count)
+        for domain in sorted((defaults | set(seats)) - {d for d, _n in usage}):
+            usage_row(domain, 0)
         errors = sorted(c.domain for c in view.counts.values() if c.error)
         for domain in errors:
-            row = (domain, t("dom.not_counted_short"), view.counts[domain].error)
+            row = (domain, t("dom.not_counted_short"), "", "", view.counts[domain].error)
             self.usage.addTopLevelItem(mark(tree_item(row, domain), "warning"))
         fit_columns(self.usage)
         self.members.clear()

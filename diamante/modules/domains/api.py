@@ -157,10 +157,21 @@ class Limit:
     cos_name: str
     used: int
     max: int
+    # mailbox size of the class of service (deprecated zimbraMailQuota, bytes): None
+    # when not set or for the whole domain, 0 = unlimited
+    size: int | None = None
 
     @property
     def percent(self) -> float:
         return 100.0 * self.used / self.max if self.max > 0 else 0.0
+
+    @property
+    def free(self) -> int:
+        return max(self.max - self.used, 0)
+
+    @property
+    def over(self) -> int:
+        return max(self.used - self.max, 0)
 
     @property
     def label(self) -> str:
@@ -195,6 +206,14 @@ class Overview:
     def cos_name(self, cos_id: str) -> str:
         cos = self.cos_by_id(cos_id)
         return cos.name if cos else cos_id
+
+    def cos_size(self, cos_id: str) -> int | None:
+        """Mailbox size of a class of service in bytes (``zimbraMailQuota``, deprecated
+        since 26.9 but still how many providers name their sizes): None when not set,
+        0 = unlimited."""
+        cos = self.cos_by_id(cos_id)
+        value = as_int(cos.get("zimbraMailQuota"), -1) if cos else -1
+        return value if value >= 0 else None
 
     def default_cos(self) -> Cos | None:
         return next((c for c in self.cos if c.default), None) or next(
@@ -329,7 +348,16 @@ def limits_of(domain: Domain, counts: DomainCounts | None, view: Overview) -> li
     if domain.max_accounts:
         out.append(Limit(domain.name, "", "", counts.total, domain.max_accounts))
     for cos_id, limit in sorted(domain.cos_max.items(), key=lambda x: view.cos_name(x[0])):
-        out.append(Limit(domain.name, cos_id, view.cos_name(cos_id), counts.of(cos_id), limit))
+        out.append(
+            Limit(
+                domain.name,
+                cos_id,
+                view.cos_name(cos_id),
+                counts.of(cos_id),
+                limit,
+                view.cos_size(cos_id),
+            )
+        )
     return out
 
 

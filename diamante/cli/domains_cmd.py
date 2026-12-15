@@ -43,6 +43,14 @@ def _limit(used: int, limit: int | None) -> str:
     return f"{used}/{limit}" if limit else str(used)
 
 
+def _seat_line(name: str, size: str, used: int, limit: api.Limit | None) -> str:
+    """``    pro (25.00 GB): 3/1 · 2 over the limit`` (seats by mailbox size)."""
+    if limit is None:
+        return f"    {name} ({size}): {used} · {t('dom.seats.none')}"
+    free = t("dom.seats.over", n=limit.over) if limit.over else t("dom.cli.free", n=limit.free)
+    return f"    {name} ({size}): {used}/{limit.max} · {free}"
+
+
 def domain_row(domain: api.Domain, view: api.Overview) -> dict[str, Any]:
     counts = view.counts.get(domain.name)
     default = view.effective_default(domain)
@@ -96,6 +104,9 @@ def domains_show(name: str, profile: ProfileOpt = None, as_json: JsonOpt = False
                 "cos": x.cos_name or None,
                 "used": x.used,
                 "max": x.max,
+                "free": x.free,
+                "over": x.over,
+                "size": x.size,
                 "percent": round(x.percent, 1),
             }
             for x in view.limits()
@@ -115,9 +126,16 @@ def domains_show(name: str, profile: ProfileOpt = None, as_json: JsonOpt = False
         typer.echo(f"  {t('dom.cli.not_counted')}: {counts.error}")
     else:
         typer.echo(f"  {t('dom.cli.accounts')}: {_limit(counts.total, domain.max_accounts)}")
+        limits = {x.cos_id: x for x in view.limits_of_domain(domain)}
+        typer.echo(f"  {t('dom.cli.seats')}:")
+        seen = set()
         for c in counts.counts:
-            limit = domain.cos_max.get(c.cos_id)
-            typer.echo(f"    {c.cos_name}: {_limit(c.count, limit)}")
+            seen.add(c.cos_id)
+            size = text.size_text(view.cos_size(c.cos_id))
+            typer.echo(_seat_line(c.cos_name, size, c.count, limits.get(c.cos_id)))
+        for cos_id, x in limits.items():
+            if cos_id and cos_id not in seen:
+                typer.echo(_seat_line(x.cos_name, text.size_text(x.size), 0, x))
 
 
 @cos_app.command("list")

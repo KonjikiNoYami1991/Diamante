@@ -1953,3 +1953,23 @@ def test_account_person_card(window_for, admin_profile, monkeypatch):
     page.close_card()
     assert page.reverse.result is None
     assert page.card.tabs.tabText(page.reverse_index) == t("account.tab.reverse")
+
+
+def test_domains_page_seats_by_size(window_for, admin_profile):
+    from tests.test_domains import seats_view
+
+    profile = admin_profile.model_copy(update={"enabled_modules": ["domains"]})
+    page = page_of(window_for(profile), "domains")
+    view = seats_view()
+    page.domain_loaded((view.domains[0], view, []))
+    rows = {
+        page.by_cos.topLevelItem(i).text(0): [page.by_cos.topLevelItem(i).text(c) for c in range(6)]
+        for i in range(page.by_cos.topLevelItemCount())
+    }
+    assert rows["mail-25gb"][1:5] == ["25.00 GB", "3", "1", t("dom.seats.over", n=2)]
+    assert t("dom.limit.over") in rows["mail-25gb"][5]  # words, not colour alone
+    assert rows["mail-6gb"][1:5] == ["6.00 GB", "12", "20", "8"]
+    page.cos_loaded((view.cos_by_id("c-25"), view, {}))
+    assert "25.00 GB" in page.cos_card.subtitle.text()
+    usage = [page.usage.topLevelItem(0).text(c) for c in range(4)]
+    assert usage == ["example.org", "3", "1", t("dom.seats.over", n=2)]

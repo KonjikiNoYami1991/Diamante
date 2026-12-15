@@ -23,6 +23,16 @@ uses [Semantic Versioning](https://semver.org/).
   DKIM results may not be what other mail servers see. Not yet verified on a real
   server.
 
+- **Seats by size** (maintainer's choice of name 2026-12-15): the per-class account
+  limits of a domain (`zimbraDomainCOSMaxAccounts`), which providers often sell as
+  licences per mailbox size, now show the mailbox size of the class of service (its
+  `zimbraMailQuota`, deprecated since 26.9), the seats, the free seats or how many
+  accounts are over the limit ("over the limit" in words). On the domain card ("Accounts
+  and seats by size"), on the class of service card (size in the header, seats and free
+  per domain), in `domains show` ("Seats by size") and in `check domain-limits`
+  (`example.org [mail-25gb, 25 GB] 3/1 (2 over)`; `--json` adds `size`, `free`,
+  `over`). Status and perfdata unchanged.
+
 ### Changed
 - `check quota`: when no account read has a quota limit (`GetQuotaUsage` returns
   `limit` 0), the line says "no quota limit from GetQuotaUsage in N domain(s), M

@@ -825,6 +825,10 @@ Version 1.2.0 (no tag unless asked).
   domain settings and class of service policies into labelled values in words for the
   cards and the CLI text output; JSON and "all attributes" stay raw. Rule added to
   CLAUDE.md.
+- ✅ Seats by size (maintainer 2026-12-15: the provider sells licences per mailbox size,
+  one class of service per size with `zimbraDomainCOSMaxAccounts` per domain; name
+  chosen: "seats by size", generic, with "often sold as licences" in the tooltip):
+  domain and class of service cards, `domains show`, `check domain-limits`.
 
 **Ideas, not planned** (maintainer 2026-12-15):
 - SSH to the server, beyond the terminal: left out for now. Reasons: hosted Carbonio

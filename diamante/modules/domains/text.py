@@ -155,3 +155,15 @@ def deprecated_rows(attrs: Mapping[str, list[str]]) -> list[tuple[str, str]]:
         )
         for attr in sorted(a for a in attrs if a in api.DEPRECATED)
     ]
+
+
+def size_text(value: int | None) -> str:
+    """Mailbox size of a class of service: "25.00 GB", "unlimited" or "not set"."""
+    if value is None:
+        return t("dom.size.unknown")
+    return t("dom.unlimited") if value == 0 else size(value)
+
+
+def free_text(limit: api.Limit) -> str:
+    """Free seats, or how many accounts are beyond the limit."""
+    return t("dom.seats.over", n=limit.over) if limit.over else str(limit.free)
