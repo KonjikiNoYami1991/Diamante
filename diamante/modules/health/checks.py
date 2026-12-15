@@ -202,10 +202,11 @@ def eval_quota(
     unlimited = not found and not fullest and not errors
     if over_warn:
         summary = f"{len(over_warn)} account(s) >= {warn:g}% (max {max_pct:.1f}% {ranked[0].name})"
-    elif unlimited:  # no percentage to show: every mailbox read has no quota limit
+    elif unlimited:  # no percentage to show: GetQuotaUsage gives no limit (open point 30)
         summary = (
-            f"no quota limit found in {len(domains)} domain(s), {accounts} account(s): "
-            "mailboxes unlimited"
+            f"no quota limit from GetQuotaUsage in {len(domains)} domain(s), "
+            f"{accounts} account(s): unlimited, or the unified quota of Carbonio 26.9+ "
+            "(not read yet)"
         )
     else:
         summary = (

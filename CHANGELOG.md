@@ -25,11 +25,16 @@ uses [Semantic Versioning](https://semver.org/).
 
 ### Changed
 - `check quota`: when no account read has a quota limit (`GetQuotaUsage` returns
-  `limit` 0, "unlimited"), the line says "no quota limit found in N domain(s), M
-  account(s): mailboxes unlimited" instead of "max 0.0%"; `--json` adds `unlimited`.
-  Status and perfdata unchanged (OK, `max_pct=0%`). Seen on a real server.
-- Health page, mailbox quotas: the same case reads "No mailbox has a quota limit
-  (unlimited): no percentage to check." instead of an empty "fullest mailboxes" list.
+  `limit` 0), the line says "no quota limit from GetQuotaUsage in N domain(s), M
+  account(s): unlimited, or the unified quota of Carbonio 26.9+ (not read yet)"
+  instead of "max 0.0%"; `--json` adds `unlimited`. Status and perfdata unchanged
+  (OK, `max_pct=0%`). Seen on a real server running Carbonio 26.9, where
+  `GetQuotaUsage` returns `limit` 0 for every account although the class of service
+  still carries a (deprecated) `zimbraMailQuota`: the unified quota is not readable
+  with a documented request yet (ROADMAP open point 30).
+- Health page, mailbox quotas: the same case says the server reports no quota limit:
+  the mailboxes are unlimited, or the server uses the unified quota, which Diamante
+  cannot read yet; no empty "fullest mailboxes" list.
 
 ## [1.2.0] - 2026-12-15 — M19 roles, reverse searches and a clearer interface
 

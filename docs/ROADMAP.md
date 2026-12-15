@@ -59,7 +59,7 @@ The points to verify on a real server by reading are checked with the commands i
 | 27 | Ending another user's sessions | No admin request in the reference; `EndSession` (`all=1`, "clear all web sessions of the user") is sent through delegated access, but it "has no effect if called in a <nosession> context" and Diamante's SOAP context has no session element; IMAP/POP probably untouched → shown as not verified; verify on a real server |
 | 28 | `GetSessions`: units of `cd` / `ld`, and which server answers | Not documented → read as epoch milliseconds; the sessions are those of the server that answers the admin request (one server of a multi-server install) → verify |
 | 29 | `zimbraLastLogonTimestamp` is ephemeral | The attribute reference flags it "ephemeral": with a non-LDAP ephemeral backend it may be missing from `SearchDirectory` → "never logged in" can be wrong there; the page says it is a rough estimate → verify |
-| 30 | Unified quota (Carbonio 26.06) and `GetQuotaUsage` | Quota attributes (`zimbraMailQuota`, domain aggregate quota…) deprecated since 26.9.0; 26.09 "removed the legacy V1 quota APIs" without naming them, and `GetQuotaUsage` is still in reference 4.36.3. Health, `check quota`, History/forecast and the domain card still use it, unchanged; the domain card shows its error if it fails → verify on 26.09+, then ask the maintainer before adapting (the new quota's attribute/API is not documented yet). Re-checked 2026-12-10: the 26.09.0 changelog says integrations using V1 APIs or aggregate quota attributes "must be migrated to V2"; 26.06.0 removes the class of service quota settings (CO-3478) and aligns the quota API responses (CO-3179); the reference 4.36.3 (generated 2026-09-17) still lists `GetQuotaUsage` unchanged, not deprecated, with no V2 request → nothing to migrate to yet; a failure already shows as UNKNOWN / an error, never as "no problem"; real server 2026-12-15 (SOAP 4.36.6): `GetQuotaUsage` answers, every account `limit` 0 = unlimited, as the console shows |
+| 30 | Unified quota (Carbonio 26.06) and `GetQuotaUsage` | Quota attributes (`zimbraMailQuota`, domain aggregate quota…) deprecated since 26.9.0; 26.09 "removed the legacy V1 quota APIs" without naming them, and `GetQuotaUsage` is still in reference 4.36.3. Health, `check quota`, History/forecast and the domain card still use it, unchanged; the domain card shows its error if it fails → verify on 26.09+, then ask the maintainer before adapting (the new quota's attribute/API is not documented yet). Re-checked 2026-12-10: the 26.09.0 changelog says integrations using V1 APIs or aggregate quota attributes "must be migrated to V2"; 26.06.0 removes the class of service quota settings (CO-3478) and aligns the quota API responses (CO-3179); the reference 4.36.3 (generated 2026-09-17) still lists `GetQuotaUsage` unchanged, not deprecated, with no V2 request → nothing to migrate to yet; a failure already shows as UNKNOWN / an error, never as "no problem"; real server 2026-12-15 (Carbonio 26.9, SOAP 4.36.6, a hosted service): `GetQuotaUsage` still answers but returns `limit` 0 for every account, while a class of service still has `zimbraMailQuota` (25 GB) and the provider says each account keeps its contracted space as one unified quota → the unified quota is not visible through `GetQuotaUsage`; `check quota` and Health say "unlimited, or the unified quota (not read yet)". Waiting for a documented V2 quota request; ask the maintainer before adapting |
 | 31 | Account limits: meaning of 0 and of accounts naming a deleted class of service | `zimbraDomainMaxAccounts` / `zimbraDomainCOSMaxAccounts` say nothing about 0 → only positive limits are counted ("no limit" otherwise). `CountAccount` decides itself where an account with a stale `zimbraCOSId` is counted; "who uses it" lists only accounts naming an existing class of service or none → verify on a real server |
 
 ---
@@ -814,8 +814,18 @@ Version 1.2.0 (no tag unless asked).
   2. the Doctor names the DNS servers that answered (page, export, CLI, `--json`);
   3. "Internal DNS" warning when the zone's SOA primary name server has an internal
      name or address. Not yet verified on a real server.
-- ✅ `check quota` with unlimited mailboxes (real server, maintainer 2026-12-15: every
-  account had `limit` 0, the console shows the quota as unlimited, and the line read
-  "max 0.0%"): the line now says that no quota limit was found; `--json` has
-  `unlimited`. Open point 30 unchanged: `GetQuotaUsage` still answers on that server.
+- ✅ `check quota` when `GetQuotaUsage` gives no limit (real server, 2026-12-15:
+  every account had `limit` 0 and the line read "max 0.0%"; the server turned out to
+  run Carbonio 26.9 with the unified quota): the line and the Health page say "no quota
+  limit from GetQuotaUsage: unlimited, or the unified quota of 26.9+ (not read yet)";
+  `--json` has `unlimited`. See open point 30.
+
+**Ideas, not planned** (maintainer 2026-12-15):
+- SSH to the server, beyond the terminal: left out for now. Reasons: hosted Carbonio
+  services usually give customers no SSH access; CLAUDE.md says Diamante uses only the
+  official APIs and never runs the server's commands; an EDR-watched PC running remote
+  commands, and keeping the key of an all-powerful server user, are risks. If ever
+  done, for self-managed servers only: a fixed list of read-only commands (e.g. the
+  product version, reading an attribute), host-key verification, the key in the OS
+  keyring, confirmation and audit log. Ask the maintainer before starting.
 
