@@ -197,6 +197,7 @@ class BulkPage(ModulePage):
         label = QLabel(t(label_key))
         label.setBuddy(combo)
         combo.setAccessibleName(t(label_key).rstrip(":"))
+        combo.setHidden(len(self.profiles) < 2)  # a choice only with more than one profile
         return label, combo
 
     def by_name(self, name: str) -> Profile:
@@ -504,6 +505,7 @@ class BulkPage(ModulePage):
         tab = QWidget()
         box = QVBoxLayout(tab)
         label, self.csv_profile = self.profile_menu("bulk.csv_profile")
+        label.setHidden(self.csv_profile.isHidden())  # "Profile" alone, nothing to choose
         self.csv_status = StatusLabel()
         self.csv_status.set("info", t("bulk.csv_hint"))
         box.addLayout(

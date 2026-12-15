@@ -333,6 +333,21 @@ def test_accounts_page_mail_tabs(window_for, admin_profile, confirmations, monke
 
 
 # --------------------------------------------------------------------------- bulk
+def test_profile_choosers_only_with_more_than_one_profile(window_for, admin_profile):
+    one = admin_profile.model_copy(update={"enabled_modules": ["bulk", "compare"]})
+    window = window_for(one)
+    bulk, cmp = page_of(window, "bulk"), page_of(window, "compare")
+    assert bulk.src_profile.isHidden() and bulk.csv_profile.isHidden()
+    assert all(c.isHidden() for c in cmp.slot_profiles)
+    cmp.slot_names[0].setText("a@example.org")
+    assert [x.profile.id for x in cmp.targets()] == [one.id]  # the hidden choice still counts
+    other = one.model_copy(update={"id": "00000000-0000-0000-0000-0000000000bb", "name": "lab-2"})
+    window = window_for(other)
+    bulk, cmp = page_of(window, "bulk"), page_of(window, "compare")
+    assert not bulk.src_profile.isHidden() and not bulk.csv_profile.isHidden()
+    assert not any(c.isHidden() for c in cmp.slot_profiles)
+
+
 def test_bulk_page_picks_and_plans(window_for, admin_profile):
     from diamante.modules.accounts.plans import Plan, Step
     from diamante.modules.bulk.align import ALL, Pick, Snapshot

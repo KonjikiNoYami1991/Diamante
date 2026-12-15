@@ -308,6 +308,48 @@ def test_main_window_asks_a_password_that_is_not_saved(
     assert secrets.current_asker() is None
 
 
+def test_active_profile_changed_from_menu_profiles_only(qapp, config_dir, admin_profile):
+    from diamante.qt.app import MainWindow
+    from diamante.qt.profile_editor import ProfilesDialog
+
+    store = ProfileStore()
+    first = store.add(admin_profile)
+    second = store.add(
+        admin_profile.model_copy(
+            update={"id": "00000000-0000-0000-0000-0000000000cc", "name": "lab-second"}
+        )
+    )
+    window = MainWindow(open_wizard=False)
+    try:
+        assert window.profile_label.text() == first.name  # a label, not a drop-down
+        assert window.profile_label.accessibleName()
+        used: list[str] = []
+        dialog = ProfilesDialog(
+            None,
+            store,
+            lambda _p: None,
+            active=lambda: window.current.id if window.current else None,
+            on_use=lambda pid: used.append(pid) or window.select_profile(pid),
+        )
+        texts = [dialog.list.item(i).text() for i in range(dialog.list.count())]
+        assert texts[0].startswith("✔ lab-admin") and t("dialog.profile_active") in texts[0]
+        assert dialog.list.currentRow() == 0 and not dialog.use_btn.isEnabled()
+        dialog.list.setCurrentRow(1)
+        assert dialog.use_btn.isEnabled()
+        dialog.use_btn.click()
+        assert used == [second.id] and window.current.id == second.id
+        assert window.profile_label.text() == "lab-second"
+        # the palette opens Menu -> Profiles on that profile instead of switching
+        opened: list[str | None] = []
+        window.open_profiles = lambda selected_id=None: opened.append(selected_id)
+        next(c for c in window.commands() if c.text.endswith(first.name)).run()
+        assert opened == [first.id] and window.current.id == second.id
+    finally:
+        window.close()
+        window.deleteLater()
+        QApplication.processEvents()
+
+
 def test_smoke_test_entry(qapp, config_dir, monkeypatch):
     """What the packaged ``Diamante --smoke-test`` runs: window + every page imported."""
     from diamante.qt import app as qt_app

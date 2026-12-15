@@ -208,6 +208,7 @@ QLabel[role="warning"] {{ color: {p.warning_text}; }}
 QLabel[role="ok"] {{ color: {p.ok_text}; }}
 QLabel[role="muted"] {{ color: {p.muted}; }}
 QLabel[role="title"] {{ font-size: 18pt; font-weight: bold; }}
+QLabel[role="profile"] {{ font-size: 12pt; font-weight: bold; padding: 0 4px; }}
 QLabel[badge="danger"] {{ background: {p.badge_danger}; color: {p.badge_text};
     border-radius: 4px; padding: 2px 8px; font-weight: bold; }}
 QLabel[badge="warning"] {{ background: {p.badge_warning}; color: {p.badge_text};

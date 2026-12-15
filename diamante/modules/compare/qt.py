@@ -156,6 +156,7 @@ class ComparePage(ModulePage):
             combo.addItems(names)
             combo.setCurrentText(default)
             combo.setAccessibleName(t("cmp.object", n=i + 1) + " — " + t("qt.profile"))
+            combo.setHidden(len(names) < 2)  # a choice only with more than one profile
             entry = QLineEdit()
             entry.setMinimumWidth(260)
             entry.setAccessibleName(t("cmp.object", n=i + 1))

@@ -25,7 +25,6 @@ from PySide6.QtCore import QStringListModel, Qt, QTimer
 from PySide6.QtGui import QAction, QGuiApplication, QIcon, QKeySequence, QShortcut, QShowEvent
 from PySide6.QtWidgets import (
     QApplication,
-    QComboBox,
     QCompleter,
     QHBoxLayout,
     QLabel,
@@ -239,18 +238,19 @@ class MainWindow(QMainWindow):
         row.setContentsMargins(12, 8, 12, 8)
         brand = title_label(f"{DIAMOND_GLYPH} {APP_NAME}")
         row.addWidget(brand)
-        self.profile_combo = QComboBox()
-        self.profile_combo.setMinimumWidth(180)
-        self.profile_combo.setAccessibleName(t("qt.profile"))
-        self.profile_combo.setToolTip(t("qt.profile"))
-        for p in self.store.all():
-            self.profile_combo.addItem(p.name, p.id)
+        # the active profile: changed from Menu -> Profiles only (maintainer, 2026-12-11)
+        self.profile_label = QLabel(
+            self.current.name if self.current is not None else t("main.no_profile")
+        )
+        self.profile_label.setProperty("role", "profile")
+        self.profile_label.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
+        tip = t("qt.profile_active_tip")
         if self.current is not None:
-            self.profile_combo.setCurrentIndex(self.profile_combo.findData(self.current.id))
-        else:
-            self.profile_combo.addItem(t("main.no_profile"), None)
-        self.profile_combo.activated.connect(self._profile_chosen)
-        row.addWidget(self.profile_combo)
+            tip = f"{self.current.username} @ {self.current.host}\n{tip}"
+        self.profile_label.setToolTip(tip)
+        self.profile_label.setAccessibleName(t("qt.profile"))
+        self.profile_label.setAccessibleDescription(tip)
+        row.addWidget(self.profile_label)
         self.badges = QHBoxLayout()
         row.addLayout(self.badges)
         row.addSpacing(12)
@@ -721,7 +721,7 @@ class MainWindow(QMainWindow):
             cmds.append(Command(label, slot, t("qt.cmd.action")))
         for p in self.store.all():
             cmds.append(
-                Command(p.name, lambda p=p: self.select_profile(p.id), t("qt.cmd.profile"), p.host)
+                Command(p.name, lambda p=p: self.open_profiles(p.id), t("qt.cmd.profile"), p.host)
             )
         if self.recents is not None:
             for item in self.recents.favourites() + self.recents.recent():
@@ -768,11 +768,6 @@ class MainWindow(QMainWindow):
         self._log.append(line)
         del self._log[:-500]
         self.log_box.append_line(line)
-
-    def _profile_chosen(self, index: int) -> None:
-        profile_id = self.profile_combo.itemData(index)
-        if profile_id:
-            self.select_profile(profile_id)
 
     def _set_current(self, profile: Profile | None) -> None:
         """Change the active profile; the passwords typed this session are forgotten
@@ -838,8 +833,16 @@ class MainWindow(QMainWindow):
             on_saved=self.profiles_changed,
         ).exec()
 
-    def open_profiles(self) -> None:
-        ProfilesDialog(self, self.store, self.profiles_changed).exec()
+    def open_profiles(self, selected_id: str | None = None) -> None:
+        """Menu -> Profiles: the only place where the active profile is changed."""
+        ProfilesDialog(
+            self,
+            self.store,
+            self.profiles_changed,
+            active=lambda: self.current.id if self.current is not None else None,
+            on_use=self.select_profile,
+            selected_id=selected_id,
+        ).exec()
 
     def open_settings(self) -> None:
         SettingsDialog(self, self.settings.language, self.settings.theme, self.apply_prefs).exec()

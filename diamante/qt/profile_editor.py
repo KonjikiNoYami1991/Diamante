@@ -486,18 +486,30 @@ class ProfilesDialog(QDialog):
         parent: QWidget | None,
         store: ProfileStore,
         on_change: Callable[[Profile | None], None],
+        *,
+        active: Callable[[], str | None] | None = None,
+        on_use: Callable[[str], None] | None = None,
+        selected_id: str | None = None,
     ) -> None:
         super().__init__(parent)
         self.store = store
         self.on_change = on_change
+        self._active = active or (lambda: None)
+        self.on_use = on_use
+        self._selected_id = selected_id or self._active()
         self.setWindowTitle(t("dialog.profiles_title"))
         self.resize(640, 420)
         layout = QVBoxLayout(self)
         self.list = QListWidget()
         self.list.setAccessibleName(t("dialog.profiles_title"))
         self.list.itemActivated.connect(lambda _i: self._edit())
+        self.list.currentItemChanged.connect(lambda *_a: self._update_use())
         layout.addWidget(self.list, 1)
         bar = QHBoxLayout()
+        self.use_btn = QPushButton(t("dialog.use_profile"))
+        self.use_btn.clicked.connect(self._use)
+        self.use_btn.setVisible(on_use is not None)
+        bar.addWidget(self.use_btn)
         for key, slot in (
             ("dialog.new", self._new),
             ("dialog.edit", self._edit),
@@ -516,13 +528,41 @@ class ProfilesDialog(QDialog):
         self._refresh()
 
     def _refresh(self) -> None:
+        keep, active = self._selected_id, self.active_id
+        bold = self.list.font()
+        bold.setBold(True)
         self.list.clear()
-        for p in self.store.all():
-            item = QListWidgetItem(f"{p.name}  —  {p.username} @ {p.host}")
+        row = 0
+        for i, p in enumerate(self.store.all()):
+            text = f"{p.name}  —  {p.username} @ {p.host}"
+            item = QListWidgetItem(text)
+            if p.id == active:  # icon and words, never colour alone
+                item.setText(f"✔ {text}  ({t('dialog.profile_active')})")
+                item.setFont(bold)
             item.setData(256, p.id)
             self.list.addItem(item)
+            if p.id == keep:
+                row = i
         if self.list.count():
-            self.list.setCurrentRow(0)
+            self.list.setCurrentRow(row)
+        self._update_use()
+
+    @property
+    def active_id(self) -> str | None:
+        return self._active()
+
+    def _update_use(self) -> None:
+        profile = self._selected()
+        self._selected_id = profile.id if profile is not None else None
+        self.use_btn.setEnabled(profile is not None and profile.id != self.active_id)
+
+    def _use(self) -> None:
+        """Make the selected profile the active one, then close."""
+        profile = self._selected()
+        if profile is None or self.on_use is None or profile.id == self.active_id:
+            return
+        self.accept()
+        self.on_use(profile.id)
 
     def _selected(self) -> Profile | None:
         item = self.list.currentItem()
@@ -534,8 +574,11 @@ class ProfilesDialog(QDialog):
             return None
 
     def _saved(self, profile: Profile | None) -> None:
-        self._refresh()
+        """``profile`` becomes the active one (a new profile); None keeps the active one."""
+        if profile is not None:
+            self._selected_id = profile.id
         self.on_change(profile)
+        self._refresh()
 
     def _new(self) -> None:
         ProfileDialog(self, self.store, on_saved=self._saved).exec()
@@ -543,7 +586,10 @@ class ProfilesDialog(QDialog):
     def _edit(self) -> None:
         profile = self._selected()
         if profile is not None:
-            ProfileDialog(self, self.store, profile=profile, on_saved=self._saved).exec()
+            # editing does not change the active profile ("Use this profile" does)
+            ProfileDialog(
+                self, self.store, profile=profile, on_saved=lambda _p: self._saved(None)
+            ).exec()
 
     def _delete(self) -> None:
         profile = self._selected()

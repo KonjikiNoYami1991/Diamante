@@ -766,6 +766,12 @@ connects and works in general):
   by section): ✅ Overview, ✅ Account (shared pieces: `ModulePage.write_bar`,
   `ModulePage.results_box`, `CardStart` on an empty card), ✅ Lists, ✅ Resources, ✅ Mail queues,
   ✅ Logins and lockouts, ✅ Health, ✅ History, ✅ Doctor, ✅ Onboarding, ✅ Bulk operations, ✅ Signatures, ✅ Mailbox. Next: the other pages.
+- ✅ 19g Profile choosers (maintainer's choice 2026-12-11: the active profile is changed
+  from Menu → Profiles only): the top bar shows the active profile's name (a label);
+  Menu → Profiles marks it (✔ + "active", bold) and has "Use this profile" (the dialog
+  closes); editing a profile no longer activates it, a new one still does; a profile in
+  the command palette opens Menu → Profiles on it; Bulk operations and Compare hide
+  their profile menus when only one profile is saved.
 - 19f Password not saved (maintainer's choice 2026-12-11: like FileZilla's "Ask for
   password", asked once and kept in memory for the session only): ✅ core
   (`secrets.require_password`: keyring, then the session, then the installed asker),

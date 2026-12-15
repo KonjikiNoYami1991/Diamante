@@ -28,9 +28,9 @@ Decided 2026-12-11: asked once, kept in memory for the session only.
 
 Decided 2026-12-11: the active profile is changed from Menu → Profiles only.
 
-- [ ] Top bar: the profile drop-down becomes a label with the active profile's name.
-- [ ] Menu → Profiles: "Use this profile" button; the active profile marked in the list.
-- [ ] Bulk operations and Compare: profile menus shown only when more than one profile
+- [x] Top bar: the profile drop-down becomes a label with the active profile's name.
+- [x] Menu → Profiles: "Use this profile" button; the active profile marked in the list.
+- [x] Bulk operations and Compare: profile menus shown only when more than one profile
       is saved.
 
 ### Page review (19e), page by page with before/after screenshots

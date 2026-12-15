@@ -68,6 +68,12 @@ uses [Semantic Versioning](https://semver.org/).
     administrators only, a delegated administrator is told why.
 
 ### Changed
+- **Choosing the profile** (M19): the active profile is changed from Menu → Profiles
+  only. The top bar shows its name (account and server in the tooltip) instead of a
+  drop-down; Menu → Profiles marks the active profile (✔ and "active") and has
+  "Use this profile"; editing a profile no longer makes it the active one; a profile in
+  the command palette opens Menu → Profiles on it. Bulk operations and Compare show
+  their profile choices only when more than one profile is saved.
 - Page review (M19), one page at a time with before/after screenshots:
   - Overview: the quick actions are grouped by sidebar section (Monitoring, Users and
     groups, Mailboxes and calendars, Administration), the section's name before its
