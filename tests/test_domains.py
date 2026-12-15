@@ -199,6 +199,28 @@ def test_cos_members_truncated(admin_profile, mocked):
     assert truncated and len(members) == 2
 
 
+def test_fullest_falls_back_to_largest_without_limits(admin_profile, mocked):
+    small = {"name": "small@example.org", "used": 1, "limit": 0}
+    big = {"name": "big@example.org", "used": 90, "limit": 0}
+    mocked.on_call(
+        "GetQuotaUsageRequest",
+        lambda body: (
+            200,
+            env(
+                "GetQuotaUsageResponse",
+                {"account": [big, small] if body["sortBy"] == "totalUsed" else [small, big]},
+            ),
+        ),
+    )
+    with client(admin_profile) as c:
+        found = api.fullest(c, "example.org")
+    assert [e.name for e in found] == ["big@example.org", "small@example.org"]
+    assert [b["sortBy"] for b in mocked.bodies("GetQuotaUsageRequest")] == [
+        "percentUsed",
+        "totalUsed",
+    ]
+
+
 def test_fullest_uses_quota_usage(admin_profile, mocked):
     used = {"name": "full@example.org", "used": 90, "limit": 100}
     mocked.on("GetQuotaUsageRequest", env("GetQuotaUsageResponse", {"account": [used]}))

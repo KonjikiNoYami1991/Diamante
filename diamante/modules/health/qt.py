@@ -161,7 +161,11 @@ class HealthPage(ModulePage):
                 f"{mark} {acc['percent']:5.1f}%  {acc['name']}  "
                 f"({size(acc['used'])} / {size(acc['limit'])})"
             )
-        if r.details.get("unlimited"):  # nothing to rank: no thresholds, no list
+        if r.details.get("unlimited"):  # no limit to compare with: the largest instead
             lines = [t("health.quota_unlimited")]
+            largest = r.details.get("largest", [])
+            if largest:
+                lines.append(t("health.quota_largest"))
+                lines += [f"  {size(acc['used']):>10}  {acc['name']}" for acc in largest]
         lines += [f"? {e}" for e in r.details.get("errors", [])]
         return lines

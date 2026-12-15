@@ -45,6 +45,12 @@ uses [Semantic Versioning](https://semver.org/).
 - Health page, mailbox quotas: the same case says the server reports no quota limit:
   the mailboxes are unlimited, or the server uses the unified quota, which Diamante
   cannot read yet; no empty "fullest mailboxes" list.
+- When the server gives no quota limit (maintainer's choice 2026-12-15: show the space
+  used, do not chase the unified quota), the Health page lists the **largest mailboxes
+  by space used** (`GetQuotaUsage` `sortBy` `totalUsed`, mail only), and the domain
+  card's "Fullest mailboxes" shows the largest by space used, without the quota and use
+  columns. `check quota` is unchanged (no extra request); its `--json` has `largest`
+  (empty there, filled for the dashboard).
 - **Values in words** on the domain and class of service cards and in the text output
   of `diamante domains show` and `diamante cos show`: settings with their names
   instead of attribute names, classes of service by name in the per-class account

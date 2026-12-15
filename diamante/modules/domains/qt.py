@@ -409,7 +409,12 @@ class DomainsPage(ModulePage):
         if isinstance(full, str):
             self.quota_note.setText(t("dom.quota_error", detail=full))
         else:
-            self.quota_note.setText(t("dom.quota_note"))
+            limited = any(e.limit > 0 for e in full)
+            self.quota_note.setText(
+                t("dom.quota_note" if limited or not full else "dom.quota_largest")
+            )
+            for column in (2, 3):  # quota and use only mean something with a limit
+                self.quota.setColumnHidden(column, bool(full) and not limited)
             q_warn = self.profile.thresholds.quota_warn_pct if self.profile else 85.0
             q_crit = self.profile.thresholds.quota_crit_pct if self.profile else 95.0
             for e in full:

@@ -200,6 +200,7 @@ def eval_quota(
         status = Status.UNKNOWN
     max_pct = max((e.percent for e in (*ranked, *fullest)), default=0.0)
     unlimited = not found and not fullest and not errors
+    largest = _largest(client, domains, top) if unlimited and top else []
     if over_warn:
         summary = f"{len(over_warn)} account(s) >= {warn:g}% (max {max_pct:.1f}% {ranked[0].name})"
     elif unlimited:  # no percentage to show: GetQuotaUsage gives no limit (open point 30)
@@ -232,8 +233,23 @@ def eval_quota(
                 {"name": e.name, "used": e.used, "limit": e.limit, "percent": round(e.percent, 2)}
                 for e in listed
             ],
+            "largest": [{"name": e.name, "used": e.used} for e in largest],
         },
     )
+
+
+def _largest(client: SoapClient, domains: list[str], top: int) -> list[api.QuotaEntry]:
+    """The ``top`` largest mailboxes by space used (GetQuotaUsage sortBy totalUsed), for
+    the dashboard when the server gives no quota limit; a domain that cannot be read is
+    left out (its error is already in the quota check)."""
+    entries: dict[str, api.QuotaEntry] = {}
+    for domain in domains:
+        try:
+            page = api.quota_usage(client, domain, limit=top, sort_by="totalUsed")
+        except DiamanteError:
+            continue
+        entries.update((e.name, e) for e in page.accounts)
+    return sorted(entries.values(), key=lambda e: e.used, reverse=True)[:top]
 
 
 # --------------------------------------------------------------------------- runners

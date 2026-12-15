@@ -127,11 +127,17 @@ def test_health_page(window_for, admin_profile):
     assert "mta @ mta1.example.org" in page.sections["services"].text.toPlainText()
     assert "login failed" in page.sections["quota"].text.toPlainText()
     assert "150" in page.sections["queue"].text.toPlainText()
+    largest = [{"name": "big@example.org", "used": 12 * 1024**3}]
     unlimited = CheckResult(
-        "quota", Status.OK, "u", details={"accounts": [], "errors": [], "unlimited": True}
+        "quota",
+        Status.OK,
+        "u",
+        details={"accounts": [], "errors": [], "unlimited": True, "largest": largest},
     )
     page.show_results({**results, "quota": unlimited})
-    assert t("health.quota_unlimited") in page.sections["quota"].text.toPlainText()
+    shown = page.sections["quota"].text.toPlainText()
+    assert t("health.quota_unlimited") in shown and t("health.quota_largest") in shown
+    assert "12.0 GB  big@example.org" in shown
     page.show_results(results)
     badge = page.sections["services"].badge
     assert badge is not None and badge.text().startswith("✖")  # icon + words
@@ -1969,6 +1975,13 @@ def test_domains_page_seats_by_size(window_for, admin_profile):
     assert rows["mail-25gb"][1:5] == ["25.00 GB", "3", "1", t("dom.seats.over", n=2)]
     assert t("dom.limit.over") in rows["mail-25gb"][5]  # words, not colour alone
     assert rows["mail-6gb"][1:5] == ["6.00 GB", "12", "20", "8"]
+    from diamante.modules.health.api import QuotaEntry
+
+    page.domain_loaded((view.domains[0], view, [QuotaEntry("big@example.org", 5 * 1024**3, 0)]))
+    assert page.quota_note.text() == t("dom.quota_largest")  # no limit: largest by space
+    assert page.quota.isColumnHidden(2) and page.quota.isColumnHidden(3)
+    page.domain_loaded((view.domains[0], view, [QuotaEntry("a@example.org", 5, 10)]))
+    assert not page.quota.isColumnHidden(2) and page.quota_note.text() == t("dom.quota_note")
     page.cos_loaded((view.cos_by_id("c-25"), view, {}))
     assert "25.00 GB" in page.cos_card.subtitle.text()
     usage = [page.usage.topLevelItem(0).text(c) for c in range(4)]

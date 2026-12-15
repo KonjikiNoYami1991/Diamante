@@ -257,6 +257,23 @@ def test_quota_check_says_when_no_account_has_a_limit(admin_profile, mocked):
     ]
     limited = run_check("quota", admin_profile, lambda: PASSWORD)
     assert limited.details["unlimited"] is False and "max 10.0%" in limited.summary
+    assert limited.details["largest"] == []
+
+
+def test_dashboard_lists_the_largest_when_no_limit(admin_profile, mocked):
+    mocked.on(
+        "GetAllDomainsRequest",
+        env("GetAllDomainsResponse", {"domain": [{"name": "example.org", "id": "d1"}]}),
+    )
+    unlimited = quota_env([("v@example.org", GB, 0), ("u@example.org", 50 * GB, 0)], total=2)
+    mocked.on("GetQuotaUsageRequest", unlimited)
+    result = eval_quota(client(admin_profile), 85, 95, top=10)
+    assert result.details["unlimited"] is True
+    assert [a["name"] for a in result.details["largest"]] == ["u@example.org", "v@example.org"]
+    sorts = [b["sortBy"] for b in mocked.bodies("GetQuotaUsageRequest")]
+    assert sorts[-1] == "totalUsed"  # largest by space used, as documented
+    plain = run_check("quota", admin_profile, lambda: PASSWORD)
+    assert plain.details["largest"] == []  # the monitoring check makes no extra call
 
 
 def test_quota_top_for_dashboard(admin_profile, mocked):

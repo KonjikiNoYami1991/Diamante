@@ -73,7 +73,7 @@ secrets), useful to check a delegated account.
 
 | Page | What it does |
 |---|---|
-| **Health** | Server health, stopped services, mail queues of every MTA, fullest mailboxes; manual or automatic refresh, thresholds per profile. |
+| **Health** | Server health, stopped services, mail queues of every MTA, fullest mailboxes (the largest by space used when the server gives no quota limit); manual or automatic refresh, thresholds per profile. |
 | **History** | Queues, services and mailbox quotas recorded over time on your computer, trend charts and the estimated day each mailbox gets full. |
 | **Mail queue** | Browse, filter and page the queues of every MTA; hold, release, requeue, delete and flush (write mode, every message listed in the confirmation). |
 | **Doctor** | Forwarding outside or in loops, empty or ownerless lists, closed accounts still in lists or holding rights, forgotten auto-replies, never-used accounts, expiring passwords, inactive administrators, the TLS certificate and the mail DNS of the domains (MX, SPF, DMARC, DKIM; it names the DNS servers asked, which can be set per profile, and warns about internal copies of a zone). Each finding explained, exportable to XLSX/PDF. |
@@ -528,7 +528,7 @@ stati trovati (senza segreti), utile per verificare un account delegato.
 
 | Pagina | Cosa fa |
 |---|---|
-| **Salute** | Stato del server, servizi fermi, code di posta di ogni MTA, caselle più piene; aggiornamento manuale o automatico, soglie per profilo. |
+| **Salute** | Stato del server, servizi fermi, code di posta di ogni MTA, caselle più piene (le più grandi per spazio usato quando il server non indica limiti di quota); aggiornamento manuale o automatico, soglie per profilo. |
 | **Storico** | Code, servizi e quote delle caselle registrati nel tempo sul tuo PC, grafici dell'andamento e giorno stimato in cui ogni casella si riempie. |
 | **Code di posta** | Mostra, filtra e scorre le code di ogni MTA; blocca, rilascia, rimetti in coda, elimina e flush (modalità scrittura, ogni messaggio elencato nella conferma). |
 | **Doctor** | Inoltri verso l'esterno o in ciclo, liste vuote o senza proprietari, account chiusi ancora in liste o con permessi, risposte automatiche dimenticate, account mai usati, password in scadenza, amministratori inattivi, certificato TLS e DNS di posta dei domini (MX, SPF, DMARC, DKIM; indica i server DNS interrogati, impostabili per profilo, e avvisa delle copie interne di una zona). Ogni risultato spiegato, esportabile in XLSX/PDF. |
