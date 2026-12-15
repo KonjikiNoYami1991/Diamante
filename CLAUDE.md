@@ -148,6 +148,10 @@ docs/
   - an empty object card uses `CardStart` (hint + recently opened, favourites first);
   - "how to start" hints are placeholders or the status line, never fake content in a
     text box; sentences use `ReadOnlyText(prose=True)`, data stays monospaced;
+  - values in words (maintainer 2026-12-15): in the GUI and in the CLI text output show
+    labels instead of attribute names, names instead of ids, Yes/No, sizes, durations
+    and the meaning of codes (e.g. `domains/text.py`); raw values only in "all
+    attributes" views, `--json` and exports meant for machines;
   - the active profile is changed only from Menu → Profiles (no profile drop-down in
     the top bar); profile choosers inside a page (Bulk, Compare) only when more than
     one profile is saved.

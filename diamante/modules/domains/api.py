@@ -266,6 +266,20 @@ def all_cos(client: SoapClient) -> list[Cos]:
     return sorted((_cos(c) for c in _nodes(resp, "cos")), key=lambda c: c.name)
 
 
+def server_names_by_id(client: SoapClient) -> dict[str, str]:
+    """Server id -> name (``GetAllServers``), to show ``zimbraMailHostPool`` in words;
+    empty when the servers cannot be read (the ids are shown then)."""
+    try:
+        resp = client.call("GetAllServersRequest", NS_ADMIN)
+    except DiamanteError:
+        return {}
+    return {
+        str(s["id"]): str(s["name"])
+        for s in _nodes(resp, "server")
+        if s.get("id") and s.get("name")
+    }
+
+
 def get_cos(client: SoapClient, name: str) -> Cos:
     resp = client.call("GetCosRequest", NS_ADMIN, {"cos": {"by": "name", "_content": name}})
     nodes = _nodes(resp, "cos")

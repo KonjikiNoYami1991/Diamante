@@ -12,7 +12,7 @@ import typer
 from diamante.cli.accounts_cmd import ProfileOpt
 from diamante.cli.logins_cmd import _read
 from diamante.core.i18n import t
-from diamante.modules.domains import api
+from diamante.modules.domains import api, text
 
 domains_app = typer.Typer(
     help="Domains: accounts by class of service, account limits, settings (read-only).",
@@ -106,14 +106,11 @@ def domains_show(name: str, profile: ProfileOpt = None, as_json: JsonOpt = False
         typer.echo(json.dumps(data, indent=2, ensure_ascii=False))
         return
     typer.echo(f"{domain.name}  ({domain.id})")
-    for key, values in data["settings"].items():
-        shown = (
-            ", ".join(view.cos_name(v) for v in values)
-            if key.endswith("COSId")
-            else (", ".join(values))
-        )
-        typer.echo(f"  {key}: {shown}")
-    typer.echo(f"  {t('dom.cli.default_cos')}: {data['effective_default_cos'] or '-'}")
+    rows = text.setting_rows(domain, view)
+    if default is None and not domain.default_cos_id:
+        rows.append((t("dom.cli.default_cos"), "-"))
+    for label, shown in rows:
+        typer.echo(f"  {label}: {shown}")
     if counts.error:
         typer.echo(f"  {t('dom.cli.not_counted')}: {counts.error}")
     else:
@@ -121,8 +118,6 @@ def domains_show(name: str, profile: ProfileOpt = None, as_json: JsonOpt = False
         for c in counts.counts:
             limit = domain.cos_max.get(c.cos_id)
             typer.echo(f"    {c.cos_name}: {_limit(c.count, limit)}")
-    for key in data["deprecated_set"]:
-        typer.echo(f"  {key}: {t('dom.deprecated')}")
 
 
 @cos_app.command("list")
@@ -155,17 +150,20 @@ def cos_list(profile: ProfileOpt = None, as_json: JsonOpt = False) -> None:
 @cos_app.command("show")
 def cos_show(name: str, profile: ProfileOpt = None, as_json: JsonOpt = False) -> None:
     """One class of service: its policies (all attributes with --json)."""
-    cos = _read(profile, lambda c: api.get_cos(c, name))
+
+    def work(client: Any) -> tuple[api.Cos, dict[str, str]]:
+        cos = api.get_cos(client, name)
+        pool = cos.attrs.get("zimbraMailHostPool")
+        return cos, api.server_names_by_id(client) if pool else {}
+
+    cos, servers = _read(profile, work)
     if as_json:
         data = {"cos": cos.name, "id": cos.id, "default": cos.default, "attrs": cos.attrs}
         typer.echo(json.dumps(data, indent=2, ensure_ascii=False))
         return
     typer.echo(f"{cos.name}  ({cos.id})" + ("  [default]" if cos.default else ""))
-    for key in api.COS_SETTINGS:
-        if key in cos.attrs:
-            typer.echo(f"  {key}: {', '.join(cos.attrs[key])}")
-    for key in sorted(k for k in cos.attrs if k in api.DEPRECATED):
-        typer.echo(f"  {key}: {', '.join(cos.attrs[key])} ({t('dom.deprecated')})")
+    for label, shown in text.policy_rows(cos, servers):
+        typer.echo(f"  {label}: {shown}")
 
 
 @cos_app.command("usage")

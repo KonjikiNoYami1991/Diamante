@@ -26,6 +26,7 @@ from PySide6.QtWidgets import (
 from diamante.core.i18n import t
 from diamante.core.redact import redact
 from diamante.modules.domains import MODULE_ID, api
+from diamante.modules.domains.text import policy_rows, setting_rows, size, status_text
 from diamante.qt.card import AttributeTable, CardStart, ObjectCard
 from diamante.qt.page import (
     MenuEntry,
@@ -41,15 +42,6 @@ from diamante.qt.widgets import muted
 
 KIND_DOMAIN = "domain"
 KIND_COS = "cos"
-GIB = 1024**3
-
-
-def _size(value: int) -> str:
-    return f"{value / GIB:.2f} GB"
-
-
-def status_text(status: str) -> str:
-    return t(f"dom.status.{status}") if status in api.STATUSES else status
 
 
 def limit_state(limit: api.Limit, warn: float, crit: float) -> tuple[str, str | None]:
@@ -59,46 +51,6 @@ def limit_state(limit: api.Limit, warn: float, crit: float) -> tuple[str, str | 
     if limit.percent >= warn:
         return t("dom.limit.warn"), "warning"
     return t("dom.limit.ok"), None
-
-
-def setting_rows(domain: api.Domain, view: api.Overview) -> list[tuple[str, str]]:
-    """Domain settings in words (class of service ids shown by name)."""
-    rows = []
-    for attr in api.DOMAIN_SETTINGS:
-        values = domain.attrs.get(attr)
-        if not values:
-            continue
-        if attr == "zimbraDomainStatus":
-            shown = status_text(values[0])
-        elif attr == "zimbraDomainDefaultCOSId":
-            shown = view.cos_name(values[0])
-        elif attr == "zimbraDomainCOSMaxAccounts":
-            shown = ", ".join(f"{view.cos_name(c)}: {n}" for c, n in domain.cos_max.items())
-        elif attr == "zimbraDomainAliasTargetId":
-            shown = values[0]
-        else:
-            shown = ", ".join(values)
-        rows.append((t(f"dom.set.{attr}"), shown))
-    default = view.effective_default(domain)
-    if not domain.default_cos_id and default is not None:
-        rows.append(
-            (t("dom.set.zimbraDomainDefaultCOSId"), t("dom.server_default", name=default.name))
-        )
-    if domain.alias_of is not None:
-        target = domain.alias_of or "?"
-        rows.insert(0, (t("dom.alias_of"), target))
-    for attr in sorted(a for a in domain.attrs if a in api.DEPRECATED):
-        rows.append((attr, f"{', '.join(domain.attrs[attr])} ({t('dom.deprecated')})"))
-    return rows
-
-
-def policy_rows(cos: api.Cos) -> list[tuple[str, str]]:
-    rows = [
-        (t(f"dom.pol.{a}"), ", ".join(cos.attrs[a])) for a in api.COS_SETTINGS if cos.attrs.get(a)
-    ]
-    for attr in sorted(a for a in cos.attrs if a in api.DEPRECATED):
-        rows.append((attr, f"{', '.join(cos.attrs[attr])} ({t('dom.deprecated')})"))
-    return rows
 
 
 def all_rows(name: str, obj_id: str, attrs: dict[str, list[str]]) -> list[tuple[str, str]]:
@@ -442,8 +394,8 @@ class DomainsPage(ModulePage):
                         pct, kind = f"{pct} · {t('dom.limit.crit')}", "danger"
                     elif e.percent >= q_warn:
                         pct, kind = f"{pct} · {t('dom.limit.warn')}", "warning"
-                quota = _size(e.limit) if e.limit > 0 else t("dom.unlimited")
-                row = (e.name, _size(e.used), quota, pct)
+                quota = size(e.limit) if e.limit > 0 else t("dom.unlimited")
+                row = (e.name, size(e.used), quota, pct)
                 self.quota.addTopLevelItem(mark(tree_item(row, e.name), kind))
             fit_columns(self.quota)
         self.status.set("ok", t("account.loaded", name=domain.name))
@@ -469,11 +421,15 @@ class DomainsPage(ModulePage):
             return
         cached = self.view
 
-        def work() -> tuple[api.Cos, api.Overview]:
+        def work() -> tuple[api.Cos, api.Overview, dict[str, str]]:
             try:
                 client = self.client()
                 view = cached or api.overview(client)
-                return api.get_cos(client, name), view
+                cos = api.get_cos(client, name)
+                servers = (
+                    api.server_names_by_id(client) if cos.attrs.get("zimbraMailHostPool") else {}
+                )
+                return cos, view, servers
             except ValueError:
                 raise
             except Exception:
@@ -482,8 +438,8 @@ class DomainsPage(ModulePage):
 
         self.start(work, self.cos_loaded, text=t("dom.loading"), failed_key="dom.error")
 
-    def cos_loaded(self, result: tuple[api.Cos, api.Overview]) -> None:
-        cos, view = result
+    def cos_loaded(self, result: tuple[api.Cos, api.Overview, dict[str, str]]) -> None:
+        cos, view, servers = result
         if self.view is None:
             self.view = view
             self.render()
@@ -493,7 +449,7 @@ class DomainsPage(ModulePage):
         badges = [("info", t("dom.server_default_short"))] if cos.default else []
         sub = t("dom.cos_usage", accounts=sum(n for _d, n in usage), domains=len(usage))
         self.cos_card.set_header(cos.name, sub, badges)
-        self.policies.set_rows(policy_rows(cos))
+        self.policies.set_rows(policy_rows(cos, servers))
         self.cos_general.set_rows(all_rows(cos.name, cos.id, cos.attrs))
         self.usage.clear()
         defaults = {

@@ -158,3 +158,18 @@ def test_password_not_saved_asked_in_terminal_or_unknown(router, memory_keyring,
     finally:
         secrets.set_asker(None)
         secrets.forget_session()
+
+
+def test_output_survives_a_code_page_without_the_symbol(monkeypatch):
+    """A Windows console piped into findstr writes cp1252/cp850: no crash on '≠'."""
+    import io
+
+    from diamante.cli.main import safe_streams
+
+    out = io.TextIOWrapper(io.BytesIO(), encoding="cp1252")
+    monkeypatch.setattr(sys, "stdout", out)
+    monkeypatch.setattr(sys, "stderr", io.TextIOWrapper(io.BytesIO(), encoding="cp850"))
+    safe_streams()
+    sys.stdout.write("≠ zimbraMailQuota è diverso\n")
+    sys.stdout.flush()
+    assert out.buffer.getvalue() == "? zimbraMailQuota è diverso\n".encode("cp1252")

@@ -283,6 +283,13 @@ def test_cli_domains(cli, mocked):
     assert data["accounts"] == 99 and data["effective_default_cos"] == "standard"
     assert data["deprecated_set"] == ["zimbraMailDomainQuota"]
     assert {x["cos"] for x in data["limits"]} == {None, "pro"}
+    text_out = cli.invoke(app, ["domains", "show", "example.org", "-p", "x"])
+    assert text_out.exit_code == 0, text_out.output
+    out = text_out.output
+    # names and words, never the raw ids or attribute names
+    assert "c-pro" not in out and "zimbraDomain" not in out
+    assert "pro: 10" in out and "standard" in out
+    assert "Quota massima di una casella del dominio: illimitata - deprecato" in out
 
 
 def test_cli_cos(cli, mocked):
@@ -298,8 +305,9 @@ def test_cli_cos(cli, mocked):
     assert usage.exit_code == 0 and "example.org\t90" in usage.output
     mocked.on("GetCosRequest", env("GetCosResponse", {"cos": [COS[1]]}))
     shown = cli.invoke(app, ["cos", "show", "standard", "-p", "x"])
-    assert shown.exit_code == 0 and "zimbraPasswordMinLength: 10" in shown.output
-    assert "zimbraMailQuota" in shown.output and "26.9" in shown.output
+    assert shown.exit_code == 0 and "zimbraPasswordMinLength" not in shown.output
+    assert "Lunghezza minima della password: 10" in shown.output
+    assert "Quota della casella: illimitata - deprecato" in shown.output
 
 
 def test_cli_cos_usage_unknown(cli, mocked):
@@ -308,3 +316,54 @@ def test_cli_cos_usage_unknown(cli, mocked):
     overview_script(mocked)
     result = cli.invoke(app, ["cos", "usage", "missing", "-p", "x"])
     assert result.exit_code == 2 and "not found" in result.output
+
+
+# --------------------------------------------------------------------------- in words
+def test_values_in_words():
+    from diamante.modules.domains import text
+
+    assert text.value_text("zimbraPasswordLockoutEnabled", "TRUE") == "Sì"
+    assert text.value_text("zimbraFeatureMobileSyncEnabled", "FALSE") == "No"
+    assert text.value_text("zimbraMailTrashLifetime", "30d") == "30 giorni"
+    assert text.value_text("zimbraMailTrashLifetime", "0") == "conservati (mai svuotato)"
+    assert text.value_text("zimbraPasswordLockoutDuration", "0") == (
+        "finché un amministratore non lo sblocca"
+    )
+    assert text.value_text("zimbraPasswordLockoutDuration", "1h") == "1 h"
+    assert text.value_text("zimbraMailMessageLifetime", "45") == "45 s"
+    assert text.value_text("zimbraPasswordMaxAge", "90") == "90"  # the label says days
+    assert text.value_text("zimbraMailQuota", "26843545600") == "25.00 GB"
+    assert text.value_text("zimbraMailQuota", "0") == "illimitata"
+    assert text.value_text("zimbraGalMode", "both") == "directory interna ed esterna"
+    assert text.value_text("zimbraDomainType", "alias") == "alias di un altro dominio"
+    assert text.value_text("zimbraDomainStatus", "locked") != "locked"
+    # unknown forms stay as they are
+    assert text.value_text("zimbraMailTrashLifetime", "soon") == "soon"
+    assert text.value_text("zimbraGalMode", "other") == "other"
+    assert text.value_text("zimbraMailHostPool", "s1", {"s1": "mbox1.example.org"}) == (
+        "mbox1.example.org"
+    )
+    assert text.value_text("zimbraMailHostPool", "s9", {"s1": "mbox1.example.org"}) == "s9"
+
+
+def test_policy_rows_name_servers():
+    from diamante.modules.domains import text
+
+    cos = api.Cos("pool", "c1", attrs={"zimbraMailHostPool": ["s1"], "zimbraMailQuota": ["0"]})
+    rows = dict(text.policy_rows(cos, {"s1": "mbox1.example.org"}))
+    assert rows["Server di caselle"] == "mbox1.example.org"
+    assert rows["Quota della casella"].startswith("illimitata - ")
+    assert dict(text.policy_rows(cos))  # ids shown when the servers are unknown
+
+
+def test_server_names_by_id(mocked, admin_profile):
+    mocked.on(
+        "GetAllServersRequest",
+        env("GetAllServersResponse", {"server": [{"id": "s1", "name": "mbox1.example.org"}]}),
+    )
+    assert api.server_names_by_id(client(admin_profile)) == {"s1": "mbox1.example.org"}
+
+
+def test_server_names_by_id_is_best_effort(mocked, admin_profile):
+    mocked.on("GetAllServersRequest", fault("service.PERM_DENIED", "denied"), status=500)
+    assert api.server_names_by_id(client(admin_profile)) == {}

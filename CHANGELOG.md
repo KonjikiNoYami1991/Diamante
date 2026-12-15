@@ -35,6 +35,21 @@ uses [Semantic Versioning](https://semver.org/).
 - Health page, mailbox quotas: the same case says the server reports no quota limit:
   the mailboxes are unlimited, or the server uses the unified quota, which Diamante
   cannot read yet; no empty "fullest mailboxes" list.
+- **Values in words** on the domain and class of service cards and in the text output
+  of `diamante domains show` and `diamante cos show`: settings with their names
+  instead of attribute names, classes of service by name in the per-class account
+  limits (`zimbraDomainCOSMaxAccounts`), Yes/No, sizes in GB, quotas of 0 as
+  "unlimited", durations as "30 days" (a Trash/Junk lifetime of 0 = kept, a lockout of
+  0 = until an administrator unlocks it, as the attribute reference says), the GAL mode
+  and domain type in words, and the mailbox servers of a class of service by name
+  (`GetAllServers`, best effort: ids when it cannot be read). Deprecated quota
+  attributes keep their mark. `--json` and the "all attributes" tab stay raw.
+
+### Fixed
+- CLI on Windows: output piped into another program (e.g. `diamante compare account …
+  | findstr quota`) crashed with `UnicodeEncodeError` on symbols such as `≠`, missing
+  from the console code page (cp850/cp1252). Such characters are now replaced with `?`
+  (seen on a real computer, 2026-12-15).
 
 ## [1.2.0] - 2026-12-15 — M19 roles, reverse searches and a clearer interface
 

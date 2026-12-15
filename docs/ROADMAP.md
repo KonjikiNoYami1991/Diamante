@@ -819,6 +819,12 @@ Version 1.2.0 (no tag unless asked).
   run Carbonio 26.9 with the unified quota): the line and the Health page say "no quota
   limit from GetQuotaUsage: unlimited, or the unified quota of 26.9+ (not read yet)";
   `--json` has `unlimited`. See open point 30.
+- ✅ Values in words (maintainer 2026-12-15: "raw data is never welcome, the interface
+  must always be friendly", after `domains show` on a real server printed
+  `zimbraDomainCOSMaxAccounts` with class of service ids): `domains/text.py` turns
+  domain settings and class of service policies into labelled values in words for the
+  cards and the CLI text output; JSON and "all attributes" stay raw. Rule added to
+  CLAUDE.md.
 
 **Ideas, not planned** (maintainer 2026-12-15):
 - SSH to the server, beyond the terminal: left out for now. Reasons: hosted Carbonio

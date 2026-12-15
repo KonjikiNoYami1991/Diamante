@@ -8,6 +8,7 @@ forecast|lockouts|domain-limits>
 
 from __future__ import annotations
 
+import contextlib
 import json
 import logging
 import sys
@@ -895,7 +896,20 @@ def queue_flush_cmd(
     _do_write(_profile_or_fail(profile), queue_actions.plan_flush(server), dry_run, yes)
 
 
+def safe_streams() -> None:
+    """Replace, instead of crashing on, characters the output encoding lacks: a Windows
+    console piped into another program (e.g. ``| findstr``) writes in its code page
+    (cp850, cp1252), which has no ``≠`` and other symbols Diamante prints."""
+    for stream in (sys.stdout, sys.stderr):
+        reconfigure = getattr(stream, "reconfigure", None)
+        if reconfigure is None:
+            continue
+        with contextlib.suppress(ValueError, OSError):
+            reconfigure(errors="replace")
+
+
 def run() -> None:
+    safe_streams()
     set_language(load_settings().language)
     app()
 

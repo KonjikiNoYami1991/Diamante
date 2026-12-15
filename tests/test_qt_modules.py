@@ -1646,7 +1646,7 @@ def test_domains_page(window_for, admin_profile):
     page.domain_loaded((org, single, "service.UNKNOWN_DOCUMENT: no quota"))
     assert "no quota" in page.quota_note.text() and page.quota.topLevelItemCount() == 0
 
-    page.cos_loaded((std, view))
+    page.cos_loaded((std, view, {}))
     assert page.tabs.currentIndex() == 1
     usage = [page.usage.topLevelItem(i).text(0) for i in range(page.usage.topLevelItemCount())]
     assert usage == ["example.org", "example.net"]  # counted, then not counted
@@ -1666,7 +1666,7 @@ def test_domains_page(window_for, admin_profile):
     page.close_domain()
     assert page.domain is None and page.domain_card.title.text() == ""
     assert page.by_cos.topLevelItemCount() == 0 and page.domain_card.close_btn.isHidden()
-    page.cos_loaded((std, view))
+    page.cos_loaded((std, view, {}))
     page.members_listed((members, True))
     assert page.members.topLevelItem(1).text(2) == t("dom.via_default")
     assert t("dom.truncated", count=2) in page.status.text()
