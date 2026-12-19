@@ -4,9 +4,11 @@ current state with read-only calls, confirmed step by step, run or dry-run throu
 
 from __future__ import annotations
 
+from diamante.core.i18n import t
 from diamante.core.writes import PlannedChange
 from diamante.modules.accounts import api as accounts_api
 from diamante.modules.accounts.plans import Plan, Step
+from diamante.modules.accounts.text import boolean
 from diamante.modules.lists import api
 from diamante.modules.lists.api import DistList
 
@@ -17,8 +19,17 @@ def _lines(values: list[str]) -> tuple[str, ...]:
     """At most SHOWN_LINES values in the confirmation (the audit log keeps them all)."""
     shown = list(values[:SHOWN_LINES])
     if len(values) > SHOWN_LINES:
-        shown.append(f"… and {len(values) - SHOWN_LINES} more")
+        shown.append(t("plan.more", n=len(values) - SHOWN_LINES))
     return tuple(shown)
+
+
+def _prop(name: str) -> str:
+    return t(f"dl.prop.{name}")
+
+
+def _value(name: str, value: str) -> str:
+    """A list property value in words (booleans as Yes/No)."""
+    return boolean(value) if api.PROPERTY_KIND.get(name) == "bool" else value
 
 
 def _chunks(values: list[str], size: int = api.MEMBERS_PER_REQUEST) -> list[list[str]]:
@@ -28,34 +39,34 @@ def _chunks(values: list[str], size: int = api.MEMBERS_PER_REQUEST) -> list[list
 def plan_create(name: str, attrs: dict[str, accounts_api.AttrValue]) -> Plan:
     name = accounts_api.validate_email(name, "list")
     api.attr_elements(attrs)  # refuses anything that is not a list property
-    plan = Plan(title=f"New distribution list {name}", account=name)
+    plan = Plan(title=t("dlp.create.title", name=name), account=name)
     plan.steps.append(
         Step(
             PlannedChange(
                 "dl.create",
                 name,
-                f"create distribution list {name}",
-                tuple(f"{k}: {v}" for k, v in attrs.items()),
+                t("dlp.create", name=name),
+                tuple(f"{_prop(k)}: {_value(k, str(v))}" for k, v in attrs.items()),
                 {"attrs": dict(attrs)},
             ),
             run=lambda c: api.create_list(c, name, attrs),
-            rollback=f"delete list {name}",
+            rollback=t("dlp.create.undo", name=name),
         )
     )
     return plan
 
 
 def plan_delete(dl: DistList) -> Plan:
-    plan = Plan(title=f"Delete distribution list {dl.name}", account=dl.name)
-    lines = [f"{len(dl.members)} members, {len(dl.aliases)} aliases"]
-    lines += [f"member: {m}" for m in _lines(dl.members)]
-    lines += [f"alias: {a}" for a in dl.aliases]
+    plan = Plan(title=t("dlp.delete.title", name=dl.name), account=dl.name)
+    lines = [t("dlp.delete.count", members=len(dl.members), aliases=len(dl.aliases))]
+    lines += [f"{t('dlp.member')}: {m}" for m in _lines(dl.members)]
+    lines += [f"{t('dlp.alias')}: {a}" for a in dl.aliases]
     plan.steps.append(
         Step(
             PlannedChange(
                 "dl.delete",
                 dl.name,
-                f"delete distribution list {dl.name}",
+                t("dlp.delete", name=dl.name),
                 tuple(lines),
                 {
                     "dl_id": dl.id,
@@ -65,28 +76,25 @@ def plan_delete(dl: DistList) -> Plan:
                 },
             ),
             run=lambda c: api.delete_list(c, dl.id),
-            rollback=(
-                f"cannot be undone: create {dl.name} again and add its members and aliases "
-                "(all listed in the audit log)"
-            ),
+            rollback=t("dlp.delete.undo", name=dl.name),
         )
     )
     if dl.owners:
-        plan.notes.append("owners: " + ", ".join(o.name for o in dl.owners))
+        plan.notes.append(t("dlp.owners", owners=", ".join(o.name for o in dl.owners)))
     return plan
 
 
 def plan_members(dl: DistList, add: list[str], remove: list[str]) -> Plan:
     """Add / remove members (one request per MEMBERS_PER_REQUEST addresses)."""
     if dl.dynamic:
-        raise ValueError(f"{dl.name} is a dynamic list: its members are not edited here.")
-    plan = Plan(title=f"Members of {dl.name}", account=dl.name)
+        raise ValueError(t("dlp.err.dynamic", name=dl.name))
+    plan = Plan(title=t("dlp.members.title", name=dl.name), account=dl.name)
     to_add = []
     for address in dict.fromkeys(accounts_api.validate_email(a, "member") for a in add):
         if dl.is_member(address):
-            plan.notes.append(f"already a member: {address}")
+            plan.notes.append(t("dlp.already_member", address=address))
         elif address.lower() == dl.name.lower():
-            plan.notes.append(f"a list cannot contain itself: {address}")
+            plan.notes.append(t("dlp.itself", address=address))
         else:
             to_add.append(address)
     present = {m.lower(): m for m in dl.members}
@@ -95,19 +103,19 @@ def plan_members(dl: DistList, add: list[str], remove: list[str]) -> Plan:
         if address.lower() in present:
             to_remove.append(present[address.lower()])
         else:
-            plan.notes.append(f"not a member: {address}")
+            plan.notes.append(t("dlp.not_member", address=address))
     for chunk in _chunks(to_add):
         plan.steps.append(
             Step(
                 PlannedChange(
                     "dl.members.add",
                     dl.name,
-                    f"add {len(chunk)} member(s) to {dl.name}",
+                    t("dlp.members.add", n=len(chunk), name=dl.name),
                     _lines(chunk),
                     {"dl_id": dl.id, "members": chunk},
                 ),
                 run=lambda c, chunk=chunk: accounts_api.add_dl_members(c, dl.id, chunk),
-                rollback=f"remove them from {dl.name}",
+                rollback=t("dlp.members.add.undo", name=dl.name),
             )
         )
     for chunk in _chunks(to_remove):
@@ -116,40 +124,40 @@ def plan_members(dl: DistList, add: list[str], remove: list[str]) -> Plan:
                 PlannedChange(
                     "dl.members.remove",
                     dl.name,
-                    f"remove {len(chunk)} member(s) from {dl.name}",
+                    t("dlp.members.remove", n=len(chunk), name=dl.name),
                     _lines(chunk),
                     {"dl_id": dl.id, "members": chunk},
                 ),
                 run=lambda c, chunk=chunk: accounts_api.remove_dl_members(c, dl.id, chunk),
-                rollback=f"add them to {dl.name} again",
+                rollback=t("dlp.members.remove.undo", name=dl.name),
             )
         )
     return plan
 
 
 def plan_aliases(dl: DistList, add: list[str], remove: list[str]) -> Plan:
-    plan = Plan(title=f"Aliases of {dl.name}", account=dl.name)
+    plan = Plan(title=t("plan.aliases.title", name=dl.name), account=dl.name)
     current = {a.lower(): a for a in dl.aliases}
     for alias in dict.fromkeys(accounts_api.validate_email(a, "alias") for a in add):
         if alias.lower() in current or alias.lower() == dl.name.lower():
-            plan.notes.append(f"already an address of the list: {alias}")
+            plan.notes.append(t("dlp.alias.already", alias=alias))
             continue
         plan.steps.append(
             Step(
                 PlannedChange(
                     "dl.alias.add",
                     dl.name,
-                    f"add alias {alias}",
+                    t("plan.alias.add", alias=alias),
                     (alias,),
                     {"dl_id": dl.id, "alias": alias},
                 ),
                 run=lambda c, a=alias: api.add_alias(c, dl.id, a),
-                rollback=f"remove alias {alias}",
+                rollback=t("plan.alias.remove", alias=alias),
             )
         )
     for alias in dict.fromkeys(a.strip() for a in remove if a.strip()):
         if alias.lower() not in current:
-            plan.notes.append(f"not an alias of the list: {alias}")
+            plan.notes.append(t("dlp.alias.not", alias=alias))
             continue
         alias = current[alias.lower()]
         plan.steps.append(
@@ -157,12 +165,12 @@ def plan_aliases(dl: DistList, add: list[str], remove: list[str]) -> Plan:
                 PlannedChange(
                     "dl.alias.remove",
                     dl.name,
-                    f"remove alias {alias}",
+                    t("plan.alias.remove", alias=alias),
                     (alias,),
                     {"dl_id": dl.id, "alias": alias},
                 ),
                 run=lambda c, a=alias: api.remove_alias(c, dl.id, a),
-                rollback=f"add alias {alias} again",
+                rollback=t("plan.alias.again", alias=alias),
             )
         )
     return plan
@@ -170,7 +178,7 @@ def plan_aliases(dl: DistList, add: list[str], remove: list[str]) -> Plan:
 
 def plan_properties(dl: DistList, wanted: dict[str, str]) -> Plan:
     """Only the properties whose value really changes; "" removes the attribute."""
-    plan = Plan(title=f"Properties of {dl.name}", account=dl.name)
+    plan = Plan(title=t("dlp.props.title", name=dl.name), account=dl.name)
     changes: dict[str, accounts_api.AttrValue] = {}
     lines = []
     for name, value in wanted.items():
@@ -183,22 +191,29 @@ def plan_properties(dl: DistList, wanted: dict[str, str]) -> Plan:
         if value == old:
             continue
         changes[name] = value
-        lines.append(f"{name}: {old or '(empty)'} → {value or '(removed)'}")
+        before = _value(name, old) if old else t("plan.empty")
+        after = _value(name, value) if value else t("plan.removed")
+        lines.append(f"{_prop(name)}: {before} → {after}")
     if not changes:
-        plan.notes.append("no property changed")
+        plan.notes.append(t("plan.no_property"))
         return plan
     plan.steps.append(
         Step(
             PlannedChange(
                 "dl.modify",
                 dl.name,
-                f"change {len(changes)} propert{'y' if len(changes) == 1 else 'ies'} of {dl.name}",
+                t("plan.props", n=len(changes), name=dl.name),
                 tuple(lines),
                 {"dl_id": dl.id, "attrs": dict(changes)},
             ),
             run=lambda c: api.modify_list(c, dl.id, changes),
-            rollback="set the old values again: "
-            + "; ".join(f"{n} = {', '.join(dl.attrs.get(n, [])) or '(empty)'}" for n in changes),
+            rollback=t(
+                "plan.restore",
+                values="; ".join(
+                    f"{_prop(n)} = {_value(n, ', '.join(dl.attrs.get(n, []))) or t('plan.empty')}"
+                    for n in changes
+                ),
+            ),
         )
     )
     return plan

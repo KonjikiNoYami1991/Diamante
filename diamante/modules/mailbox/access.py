@@ -8,6 +8,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from diamante.core.audit import AuditEntry, AuditLog
+from diamante.core.i18n import t
 from diamante.core.profiles import Profile
 from diamante.core.soap import DelegatedClient, SoapClient
 from diamante.core.writes import PlannedChange, execute, require_write_mode
@@ -23,7 +24,7 @@ def access_change(account: str, purpose: str) -> PlannedChange:
     return PlannedChange(
         action="mailbox.delegate",
         target=account,
-        summary=f"delegated access to the mailbox of {account}: {purpose}",
+        summary=t("mbp.delegate", name=account, purpose=purpose),
         details={"purpose": purpose},
     )
 

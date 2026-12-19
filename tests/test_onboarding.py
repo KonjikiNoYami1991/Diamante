@@ -13,6 +13,7 @@ from typer.testing import CliRunner
 from diamante.core.audit import AuditLog
 from diamante.core.auth import NS_ACCOUNT, NS_ADMIN, NS_MAIL
 from diamante.core.errors import DiamanteError
+from diamante.core.i18n import t
 from diamante.core.soap import SoapClient
 from diamante.modules import all_modules, load_builtin_modules
 from diamante.modules.accounts.plans import plan_succeeded, run_plan
@@ -76,9 +77,9 @@ def test_address_parts_and_patterns():
 @pytest.mark.parametrize(
     ("extra", "message"),
     [
-        ({"attrs": {"userPassword": "x"}}, "secret"),
-        ({"attrs": {"displayName": "x"}}, "personal identity"),
-        ({"attrs": {"mail": "x@example.org"}}, "system"),
+        ({"attrs": {"userPassword": "x"}}, "userPassword"),
+        ({"attrs": {"displayName": "x"}}, "displayName"),
+        ({"attrs": {"mail": "x@example.org"}}, "mail"),
         ({"attrs": {"zimbraCOSId": "x"}}, "cos"),
         ({"attrs": {"zimbraPasswordMustChange": "TRUE"}}, "must_change_password"),
         ({"address_pattern": "{foo}"}, "Unknown placeholders"),
@@ -203,7 +204,7 @@ def test_plan_lists_every_step(admin_profile, mocked):
     assert attrs["title"] == "Clerk"
     text = "\n".join(plan.as_change().describe(max_lines=200))
     assert "Secret-1" not in text and "Secret-1" not in json.dumps(create.details)
-    assert "delegated access to the mailbox of nicolo.dangelo@example.org" in text
+    assert t("shp.delegated", name="nicolo.dangelo@example.org") in text
     assert "office@example.org" in text
     # the address is checked as owner of mail, alias or uid before anything is planned
     query = mocked.bodies("SearchDirectoryRequest")[0]["query"]
@@ -212,17 +213,17 @@ def test_plan_lists_every_step(admin_profile, mocked):
 
 def test_plan_refuses_used_address_missing_cos(admin_profile, mocked):
     _reads(mocked, used=True)
-    with pytest.raises(ValueError, match="already used"):
+    with pytest.raises(ValueError, match=r"nicolo\.dangelo@example\.org"):
         plans.plan_onboard(client(admin_profile), templates.example(), person(), password="x")
     mocked.script["SearchDirectoryRequest"] = [
         (200, env("SearchDirectoryResponse", {"more": False}))
     ]
     tpl = templates.example().model_copy(update={"cos": "missing"})
-    with pytest.raises(ValueError, match="Class of service"):
+    with pytest.raises(ValueError, match="missing"):
         plans.plan_onboard(client(admin_profile), tpl, person(), password="x")
-    with pytest.raises(ValueError, match="given name"):
+    with pytest.raises(ValueError, match=t("onp.err.names")):
         plans.account_attrs(tpl, plans.Person("", "Rossi"))
-    with pytest.raises(ValueError, match="not a field"):
+    with pytest.raises(ValueError, match="zimbraIsAdminAccount"):
         plans.account_attrs(tpl, plans.Person("A", "B", attrs={"zimbraIsAdminAccount": "TRUE"}))
 
 
@@ -305,7 +306,7 @@ def test_cli_templates_and_dry_run(admin_profile, mocked, tmp_path, monkeypatch)
          "-p", "x", "--dry-run"],
     )  # fmt: skip
     assert result.exit_code == 0, result.output
-    assert f"create account {NEW}" in result.output
+    assert t("plan.create", name=NEW) in result.output
     assert "Generated password" not in result.output  # dry run: nothing created
     missing = runner.invoke(
         app, ["onboard", "run", "nope", "--given", "A", "--surname", "B", "-p", "x"]

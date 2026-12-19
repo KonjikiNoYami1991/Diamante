@@ -5,6 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from pathlib import Path
 
+from diamante.core.i18n import t
 from diamante.core.profiles import Profile
 from diamante.core.soap import SoapClient
 from diamante.modules.mailbox import access
@@ -23,7 +24,9 @@ class WatchSpec:
     backlog: int = 0
 
     def purpose(self) -> str:
-        return f"watch {self.folder} (rules: {', '.join(self.rules)}; output: {self.output})"
+        return t(
+            "mbp.purpose.watch", folder=self.folder, rules=", ".join(self.rules), output=self.output
+        )
 
 
 def resolve_folder(session: SoapClient, path: str) -> mailbox.Folder:

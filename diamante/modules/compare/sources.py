@@ -19,6 +19,7 @@ from pathlib import Path
 from typing import Any
 
 from diamante.core.auth import NS_ADMIN, scalar
+from diamante.core.i18n import t
 from diamante.core.profiles import Profile
 from diamante.core.soap import SoapClient
 from diamante.core.values import as_bool, as_list
@@ -39,7 +40,7 @@ from diamante.modules.mailbox import access
 
 KINDS = ("account", "cos", "dl", "calendar", "events")
 DELEGATED_KINDS = frozenset({"events"})
-EVENTS_PURPOSE = "calendar comparison"
+EVENTS_PURPOSE = "mbp.purpose.calendars"  # i18n key
 PAGE_SIZE = 500
 COS_ATTR = "zimbraCOSId"
 SUPPRESSED = "(permission denied)"
@@ -250,17 +251,17 @@ def label_events(entities: list[Entity]) -> list[Entity]:
 def events_access_change(targets: list[Target], options: Options) -> PlannedChange:
     """What the user confirms before calendars are opened through delegated access."""
     start, end = options.event_range()
-    accounts = [t.name for t in targets if t.profile.use_admin]
+    accounts = [x.name for x in targets if x.profile.use_admin]
     return PlannedChange(
         action="mailbox.delegate",
         target=", ".join(accounts),
-        summary=f"delegated access to {len(accounts)} calendar(s): {EVENTS_PURPOSE}",
+        summary=t("mbp.calendars", n=len(accounts), purpose=t(EVENTS_PURPOSE)),
         lines=tuple(
-            f"{t.name} ({t.profile.name}): {start:%Y-%m-%d} - {end:%Y-%m-%d}"
-            for t in targets
-            if t.profile.use_admin
+            f"{x.name} ({x.profile.name}): {start:%Y-%m-%d} - {end:%Y-%m-%d}"
+            for x in targets
+            if x.profile.use_admin
         ),
-        details={"purpose": EVENTS_PURPOSE},
+        details={"purpose": t(EVENTS_PURPOSE)},
     )
 
 
@@ -310,7 +311,9 @@ def fetch_entities(
             elif kind == "calendar":
                 entity = fetch_calendar_shares(client, target.name, profile.name, options)
             else:
-                session = access.open_mailbox(client, profile, target.name, purpose=EVENTS_PURPOSE)
+                session = access.open_mailbox(
+                    client, profile, target.name, purpose=t(EVENTS_PURPOSE)
+                )
                 try:
                     entity = fetch_events(session, target.name, profile.name, options)
                 finally:

@@ -17,6 +17,7 @@ from PySide6.QtWidgets import QFileDialog, QLabel, QLineEdit, QSplitter, QWidget
 from diamante.core.i18n import t
 from diamante.core.redact import redact
 from diamante.core.soap import SoapClient
+from diamante.core.values import human_size
 from diamante.modules.mailbox import MODULE_ID, access, api, default_export_folder, export, mime
 from diamante.qt import confirm
 from diamante.qt.page import (
@@ -35,10 +36,6 @@ log = logging.getLogger(__name__)
 PAGE_SIZE = 100
 COLUMNS = ("date", "from", "subject", "size", "att")
 KIND = "mailbox"
-
-
-def human_size(n: int) -> str:
-    return f"{n / 1024:.0f} KB" if n < 1024 * 1024 else f"{n / 1024 / 1024:.1f} MB"
 
 
 def preview_lines(parsed: mime.ParsedMessage) -> list[str]:
@@ -204,7 +201,7 @@ class MailboxPage(ModulePage):
             if not self.profile.write_mode_enabled:
                 self.status.set("warning", t("mbx.write_mode_needed", name=self.profile.name))
                 return
-            change = access.access_change(account, "browse and export")
+            change = access.access_change(account, t("mbp.purpose.browse"))
             if not confirm.ask_confirmation(self, change, dry_run=False):
                 return
         profile = self.profile
@@ -215,7 +212,7 @@ class MailboxPage(ModulePage):
                 if old is not None and old is not self._client:
                     old.close()
                 session = access.open_mailbox(
-                    self.client(), profile, account, purpose="browse and export"
+                    self.client(), profile, account, purpose=t("mbp.purpose.browse")
                 )
                 return session, api.get_folders(session)
             except Exception:

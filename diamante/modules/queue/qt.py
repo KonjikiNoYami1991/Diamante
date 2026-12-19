@@ -14,6 +14,7 @@ from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QComboBox, QLabel, QLineEdit, QSplitter
 
 from diamante.core.i18n import t
+from diamante.core.values import human_size
 from diamante.core.writes import PlannedChange
 from diamante.modules.health import api as health_api
 from diamante.modules.queue import actions, api
@@ -45,7 +46,8 @@ class QueuePage(ModulePage):
         self.server.setMinimumWidth(220)
         self.server.setAccessibleName(t("queue.server").rstrip(":"))
         self.queue = QComboBox()
-        self.queue.addItems(list(api.QUEUES))
+        for name in api.QUEUES:  # the words, with the Postfix name the server uses
+            self.queue.addItem(t("queue.name", label=t(f"queue.kind.{name}"), name=name), name)
         self.queue.setAccessibleName(t("queue.queue").rstrip(":"))
         self.load_btn = self.button("queue.load", self.load)
         self.scan_btn = self.button("queue.rescan", lambda: self.load(scan=True))
@@ -63,7 +65,8 @@ class QueuePage(ModulePage):
         )
 
         self.filter_field = QComboBox()
-        self.filter_field.addItems(list(api.FILTER_FIELDS))
+        for name in api.FILTER_FIELDS:
+            self.filter_field.addItem(t(f"queue.field.{name}"), name)
         self.filter_field.setAccessibleName(t("queue.filter").rstrip(":"))
         self.filter_value = QLineEdit()
         self.filter_value.setPlaceholderText(t("queue.filter_hint"))
@@ -135,7 +138,7 @@ class QueuePage(ModulePage):
 
     def filters(self) -> dict[str, list[str]]:
         value = self.filter_value.text().strip()
-        return {self.filter_field.currentText(): [value]} if value else {}
+        return {self.filter_field.currentData(): [value]} if value else {}
 
     def clear_filter(self) -> None:
         self.filter_value.clear()
@@ -150,7 +153,7 @@ class QueuePage(ModulePage):
             return
         if not keep_offset:
             self.offset = 0
-        server, queue = self.server.currentText(), self.queue.currentText()
+        server, queue = self.server.currentText(), self.queue.currentData()
         filters, offset = self.filters(), self.offset
 
         def work() -> tuple[list[str], api.QueuePage | None]:
@@ -191,7 +194,7 @@ class QueuePage(ModulePage):
                     (
                         item.id,
                         fmt_time(item.time),
-                        item.size,
+                        human_size(item.size),
                         item.sender,
                         item.recipients,
                         item.reason,

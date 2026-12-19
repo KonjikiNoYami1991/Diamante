@@ -139,9 +139,9 @@ class PlanPanel(QWidget):
                         lines.append(f"  error: {redact(str(exc))}")
                         continue
                     for i, r in enumerate(results, start=1):
-                        lines.append(f"  {i}. [{r.result}] {r.summary}")
+                        lines.append(f"  {i}. [{plans.result_text(r.result)}] {r.summary}")
                         if r.result not in ("ok", "dry-run") and r.rollback:
-                            lines.append(f"       undo: {r.rollback}")
+                            lines.append(f"       {t('plan.undo')}: {r.rollback}")
             return lines
 
         def done(lines: list[str]) -> None:

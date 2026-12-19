@@ -174,7 +174,9 @@ def push_cmd(
                     d.action
                 )
                 typer.secho(
-                    f"[{d.action}] {d.account}" + (f"  {d.message}" if d.message else ""), fg=color
+                    f"[{plans.action_text(d.action)}] {d.account}"
+                    + (f"  {d.message}" if d.message else ""),
+                    fg=color,
                 )
                 for line in d.diff_lines():
                     typer.echo(f"    {line}")
@@ -202,7 +204,7 @@ def push_cmd(
     failed = [r for r in results if r[1] not in ("ok", "dry-run")]
     for account, result in results:
         typer.secho(
-            f"{account}: {result}",
+            f"{account}: {plans.push_result_text(result)}",
             fg=typer.colors.RED if (account, result) in failed else typer.colors.GREEN,
         )
     if failed:

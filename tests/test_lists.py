@@ -8,6 +8,7 @@ import responses
 
 from diamante.core.audit import AuditLog
 from diamante.core.auth import NS_ADMIN
+from diamante.core.i18n import t
 from diamante.core.soap import SoapClient
 from diamante.core.writes import WriteModeDisabled
 from diamante.modules import all_modules, load_builtin_modules
@@ -163,9 +164,9 @@ def test_plan_members_skips_and_chunks():
     assert plan.steps[0].change.details["members"] == new[: api.MEMBERS_PER_REQUEST]
     assert plan.steps[2].change.details["members"] == ["b@example.org"]
     assert len(plan.steps[0].change.lines) == plans.SHOWN_LINES + 1  # "... and N more"
-    assert any("already a member" in n for n in plan.notes)
-    assert any("cannot contain itself" in n for n in plan.notes)
-    assert any("not a member: z@" in n for n in plan.notes)
+    assert any(n.startswith(t("dlp.already_member", address="")) for n in plan.notes)
+    assert any(n.startswith(t("dlp.itself", address="")) for n in plan.notes)
+    assert any(n.startswith(t("dlp.not_member", address="z@")) for n in plan.notes)
 
 
 def test_dynamic_lists_are_not_edited():
@@ -185,7 +186,7 @@ def test_plan_aliases_and_properties():
     )
     (step,) = plan.steps
     assert step.change.details["attrs"] == {"description": "All"}
-    assert "displayName" in step.rollback or "description" in step.rollback
+    assert t("dl.prop.description") in step.rollback or t("dl.prop.displayName") in step.rollback
     assert plans.plan_properties(a_list(), {"displayName": " Staff "}).steps == []
     with pytest.raises(ValueError):
         plans.plan_properties(a_list(), {"zimbraPrefReplyToAddress": "not-an-address"})
@@ -196,7 +197,7 @@ def test_plan_delete_keeps_everything_needed_to_undo(tmp_path, writable):
     (step,) = plan.steps
     assert step.change.details["members"] == ["a@example.org", "b@example.org"]
     assert step.change.details["aliases"] == ["team@example.org"]
-    assert "cannot be undone" in step.rollback and plan.notes
+    assert step.rollback == t("dlp.delete.undo", name=step.change.target) and plan.notes
     audit = AuditLog(tmp_path / "a.jsonl")
     (result,) = run_plan(None, writable, plan, dry_run=True, audit=audit)
     assert result.result == "dry-run"

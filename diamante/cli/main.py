@@ -53,6 +53,7 @@ from diamante.core.scope import scope_of
 from diamante.core.settings import load_settings
 from diamante.core.soap import SoapClient
 from diamante.core.tls import TlsMode
+from diamante.core.values import human_size
 from diamante.core.writes import PlannedChange, WriteModeDisabled, require_write_mode
 from diamante.modules.audit_reports import default_output_folder
 from diamante.modules.audit_reports.collectors import DEFAULT_INACTIVE_DAYS, REPORTS, run_report
@@ -833,10 +834,10 @@ def queue_show(
         typer.secho(t("queue.scanning"), fg=typer.colors.YELLOW)
     for kind, entries in sorted(page.summaries.items()):
         top = ", ".join(f"{e.text} ({e.count})" for e in entries[:5])
-        typer.echo(f"  [{kind}] {top}")
+        typer.echo(f"  [{t('queue.summary.' + kind)}] {top}")
     for item in page.items:
         typer.echo(
-            f"{item.id}\t{_fmt_time(item.time)}\t{item.size}\t{item.sender} -> "
+            f"{item.id}\t{_fmt_time(item.time)}\t{human_size(item.size)}\t{item.sender} → "
             f"{item.recipients}\t{item.reason}"
         )
     if page.more:

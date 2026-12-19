@@ -12,6 +12,7 @@ from typer.testing import CliRunner
 from diamante.cli.main import app
 from diamante.core import secrets
 from diamante.core.auth import NS_ADMIN
+from diamante.core.i18n import t
 from diamante.core.profiles import ProfileStore
 from diamante.core.soap import SoapClient
 from diamante.modules.audit_reports.model import RunControl
@@ -338,7 +339,7 @@ def test_cli_reverse_json_and_text(admin_profile, mocked):
     assert data["mailboxes_failed"] == [CAROL]
     text = runner.invoke(app, ["reverse", "send", ALICE, "-p", admin_profile.name])
     assert text.exit_code == 0, text.output
-    assert BOB in text.output and "sendAs" in text.output
+    assert BOB in text.output and t("account.rights.sendAs") in text.output
     no_walk = runner.invoke(
         app, ["reverse", "access", ALICE, "-p", admin_profile.name, "--no-shares", "--json"]
     )

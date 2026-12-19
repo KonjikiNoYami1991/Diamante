@@ -12,11 +12,12 @@ from diamante.cli.main import app
 from diamante.core import secrets
 from diamante.core.audit import AuditLog
 from diamante.core.auth import NS_ADMIN
+from diamante.core.i18n import t
 from diamante.core.profiles import ProfileStore
 from diamante.core.soap import SoapClient
 from diamante.core.writes import WriteModeDisabled
 from diamante.modules import all_modules, load_builtin_modules
-from diamante.modules.accounts import api, plans
+from diamante.modules.accounts import api, plans, text
 from tests.conftest import HOST, PASSWORD, auth_ok, envelope, fault
 
 ADMIN_URL = f"https://{HOST}:6071/service/admin/soap"
@@ -176,8 +177,11 @@ def test_get_distribution_list_by_name_pages(admin_profile, mocked):
 def test_plan_status_and_noop():
     plan = plans.plan_status(acct(zimbraAccountStatus="active"), "locked")
     (step,) = plan.steps
-    assert step.change.lines == ("zimbraAccountStatus: active -> locked",)
-    assert "restore zimbraAccountStatus=active" in step.rollback
+    active, locked = t("account.state.active"), t("account.state.locked")
+    status = t("account.attr.zimbraAccountStatus")
+    assert step.change.lines == (f"{status}: {active} → {locked}",)  # in words
+    assert step.rollback == t("plan.restore", values=f"{status} = {active}")
+    assert step.change.details["attrs"] == {"zimbraAccountStatus": "locked"}  # audit: raw
     assert not plans.plan_status(acct(zimbraAccountStatus="locked"), "locked").steps
     with pytest.raises(ValueError):
         plans.plan_status(acct(), "deleted")
@@ -237,13 +241,13 @@ def test_offboarding_plan(admin_profile, mocked):
     plan = plans.plan_offboarding(client(admin_profile), a, options)
     summaries = [s.change.summary for s in plan.steps]
     assert summaries == [
-        "set status active -> locked",
-        "hide from the address book",
-        "forward mail to boss@example.org",
-        "set an automatic reply",
-        "add an administrator note",
-        "remove from list staff@example.org",
-        "remove alias m.rossi@example.org",
+        t("plan.status", old=t("account.state.active"), new=t("account.state.locked")),
+        t("plan.hide"),
+        t("plan.forward_to", address="boss@example.org"),
+        t("plan.auto_reply"),
+        t("plan.note_add"),
+        t("plan.dl.remove", list="staff@example.org"),
+        t("plan.alias.remove", alias="m.rossi@example.org"),
     ]
     fwd = plan.steps[2].change.details["attrs"]
     assert fwd == {
@@ -252,8 +256,8 @@ def test_offboarding_plan(admin_profile, mocked):
     }
     # the alias (not the primary name) is the real list member
     assert plan.steps[5].change.details["members"] == ["m.rossi@example.org"]
-    assert any("via staff@example.org" in n for n in plan.notes)
-    assert any("dynamic" in n for n in plan.notes)
+    assert any("staff@example.org" in n for n in plan.notes)
+    assert any(n.startswith("dyn@") for n in plan.notes)
     assert mocked.names().count("GetDistributionListRequest") == 1  # only direct lists
 
 
@@ -326,12 +330,66 @@ def _save(profile) -> None:
 
 def test_cli_show(admin_profile, mocked):
     _save(admin_profile)
-    mocked.on("GetAccountRequest", account_env(displayName="Mario Rossi"))
+    mocked.on(
+        "GetAccountRequest",
+        account_env(
+            displayName="Mario Rossi",
+            zimbraAccountStatus="locked",
+            zimbraCOSId="cos-1",
+            zimbraHideInGal="TRUE",
+        ),
+    )
     mocked.on("GetAccountMembershipRequest", env("GetAccountMembershipResponse", {}))
+    mocked.on(
+        "GetAllCosRequest", env("GetAllCosResponse", {"cos": [{"id": "cos-1", "name": "staff"}]})
+    )
     result = runner.invoke(app, ["account", "show", USER, "-p", admin_profile.name])
     assert result.exit_code == 0 and "Mario Rossi" in result.output
+    # values in words: labels, the class of service by name, Yes/No, the state
+    assert "zimbra" not in result.output and "TRUE" not in result.output
+    assert t("account.attr.zimbraCOSId") + ": staff" in result.output
+    assert t("account.attr.zimbraHideInGal") + ": " + t("report.yes") in result.output
+    assert t("account.state.locked") in result.output
     as_json = runner.invoke(app, ["account", "show", USER, "-p", admin_profile.name, "--json"])
-    assert json.loads(as_json.output)["id"] == UID
+    raw = json.loads(as_json.output)
+    assert raw["id"] == UID and raw["attrs"]["zimbraCOSId"] == ["cos-1"]  # JSON stays raw
+
+
+def test_text_rows_in_words():
+    account = api.Account(
+        USER,
+        UID,
+        {
+            "zimbraAccountStatus": ["lockout"],
+            "zimbraCOSId": ["gone"],
+            "zimbraPasswordMustChange": ["FALSE"],
+            "zimbraCreateTimestamp": ["20261201083000Z"],
+            "zimbraPrefOutOfOfficeFromDate": ["not a date"],
+            "zimbraMailAlias": [USER],
+        },
+    )
+    rows = dict(text.rows(account, {}))
+    assert rows[t("account.attr.zimbraAccountStatus")] == t("account.state.lockout")
+    assert rows[t("account.attr.zimbraCOSId")] == "gone"  # unknown id: shown as it is
+    assert rows[t("account.attr.zimbraPasswordMustChange")] == t("report.no")
+    assert rows[t("account.attr.zimbraCreateTimestamp")].startswith("2026-12-01 ")
+    assert rows[t("account.attr.zimbraPrefOutOfOfficeFromDate")] == "not a date"
+    assert all("zimbra" not in label for label in rows)
+    assert len(rows) == 5  # aliases have their own line
+    missing = dict(text.rows(account, attrs=["displayName"], missing="—"))
+    assert missing == {t("account.attr.displayName"): "—"}
+    assert text.all_rows(account)[0] == ("ID", UID)
+    assert ("zimbraCOSId", "gone") in text.all_rows(account)
+
+
+def test_every_account_attribute_has_a_label():
+    from diamante.core.i18n import load_catalog
+
+    for lang in ("en", "it"):
+        keys = load_catalog(lang)
+        for attr in api.ACCOUNT_ATTRS:
+            if attr not in ("zimbraMailAlias", "zimbraLastLogonTimestamp"):
+                assert f"account.attr.{attr}" in keys, (lang, attr)
 
 
 def test_cli_lock_read_only_and_dry_run(admin_profile, mocked):
@@ -341,7 +399,7 @@ def test_cli_lock_read_only_and_dry_run(admin_profile, mocked):
     assert refused.exit_code == 1 and mocked.seen == []
     dry = runner.invoke(app, ["account", "lock", USER, "-p", admin_profile.name, "--dry-run"])
     assert dry.exit_code == 0, dry.output
-    assert "active -> locked" in dry.output
+    assert f"{t('account.state.active')} → {t('account.state.locked')}" in dry.output
     assert "ModifyAccountRequest" not in mocked.names()  # reads only
     (entry,) = AuditLog().entries()
     assert entry["dry_run"] and entry["action"] == "account.status.locked"

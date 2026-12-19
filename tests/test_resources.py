@@ -8,6 +8,7 @@ import responses
 
 from diamante.core.audit import AuditLog
 from diamante.core.auth import NS_ADMIN, NS_MAIL
+from diamante.core.i18n import t
 from diamante.core.soap import SoapClient
 from diamante.core.writes import WriteModeDisabled
 from diamante.modules import all_modules, load_builtin_modules
@@ -150,7 +151,8 @@ def test_plan_create_needs_type_and_display_name():
         plans.plan_create(ROOM, "Location", " ", {})
     plan = plans.plan_create(ROOM, "Location", "Room", {"zimbraCalResCapacity": "8"})
     lines = plan.steps[0].change.lines
-    assert "zimbraCalResType: Location" in lines and "zimbraCalResCapacity: 8" in lines
+    assert f"{t('rsp.type')}: {t('res.type.Location')}" in lines
+    assert f"{t('res.prop.zimbraCalResCapacity')}: 8" in lines
 
 
 def test_plan_properties_only_changes():
@@ -160,7 +162,7 @@ def test_plan_properties_only_changes():
         {"displayName": "Meeting room", "zimbraCalResCapacity": "12", "zimbraCalResSite": ""},
     )
     assert len(plan.steps) == 1
-    assert plan.steps[0].change.lines == ("zimbraCalResCapacity: 10 → 12",)
+    assert plan.steps[0].change.lines == (f"{t('res.prop.zimbraCalResCapacity')}: 10 → 12",)
     assert not plans.plan_properties(room, {"zimbraCalResCapacity": "10"}).steps
     with pytest.raises(ValueError):
         plans.plan_properties(room, {"displayName": ""})
@@ -221,14 +223,16 @@ def test_plan_shares_same_change_and_remove():
     same = shares.plan_shares(
         OFFICE, current, folder="Inbox", grantee="A@example.org", level="read"
     )
-    assert not same.steps and "already has read" in same.notes[0]
+    assert not same.steps and t("account.access.level.read") in same.notes[0]
     change = shares.plan_shares(
         OFFICE, current, folder="/Inbox", grantee="a@example.org", level="edit"
     )
-    assert change.steps[0].change.lines[0].startswith("FolderAction !grant")
-    assert "delegated access" in change.steps[0].change.summary
+    assert change.steps[0].change.lines[0] == t(
+        "shp.line.revoke", where="/Inbox", who="a@example.org", level=t("account.access.level.read")
+    )
+    assert t("shp.delegated", name="office@example.org") in change.steps[0].change.summary
     gone = shares.plan_shares(OFFICE, [], revoke=(current[0],))
-    assert not gone.steps and "no longer has access" in gone.notes[0]
+    assert not gone.steps and gone.notes[0] == t("shp.gone", who="a@example.org", where="/Inbox")
 
 
 def test_plan_shares_runs_through_delegated_access(writable, mocked):

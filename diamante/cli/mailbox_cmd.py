@@ -91,7 +91,7 @@ def folders_cmd(
     as_json: Annotated[bool, typer.Option("--json")] = False,
 ) -> None:
     """List the mail folders with message counts."""
-    with _mailbox(profile, account, "list folders", yes) as (_prof, session, _name):
+    with _mailbox(profile, account, t("mbp.purpose.folders"), yes) as (_prof, session, _name):
         folders = [f for f in api.get_folders(session) if f.is_mail]
     if as_json:
         typer.echo(json.dumps([f.__dict__ for f in folders], indent=2))
@@ -113,7 +113,8 @@ def search_cmd(
 ) -> None:
     """Search messages (read-only; never marks anything as read)."""
     q = api.build_query(query, folder)
-    with _mailbox(profile, account, f"search: {q}", yes) as (_prof, session, _name):
+    purpose = t("mbp.purpose.search", query=q)
+    with _mailbox(profile, account, purpose, yes) as (_prof, session, _name):
         messages, more = api.search(session, q, limit=limit, offset=offset)
     if as_json:
         rows = [
@@ -151,7 +152,7 @@ def export_cmd(
     """Export messages to EML + PDF + attachments (.p7m content extracted)."""
     if not ids and not query and not folder:
         _fail(t("mbx.export_what"), 2)
-    purpose = f"export to {out}"
+    purpose = t("mbp.purpose.export", path=out)
     with _mailbox(profile, account, purpose, yes) as (prof, session, name):
         targets = list(dict.fromkeys(ids or []))
         if not targets:

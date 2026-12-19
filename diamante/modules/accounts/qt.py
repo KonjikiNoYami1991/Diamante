@@ -36,7 +36,7 @@ from PySide6.QtWidgets import (
 
 from diamante.core.errors import DiamanteError
 from diamante.core.i18n import t
-from diamante.modules.accounts import MODULE_ID, api, plans, shares
+from diamante.modules.accounts import MODULE_ID, api, plans, shares, text
 from diamante.modules.accounts.qt_mail import (
     AccessTab,
     ForwardingTab,
@@ -177,15 +177,15 @@ def account_lines(
 
 
 def attribute_rows(account: api.Account, cos: list[api.Cos]) -> list[tuple[str, str]]:
-    cos_names = {c.id: c.name for c in cos}
-    rows = []
-    for key in api.ACCOUNT_ATTRS:
-        values = account.values(key)
-        if not values or key == "zimbraMailAlias":
-            continue
-        shown = [cos_names.get(v, v) for v in values] if key == "zimbraCOSId" else values
-        rows.append((key, ", ".join(shown)))
-    return rows
+    """The General tab: labels and values in words (classes of service by name)."""
+    return text.rows(account, {c.id: c.name for c in cos})
+
+
+def status_rows(account: api.Account, login: LoginInfo | None) -> list[tuple[str, str]]:
+    """The "Status and access" tab: logins in words, then the state attributes in words
+    (the last login only once, from the login rows when they could be read)."""
+    attrs = [a for a in STATE_ATTRS if login is None or a != "zimbraLastLogonTimestamp"]
+    return [*login_rows(login), *text.rows(account, attrs=attrs, missing="—")]
 
 
 def status_badges(account: api.Account) -> list[tuple[str, str]]:
@@ -290,6 +290,8 @@ class AccountsPage(ModulePage):
         self.card.add_tab(self.state, t("account.tab.state"))
         self.reverse_index = self.card.tabs.count()
         self.card.add_tab(self._reverse_tab(), t("account.tab.reverse"))
+        self.all_attrs = AttributeTable()
+        self.card.add_tab(self.all_attrs, t("account.tab.all"))
 
         split = QSplitter(Qt.Orientation.Vertical)
         split.addWidget(self.card)
@@ -436,6 +438,7 @@ class AccountsPage(ModulePage):
         for tree in (self.alias_tree, self.list_tree):
             tree.clear()
         self.general.set_rows([])
+        self.all_attrs.set_rows([])
         self.state.set_rows([])
         self.state_rows = []
         self.reverse.set_result(None)
@@ -459,11 +462,9 @@ class AccountsPage(ModulePage):
         ]
         self.card.set_header(a.name, " · ".join(x for x in sub if x), status_badges(a))
         self.general.set_rows([("ID", a.id), *attribute_rows(a, self.cos)])
+        self.all_attrs.set_rows(text.all_rows(a))
         login = result[7] if len(result) > 7 else None
-        self.state_rows = [
-            *login_rows(login),
-            *((k, ", ".join(a.values(k)) or "—") for k in STATE_ATTRS),
-        ]
+        self.state_rows = status_rows(a, login)
         self.state.set_rows(self.state_rows)
         other = result[8] if len(result) > 8 else None
         self.show_other_side(other, result[9] if len(result) > 9 else "")

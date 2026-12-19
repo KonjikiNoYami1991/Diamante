@@ -34,6 +34,30 @@ uses [Semantic Versioning](https://semver.org/).
   `over`). Status and perfdata unchanged.
 
 ### Changed
+- **Account card in words**: the General and Status and access tabs and the text output
+  of `diamante account show` show labels instead of attribute names, the account status
+  and the class of service by name (`GetAllCos`, best effort in the CLI: the id when it
+  cannot be read), Yes/No instead of TRUE/FALSE and local dates instead of generalized
+  times; the last login appears once. A new **All attributes** tab keeps the raw
+  attributes; `--json` stays raw.
+- **Confirmations and results in words** for every change Diamante makes (accounts,
+  logins and sessions, distribution lists, resources, mailbox access, mail queues,
+  signatures, onboarding, bulk operations, delegated access to a mailbox): the
+  confirmation dialog, the results box and the CLI show the plan in the chosen language,
+  with attribute labels and values in words ("Status: Active → Locked", "give \"Send
+  as\" to …", "/Inbox: … gets Read") instead of `zimbraAccountStatus: active -> locked`,
+  `GrantRight sendAs …` or `FolderAction grant … perm r`; step results read done /
+  simulated / not run / error, "undo" and "note" are translated, and so are the messages
+  of the forms and of the bulk CSV checks. Attributes Diamante has no label for (bulk
+  operations may copy any attribute) keep their name. The audit log keeps the raw
+  attributes and rights in `details`.
+- Page review, values in words: Mail queues show the queue and the filter field in
+  words (the Postfix queue name stays in brackets) and message sizes as KB/MB instead of
+  bytes (also in `diamante queue show`, with the summary kinds in words); Who has access
+  and Reverse searches show the grantee type in words ("Person", "Group (list)", "All
+  signed-in users"…), folder rights as a level ("Read", "Read and edit"…), known rights
+  by name ("Send as") and a denied right as "(DENIED)" instead of `usr`, `r`, `DENY
+  sendAs`, also in `diamante access` and `diamante reverse`.
 - `check quota`: when no account read has a quota limit (`GetQuotaUsage` returns
   `limit` 0), the line says "no quota limit from GetQuotaUsage in N domain(s), M
   account(s): unlimited, or the unified quota of Carbonio 26.9+ (not read yet)"
@@ -62,6 +86,8 @@ uses [Semantic Versioning](https://semver.org/).
   attributes keep their mark. `--json` and the "all attributes" tab stay raw.
 
 ### Fixed
+- Health page: the status badge of a section is replaced at once on refresh (before, the
+  old badge could stay on screen next to the new one until the next event).
 - CLI on Windows: output piped into another program (e.g. `diamante compare account …
   | findstr quota`) crashed with `UnicodeEncodeError` on symbols such as `≠`, missing
   from the console code page (cp850/cp1252). Such characters are now replaced with `?`

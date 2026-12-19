@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from diamante.core.audit import AuditLog
+from diamante.core.i18n import t
 from diamante.core.profiles import Profile
 from diamante.core.soap import SoapClient
 from diamante.core.writes import PlannedChange, execute
@@ -24,11 +25,17 @@ def plan_action(
     lines = []
     for qid in clean:
         item = (items or {}).get(qid)
-        lines.append(f"{qid}  {item.sender} -> {item.recipients}" if item else qid)
+        lines.append(f"{qid}  {item.sender} → {item.recipients}" if item else qid)
     return PlannedChange(
         action=f"queue.{op}",
         target=f"{server}/{queue}",
-        summary=f"{op} {len(clean)} message(s) in queue '{queue}' on {server}",
+        summary=t(
+            "qp.action",
+            op=t(f"queue.op.{op}"),
+            n=len(clean),
+            queue=t("queue.name", label=t(f"queue.kind.{queue}"), name=queue),
+            server=server,
+        ),
         lines=tuple(lines),
         details={"server_mta": server, "queue": queue, "op": op, "ids": clean},
     )
@@ -38,7 +45,7 @@ def plan_flush(server: str) -> PlannedChange:
     return PlannedChange(
         action="queue.flush",
         target=server,
-        summary=f"flush (postqueue -f) every queue on {server}: retry delivery now",
+        summary=t("qp.flush", server=server),
         details={"server_mta": server},
     )
 

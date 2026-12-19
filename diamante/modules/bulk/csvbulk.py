@@ -23,6 +23,7 @@ import io
 from dataclasses import dataclass, field
 
 from diamante.core.errors import DiamanteError
+from diamante.core.i18n import t
 from diamante.core.redact import redact
 from diamante.core.soap import SoapClient
 from diamante.core.writes import PlannedChange
@@ -79,35 +80,35 @@ def parse_csv(text: str) -> list[CsvRow]:
     """Rows of a bulk CSV; raises ValueError on a bad header or a bad row."""
     text = text.lstrip("﻿")
     if not text.strip():
-        raise ValueError("The CSV file is empty.")
+        raise ValueError(t("csv.err.empty"))
     first_line = text.splitlines()[0]
     delimiter = ";" if first_line.count(";") > first_line.count(",") else ","
     reader = csv.reader(io.StringIO(text), delimiter=delimiter)
     header = [h.strip() for h in next(reader)]
     if not header or header[0].lower() != ACCOUNT:
-        raise ValueError("The first column must be 'account'.")
+        raise ValueError(t("csv.err.first"))
     lowered = [h.lower() for h in header]
     if len(set(lowered)) != len(lowered):
-        raise ValueError("A column appears twice in the header.")
+        raise ValueError(t("csv.err.twice_col"))
     for name in header[1:]:
         if not name:
-            raise ValueError("A column has no name.")
+            raise ValueError(t("csv.err.no_name"))
         if name.lower() in LIST_COLUMNS or name.lower() == COS:
             continue
         check_writable(name.removesuffix(MULTI))
         if name.removesuffix(MULTI) == "zimbraCOSId":
-            raise ValueError("Use the 'cos' column (COS name) instead of zimbraCOSId.")
+            raise ValueError(t("csv.err.cos_col"))
     rows: list[CsvRow] = []
     seen: set[str] = set()
     for number, cells in enumerate(reader, start=2):
         if not any(c.strip() for c in cells):
             continue
         if len(cells) > len(header):
-            raise ValueError(f"Line {number}: more cells than columns.")
+            raise ValueError(t("csv.err.cells", line=number))
         cells = cells + [""] * (len(header) - len(cells))
         account = acc_api.validate_email(cells[0], f"account on line {number}")
         if account.lower() in seen:
-            raise ValueError(f"Line {number}: {account} appears twice.")
+            raise ValueError(t("csv.err.twice_row", line=number, account=account))
         seen.add(account.lower())
         row = CsvRow(number, account)
         for name, cell in zip(header[1:], cells[1:], strict=True):
@@ -128,9 +129,9 @@ def parse_csv(text: str) -> list[CsvRow]:
                 row.attrs[name] = [cell]
         rows.append(row)
         if len(rows) > MAX_ROWS:
-            raise ValueError(f"Too many rows (at most {MAX_ROWS}).")
+            raise ValueError(t("csv.err.rows", max=MAX_ROWS))
     if not rows:
-        raise ValueError("The CSV file has no rows.")
+        raise ValueError(t("csv.err.no_rows"))
     return rows
 
 
@@ -138,16 +139,16 @@ def plan_row(client: SoapClient, row: CsvRow, cos_ids: dict[str, str] | None = N
     """The plan of one row, from the account's current state (read-only calls)."""
     obj = api.get_account_own(client, row.account)
     if not obj.id:
-        raise ValueError(f"Account not found: {row.account}")
+        raise ValueError(t("csv.err.account", account=row.account))
     account = acc_api.Account(obj.name, obj.id, obj.attrs)
-    plan = plans.Plan(title=f"Line {row.line}: {obj.name}", account=obj.name)
+    plan = plans.Plan(title=t("csv.title", line=row.line, name=obj.name), account=obj.name)
     changes = {k: v for k, v in row.attrs.items() if sorted(v) != sorted(obj.attrs.get(k, []))}
     if row.cos:
         cos_ids = (
             cos_ids if cos_ids is not None else {c.name: c.id for c in acc_api.all_cos(client)}
         )
         if row.cos not in cos_ids:
-            raise ValueError(f"COS not found: {row.cos}")
+            raise ValueError(t("onp.err.cos", name=row.cos))
         if obj.attrs.get("zimbraCOSId", []) != [cos_ids[row.cos]]:
             changes["zimbraCOSId"] = [cos_ids[row.cos]]
     if changes:
@@ -158,9 +159,11 @@ def plan_row(client: SoapClient, row: CsvRow, cos_ids: dict[str, str] | None = N
                 PlannedChange(
                     "bulk.account.modify",
                     obj.name,
-                    f"set {len(changes)} attribute(s) of {obj.name}",
+                    t("csv.set", n=len(changes), name=obj.name),
                     tuple(
-                        f"{k}: {plans._show(previous[k])} -> {plans._show(v)}"
+                        plans.change_line(k, previous[k], v, "account")
+                        if k != "zimbraCOSId"
+                        else f"{plans._label(k)}: {plans._show(previous[k])} → {v[0]}"
                         for k, v in shown.items()
                     ),
                     {
@@ -171,12 +174,11 @@ def plan_row(client: SoapClient, row: CsvRow, cos_ids: dict[str, str] | None = N
                     },
                 ),
                 run=lambda c: api.modify_account(c, obj.id, changes, copying=False),
-                rollback="restore "
-                + "; ".join(f"{k}={plans._show(v)}" for k, v in previous.items()),
+                rollback=plans.restore_note(previous),
             )
         )
     elif row.attrs or row.cos:
-        plan.notes.append("attributes already as in the file")
+        plan.notes.append(t("csv.same"))
     for sub in (
         plans.plan_aliases(account, row.add_aliases, row.remove_aliases)
         if row.add_aliases or row.remove_aliases

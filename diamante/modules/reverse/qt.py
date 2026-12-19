@@ -33,6 +33,7 @@ from diamante.core.soap import SoapClient
 from diamante.modules.audit_reports.model import RunControl
 from diamante.modules.reverse import MODULE_ID
 from diamante.modules.reverse.api import SEARCHES, Link, Result, reverse
+from diamante.modules.reverse.text import detail_text
 from diamante.qt.page import (
     MenuEntry,
     ModulePage,
@@ -55,7 +56,7 @@ KINDS = {
 
 
 def link_values(link: Link) -> tuple[str, str, str, str]:
-    detail = ("DENY " if link.deny else "") + link.detail
+    detail = detail_text(link)
     return (link.obj, detail, link.via, link.where)
 
 

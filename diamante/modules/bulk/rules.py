@@ -15,6 +15,7 @@ Any attribute may be written except:
 
 from __future__ import annotations
 
+from diamante.core.i18n import t
 from diamante.modules.compare.diff import is_secret_attr
 from diamante.modules.compare.sources import IDENTITY_ATTRS
 
@@ -51,15 +52,15 @@ def deny_reason(name: str, *, kind: str = "account", copying: bool = False) -> s
     """Why ``name`` cannot be written, or None if it can."""
     low = name.strip().lower()
     if not low:
-        return "empty attribute name"
+        return t("blk.reason.empty")
     if is_secret_attr(name):
-        return "secret"
+        return t("blk.reason.secret")
     if low in NEVER_WRITTEN or low.endswith("timestamp"):
-        return "system attribute"
+        return t("blk.reason.system")
     if kind == "dl" and low == "zimbramailforwardingaddress":
-        return "list members are changed as members"
+        return t("blk.reason.members")
     if copying and low in NOT_COPIED:
-        return "personal identity attribute"
+        return t("blk.reason.identity")
     return None
 
 
@@ -70,4 +71,4 @@ def is_writable(name: str, *, kind: str = "account", copying: bool = False) -> b
 def check_writable(name: str, *, kind: str = "account", copying: bool = False) -> None:
     reason = deny_reason(name, kind=kind, copying=copying)
     if reason is not None:
-        raise ValueError(f"Attribute {name} is not written by bulk operations ({reason}).")
+        raise ValueError(t("blk.reason.refused", attr=name, reason=reason))

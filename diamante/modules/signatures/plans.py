@@ -19,17 +19,31 @@ from pathlib import Path
 
 from diamante.core.audit import AuditLog
 from diamante.core.errors import DiamanteError
+from diamante.core.i18n import t
 from diamante.core.profiles import Profile
 from diamante.core.redact import redact
 from diamante.core.soap import DelegatedClient, SoapClient
 from diamante.core.writes import PlannedChange, execute, require_write_mode
 from diamante.modules.accounts import api as accounts_api
+from diamante.modules.accounts.plans import result_text
 from diamante.modules.audit_reports import api as directory
 from diamante.modules.audit_reports.model import RunControl
 from diamante.modules.signatures import api
 from diamante.modules.signatures.template import DIRECTORY_ATTRS, Rendered, Template, render
 
 CREATE, UPDATE, UNCHANGED, EXISTS, ERROR = "create", "update", "unchanged", "exists", "error"
+
+
+def action_text(action: str) -> str:
+    """What happens to an account's signature, in words."""
+    return t(f"sgp.action.{action}")
+
+
+def push_result_text(result: str) -> str:
+    """A push result (ok, dry-run, error: ...) in words."""
+    return result_text(result)
+
+
 SKIPPED_STATUSES = ("closed",)
 DIFF_LINES = 12
 
@@ -62,13 +76,18 @@ class Decision:
                 new.splitlines(),
                 lineterm="",
                 n=0,
-                fromfile=f"{ctype} (now)",
-                tofile=f"{ctype} (new)",
+                fromfile=t("sgp.now", kind=_kind(ctype)),
+                tofile=t("sgp.new", kind=_kind(ctype)),
             )
             out += list(diff)
         if len(out) > limit:
-            out = [*out[:limit], f"... (+{len(out) - limit} diff lines)"]
+            out = [*out[:limit], t("sgp.more_lines", n=len(out) - limit)]
         return out
+
+
+def _kind(ctype: str) -> str:
+    """text/html -> "HTML", text/plain -> "text" (in words)."""
+    return t("sgp.kind.html") if ctype == "text/html" else t("sgp.kind.text")
 
 
 def _attrs() -> tuple[str, ...]:
@@ -98,7 +117,7 @@ def preview(
             targets.append(Target(acc.name, render(template, acc.name, acc.attrs)))
         return targets
     if not domain:
-        raise ValueError("Give accounts or a domain.")
+        raise ValueError(t("sgp.err.targets"))
     found = list(directory.search_accounts(client, domain=domain, attrs=_attrs()))
     for i, acc in enumerate(found, start=1):
         control.step(i, len(found), acc.name)
@@ -136,7 +155,7 @@ def _decide(
                 current,
                 same.id,
                 True,
-                "content unchanged: only the default signature is set",
+                t("sgp.only_default"),
             )
         return Decision(target.account, UNCHANGED, new, current, same.id)
     if not overwrite:
@@ -146,7 +165,7 @@ def _decide(
             new,
             current,
             same.id,
-            message="a signature with this name exists and differs: not overwritten",
+            message=t("sgp.exists"),
         )
     return Decision(target.account, UPDATE, new, current, same.id, needs_default)
 
@@ -181,7 +200,7 @@ def analyse(
         change = PlannedChange(
             action="mailbox.delegate",
             target=target.account,
-            summary=f"delegated access to {target.account}: read signatures",
+            summary=t("sgp.read_one", name=target.account),
             details={"purpose": "signatures"},
         )
         try:
@@ -206,15 +225,15 @@ def analyse(
 
 def _change(template: Template, d: Decision) -> PlannedChange:
     verb = "create" if d.action == CREATE else "update"
-    lines = d.diff_lines() or [f"{len(v)} chars {k}" for k, v in d.new.items()]
+    lines = d.diff_lines() or [t("sgp.chars", n=len(v), kind=_kind(k)) for k, v in d.new.items()]
     if d.set_default:
-        lines.append("set as default signature (new mail and replies)")
+        lines.append(t("sgp.set_default"))
     if d.message:
         lines.append(d.message)
     return PlannedChange(
         action=f"signature.{verb}",
         target=d.account,
-        summary=f"{verb} signature '{template.name}' for {d.account}",
+        summary=t(f"sgp.{verb}", name=template.name, account=d.account),
         lines=tuple(lines),
         details={
             "signature": template.name,
@@ -277,7 +296,7 @@ def delegation_change(targets: list[Target]) -> PlannedChange:
     return PlannedChange(
         action="mailbox.delegate",
         target=f"{len(names)} accounts",
-        summary=f"delegated access to {len(names)} mailboxes: read signatures and preferences",
+        summary=t("sgp.read_many", n=len(names)),
         lines=tuple(names),
     )
 
@@ -291,7 +310,7 @@ def campaign_change(template: Template, todo: list[PlannedChange]) -> PlannedCha
     return PlannedChange(
         action="signature.push",
         target=f"{len(todo)} accounts",
-        summary=f"signature '{template.name}' for {len(todo)} accounts",
+        summary=t("sgp.campaign", name=template.name, n=len(todo)),
         lines=tuple(lines),
     )
 

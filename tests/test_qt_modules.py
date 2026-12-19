@@ -240,6 +240,17 @@ def test_accounts_page_and_dialogs(window_for, admin_profile, confirmations, mon
     assert any("Attivo" in b or "Active" in b for b in page.card.badge_texts())
     assert not page.card.empty.isVisible() or not page.isVisible()
     assert window.recent_list.item(0).text().endswith("u@example.org")  # remembered
+    # values in words on General and Status; the raw attribute only under All attributes
+    general = [
+        page.general.tree.topLevelItem(i).text(0)
+        for i in range(page.general.tree.topLevelItemCount())
+    ]
+    raw = [
+        page.all_attrs.tree.topLevelItem(i).text(0)
+        for i in range(page.all_attrs.tree.topLevelItemCount())
+    ]
+    assert not any(n.startswith("zimbra") for n in general) and "zimbraAccountStatus" in raw
+    assert not any(n.startswith("zimbra") for n, _v in page.state_rows)
 
     assert any(w.isVisibleTo(page) for w in page.card.action_widgets)
     page.runner.confirm_and_run(plans.Plan("nothing", "u@example.org", notes=["n"]))
@@ -251,7 +262,7 @@ def test_accounts_page_and_dialogs(window_for, admin_profile, confirmations, mon
     page.runner.confirm_and_run(plan)
     wait_idle(page)
     assert confirmations and confirmations[0][1] is True
-    assert "[dry-run]" in page.results.toPlainText()
+    assert f"[{t('plan.result.dry-run')}]" in page.results.toPlainText()
     assert page.status.kind == "ok"
 
     off = OffboardingDialog(page, "u@example.org")
@@ -319,25 +330,30 @@ def test_accounts_page_mail_tabs(window_for, admin_profile, confirmations, monke
     page.save_out_of_office()
     wait_idle(page)
     change, dry_run = confirmations[-1]
-    assert dry_run and "zimbraPrefOutOfOfficeReplyEnabled: TRUE -> FALSE" in "\n".join(change.lines)
+    ooo = t("account.attr.zimbraPrefOutOfOfficeReplyEnabled")
+    assert dry_run and f"{ooo}: {t('report.yes')} → {t('report.no')}" in "\n".join(change.lines)
 
     page.forwarding.keep.setChecked(True)
     page.save_forwarding()
     wait_idle(page)
-    assert "zimbraPrefMailLocalDeliveryDisabled" in "\n".join(confirmations[-1][0].lines)
+    copy = t("account.attr.zimbraPrefMailLocalDeliveryDisabled")
+    assert copy in "\n".join(confirmations[-1][0].lines)
 
     page.grant_rights()  # no delegate written
     assert page.status.kind == "warning"
     page.rights.grantee.setText("helper@example.org")
     page.grant_rights()
     wait_idle(page)
-    assert "allow helper@example.org to sendOnBehalfOf" in "\n".join(confirmations[-1][0].lines)
+    right = t("account.rights.sendOnBehalfOf")
+    given = t("plan.right.grant", grantee="helper@example.org", right=right)
+    assert given in "\n".join(confirmations[-1][0].lines)
 
     page.rights.tree.topLevelItem(0).setSelected(True)
     assert page.rights._menu()[0][2] is True  # removing changes Carbonio
     page.revoke_selected()
     wait_idle(page)
-    assert "sendAs grant of boss@example.org" in "\n".join(confirmations[-1][0].lines)
+    taken = t("plan.right.revoke", grantee="boss@example.org", right=t("account.rights.sendAs"))
+    assert taken in "\n".join(confirmations[-1][0].lines)
 
     page.loaded((account, [], [], None, "permission denied"))
     assert page.rights.error.isVisibleTo(page.rights)
@@ -845,8 +861,9 @@ def test_whohas_page(window_for, admin_profile):
     assert page.tree.topLevelItemCount() == 2
     grants = page.tree.topLevelItem(0)
     rows = [grants.child(i) for i in range(grants.childCount())]
-    assert any(r.text(2).startswith("DENY") for r in rows)  # deny in words
-    deny = next(r for r in rows if r.text(2).startswith("DENY"))
+    denied = t("who.denied", right="").strip()
+    assert any(r.text(2).endswith(denied) for r in rows)  # deny in words
+    deny = next(r for r in rows if r.text(2).endswith(denied))
     from diamante.qt.page import text_brush
 
     assert deny.foreground(0).color() == text_brush("danger").color()  # and in colour
@@ -1218,7 +1235,7 @@ def test_lists_page_card_and_confirmed_plans(window_for, admin_profile, confirma
     wait_idle(page)
     change, dry_run = confirmations[-1]
     assert dry_run and "c@example.org" in "\n".join(change.lines)
-    assert "already a member: a@example.org" in "\n".join(change.lines)
+    assert t("dlp.already_member", address="a@example.org") in "\n".join(change.lines)
     assert page.paste.toPlainText()  # a dry run keeps the pasted text
 
     page.member_filter.clear()
@@ -1233,11 +1250,12 @@ def test_lists_page_card_and_confirmed_plans(window_for, admin_profile, confirma
     assert "zimbraPrefReplyToEnabled" not in page.wanted_properties()  # default, unset
     page.save_properties()
     wait_idle(page)
-    assert "displayName: Staff → All staff" in "\n".join(confirmations[-1][0].lines)
+    shown = f"{t('dl.prop.displayName')}: Staff → All staff"
+    assert shown in "\n".join(confirmations[-1][0].lines)
 
     page.delete()
     wait_idle(page)
-    assert "delete distribution list staff@example.org" in "\n".join(confirmations[-1][0].lines)
+    assert t("dlp.delete", name="staff@example.org") in "\n".join(confirmations[-1][0].lines)
     assert page.dl is dl  # dry run: the card stays
 
 
@@ -1312,7 +1330,7 @@ def test_account_access_tab(window_for, admin_profile, confirmations, monkeypatc
     wait_idle(page)
     change, dry_run = confirmations[-1]
     text = "\n".join(change.lines)
-    assert dry_run and "the whole mailbox" in text and "perm r" in text
+    assert dry_run and t("shp.whole") in text and t("account.access.level.read") in text
 
     page.access.folder.setEditText("Projects/2026")
     assert page.access.chosen_folder() == "/Projects/2026"
@@ -1321,7 +1339,8 @@ def test_account_access_tab(window_for, admin_profile, confirmations, monkeypatc
     assert page.access._menu()[0][2] is True  # removing changes Carbonio
     page.revoke_access()
     wait_idle(page)
-    assert "remove the access of a@example.org to /Inbox" in "\n".join(confirmations[-1][0].lines)
+    removed = t("shp.remove", who="a@example.org", where="/Inbox")
+    assert removed in "\n".join(confirmations[-1][0].lines)
 
     page.loaded((account, [], [], [], "", None, "permission denied"))
     assert page.access.error.isVisibleTo(page.access)
@@ -1372,11 +1391,12 @@ def test_resources_page_card_and_confirmed_plans(
     page.save_properties()
     wait_idle(page)
     change, dry_run = confirmations[-1]
-    assert dry_run and "zimbraCalResCapacity: 10 → 12" in "\n".join(change.lines)
+    capacity = t("res.prop.zimbraCalResCapacity")
+    assert dry_run and f"{capacity}: 10 → 12" in "\n".join(change.lines)
 
     page.delete()
     wait_idle(page)
-    assert "delete resource room@example.org" in "\n".join(confirmations[-1][0].lines)
+    assert t("rsp.delete", name="room@example.org") in "\n".join(confirmations[-1][0].lines)
     assert page.resource is room  # dry run: the card stays
 
     dialog = NewResourceDialog(page)
@@ -1554,13 +1574,15 @@ def test_logins_page(window_for, admin_profile, confirmations, monkeypatch):
     page.unlock("locked@example.org")
     wait_idle(page)
     change, dry = confirmations[-1]
-    assert dry is True and "zimbraPasswordLockoutLockedTime" in "\n".join(change.lines)
+    locked = t("account.attr.zimbraPasswordLockoutLockedTime")
+    assert dry is True and locked in "\n".join(change.lines)
 
     page.end_sessions("anna@example.org")
     wait_idle(page)
     change, dry = confirmations[-1]
-    assert dry is True and any("soap session 11" in line for line in change.lines)
-    assert "[dry-run]" in page.results.toPlainText()
+    soap = t("logins.session.soap")
+    assert dry is True and any(f"{soap} 11" in line for line in change.lines)
+    assert f"[{t('plan.result.dry-run')}]" in page.results.toPlainText()
 
 
 def test_account_card_login_rows():
@@ -1869,7 +1891,7 @@ def test_reverse_page(window_for, admin_profile, monkeypatch):
     assert page.view.tabs.tabText(0) == f"{t('rev.tab.access')} (2)"
     assert page.view.tabs.tabText(3) == f"{t('rev.tab.appear')} (1)"
     send = page.view.trees["send"].topLevelItem(0).child(0)
-    assert send.text(1).startswith("DENY")  # deny in words
+    assert send.text(1).endswith(t("who.denied", right="").strip())  # deny in words
     # right-click: open the card of the right kind, run again on a person
     access = page.view.trees["access"]
     grant = access.topLevelItem(0).child(0)

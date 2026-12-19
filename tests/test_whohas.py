@@ -12,6 +12,7 @@ from typer.testing import CliRunner
 from diamante.cli.main import app
 from diamante.core import secrets
 from diamante.core.auth import NS_ADMIN
+from diamante.core.i18n import t
 from diamante.core.profiles import ProfileStore
 from diamante.core.soap import SoapClient
 from diamante.modules.compare import diff, snapshots
@@ -278,7 +279,7 @@ def test_cli_access_account_json(admin_profile, mocked):
     assert result.exit_code == 0, result.output
     assert json.loads(result.output)[0]["who"] == BOB
     text = runner.invoke(app, ["access", "account", ALICE, "-p", admin_profile.name])
-    assert "sendAs" in text.output
+    assert t("account.rights.sendAs") in text.output
 
 
 def test_cli_snapshot_save_list_diff(admin_profile, mocked):

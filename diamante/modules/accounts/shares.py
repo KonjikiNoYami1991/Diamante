@@ -15,6 +15,7 @@ given again (open point 20).
 
 from __future__ import annotations
 
+from diamante.core.i18n import t
 from diamante.core.soap import DelegatedClient, SoapClient
 from diamante.core.writes import PlannedChange
 from diamante.modules.accounts import api
@@ -70,7 +71,13 @@ def _revoke(c: SoapClient, owner: str, share: Share) -> None:
 
 
 def _where(folder: str) -> str:
-    return "the whole mailbox" if folder == ROOT else folder
+    return t("shp.whole") if folder == ROOT else folder
+
+
+def rights_text(rights: str) -> str:
+    """Folder rights in words: the level when the letters match one, else the letters."""
+    level = level_of(rights)
+    return t(f"account.access.level.{level}") if level else t("shp.letters", rights=rights)
 
 
 def plan_shares(
@@ -86,16 +93,16 @@ def plan_shares(
     """Share ``folder`` with ``grantee`` at ``level`` and/or remove the given shares,
     compared with the shares on the server (``current``, read just before)."""
     owner = account.name
-    plan = Plan(title=f"Access to the mailbox of {owner}", account=owner)
-    delegated = f"(delegated access to the mailbox of {owner})"
+    plan = Plan(title=t("shp.title", name=owner), account=owner)
+    delegated = t("shp.delegated", name=owner)
     if grantee:
         who = api.validate_email(grantee, "grantee")
         if who.lower() in account.addresses:
-            raise ValueError("A mailbox is not shared with itself.")
+            raise ValueError(t("shp.err.itself"))
         if grantee_type not in GRANTEE_TYPES:
-            raise ValueError(f"Grantee type: {' or '.join(GRANTEE_TYPES)}")
+            raise ValueError(t("shp.err.type", types=", ".join(GRANTEE_TYPES)))
         if level not in LEVELS:
-            raise ValueError(f"Access level: {', '.join(LEVELS)}")
+            raise ValueError(t("shp.err.level", levels=", ".join(LEVELS)))
         where = normalize_folder(folder)
         perm = LEVELS[level]
         old = next(
@@ -107,20 +114,46 @@ def plan_shares(
             None,
         )
         if old is not None and sorted(old.rights) == sorted(perm):
-            plan.notes.append(f"{who} already has {level} ({perm}) on {_where(where)}")
+            plan.notes.append(
+                t("shp.already", who=who, level=rights_text(perm), where=_where(where))
+            )
         elif old is not None and not old.grantee_id:
-            plan.notes.append(f"{who} has {old.rights} on {_where(where)}: grantee ID unknown")
+            plan.notes.append(
+                t("shp.no_id", who=who, level=rights_text(old.rights), where=_where(where))
+            )
         else:
-            lines = [f"FolderAction grant on {_where(where)}: {grantee_type} {who}, perm {perm}"]
+            kind = t(f"account.access.gt.{grantee_type}")
+            lines = [
+                t(
+                    "shp.line.grant",
+                    where=_where(where),
+                    kind=kind,
+                    who=who,
+                    level=rights_text(perm),
+                )
+            ]
             if old is not None:
-                lines.insert(0, f"FolderAction !grant on {_where(where)}: {who} ({old.rights})")
+                lines.insert(
+                    0,
+                    t(
+                        "shp.line.revoke",
+                        where=_where(where),
+                        who=who,
+                        level=rights_text(old.rights),
+                    ),
+                )
             plan.steps.append(
                 Step(
                     PlannedChange(
                         "account.share.grant",
                         owner,
-                        f"{'change' if old else 'give'} {level} access to {_where(where)} "
-                        f"for {who} {delegated}",
+                        t(
+                            "shp.change" if old else "shp.give",
+                            level=rights_text(perm),
+                            where=_where(where),
+                            who=who,
+                        )
+                        + f" {delegated}",
                         tuple(lines),
                         {
                             "folder": where,
@@ -132,9 +165,9 @@ def plan_shares(
                     ),
                     run=lambda c: _grant(c, owner, where, grantee_type, who, perm, old),
                     rollback=(
-                        f"give {old.rights} back to {who}"
+                        t("shp.back", level=rights_text(old.rights), who=who)
                         if old
-                        else f"remove the access of {who} to {_where(where)}"
+                        else t("shp.remove", who=who, where=_where(where))
                     ),
                 )
             )
@@ -142,24 +175,33 @@ def plan_shares(
         name = share.grantee_name or share.grantee_type
         where = normalize_folder(share.folder_path)
         if share not in current:
-            plan.notes.append(f"{name} no longer has access to {_where(where)}: nothing to remove")
+            plan.notes.append(t("shp.gone", who=name, where=_where(where)))
             continue
         if not share.grantee_id or not share.folder_id:
-            plan.notes.append(f"{name} on {_where(where)}: grantee or folder ID unknown")
+            plan.notes.append(t("shp.unknown", who=name, where=_where(where)))
             continue
         plan.steps.append(
             Step(
                 PlannedChange(
                     "account.share.revoke",
                     owner,
-                    f"remove the access of {name} to {_where(where)} {delegated}",
-                    (f"FolderAction !grant on {_where(where)}: {name} ({share.rights})",),
+                    t("shp.remove", who=name, where=_where(where)) + f" {delegated}",
+                    (
+                        t(
+                            "shp.line.revoke",
+                            where=_where(where),
+                            who=name,
+                            level=rights_text(share.rights),
+                        ),
+                    ),
                     {"folder": where, "grantee": name, "previous": share.rights},
                 ),
                 run=lambda c, s=share: _revoke(c, owner, s),
-                rollback=f"give {share.rights} on {_where(where)} to {name} again",
+                rollback=t(
+                    "shp.again", level=rights_text(share.rights), where=_where(where), who=name
+                ),
             )
         )
     if not plan.steps and not plan.notes:
-        plan.notes.append("nothing to change")
+        plan.notes.append(t("plan.nothing"))
     return plan

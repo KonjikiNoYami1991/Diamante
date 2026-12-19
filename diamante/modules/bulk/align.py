@@ -33,11 +33,20 @@ from contextlib import contextmanager
 from dataclasses import dataclass, field
 
 from diamante.core.errors import DiamanteError
+from diamante.core.i18n import t
 from diamante.core.profiles import Profile
 from diamante.core.soap import DelegatedClient, SoapClient
 from diamante.core.writes import PlannedChange
 from diamante.modules.accounts import api as acc_api
-from diamante.modules.accounts.plans import Plan, Step, _dl_remove_step, _show
+from diamante.modules.accounts.plans import (
+    Plan,
+    Step,
+    _dl_remove_step,
+    _label,
+    change_line,
+    restore_note,
+)
+from diamante.modules.accounts.shares import rights_text
 from diamante.modules.audit_reports.api import Share, shares_of
 from diamante.modules.bulk import api
 from diamante.modules.bulk.rules import deny_reason
@@ -198,10 +207,10 @@ def _attr_changes(
         name = pick.key
         reason = deny_reason(name, kind=source.kind, copying=True)
         if reason is not None:
-            plan.notes.append(f"{name}: not aligned ({reason})")
+            plan.notes.append(t("blk.not_aligned", attr=_label(name, source.kind), reason=reason))
             continue
         if SUPPRESSED in src.get(name, []):
-            plan.notes.append(f"{name}: not readable on the source (permission denied)")
+            plan.notes.append(t("blk.not_readable", attr=_label(name, source.kind)))
             continue
         current = changes.get(name, list(dst.get(name, [])))
         if pick.value is None:
@@ -211,7 +220,9 @@ def _attr_changes(
         elif pick.value in current:
             new = [v for v in current if v != pick.value]
         else:
-            plan.notes.append(f"{name}: value {pick.value!r} is on neither object")
+            plan.notes.append(
+                t("blk.value_nowhere", attr=_label(name, source.kind), value=pick.value)
+            )
             continue
         if sorted(new) != sorted(dst.get(name, [])):
             changes[name] = new
@@ -222,7 +233,7 @@ def _attr_changes(
         missing = [n for n in names if n not in receiver.cos_ids]
         if missing:
             plan.notes.append(
-                f"{COS_ATTR}: COS {', '.join(missing)} not found on {receiver.profile.name}"
+                t("blk.cos_missing", names=", ".join(missing), profile=receiver.profile.name)
             )
             del changes[COS_ATTR]
     return changes
@@ -252,8 +263,8 @@ def _attrs_step(source: Snapshot, receiver: Snapshot, changes: dict[str, list[st
         PlannedChange(
             f"align.{receiver.kind}.attrs",
             receiver.name,
-            f"set {len(changes)} attribute(s) of {receiver.name} like {source.name}",
-            tuple(f"{n}: {_show(previous[n])} -> {_show(v)}" for n, v in changes.items()),
+            t("blk.set_like", n=len(changes), name=receiver.name, source=source.name),
+            tuple(change_line(n, previous[n], v, receiver.kind) for n, v in changes.items()),
             {
                 "id": receiver.id,
                 "source": f"{source.name} ({source.profile.name})",
@@ -262,8 +273,13 @@ def _attrs_step(source: Snapshot, receiver: Snapshot, changes: dict[str, list[st
             },
         ),
         run=run,
-        rollback="restore " + "; ".join(f"{n}={_show(v)}" for n, v in previous.items()),
+        rollback=restore_note(previous, receiver.kind),
     )
+
+
+def _grantee_kind(gt: str) -> str:
+    shown = t(f"account.access.gt.{gt}")
+    return gt if shown.startswith("account.access.gt.") else shown
 
 
 def _same_server(a: Snapshot, b: Snapshot) -> bool:
@@ -281,12 +297,12 @@ def _alias_steps(source: Snapshot, receiver: Snapshot, picks: list[Pick], plan: 
                         PlannedChange(
                             "account.alias.remove",
                             source.name,
-                            f"move alias {alias}: remove it from {source.name}",
+                            t("blk.alias_move", alias=alias, name=source.name),
                             (alias,),
                             {"account_id": source.id, "alias": alias},
                         ),
                         run=lambda c, a=alias: acc_api.remove_alias(c, source.id, a),
-                        rollback=f"add alias {alias} to {source.name} again",
+                        rollback=t("blk.alias_add_again", alias=alias, name=source.name),
                     )
                 )
             plan.steps.append(
@@ -294,12 +310,12 @@ def _alias_steps(source: Snapshot, receiver: Snapshot, picks: list[Pick], plan: 
                     PlannedChange(
                         "account.alias.add",
                         receiver.name,
-                        f"add alias {alias} to {receiver.name}",
+                        t("blk.alias_add", alias=alias, name=receiver.name),
                         (alias,),
                         {"account_id": receiver.id, "alias": alias},
                     ),
                     run=lambda c, a=alias: acc_api.add_alias(c, receiver.id, a),
-                    rollback=f"remove alias {alias} from {receiver.name}",
+                    rollback=t("blk.alias_remove", alias=alias, name=receiver.name),
                 )
             )
         elif alias in dst and alias not in src:
@@ -308,16 +324,16 @@ def _alias_steps(source: Snapshot, receiver: Snapshot, picks: list[Pick], plan: 
                     PlannedChange(
                         "account.alias.remove",
                         receiver.name,
-                        f"remove alias {alias} from {receiver.name}",
+                        t("blk.alias_remove", alias=alias, name=receiver.name),
                         (alias,),
                         {"account_id": receiver.id, "alias": alias},
                     ),
                     run=lambda c, a=alias: acc_api.remove_alias(c, receiver.id, a),
-                    rollback=f"add alias {alias} to {receiver.name} again",
+                    rollback=t("blk.alias_add_again", alias=alias, name=receiver.name),
                 )
             )
         else:
-            plan.notes.append(f"alias {alias}: nothing to do")
+            plan.notes.append(t("blk.alias_nothing", alias=alias))
 
 
 def _membership_steps(
@@ -332,38 +348,40 @@ def _membership_steps(
         in_src = name in src and not src[name]  # direct memberships only
         in_dst = name in dst and not dst[name]
         if src.get(name) or dst.get(name):
-            plan.notes.append(f"list {name}: membership through another list, not changed")
+            plan.notes.append(t("blk.list_via", list=name))
             continue
         if in_src and not in_dst:
             try:
                 dl = acc_api.get_distribution_list(client, name)
             except DiamanteError as exc:
-                plan.notes.append(f"list {name}: not found on {receiver.profile.name} ({exc})")
+                plan.notes.append(
+                    t("blk.list_missing_err", list=name, profile=receiver.profile.name, error=exc)
+                )
                 continue
             if not dl.id:
-                plan.notes.append(f"list {name}: not found on {receiver.profile.name}")
+                plan.notes.append(t("blk.list_missing", list=name, profile=receiver.profile.name))
                 continue
             plan.steps.append(
                 Step(
                     PlannedChange(
                         "account.dl.add",
                         receiver.name,
-                        f"add {receiver.name} to list {dl.name}",
+                        t("onp.list_add", address=receiver.name, list=dl.name),
                         (receiver.name,),
                         {"dl_id": dl.id, "dl": dl.name},
                     ),
                     run=lambda c, d=dl: acc_api.add_dl_members(c, d.id, [receiver.name]),
-                    rollback=f"remove {receiver.name} from {dl.name}",
+                    rollback=t("plan.dl.undo_add", name=receiver.name, list=dl.name),
                 )
             )
         elif in_dst and not in_src:
             step = _dl_remove_step(account, acc_api.get_distribution_list(client, name))
             if step is None:
-                plan.notes.append(f"list {name}: not a direct member")
+                plan.notes.append(t("plan.dl.not_direct", list=name))
             else:
                 plan.steps.append(step)
         else:
-            plan.notes.append(f"list {name}: nothing to do")
+            plan.notes.append(t("blk.list_nothing", list=name))
 
 
 def _member_steps(source: Snapshot, receiver: Snapshot, picks: list[Pick], plan: Plan) -> None:
@@ -376,12 +394,12 @@ def _member_steps(source: Snapshot, receiver: Snapshot, picks: list[Pick], plan:
                 PlannedChange(
                     "align.dl.members.add",
                     receiver.name,
-                    f"add {len(add)} member(s) to {receiver.name}",
+                    t("dlp.members.add", n=len(add), name=receiver.name),
                     tuple(add),
                     {"dl_id": receiver.id, "members": add},
                 ),
                 run=lambda c: acc_api.add_dl_members(c, receiver.id, add),
-                rollback=f"remove {', '.join(add)} from {receiver.name}",
+                rollback=t("plan.dl.undo_add", name=", ".join(add), list=receiver.name),
             )
         )
     if remove:
@@ -390,12 +408,12 @@ def _member_steps(source: Snapshot, receiver: Snapshot, picks: list[Pick], plan:
                 PlannedChange(
                     "align.dl.members.remove",
                     receiver.name,
-                    f"remove {len(remove)} member(s) from {receiver.name}",
+                    t("dlp.members.remove", n=len(remove), name=receiver.name),
                     tuple(remove),
                     {"dl_id": receiver.id, "members": remove},
                 ),
                 run=lambda c: acc_api.remove_dl_members(c, receiver.id, remove),
-                rollback=f"add {', '.join(remove)} to {receiver.name} again",
+                rollback=t("plan.dl.again", members=", ".join(remove), list=receiver.name),
             )
         )
 
@@ -421,19 +439,27 @@ def _revoke(c: SoapClient, receiver: Snapshot, old: Share) -> None:
 
 def _share_steps(source: Snapshot, receiver: Snapshot, picks: list[Pick], plan: Plan) -> None:
     if not receiver.profile.use_admin:
-        raise ValueError("Calendar shares are aligned with an admin profile only.")
+        raise ValueError(t("blk.err.shares_admin"))
     for pick in picks:
         new, old = source.shares.get(pick.key), receiver.shares.get(pick.key)
-        delegated = f"(delegated access to the mailbox of {receiver.name})"
+        delegated = t("shp.delegated", name=receiver.name)
         if new is not None and (old is None or old.rights != new.rights):
-            what = "change" if old else "give"
+            what = "blk.share_change" if old else "blk.share_give"
             plan.steps.append(
                 Step(
                     PlannedChange(
                         "align.calendar.grant",
                         receiver.name,
-                        f"{what} share {pick.key}: {new.rights} {delegated}",
-                        (f"{new.folder_path}: {new.grantee_type} {new.grantee_name} {new.rights}",),
+                        t(what, share=pick.key, level=rights_text(new.rights)) + f" {delegated}",
+                        (
+                            t(
+                                "shp.line.grant",
+                                where=new.folder_path,
+                                kind=_grantee_kind(new.grantee_type),
+                                who=new.grantee_name,
+                                level=rights_text(new.rights),
+                            ),
+                        ),
                         {
                             "folder": new.folder_path,
                             "grantee_type": new.grantee_type,
@@ -444,23 +470,30 @@ def _share_steps(source: Snapshot, receiver: Snapshot, picks: list[Pick], plan: 
                     ),
                     run=lambda c, n=new, o=old: _grant(c, receiver, n, o),
                     rollback=(
-                        f"give {old.rights} back to {old.grantee_name}"
+                        t("shp.back", level=rights_text(old.rights), who=old.grantee_name)
                         if old
-                        else f"revoke the share {pick.key}"
+                        else t("blk.share_revoke", share=pick.key)
                     ),
                 )
             )
         elif old is not None and new is None:
             if not old.grantee_id:
-                plan.notes.append(f"share {pick.key}: grantee ID unknown, not revoked")
+                plan.notes.append(t("blk.share_no_id", share=pick.key))
                 continue
             plan.steps.append(
                 Step(
                     PlannedChange(
                         "align.calendar.revoke",
                         receiver.name,
-                        f"revoke share {pick.key} {delegated}",
-                        (f"{old.folder_path}: {old.grantee_type} {old.grantee_name} {old.rights}",),
+                        t("blk.share_revoke", share=pick.key) + f" {delegated}",
+                        (
+                            t(
+                                "shp.line.revoke",
+                                where=old.folder_path,
+                                who=old.grantee_name,
+                                level=rights_text(old.rights),
+                            ),
+                        ),
                         {
                             "folder": old.folder_path,
                             "grantee": old.grantee_name,
@@ -468,11 +501,16 @@ def _share_steps(source: Snapshot, receiver: Snapshot, picks: list[Pick], plan: 
                         },
                     ),
                     run=lambda c, o=old: _revoke(c, receiver, o),
-                    rollback=f"give {old.rights} on {old.folder_path} to {old.grantee_name} again",
+                    rollback=t(
+                        "shp.again",
+                        level=rights_text(old.rights),
+                        where=old.folder_path,
+                        who=old.grantee_name,
+                    ),
                 )
             )
         else:
-            plan.notes.append(f"share {pick.key}: nothing to do")
+            plan.notes.append(t("blk.share_nothing", share=pick.key))
 
 
 def plan_align(
@@ -482,12 +520,17 @@ def plan_align(
 
     ``client`` is a session on the receiver's profile (to look lists up by name)."""
     if source.kind != receiver.kind:
-        raise ValueError("Source and receiver must be of the same kind.")
+        raise ValueError(t("blk.err.kind"))
     if source.profile.id == receiver.profile.id and source.name.lower() == receiver.name.lower():
-        raise ValueError(f"{receiver.name} is the source itself.")
+        raise ValueError(t("blk.err.itself", name=receiver.name))
     plan = Plan(
-        title=f"Align {receiver.name} ({receiver.profile.name}) with {source.name} "
-        f"({source.profile.name})",
+        title=t(
+            "blk.align.title",
+            name=receiver.name,
+            profile=receiver.profile.name,
+            source=source.name,
+            source_profile=source.profile.name,
+        ),
         account=receiver.name,
     )
     expanded = _expand(source, receiver, picks)
@@ -502,12 +545,12 @@ def plan_align(
         _alias_steps(source, receiver, by_section["aliases"], plan)
     if "memberships" in by_section:
         if client is None:
-            raise ValueError("Reading lists needs a connection.")
+            raise ValueError(t("blk.err.connection"))
         _membership_steps(client, source, receiver, by_section["memberships"], plan)
     if "members" in by_section:
         _member_steps(source, receiver, by_section["members"], plan)
     if any(p.section == "owners" for p in picks):
-        plan.notes.append("list owners are not changed: no documented admin request changes them")
+        plan.notes.append(t("blk.owners"))
     if "shares" in by_section:
         _share_steps(source, receiver, by_section["shares"], plan)
     return plan
@@ -520,7 +563,7 @@ def check_receivers(source: Snapshot, receivers: list[Snapshot], picks: list[Pic
         return
     same = [r for r in receivers if _same_server(source, r)]
     if len(same) > 1:
-        raise ValueError("Aliases can be moved to one account of the same server only.")
+        raise ValueError(t("blk.err.alias_one"))
 
 
 # --------------------------------------------------------------------------- sessions
@@ -575,7 +618,7 @@ def read_all(
     if kind not in KINDS:
         raise ValueError(f"Unknown object kind: {kind}")
     if not receivers:
-        raise ValueError("Give at least one receiver.")
+        raise ValueError(t("blk.err.receiver"))
     snap = read_snapshot(sessions.get(source.profile), source.profile, kind, source.name)
     others = [read_snapshot(sessions.get(r.profile), r.profile, kind, r.name) for r in receivers]
     return snap, others
@@ -585,7 +628,7 @@ def plan_all(
     sessions: Sessions, source: Snapshot, receivers: list[Snapshot], picks: list[Pick]
 ) -> list[ReceiverPlan]:
     if not picks:
-        raise ValueError("Choose at least one row to align.")
+        raise ValueError(t("blk.err.rows"))
     check_receivers(source, receivers, picks)
     out = []
     for r in receivers:

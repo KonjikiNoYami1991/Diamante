@@ -2,11 +2,14 @@
 
 from __future__ import annotations
 
+import re
+
 import pytest
 import responses
 
 from diamante.core.audit import AuditLog
 from diamante.core.auth import NS_ADMIN, NS_MAIL
+from diamante.core.i18n import t
 from diamante.core.soap import SoapClient
 from diamante.core.writes import WriteModeDisabled
 from diamante.modules.accounts.plans import run_plan
@@ -186,7 +189,7 @@ def test_deny_list():
         assert not rules.is_writable(name), name
     assert rules.is_writable("displayName") and not rules.is_writable("displayName", copying=True)
     assert not rules.is_writable("zimbraMailForwardingAddress", kind="dl")
-    with pytest.raises(ValueError, match="secret"):
+    with pytest.raises(ValueError, match=re.escape(t("blk.reason.secret"))):
         rules.check_writable("zimbraTwoFactorAuthSecret")
 
 
@@ -236,12 +239,13 @@ def test_account_alignment_granular(admin_profile, writable, directory):
         "zimbraCOSId": ["cos-staff"],
         "zimbraPrefOutOfOfficeReply": [],
     }
-    assert any("displayName: not aligned (personal identity" in n for n in plan.notes)
-    assert "move alias info@example.org: remove it from anna@example.org" in summaries
-    assert "add alias info@example.org to bruno@example.org" in summaries
-    assert "add bruno@example.org to list staff@example.org" in summaries
-    assert "remove from list old-team@example.org" in summaries
-    assert any("through another list" in n for n in plan.notes)
+    name = t("account.attr.displayName")
+    assert any(n.startswith(f"{name}: ") and t("blk.reason.identity") in n for n in plan.notes)
+    assert t("blk.alias_move", alias="info@example.org", name="anna@example.org") in summaries
+    assert t("blk.alias_add", alias="info@example.org", name="bruno@example.org") in summaries
+    assert t("onp.list_add", address="bruno@example.org", list="staff@example.org") in summaries
+    assert t("plan.dl.remove", list="old-team@example.org") in summaries
+    assert t("blk.list_via", list="all@example.org") in plan.notes
 
     log = AuditLog()
     dry = run_plan(None, admin_profile, plan, dry_run=True, audit=log)
@@ -274,12 +278,12 @@ def test_alignment_guards(admin_profile, directory):
             Target(admin_profile, SRC),
             [Target(admin_profile, DST), Target(admin_profile, DST2)],
         )
-        with pytest.raises(ValueError, match="one account"):
+        with pytest.raises(ValueError, match=re.escape(t("blk.err.alias_one"))):
             align.plan_all(s, src, rec, [Pick("aliases", "info@example.org")])
-        with pytest.raises(ValueError, match="at least one row"):
+        with pytest.raises(ValueError, match=re.escape(t("blk.err.rows"))):
             align.plan_all(s, src, rec, [])
         itself = align.plan_all(s, src, [src], [Pick("attrs")])
-        assert "source itself" in itself[0].error
+        assert itself[0].error == t("blk.err.itself", name="anna@example.org")
         wrong = align.plan_all(s, src, rec[:1], [Pick("members")])
         assert "does not apply" in wrong[0].error
         everything = align.plan_all(s, src, rec[1:], [Pick("attrs")])[0].plan
@@ -310,7 +314,7 @@ def test_dl_and_cos_alignment(admin_profile, directory):
     assert steps["align.dl.members.add"].lines == ("m1@example.org",)
     assert steps["align.dl.members.remove"].lines == ("m3@example.org",)
     assert steps["align.dl.attrs"].details["attrs"] == {"description": ["team-a"]}
-    assert any("owners are not changed" in n for n in plan.plan.notes)
+    assert t("blk.owners") in plan.plan.notes
     assert cos_plan.plan is not None
     assert cos_plan.plan.steps[0].change.details["attrs"] == {"zimbraMailQuota": ["100"]}
     writable = admin_profile.model_copy(update={"write_mode_enabled": True})
@@ -378,7 +382,7 @@ def test_calendar_alignment(admin_profile, directory):
     assert plan is not None
     actions = [st.change.action for st in plan.steps]
     assert actions == ["align.calendar.grant", "align.calendar.grant", "align.calendar.revoke"]
-    assert "delegated access" in plan.steps[0].change.summary
+    assert t("shp.delegated", name="bruno@example.org") in plan.steps[0].change.summary
     writable = admin_profile.model_copy(update={"write_mode_enabled": True})
     with sessions() as s:
         results = run_plan(s.get(writable), writable, plan, dry_run=False, audit=AuditLog())
@@ -401,7 +405,7 @@ def test_calendar_alignment(admin_profile, directory):
     dst.profile = user_only
     with sessions() as s:
         err = align.plan_all(s, src, [dst], [Pick("shares")])[0]
-    assert "admin profile" in err.error
+    assert err.error == t("blk.err.shares_admin")
 
 
 # --------------------------------------------------------------------------- clone
@@ -432,12 +436,13 @@ def test_clone(admin_profile, writable, directory):
         "zimbraCOSId": ["cos-staff"],
         "displayName": ["New"],
     }
-    assert "Secret-123" not in str(create) and "COS: staff" in create.lines
+    assert "Secret-123" not in str(create)
+    assert f"{t('account.attr.zimbraCOSId')}: staff" in create.lines
     assert [st.change.summary for st in plan.steps[1:]] == [
-        "add new@example.org to list staff@example.org"
+        t("onp.list_add", address="new@example.org", list="staff@example.org")
     ]
     assert len(picked.steps) == 1 and any("mail" in n for n in picked.notes)
-    assert any("nothere: not set" in n for n in picked.notes)
+    assert any(n.startswith("nothere: ") for n in picked.notes)
     with sessions() as s:
         run_plan(s.get(writable), writable, plan, dry_run=False, audit=AuditLog())
     body = directory.bodies("CreateAccountRequest")[0]
@@ -476,16 +481,18 @@ def test_csv_parse():
     assert first.remove_lists == ["old-team@example.org"]
     assert rows[1].attrs == {"description": []}
     bad = {
-        "user,description\n": "first column",
-        "account,zimbraId\nx@example.org,1\n": "system",
-        "account,userPassword\n": "secret",
+        "user,description\n": re.escape(t("csv.err.first")),
+        "account,zimbraId\nx@example.org,1\n": re.escape(t("blk.reason.system")),
+        "account,userPassword\n": re.escape(t("blk.reason.secret")),
         "account,zimbraCOSId\n": "cos",
-        "account,a,a\n": "twice",
-        f"account,description\n{DST},x\n{DST},y\n": "twice",
+        "account,a,a\n": re.escape(t("csv.err.twice_col")),
+        f"account,description\n{DST},x\n{DST},y\n": re.escape(
+            t("csv.err.twice_row", line=3, account=DST)
+        ),
         "account,description\nnot-an-address,x\n": "Invalid",
-        f"account\n{DST},x\n": "more cells",
-        "account,description\n": "no rows",
-        "": "empty",
+        f"account\n{DST},x\n": re.escape(t("csv.err.cells", line=2)),
+        "account,description\n": re.escape(t("csv.err.no_rows")),
+        "": re.escape(t("csv.err.empty")),
     }
     for text, message in bad.items():
         with pytest.raises(ValueError, match=message):
@@ -509,11 +516,11 @@ def test_csv_preview_and_run(admin_profile, writable, directory):
     ]
     change = first.plan.steps[0].change
     assert change.details["attrs"]["zimbraCOSId"] == ["cos-guests"]
-    assert "zimbraCOSId: (empty) -> guests" in change.lines
+    assert f"{t('account.attr.zimbraCOSId')}: {t('plan.empty')} → guests" in change.lines
     assert second.plan is not None and second.plan.steps == []  # description not set: no-op
     assert ghost.plan is None and "ghost" in ghost.error
     assert same.plan is not None and same.plan.steps == []
-    assert "already" in same.plan.notes[0]
+    assert same.plan.notes[0] == t("csv.same")
     with sessions() as s:
         results = run_plan(s.get(writable), writable, first.plan, dry_run=False, audit=AuditLog())
     assert {r.result for r in results} == {"ok"}
@@ -559,7 +566,8 @@ def test_cli_bulk(admin_profile, writable, directory, tmp_path):
         ],
     )
     assert dry.exit_code == 0, dry.output
-    assert "[dry-run]" in dry.output and "ModifyAccountRequest" not in directory.names()
+    assert f"[{t('plan.result.dry-run')}]" in dry.output
+    assert "ModifyAccountRequest" not in directory.names()
     clone_dry = cli.invoke(
         app,
         [
@@ -575,7 +583,7 @@ def test_cli_bulk(admin_profile, writable, directory, tmp_path):
         ],
     )
     assert clone_dry.exit_code == 0, clone_dry.output
-    assert "create account new@example.org" in clone_dry.output
+    assert t("blk.clone", name="new@example.org", source="anna@example.org") in clone_dry.output
     assert (
         cli.invoke(
             app, ["bulk", "clone", SRC, "n@example.org", "-p", name, "--dry-run", "--set", "oops"]
@@ -588,6 +596,8 @@ def test_cli_bulk(admin_profile, writable, directory, tmp_path):
     )
     csv_dry = cli.invoke(app, ["bulk", "csv", str(csv_file), "-p", name, "--dry-run"])
     assert csv_dry.exit_code == 1, csv_dry.output  # the ghost row fails
-    assert "ghost@example.org" in csv_dry.output and "[dry-run]" in csv_dry.output
+    assert (
+        "ghost@example.org" in csv_dry.output and f"[{t('plan.result.dry-run')}]" in csv_dry.output
+    )
     template = cli.invoke(app, ["bulk", "template", "--attr", "zimbraNotes"])
     assert template.output.startswith("account,zimbraNotes,cos")

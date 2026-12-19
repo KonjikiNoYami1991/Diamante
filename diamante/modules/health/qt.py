@@ -43,6 +43,8 @@ class Section(QGroupBox):
 
     def show_result(self, status: Status | None, lines: list[str]) -> None:
         if self.badge is not None:
+            self.badge_holder.removeWidget(self.badge)  # gone now, not at the next event
+            self.badge.hide()
             self.badge.deleteLater()
             self.badge = None
         if status is not None:

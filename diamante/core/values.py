@@ -55,3 +55,14 @@ def parse_gentime(value: str | None) -> datetime | None:
         return datetime.strptime(digits, "%Y%m%d%H%M%S").replace(tzinfo=UTC)
     except ValueError:
         return None
+
+
+def human_size(n: int) -> str:
+    """Bytes in words: "512 B", "12 KB", "3.4 MB", "1.20 GB" (powers of 1024)."""
+    if n < 1024:
+        return f"{n} B"
+    if n < 1024**2:
+        return f"{n / 1024:.0f} KB"
+    if n < 1024**3:
+        return f"{n / 1024**2:.1f} MB"
+    return f"{n / 1024**3:.2f} GB"

@@ -834,6 +834,22 @@ Version 1.2.0 (no tag unless asked).
   `GetQuotaUsage`, Health and the domain card list the largest mailboxes by space used
   (`sortBy` `totalUsed`). Reading the unified quota (open point 30) is set aside until
   Zextras documents it.
+- ✅ Account card in words (the values-in-words rule of 2026-12-15 applied to the
+  account card and `account show`, which still printed attribute names, TRUE/FALSE and
+  generalized times): `accounts/text.py`; raw values in the new "All attributes" tab
+  and in `--json`. Re-checked the SOAP API reference: still 4.36.3, no new quota or 2FA
+  request (2026-12-19).
+- ✅ Confirmations and plan results in words (maintainer 2026-12-19: "what I really
+  want is an understandable, user-friendly interface"; order chosen: confirmations
+  first, then a page-by-page review): account plans (`accounts/plans.py`) built with
+  i18n keys `plan.*`, attribute changes through `accounts/text.py`; then the plans of
+  lists (`dlp.*`), resources (`rsp.*`), sessions (`lgp.*`), mailbox access (`shp.*`),
+  queues (`qp.*`), delegated access (`mbp.*`), signatures (`sgp.*`), onboarding
+  (`onp.*`) and bulk operations (`blk.*`, `csv.*`).
+- ✅ Page-by-page review, first pass (every page rendered from the headless tests):
+  queues (queue and filter names, sizes), Who has access and Reverse searches (grantee
+  types, rights) in words; Health badge replaced at once. Seen and left as they are:
+  the free/busy grid's hour header (two characters per hour, compact by design).
 
 **Ideas, not planned** (maintainer 2026-12-15):
 - SSH to the server, beyond the terminal: left out for now. Reasons: hosted Carbonio

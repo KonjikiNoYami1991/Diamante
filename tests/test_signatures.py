@@ -10,6 +10,7 @@ from diamante.cli.main import app
 from diamante.core import secrets
 from diamante.core.audit import AuditLog
 from diamante.core.auth import NS_ACCOUNT, NS_ADMIN
+from diamante.core.i18n import t
 from diamante.core.profiles import ProfileStore
 from diamante.core.soap import DelegatedClient, SoapClient
 from diamante.core.writes import WriteModeDisabled
@@ -387,7 +388,10 @@ def test_cli_push_dry_run_then_apply(writable, mocked, tmp_path):
     assert refused.exit_code == 1 and "DelegateAuthRequest" not in router.names()
     dry = runner.invoke(app, [*args, "--dry-run"], input="y\n")
     assert dry.exit_code == 0, dry.output
-    assert "[create]" in dry.output and "CreateSignatureRequest" not in router.names()
+    assert (
+        f"[{t('sgp.action.create')}]" in dry.output
+        and "CreateSignatureRequest" not in router.names()
+    )
     done = runner.invoke(app, args, input="y\ny\n")
     assert done.exit_code == 0, done.output
     assert router.names().count("CreateSignatureRequest") == 1

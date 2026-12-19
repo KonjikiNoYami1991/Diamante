@@ -16,6 +16,7 @@ from diamante.core.redact import redact
 from diamante.core.soap import SoapClient
 from diamante.core.tls import TlsMode
 from diamante.modules.whohas.api import AccessEntry, lookup
+from diamante.modules.whohas.text import permission_text, who_type_text
 
 access_app = typer.Typer(
     help="Who has access to an account, a distribution list or a folder (read-only).",
@@ -45,10 +46,11 @@ def _profile(name: str | None) -> Profile:
 
 
 def entry_line(entry: AccessEntry) -> str:
-    who = entry.who if entry.who_type in ("", "usr") else f"{entry.who} [{entry.who_type}]"
+    kind = who_type_text(entry.who_type)
+    who = entry.who if entry.who_type in ("", "usr") else f"{entry.who} [{kind}]"
     parts = [who]
     if entry.permission:
-        parts.append(("DENY " if entry.deny else "") + entry.permission)
+        parts.append(permission_text(entry))
     parts.append(t("who.on", what=entry.what))
     if entry.via:
         parts.append(t("who.via", via=entry.via))

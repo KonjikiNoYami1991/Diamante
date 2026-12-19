@@ -21,16 +21,18 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 
 from diamante.core.errors import DiamanteError
+from diamante.core.i18n import t
 from diamante.core.redact import redact
 from diamante.core.soap import DelegatedClient, SoapClient
 from diamante.core.writes import PlannedChange
 from diamante.modules.accounts import api, shares
-from diamante.modules.accounts.plans import Plan, Step, _show
+from diamante.modules.accounts.plans import Plan, Step, _label, _show
 from diamante.modules.audit_reports.api import shares_of
 from diamante.modules.bulk.api import attr_elements
 from diamante.modules.finder.api import owner_of
 from diamante.modules.onboarding.templates import OnboardingTemplate, ShareSpec
 from diamante.modules.signatures import api as sig_api
+from diamante.modules.signatures.plans import _kind
 from diamante.modules.signatures.template import render
 
 # Attributes of the person typed in the form, besides the names.
@@ -58,13 +60,13 @@ def new_address(template: OnboardingTemplate, person: Person) -> str:
 def account_attrs(template: OnboardingTemplate, person: Person) -> dict[str, str]:
     """Directory attributes of the new account (without COS and password flag)."""
     if not person.given.strip() or not person.surname.strip():
-        raise ValueError("Give the given name and the surname.")
+        raise ValueError(t("onp.err.names"))
     attrs = dict(template.attrs)
     for key, value in person.attrs.items():
         if key not in PERSON_ATTRS:
-            raise ValueError(f"{key} is not a field of the person")
+            raise ValueError(t("onp.err.field", field=key))
         if "\n" in value:
-            raise ValueError(f"{key}: one line only")
+            raise ValueError(t("onp.err.one_line", field=_label(key)))
         if value.strip():
             attrs[key] = value.strip()
     attrs["givenName"] = person.given.strip()
@@ -77,7 +79,7 @@ def _check_free(client: SoapClient, address: str, what: str) -> None:
     found = owner_of(client, address)
     users = sorted({o.name for o in found.owners} | {a.target or a.name for a in found.aliases})
     if users:
-        raise ValueError(f"The {what} {address} is already used by {', '.join(users)}.")
+        raise ValueError(t(f"onp.err.used.{what}", address=address, users=", ".join(users)))
 
 
 def plan_onboard(
@@ -97,45 +99,46 @@ def plan_onboard(
     for alias in aliases:
         _check_free(client, alias, "alias")
 
-    plan = Plan(title=f"Onboarding of {address} (template {template.name})", account=address)
+    plan = Plan(title=t("onp.title", address=address, template=template.name), account=address)
     state: dict[str, str] = {}
 
     create_attrs: dict[str, api.AttrValue] = dict(attrs)
-    lines = [f"{k}: {_show(v)}" for k, v in sorted(attrs.items())]
+    lines = [f"{_label(k)}: {_show(v, k)}" for k, v in sorted(attrs.items())]
     if template.cos:
         cos = {c.name: c.id for c in api.all_cos(client)}
         if template.cos not in cos:
-            raise ValueError(f"Class of service {template.cos} not found on this server.")
+            raise ValueError(t("onp.err.cos", name=template.cos))
         create_attrs["zimbraCOSId"] = cos[template.cos]
-        lines.insert(0, f"COS: {template.cos}")
+        lines.insert(0, f"{_label('zimbraCOSId')}: {template.cos}")
     if template.must_change_password and password_set:
         create_attrs["zimbraPasswordMustChange"] = "TRUE"
-        lines.append("zimbraPasswordMustChange: TRUE (new password at first login)")
-    lines.append(
-        "password: "
-        + ("generated, shown once after creation" if password_set else "none: cannot log in")
-    )
+        lines.append(f"{_label('zimbraPasswordMustChange')}: {t('report.yes')}")
+    lines.append(t("onp.password_generated" if password_set else "plan.password_none"))
     plan.steps.append(
         Step(
             PlannedChange(
                 "account.create",
                 address,
-                f"create account {address}",
+                t("plan.create", name=address),
                 tuple(lines),
                 {"template": template.name, "attrs": create_attrs, "password_set": password_set},
             ),
             run=lambda c: _create(c, address, password, create_attrs, state),
-            rollback=f"delete the account {address} (not done by Diamante)",
+            rollback=t("plan.create.undo", name=address),
         )
     )
     for alias in aliases:
         plan.steps.append(
             Step(
                 PlannedChange(
-                    "account.alias.add", address, f"add alias {alias}", (alias,), {"alias": alias}
+                    "account.alias.add",
+                    address,
+                    t("plan.alias.add", alias=alias),
+                    (alias,),
+                    {"alias": alias},
                 ),
                 run=lambda c, a=alias: api.add_alias(c, _account_id(c, address, state), a),
-                rollback=f"remove alias {alias}",
+                rollback=t("plan.alias.remove", alias=alias),
             )
         )
     for name in template.lists:
@@ -144,19 +147,19 @@ def plan_onboard(
         except DiamanteError:
             dl = None
         if dl is None or not dl.id:
-            plan.notes.append(f"list {name}: not found on this server, skipped")
+            plan.notes.append(t("onp.list_missing", list=name))
             continue
         plan.steps.append(
             Step(
                 PlannedChange(
                     "account.dl.add",
                     address,
-                    f"add {address} to list {dl.name}",
+                    t("onp.list_add", address=address, list=dl.name),
                     (address,),
                     {"dl_id": dl.id, "dl": dl.name},
                 ),
                 run=lambda c, d=dl: api.add_dl_members(c, d.id, [address]),
-                rollback=f"remove {address} from {dl.name}",
+                rollback=t("plan.dl.undo_add", name=address, list=dl.name),
             )
         )
     if template.signature is not None:
@@ -164,10 +167,7 @@ def plan_onboard(
     for spec in template.shares:
         _share_steps(client, plan, spec, address)
     plan.notes.append(
-        "not yet verified on a real server: the new mailbox is opened through delegated "
-        "access right after it is created"
-        if template.signature is not None
-        else "not yet verified on a real server"
+        t("onp.unverified_signature") if template.signature is not None else t("onp.unverified")
     )
     return plan
 
@@ -204,11 +204,11 @@ def _signature_step(
     sig = spec.template()
     rendered = render(sig, address, {k: [v] for k, v in attrs.items()})
     contents = rendered.contents()
-    lines = [f"{len(v)} chars {k}" for k, v in contents.items()]
+    lines = [t("sgp.chars", n=len(v), kind=_kind(k)) for k, v in contents.items()]
     if rendered.missing:
-        lines.append("left empty: " + ", ".join(rendered.missing))
+        lines.append(t("onp.left_empty", fields=", ".join(rendered.missing)))
     if spec.set_default:
-        lines.append("set as default signature (new mail and replies)")
+        lines.append(t("sgp.set_default"))
 
     def run(c: SoapClient) -> None:
         with DelegatedClient(c, address) as session:
@@ -221,13 +221,13 @@ def _signature_step(
             PlannedChange(
                 "signature.create",
                 address,
-                f"create signature '{sig.name}' for {address} "
-                f"(delegated access to the mailbox of {address})",
+                t("sgp.create", name=sig.name, account=address)
+                + f" {t('shp.delegated', name=address)}",
                 tuple(lines),
                 {"signature": sig.name, "set_default": spec.set_default},
             ),
             run=run,
-            rollback=f"delete the signature '{sig.name}' in the mailbox",
+            rollback=t("onp.signature_undo", name=sig.name),
         )
     )
 
@@ -240,7 +240,7 @@ def _share_steps(client: SoapClient, plan: Plan, spec: ShareSpec, address: str) 
             owner, current, folder=spec.folder, grantee=address, level=spec.level
         )
     except (DiamanteError, ValueError) as exc:
-        plan.notes.append(f"access to {spec.mailbox}: {redact(str(exc))}, skipped")
+        plan.notes.append(t("onp.share_skipped", mailbox=spec.mailbox, error=redact(str(exc))))
         return
     plan.steps += sub.steps
     plan.notes += [f"{spec.mailbox}: {n}" for n in sub.notes]

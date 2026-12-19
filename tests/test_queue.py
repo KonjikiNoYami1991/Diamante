@@ -226,7 +226,7 @@ def test_execute_redacts_secrets_in_audit(writable, tmp_path):
 def test_plan_lines_include_sender_and_recipients():
     item = api._item(QI)
     change = actions.plan_action(MTA, "deferred", "delete", [item.id], {item.id: item})
-    assert change.lines == ("4F2A1B3C9D  a@example.org -> x@example.net,y@example.net",)
+    assert change.lines == ("4F2A1B3C9D  a@example.org → x@example.net,y@example.net",)
     long = PlannedChange("a", "t", "s", lines=tuple(str(i) for i in range(60)))
     assert long.describe(max_lines=50)[-1] == "... (+10)"
 

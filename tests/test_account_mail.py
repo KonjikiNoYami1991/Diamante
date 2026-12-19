@@ -10,6 +10,7 @@ import responses
 
 from diamante.core.audit import AuditLog
 from diamante.core.auth import NS_ADMIN
+from diamante.core.i18n import t
 from diamante.core.soap import SoapClient
 from diamante.core.writes import WriteModeDisabled
 from diamante.modules.accounts import api, plans
@@ -201,7 +202,10 @@ def test_send_rights_plan_grants_only_what_is_missing():
     (step,) = plan.steps
     assert step.change.action == "account.send_right.grant"
     assert step.change.details["right"] == "sendOnBehalfOf"
-    assert any("already has sendAs" in n for n in plan.notes)
+    assert (
+        t("plan.right.held", grantee="A@example.org", right=t("account.rights.sendAs"))
+        in plan.notes
+    )
 
 
 def test_send_rights_plan_revokes_and_refuses_bad_input():
@@ -215,7 +219,7 @@ def test_send_rights_plan_revokes_and_refuses_bad_input():
         "right": "sendAs",
         "deny": True,
     }
-    assert any("no longer has" in n for n in plan.notes)
+    assert any("old@example.org" in n for n in plan.notes)
     with pytest.raises(ValueError):
         plans.plan_send_rights(account(), [], grant_to="u@example.org", rights=("sendAs",))
     with pytest.raises(ValueError):

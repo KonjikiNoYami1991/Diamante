@@ -83,10 +83,11 @@ def _run(sessions: Sessions, profile: Profile, plan: plans.Plan, *, dry_run: boo
     for i, r in enumerate(results, start=1):
         ok = r.result in ("ok", "dry-run")
         typer.secho(
-            f"{i}. [{r.result}] {r.summary}", fg=typer.colors.GREEN if ok else typer.colors.RED
+            f"{i}. [{plans.result_text(r.result)}] {r.summary}",
+            fg=typer.colors.GREEN if ok else typer.colors.RED,
         )
         if not ok and r.rollback:
-            typer.echo(f"   undo: {r.rollback}")
+            typer.echo(f"   {t('plan.undo')}: {r.rollback}")
     return plans.plan_succeeded(results)
 
 

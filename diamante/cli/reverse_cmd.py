@@ -18,6 +18,7 @@ from diamante.core.soap import SoapClient
 from diamante.core.tls import TlsMode
 from diamante.modules.audit_reports.model import RunControl
 from diamante.modules.reverse.api import SEARCHES, Link, Result, reverse
+from diamante.modules.reverse.text import detail_text
 
 reverse_app = typer.Typer(
     help="Reverse searches from a person: what they can open, for whom they can send, "
@@ -50,7 +51,7 @@ KINDS = {
 def link_line(link: Link) -> str:
     parts = [link.obj]
     if link.detail:
-        parts.append(("DENY " if link.deny else "") + link.detail)
+        parts.append(detail_text(link))
     if link.where:
         parts.append(link.where)
     if link.via:

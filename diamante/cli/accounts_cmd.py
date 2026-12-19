@@ -7,6 +7,7 @@ mode enabled in the profile and after confirmation, executed step by step.
 
 from __future__ import annotations
 
+import contextlib
 import json
 from collections.abc import Callable
 from typing import Annotated
@@ -21,7 +22,7 @@ from diamante.core.redact import redact
 from diamante.core.soap import SoapClient
 from diamante.core.tls import TlsMode
 from diamante.core.writes import WriteModeDisabled, require_write_mode
-from diamante.modules.accounts import api, plans
+from diamante.modules.accounts import api, plans, text
 
 account_app = typer.Typer(
     help="Accounts: look up (read-only); changes need write mode.", no_args_is_help=True
@@ -101,12 +102,13 @@ def _apply(
     for i, r in enumerate(results, start=1):
         ok = r.result in ("ok", "dry-run")
         typer.secho(
-            f"{i}. [{r.result}] {r.summary}", fg=typer.colors.GREEN if ok else typer.colors.RED
+            f"{i}. [{plans.result_text(r.result)}] {r.summary}",
+            fg=typer.colors.GREEN if ok else typer.colors.RED,
         )
         if r.message:
             typer.secho(f"   {r.message}", fg=typer.colors.YELLOW)
         if not ok and r.rollback:
-            typer.echo(f"   undo: {r.rollback}")
+            typer.echo(f"   {t('plan.undo')}: {r.rollback}")
     if after_first is not None and not dry_run and results and results[0].result == "ok":
         after_first()
     if not plans.plan_succeeded(results):
@@ -127,12 +129,16 @@ def show(
     profile: ProfileOpt = None,
     as_json: Annotated[bool, typer.Option("--json", help="JSON output.")] = False,
 ) -> None:
-    """Account attributes, aliases and distribution lists."""
+    """Account attributes in words, aliases and distribution lists (``--json``: raw)."""
     prof = _profile(profile)
     try:
         with _client(prof) as client:
             account = api.get_account(client, name)
             lists = api.account_membership(client, account.name)
+            cos_names: dict[str, str] = {}
+            # class of service by name, best effort (its id when it cannot be read)
+            with contextlib.suppress(DiamanteError):
+                cos_names = {} if as_json else {c.id: c.name for c in api.all_cos(client)}
     except ValueError as exc:
         _fail(str(exc), 2)
     except DiamanteError as exc:
@@ -151,10 +157,8 @@ def show(
         )
         return
     typer.echo(f"{account.name}  ({account.id})")
-    for key in api.ACCOUNT_ATTRS:
-        values = account.values(key)
-        if values and key != "zimbraMailAlias":
-            typer.echo(f"  {key}: {', '.join(values)}")
+    for label, value in text.rows(account, cos_names):
+        typer.echo(f"  {label}: {value}")
     typer.echo(f"  {t('account.aliases')}: {', '.join(account.aliases) or '-'}")
     for m in lists:
         via = f"  (via {m.via})" if m.via else ""

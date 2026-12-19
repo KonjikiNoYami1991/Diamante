@@ -258,10 +258,15 @@ class SignaturesPage(ModulePage):
 
         def done(result: list[plans.Decision]) -> None:
             self.decisions = result
-            self._show_accounts([(d.account, d.action, d.message or "") for d in result])
+            self._show_accounts(
+                [(d.account, plans.action_text(d.action), d.message or "") for d in result]
+            )
             lines: list[str] = []
             for d in result:
-                lines.append(f"[{d.action}] {d.account}" + (f"  {d.message}" if d.message else ""))
+                lines.append(
+                    f"[{plans.action_text(d.action)}] {d.account}"
+                    + (f"  {d.message}" if d.message else "")
+                )
                 lines += [f"    {line}" for line in d.diff_lines()]
             todo = plans.changes(template, result)
             lines += ["", t("sig.to_change", count=len(todo))]
@@ -288,8 +293,9 @@ class SignaturesPage(ModulePage):
 
         def done(result: list[tuple[str, str]], dry_run: bool) -> None:
             failed = [r for r in result if r[1] not in ("ok", "dry-run")]
-            self._show_accounts([(account, res, "") for account, res in result])
-            self.results.set_lines([f"{account}: {res}" for account, res in result])
+            shown = [(account, plans.push_result_text(res), "") for account, res in result]
+            self._show_accounts(shown)
+            self.results.set_lines([f"{account}: {res}" for account, res, _x in shown])
             if not dry_run:
                 self.decisions = []  # the mailboxes changed: check again before re-applying
             if failed:

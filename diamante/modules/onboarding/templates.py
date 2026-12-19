@@ -31,6 +31,7 @@ from pydantic import (
 )
 
 from diamante.core import paths
+from diamante.core.i18n import t
 from diamante.core.profiles import atomic_write_json
 from diamante.modules.accounts.api import validate_email
 from diamante.modules.accounts.shares import normalize_folder
@@ -193,7 +194,7 @@ class OnboardingTemplate(BaseModel):
                 raise ValueError(f"{name}: use the template's {OWN_FIELDS[name.lower()]} field")
             reason = deny_reason(name, copying=True)
             if reason is not None:
-                raise ValueError(f"{name} cannot be set by a template ({reason})")
+                raise ValueError(t("onp.err.template_attr", attr=name, reason=reason))
             if "\n" in value:
                 raise ValueError(f"{name}: one line only")
             if value.strip():

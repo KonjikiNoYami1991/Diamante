@@ -16,12 +16,12 @@ from diamante.qt.widgets import ReadOnlyText
 def result_lines(plan: plans.Plan, results: list[plans.StepResult], indent: str = "") -> list[str]:
     lines = [plan.title]
     for i, r in enumerate(results, start=1):
-        lines.append(f"{indent}{i}. [{r.result}] {r.summary}")
+        lines.append(f"{indent}{i}. [{plans.result_text(r.result)}] {r.summary}")
         if r.message:
             lines.append(f"{indent}     {r.message}")
         if r.result not in ("ok", "dry-run") and r.rollback:
-            lines.append(f"{indent}     undo: {r.rollback}")
-    lines += [f"{indent}note: {n}" for n in plan.notes]
+            lines.append(f"{indent}     {t('plan.undo')}: {r.rollback}")
+    lines += [f"{indent}{t('plan.note')}: {n}" for n in plan.notes]
     return lines
 
 

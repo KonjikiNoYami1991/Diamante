@@ -12,6 +12,7 @@ import responses
 from typer.testing import CliRunner
 
 from diamante.core.auth import NS_ACCOUNT, NS_ADMIN
+from diamante.core.i18n import t
 from diamante.core.soap import SoapClient
 from diamante.core.writes import WriteModeDisabled
 from diamante.modules import all_modules, load_builtin_modules
@@ -283,8 +284,8 @@ def test_plan_unlock_clears_lockout():
         "zimbraPasswordLockoutFailureTime": "",
         "zimbraPasswordLockoutLockedTime": "",
     }
-    assert "clear 2 failed login(s)" in step.change.summary
-    assert "restore" in step.rollback
+    assert t("plan.unlock.clear", n=2) in step.change.summary
+    assert step.rollback.startswith(t("plan.restore", values=""))
 
 
 def test_plan_unlock_locked_status_only():
@@ -381,7 +382,9 @@ def test_cli_sessions_and_end_dry_run(cli, mocked):
     assert listed.exit_code == 0 and "anna@example.org\tsoap" in listed.output
     dry = cli.invoke(app, ["logins", "end-sessions", "anna@example.org", "-p", "x", "--dry-run"])
     assert dry.exit_code == 0, dry.output
-    assert "soap session 11" in dry.output and "EndSessionRequest" not in mocked.names()
+    assert (
+        f"{t('logins.session.soap')} 11" in dry.output and "EndSessionRequest" not in mocked.names()
+    )
 
 
 def test_cli_account_unlock_dry_run(cli, admin_profile, mocked, monkeypatch):
@@ -392,7 +395,7 @@ def test_cli_account_unlock_dry_run(cli, admin_profile, mocked, monkeypatch):
     mocked.on("GetAccountRequest", env("GetAccountResponse", {"account": [ACCOUNTS[0]]}))
     result = cli.invoke(app, ["account", "unlock", "locked@example.org", "-p", "x", "--dry-run"])
     assert result.exit_code == 0, result.output
-    assert "zimbraPasswordLockoutLockedTime" in result.output
+    assert t("account.attr.zimbraPasswordLockoutLockedTime") in result.output
     assert "ModifyAccountRequest" not in mocked.names()
 
 

@@ -15,6 +15,7 @@ from diamante.core.i18n import t
 from diamante.core.soap import SoapClient
 from diamante.modules.whohas import MODULE_ID
 from diamante.modules.whohas.api import TARGETS, AccessEntry, lookup
+from diamante.modules.whohas.text import permission_text, who_type_text
 from diamante.qt.page import (
     MenuEntry,
     ModulePage,
@@ -144,8 +145,8 @@ class WhoHasPage(ModulePage):
                 (
                     (
                         e.who,
-                        e.who_type,
-                        ("DENY " if e.deny else "") + e.permission,
+                        who_type_text(e.who_type),
+                        permission_text(e),
                         e.what,
                         e.via,
                     ),
