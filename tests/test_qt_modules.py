@@ -835,6 +835,11 @@ def test_calendar_page(window_for, user_profile):
     )
     page.show({"a@example.org": [busy]}, window_, 30)
     assert "a@example.org" in page.output.toPlainText() and "█" in page.output.toPlainText()
+    grid = page.output
+    assert grid.item(1, 0).text() == "a@example.org"  # row 0: the day
+    tips = [grid.item(1, c).toolTip() for c in range(1, grid.columnCount())]
+    assert any(tip.endswith(t("cal.state.busy")) for tip in tips)
+    assert any(tip.endswith(t("cal.state.free")) for tip in tips)  # words, not colour only
     slot = page.free.topLevelItem(0)
     assert (slot.text(1), slot.text(2)) == ("17:00", "18:00")
     assert len(page.free_slots()) == 1

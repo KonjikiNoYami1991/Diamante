@@ -1683,5 +1683,11 @@
   "health.not_read_error": "Not read: {error}",
   "queue.summary.title": "Queue summary",
   "queue.summary.item": "Item",
-  "queue.summary.count": "Messages"
+  "queue.summary.count": "Messages",
+  "cal.col.person": "Person",
+  "cal.state.free": "free",
+  "cal.state.busy": "busy",
+  "cal.state.tentative": "tentative",
+  "cal.state.unavailable": "out of office",
+  "cal.state.nodata": "no data"
 }

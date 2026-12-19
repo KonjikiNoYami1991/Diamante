@@ -40,6 +40,8 @@ uses [Semantic Versioning](https://semver.org/).
   plans the same way; the Health dashboard shows services, mail queues and mailbox
   quotas as tables (problem rows marked, levels in words); the mail queue summary is a
   grouped table (item, messages). New shared widgets in `diamante/qt/outline.py`.
+- Calendars: free/busy is a table (a row per person under each day, a column per
+  step, hours in the header); each cell has its symbol, a tint and a tooltip in words.
 - **Account card in words**: the General and Status and access tabs and the text output
   of `diamante account show` show labels instead of attribute names, the account status
   and the class of service by name (`GetAllCos`, best effort in the CLI: the id when it

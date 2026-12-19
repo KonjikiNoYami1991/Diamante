@@ -11,7 +11,9 @@ from datetime import date, datetime, time
 from typing import Any
 
 from PySide6.QtCore import QDate, Qt
+from PySide6.QtGui import QBrush, QColor, QFont
 from PySide6.QtWidgets import (
+    QAbstractItemView,
     QCheckBox,
     QComboBox,
     QDateEdit,
@@ -21,16 +23,19 @@ from PySide6.QtWidgets import (
     QPlainTextEdit,
     QSpinBox,
     QSplitter,
+    QTableWidget,
+    QTableWidgetItem,
     QTimeEdit,
 )
 
 from diamante.core.i18n import t
 from diamante.modules.calendar import MODULE_ID
 from diamante.modules.calendar.api import Slot
-from diamante.modules.calendar.freebusy import Window, common_free, render_text
+from diamante.modules.calendar.freebusy import CELL, Window, common_free, render_text, timeline
 from diamante.modules.calendar.session import read_freebusy
+from diamante.qt import theme
 from diamante.qt.page import ModulePage, fit_columns, make_tree, tree_item
-from diamante.qt.widgets import ReadOnlyText, add_row, muted
+from diamante.qt.widgets import add_row, muted
 
 
 def day_label(day: date) -> str:
@@ -45,6 +50,70 @@ def people_from(text: str) -> list[str]:
         if part and part.lower() not in {p.lower() for p in out}:
             out.append(part)
     return out
+
+
+STATE_COLOUR = {  # background tint of a cell; the symbol and the tooltip say it in words
+    "busy": "danger_text",
+    "unavailable": "danger_text",
+    "tentative": "warning_text",
+    "nodata": "muted",
+}
+
+
+class FreeBusyTable(QTableWidget):
+    """Free/busy side by side: a row per person under each day, a column per step,
+    hours in the header; each cell has a symbol, a tint and a tooltip in words."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
+        self.setSelectionMode(QAbstractItemView.SelectionMode.NoSelection)
+        self.verticalHeader().setVisible(False)
+        self.setShowGrid(False)
+        self._lines: list[str] = []
+
+    def show_timeline(
+        self, slots: dict[str, list[Slot]], window: Window, labels: dict[str, str]
+    ) -> None:
+        self._lines = render_text(slots, window, labels)
+        days = timeline(slots, window)
+        palette = theme.current()
+        cells = window.cells(next(iter(days))) if days else []
+        self.clear()
+        self.setColumnCount(1 + len(cells))
+        hours = [s.strftime("%H") if s.minute == 0 else "" for s, _e in cells]
+        self.setHorizontalHeaderLabels([t("cal.col.person"), *hours])
+        self.setRowCount(sum(1 + len(rows) for rows in days.values()))
+        row = 0
+        for day, rows in days.items():
+            head = QTableWidgetItem(labels.get(day.isoformat(), day.isoformat()))
+            font = QFont(head.font())
+            font.setBold(True)
+            head.setFont(font)
+            self.setItem(row, 0, head)
+            self.setSpan(row, 0, 1, self.columnCount())
+            row += 1
+            day_cells = window.cells(day)
+            for person, states in rows.items():
+                self.setItem(row, 0, QTableWidgetItem(person))
+                for c, state in enumerate(states, start=1):
+                    item = QTableWidgetItem(CELL[state])
+                    item.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
+                    s, e = day_cells[c - 1]
+                    item.setToolTip(f"{person}, {s:%H:%M}-{e:%H:%M}: {t('cal.state.' + state)}")
+                    tint = STATE_COLOUR.get(state)
+                    if tint:
+                        colour = QColor(getattr(palette, tint))
+                        colour.setAlpha(70)
+                        item.setBackground(QBrush(colour))
+                    self.setItem(row, c, item)
+                row += 1
+        self.resizeColumnToContents(0)
+        for c in range(1, self.columnCount()):
+            self.setColumnWidth(c, 22)
+
+    def toPlainText(self) -> str:
+        return "\n".join(self._lines)
 
 
 class CalendarPage(ModulePage):
@@ -103,7 +172,7 @@ class CalendarPage(ModulePage):
         grid_box = QGroupBox(t("cal.grid"))
         gb = QFormLayout(grid_box)
         gb.addRow(muted(t("cal.legend")))
-        self.output = ReadOnlyText()
+        self.output = FreeBusyTable()
         self.output.setAccessibleName(t("cal.grid"))
         gb.addRow(self.output)
         split.addWidget(grid_box)
@@ -182,8 +251,7 @@ class CalendarPage(ModulePage):
             tentative_is_busy=not self.tentative_free.isChecked(),
         )
         labels = {d.isoformat(): day_label(d) for d in window.dates()}
-        lines = render_text(slots, window, labels)
-        self.output.set_lines(lines)
+        self.output.show_timeline(slots, window, labels)
         self.free.clear()
         for s, e in free:
             self.free.addTopLevelItem(

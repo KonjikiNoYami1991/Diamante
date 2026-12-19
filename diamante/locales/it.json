@@ -1683,5 +1683,11 @@
   "health.not_read_error": "Non letto: {error}",
   "queue.summary.title": "Riepilogo della coda",
   "queue.summary.item": "Voce",
-  "queue.summary.count": "Messaggi"
+  "queue.summary.count": "Messaggi",
+  "cal.col.person": "Persona",
+  "cal.state.free": "libero",
+  "cal.state.busy": "occupato",
+  "cal.state.tentative": "provvisorio",
+  "cal.state.unavailable": "fuori sede",
+  "cal.state.nodata": "nessun dato"
 }
