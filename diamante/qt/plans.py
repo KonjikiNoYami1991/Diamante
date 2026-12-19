@@ -9,26 +9,43 @@ from diamante.core.i18n import t
 from diamante.core.soap import SoapClient
 from diamante.modules.accounts import plans
 from diamante.qt import confirm
+from diamante.qt.outline import Line, OutlineView
 from diamante.qt.page import ModulePage
-from diamante.qt.widgets import ReadOnlyText
 
 
-def result_lines(plan: plans.Plan, results: list[plans.StepResult], indent: str = "") -> list[str]:
-    lines = [plan.title]
+def result_kind(result: str) -> str:
+    """How a step result is marked: done, simulated, or failed / not run."""
+    if result == plans.RESULT_OK:
+        return "ok"
+    if result == plans.RESULT_DRY_RUN:
+        return "info"
+    return "danger"
+
+
+def step_lines(results: list[plans.StepResult], indent: str = "") -> list[Line]:
+    """One line per step with its result in words (and the undo of a failed step)."""
+    lines: list[Line] = []
     for i, r in enumerate(results, start=1):
-        lines.append(f"{indent}{i}. [{plans.result_text(r.result)}] {r.summary}")
+        lines.append(
+            (f"{indent}{i}. {r.summary} - {plans.result_text(r.result)}", result_kind(r.result))
+        )
         if r.message:
-            lines.append(f"{indent}     {r.message}")
+            lines.append((f"{indent}     {r.message}", "warning"))
         if r.result not in ("ok", "dry-run") and r.rollback:
-            lines.append(f"{indent}     {t('plan.undo')}: {r.rollback}")
-    lines += [f"{indent}{t('plan.note')}: {n}" for n in plan.notes]
+            lines.append((f"{indent}     {t('plan.undo')}: {r.rollback}", "muted"))
+    return lines
+
+
+def result_lines(plan: plans.Plan, results: list[plans.StepResult]) -> list[Line]:
+    lines: list[Line] = [plan.title, *step_lines(results, "  ")]
+    lines += [(f"  {t('plan.note')}: {n}", "info") for n in plan.notes]
     return lines
 
 
 class PlanRunner:
     """Owned by a page; ``results`` shows what happened."""
 
-    def __init__(self, page: ModulePage, results: ReadOnlyText) -> None:
+    def __init__(self, page: ModulePage, results: OutlineView) -> None:
         self.page = page
         self.results = results
 
@@ -75,7 +92,7 @@ class PlanRunner:
     ) -> None:
         page = self.page
         if not plan.steps:
-            self.results.set_lines([plan.title, *plan.notes])
+            self.results.set_lines([plan.title, *(f"  {n}" for n in plan.notes)])
             page.status.set("info", t("account.nothing_to_do"))
             return
         profile = page.profile

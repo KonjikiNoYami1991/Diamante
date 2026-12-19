@@ -33,7 +33,8 @@ from diamante.core.scope import scope_of
 from diamante.core.soap import SoapClient
 from diamante.core.writes import PlannedChange
 from diamante.qt import confirm, theme
-from diamante.qt.widgets import ReadOnlyText, StatusLabel, title_label
+from diamante.qt.outline import OutlineView
+from diamante.qt.widgets import StatusLabel, title_label
 from diamante.qt.worker import run_in_background
 
 # Extra right-click entries of a table: (label, action, changes_carbonio). Entries that
@@ -195,11 +196,12 @@ class ModulePage(QWidget):
         row.addStretch(1)
         return bar
 
-    def results_box(self) -> tuple[QGroupBox, ReadOnlyText]:
-        """ "Results" of the plans run from the page: hidden while empty, with Clear."""
+    def results_box(self) -> tuple[QGroupBox, OutlineView]:
+        """ "Results" of the plans run from the page, one row per step with its outcome
+        marked: hidden while empty, with Clear."""
         box = QGroupBox(t("qt.results"))
         layout = QVBoxLayout(box)
-        text = ReadOnlyText(wrap=True)
+        text = OutlineView()
         text.setAccessibleName(t("qt.results"))
         layout.addWidget(text)
         clear = QPushButton(t("qt.clear_short"))

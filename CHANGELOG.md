@@ -34,6 +34,12 @@ uses [Semantic Versioning](https://semver.org/).
   `over`). Status and perfdata unchanged.
 
 ### Changed
+- **Organised views instead of text boxes**: the confirmation dialog and the
+  "Results" of every page show the plan as a tree (one row per step, its details
+  below, undo lines muted, outcome marked with icon, words and colour); Bulk shows its
+  plans the same way; the Health dashboard shows services, mail queues and mailbox
+  quotas as tables (problem rows marked, levels in words); the mail queue summary is a
+  grouped table (item, messages). New shared widgets in `diamante/qt/outline.py`.
 - **Account card in words**: the General and Status and access tabs and the text output
   of `diamante account show` show labels instead of attribute names, the account status
   and the class of service by name (`GetAllCos`, best effort in the CLI: the id when it
@@ -86,6 +92,8 @@ uses [Semantic Versioning](https://semver.org/).
   attributes keep their mark. `--json` and the "all attributes" tab stay raw.
 
 ### Fixed
+- Bulk: a failed step was not reported as failed after the results were translated
+  (the check looked for the English word); it now uses the step results.
 - Health page: the status badge of a section is replaced at once on refresh (before, the
   old badge could stay on screen next to the new one until the next event).
 - CLI on Windows: output piped into another program (e.g. `diamante compare account …

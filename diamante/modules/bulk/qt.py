@@ -43,8 +43,10 @@ from diamante.modules.bulk.align import ALL, Pick, Sessions, Snapshot, Target
 from diamante.modules.compare.diff import digest_key, display_values
 from diamante.modules.compare.export import section_title, status_text
 from diamante.qt import confirm, theme
+from diamante.qt.outline import Line, OutlineView
 from diamante.qt.page import ModulePage, make_tree
-from diamante.qt.widgets import ReadOnlyText, StatusLabel
+from diamante.qt.plans import step_lines
+from diamante.qt.widgets import StatusLabel
 from diamante.qt.worker import run_in_background
 
 SYMBOL = {"same": "=", "different": "≠", "missing": "±"}
@@ -56,7 +58,8 @@ Pending = list[tuple[Profile, plans.Plan]]
 def plan_lines(pending: Pending, errors: list[str]) -> list[str]:
     lines: list[str] = []
     for _profile, plan in pending:
-        lines += plan.as_change().describe(max_lines=1000)
+        title, *rest = plan.as_change().describe(max_lines=1000)
+        lines += [title, *(f"  {line}" for line in rest)]
         if not plan.steps:
             lines.append("  " + t("account.nothing_to_do"))
         lines.append("")
@@ -92,7 +95,7 @@ class PlanPanel(QWidget):
         self.status = StatusLabel()
         group = QGroupBox(t("bulk.plans_title"))
         inner = QVBoxLayout(group)
-        self.box = ReadOnlyText()
+        self.box = OutlineView()
         self.box.setAccessibleName(t("bulk.plans_title"))
         self.box.setPlaceholderText(t("bulk.plan_empty"))
         inner.addWidget(self.box, 1)
@@ -127,8 +130,9 @@ class PlanPanel(QWidget):
             return
         pending = list(self.pending)
 
-        def work() -> list[str]:
-            lines: list[str] = []
+        def work() -> tuple[list[Line], bool]:
+            lines: list[Line] = []
+            failed = False
             with Sessions(password) as sessions:
                 for profile, plan in pending:
                     lines.append(plan.title)
@@ -136,19 +140,19 @@ class PlanPanel(QWidget):
                         client = None if dry_run else sessions.get(profile)
                         results = plans.run_plan(client, profile, plan, dry_run=dry_run)
                     except DiamanteError as exc:
-                        lines.append(f"  error: {redact(str(exc))}")
+                        lines.append(
+                            (f"  {t('plan.result.error', error=redact(str(exc)))}", "danger")
+                        )
+                        failed = True
                         continue
-                    for i, r in enumerate(results, start=1):
-                        lines.append(f"  {i}. [{plans.result_text(r.result)}] {r.summary}")
-                        if r.result not in ("ok", "dry-run") and r.rollback:
-                            lines.append(f"       {t('plan.undo')}: {r.rollback}")
-            return lines
+                    lines += step_lines(results, "  ")
+                    failed = failed or not plans.plan_succeeded(results)
+                    lines.append("")
+            return lines, failed
 
-        def done(lines: list[str]) -> None:
+        def done(outcome: tuple[list[Line], bool]) -> None:
+            lines, failed = outcome
             self.box.set_lines(lines)
-            failed = any(
-                "[error" in line or "[not-run]" in line or "error:" in line for line in lines
-            )
             if failed:
                 self.status.set("danger", t("bulk.some_failed"))
             else:

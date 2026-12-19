@@ -14,7 +14,23 @@ from PySide6.QtWidgets import (
 
 from diamante.core.i18n import t
 from diamante.core.writes import PlannedChange
-from diamante.qt.widgets import ICONS, ReadOnlyText
+from diamante.qt.outline import Line, OutlineView
+from diamante.qt.widgets import ICONS, bold
+
+
+def marked(lines: list[str]) -> list[Line]:
+    """Undo lines muted and notes as information, so the changes stand out."""
+    undo, note = t("plan.undo") + ":", t("plan.note") + ":"
+    out: list[Line] = []
+    for line in lines:
+        bare = line.strip()
+        if bare.startswith(undo):
+            out.append((line, "muted"))
+        elif bare.startswith(note):
+            out.append((line, "info"))
+        else:
+            out.append(line)
+    return out
 
 
 class ConfirmDialog(QDialog):
@@ -34,9 +50,14 @@ class ConfirmDialog(QDialog):
         head.setWordWrap(True)
         head.setProperty("role", kind)
         layout.addWidget(head)
-        self.text = ReadOnlyText(self)
-        self.text.set_lines(change.describe(max_lines=500))
+        title = QLabel(change.summary)
+        title.setWordWrap(True)
+        bold(title)
+        layout.addWidget(title)
+        self.text = OutlineView(self)
+        self.text.set_lines(marked(change.describe(max_lines=500)[1:]))
         self.text.setAccessibleName(t("write.confirm_title"))
+        self.text.setAccessibleDescription(change.summary)
         layout.addWidget(self.text, 1)
         self.checked = QCheckBox(t("write.checked"))
         layout.addWidget(self.checked)

@@ -7,12 +7,13 @@ from datetime import datetime
 from typing import Any
 
 from PySide6.QtCore import Qt, QTimer
-from PySide6.QtWidgets import QCheckBox, QGridLayout, QGroupBox, QLabel, QVBoxLayout
+from PySide6.QtWidgets import QCheckBox, QGridLayout, QGroupBox, QLabel, QVBoxLayout, QWidget
 
 from diamante.core.i18n import t
 from diamante.modules.health.checks import CHECKS, CheckResult, Status, run_dashboard
+from diamante.qt.outline import DataTable
 from diamante.qt.page import STATUS_KIND, ModulePage
-from diamante.qt.widgets import Badge, ReadOnlyText, muted
+from diamante.qt.widgets import Badge, muted
 
 AUTO_REFRESH_S = 60
 
@@ -26,7 +27,14 @@ def size(n: float) -> str:
     return f"{n} B"
 
 
+# What a section shows: sentences on top, then an optional table (headers, rows).
+Rows = list[tuple[list[object], str | None]]
+View = tuple[list[str], list[str], Rows]
+
+
 class Section(QGroupBox):
+    """One box of the dashboard: a status badge, a sentence or two and a table."""
+
     def __init__(self, title_key: str) -> None:
         super().__init__(t(title_key))
         layout = QVBoxLayout(self)
@@ -35,13 +43,23 @@ class Section(QGroupBox):
         self.hint = muted(t("health.not_read"))
         self.hint.setAlignment(Qt.AlignmentFlag.AlignTop | Qt.AlignmentFlag.AlignLeft)
         layout.addWidget(self.hint, 1)
-        self.text = ReadOnlyText(wrap=True)
-        self.text.setAccessibleName(t(title_key))
-        layout.addWidget(self.text, 1)
-        self.text.setVisible(False)
+        self.headline = QLabel()
+        self.headline.setWordWrap(True)
+        self.headline.setTextFormat(Qt.TextFormat.PlainText)
+        self.headline.setAlignment(Qt.AlignmentFlag.AlignTop | Qt.AlignmentFlag.AlignLeft)
+        self.headline.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
+        layout.addWidget(self.headline)
+        self.table = DataTable([])
+        self.table.setAccessibleName(t(title_key))
+        layout.addWidget(self.table, 1)
+        self.headline.setVisible(False)
+        self.table.setVisible(False)
+        self.filler = QWidget()  # keeps a short sentence at the top when there is no table
+        layout.addWidget(self.filler, 1)
+        self.filler.setVisible(False)
         self.badge: QLabel | None = None
 
-    def show_result(self, status: Status | None, lines: list[str]) -> None:
+    def show_result(self, status: Status | None, view: View) -> None:
         if self.badge is not None:
             self.badge_holder.removeWidget(self.badge)  # gone now, not at the next event
             self.badge.hide()
@@ -53,9 +71,30 @@ class Section(QGroupBox):
                 t("health.status." + status.name),
             )
             self.badge_holder.addWidget(self.badge)
-        self.text.set_lines(lines)
+        sentences, headers, rows = view
+        self.headline.setText("\n".join(sentences))
+        self.headline.setVisible(bool(sentences))
+        self.table.set_headers(headers)
+        self.table.set_rows(rows)
+        self.table.setVisible(bool(headers and rows))
+        self.filler.setVisible(not self.table.isVisibleTo(self))
         self.hint.setVisible(False)
-        self.text.setVisible(True)
+
+    def is_shown(self) -> bool:
+        return not self.hint.isVisibleTo(self)
+
+    def toPlainText(self) -> str:
+        table = self.table.toPlainText() if self.table.isVisibleTo(self) else ""
+        return "\n".join(x for x in (self.headline.text(), table) if x)
+
+
+def level(percent: float, warn: float, crit: float) -> tuple[str, str | None]:
+    """A fill level in words and its mark: critical, warning or normal."""
+    if percent >= crit:
+        return t("health.level.critical"), "danger"
+    if percent >= warn:
+        return t("health.level.warning"), "warning"
+    return t("health.level.ok"), None
 
 
 class HealthPage(ModulePage):
@@ -110,64 +149,118 @@ class HealthPage(ModulePage):
         for check in CHECKS:
             result = results[check]
             renderer = getattr(self, f"render_{check}")
-            lines = (
+            view: View = (
                 renderer(result)
                 if result.status is not Status.UNKNOWN or result.details
-                else [result.summary]
+                else ([result.summary], [], [])
             )
-            self.sections[check].show_result(result.status, lines)
+            self.sections[check].show_result(result.status, view)
         worst = max(results.values(), key=lambda r: r.status)
         if self.profile is not None:
             self.log(f"[{self.profile.name}] {worst.line()}")
 
     @staticmethod
-    def render_health(r: CheckResult) -> list[str]:
-        return [t("health.healthy") if r.details.get("healthy") else t("health.unhealthy")]
+    def render_health(r: CheckResult) -> View:
+        healthy = r.details.get("healthy")
+        return ([t("health.healthy") if healthy else t("health.unhealthy")], [], [])
 
     @staticmethod
-    def render_services(r: CheckResult) -> list[str]:
+    def render_services(r: CheckResult) -> View:
         services = r.details.get("services", [])
         down = [s for s in services if not s["running"]]
-        lines = [t("health.services_summary", down=len(down), total=len(services))]
-        lines += [f"✖ {s['service']} @ {s['server']}" for s in down]
-        if not down and services:
-            by_server: dict[str, int] = {}
-            for s in services:
-                by_server[s["server"]] = by_server.get(s["server"], 0) + 1
-            lines += [f"✔ {server}: {n}" for server, n in sorted(by_server.items())]
-        return lines
+        sentence = t("health.services_summary", down=len(down), total=len(services))
+        ordered = sorted(services, key=lambda s: (s["running"], s["server"], s["service"]))
+        rows: Rows = [
+            (
+                [
+                    s["service"],
+                    s["server"],
+                    ("✔ " + t("health.svc.running"))
+                    if s["running"]
+                    else ("✖ " + t("health.svc.down")),
+                ],
+                None if s["running"] else "danger",
+            )
+            for s in ordered
+        ]
+        headers = [t("health.col.service"), t("health.col.server"), t("health.col.state")]
+        return [sentence], headers, rows
 
-    def render_queue(self, r: CheckResult) -> list[str]:
+    def render_queue(self, r: CheckResult) -> View:
         assert self.profile is not None
         th = self.profile.thresholds
-        lines = [t("health.queue_thresholds", warn=th.queue_warn, crit=th.queue_crit)]
-        for server in r.details.get("servers", []):
+        sentence = t("health.queue_thresholds", warn=th.queue_warn, crit=th.queue_crit)
+        servers = r.details.get("servers", [])
+        names = sorted({q for s in servers if not s.get("error") for q in s["queues"]})
+        headers = [
+            t("health.col.server"),
+            t("health.col.total"),
+            *(
+                t(f"queue.kind.{q}") if t(f"queue.kind.{q}") != f"queue.kind.{q}" else q
+                for q in names
+            ),
+        ]
+        rows: Rows = []
+        for server in servers:
             if server.get("error"):
-                lines.append(f"? {server['server']}: {server['error']}")
+                rows.append(
+                    (
+                        [
+                            server["server"],
+                            "? " + t("health.not_read_error", error=server["error"]),
+                        ],
+                        "danger",
+                    )
+                )
                 continue
-            parts = ", ".join(f"{k} {v}" for k, v in sorted(server["queues"].items()))
-            lines.append(f"{server['server']}: {server['total']}  ({parts})")
-        return lines
+            total = server["total"]
+            kind = (
+                "danger"
+                if total >= th.queue_crit
+                else "warning"
+                if total >= th.queue_warn
+                else None
+            )
+            rows.append(
+                ([server["server"], total, *(server["queues"].get(q, 0) for q in names)], kind)
+            )
+        return [sentence], headers, rows
 
-    def render_quota(self, r: CheckResult) -> list[str]:
+    def render_quota(self, r: CheckResult) -> View:
         assert self.profile is not None
         th = self.profile.thresholds
-        lines = [t("health.quota_thresholds", warn=th.quota_warn_pct, crit=th.quota_crit_pct)]
-        for acc in r.details.get("accounts", []):
-            mark = (
-                "✖"
-                if acc["percent"] >= th.quota_crit_pct
-                else ("⚠" if acc["percent"] >= th.quota_warn_pct else " ")
-            )
-            lines.append(
-                f"{mark} {acc['percent']:5.1f}%  {acc['name']}  "
-                f"({size(acc['used'])} / {size(acc['limit'])})"
-            )
+        errors = [t("health.not_read_error", error=e) for e in r.details.get("errors", [])]
         if r.details.get("unlimited"):  # no limit to compare with: the largest instead
-            lines = [t("health.quota_unlimited")]
-            largest = r.details.get("largest", [])
-            if largest:
-                lines.append(t("health.quota_largest"))
-                lines += [f"  {size(acc['used']):>10}  {acc['name']}" for acc in largest]
-        lines += [f"? {e}" for e in r.details.get("errors", [])]
-        return lines
+            rows: Rows = [
+                ([acc["name"], size(acc["used"])], None) for acc in r.details.get("largest", [])
+            ]
+            sentences = [t("health.quota_unlimited")]
+            if rows:
+                sentences.append(t("health.quota_largest"))
+            headers = [t("health.col.mailbox"), t("health.col.used")]
+            return sentences + errors, headers, rows
+        rows = []
+        for acc in r.details.get("accounts", []):
+            words, kind = level(acc["percent"], th.quota_warn_pct, th.quota_crit_pct)
+            icon = {"danger": "✖ ", "warning": "⚠ "}.get(kind or "", "")
+            rows.append(
+                (
+                    [
+                        acc["name"],
+                        f"{acc['percent']:.1f}%",
+                        size(acc["used"]),
+                        size(acc["limit"]),
+                        icon + words,
+                    ],
+                    kind,
+                )
+            )
+        headers = [
+            t("health.col.mailbox"),
+            t("health.col.percent"),
+            t("health.col.used"),
+            t("health.col.limit"),
+            t("health.col.level"),
+        ]
+        sentence = t("health.quota_thresholds", warn=th.quota_warn_pct, crit=th.quota_crit_pct)
+        return [sentence, *errors], headers, rows

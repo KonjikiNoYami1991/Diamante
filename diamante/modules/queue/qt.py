@@ -11,7 +11,7 @@ from datetime import datetime
 from typing import Any
 
 from PySide6.QtCore import Qt
-from PySide6.QtWidgets import QComboBox, QLabel, QLineEdit, QSplitter
+from PySide6.QtWidgets import QComboBox, QLabel, QLineEdit, QSplitter, QVBoxLayout, QWidget
 
 from diamante.core.i18n import t
 from diamante.core.values import human_size
@@ -20,13 +20,14 @@ from diamante.modules.health import api as health_api
 from diamante.modules.queue import actions, api
 from diamante.qt.page import (
     ModulePage,
+    add_group,
     fit_columns,
     item_data,
     make_tree,
     set_tree_menu,
     tree_item,
 )
-from diamante.qt.widgets import ReadOnlyText
+from diamante.qt.widgets import bold
 
 COLUMNS = ("id", "time", "size", "from", "to", "reason")
 
@@ -83,8 +84,16 @@ class QueuePage(ModulePage):
         )
 
         split = QSplitter(Qt.Orientation.Horizontal)
-        self.summary = ReadOnlyText(wrap=True)
-        self.summary.setAccessibleName(t("queue.total", total="").strip(": "))
+        # Summary: the total, then each kind of summary (reasons, senders...) as a group
+        summary_box = QWidget()
+        summary_layout = QVBoxLayout(summary_box)
+        summary_layout.setContentsMargins(0, 0, 0, 0)
+        self.total_label = bold(QLabel(t("queue.total", total=0)))
+        summary_layout.addWidget(self.total_label)
+        self.summary = make_tree([t("queue.summary.item"), t("queue.summary.count")])
+        self.summary.setRootIsDecorated(True)
+        self.summary.setAccessibleName(t("queue.summary.title"))
+        summary_layout.addWidget(self.summary, 1)
         self.tree = make_tree([t(f"queue.col.{c}") for c in COLUMNS], multi=True)
         self.tree.setAccessibleName(t("queue.title"))
         set_tree_menu(
@@ -98,7 +107,7 @@ class QueuePage(ModulePage):
                 else []
             ),
         )
-        split.addWidget(self.summary)
+        split.addWidget(summary_box)
         split.addWidget(self.tree)
         split.setSizes([280, 900])
         self.root.addWidget(split, 1)
@@ -217,12 +226,15 @@ class QueuePage(ModulePage):
         self.update_paging()
 
     def show_summary(self, page: api.QueuePage) -> None:
-        lines = [t("queue.total", total=page.total), ""]
+        self.total_label.setText(t("queue.total", total=page.total))
+        self.summary.clear()
         for kind, entries in sorted(page.summaries.items()):
-            lines.append(f"[{t('queue.summary.' + kind)}]")
-            lines += [f"  {e.count:>5}  {e.text}" for e in entries[:10]]
-            lines.append("")
-        self.summary.set_lines(lines)
+            add_group(
+                self.summary,
+                t("queue.summary." + kind),
+                (([e.text, e.count], None, None) for e in entries[:10]),
+            )
+        self.summary.resizeColumnToContents(0)
 
     # -- paging ------------------------------------------------------------------
     def update_paging(self) -> None:

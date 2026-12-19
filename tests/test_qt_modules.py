@@ -88,7 +88,7 @@ def test_health_page(window_for, admin_profile):
     page = page_of(window, "health")
     assert isinstance(page, HealthPage)
     section = page.sections["health"]
-    assert section.hint.isVisibleTo(page) and not section.text.isVisibleTo(page)
+    assert section.hint.isVisibleTo(page) and not section.is_shown()
     assert page.status.kind == "info"  # "press Refresh" until the first read
     results = {
         "health": CheckResult("health", Status.OK, "ok", details={"healthy": True}),
@@ -122,11 +122,15 @@ def test_health_page(window_for, admin_profile):
         "quota": CheckResult("quota", Status.UNKNOWN, "login failed"),
     }
     page.show_results(results)
-    assert section.text.isVisibleTo(page) and not section.hint.isVisibleTo(page)
+    assert section.is_shown() and section.headline.isVisibleTo(page)
     assert not page.status.text()  # the hint goes once the server was read
-    assert "mta @ mta1.example.org" in page.sections["services"].text.toPlainText()
-    assert "login failed" in page.sections["quota"].text.toPlainText()
-    assert "150" in page.sections["queue"].text.toPlainText()
+    services = page.sections["services"].table
+    assert services.rows_text()[0] == ["mta", "mta1.example.org", "✖ " + t("health.svc.down")]
+    assert services.topLevelItem(0).foreground(0) != services.topLevelItem(1).foreground(0)
+    assert "login failed" in page.sections["quota"].toPlainText()
+    queue = page.sections["queue"].table
+    assert queue.rows_text() == [["mta1.example.org", "150", "150"]]
+    assert t("queue.kind.deferred") in queue.toPlainText()
     largest = [{"name": "big@example.org", "used": 12 * 1024**3}]
     unlimited = CheckResult(
         "quota",
@@ -135,9 +139,9 @@ def test_health_page(window_for, admin_profile):
         details={"accounts": [], "errors": [], "unlimited": True, "largest": largest},
     )
     page.show_results({**results, "quota": unlimited})
-    shown = page.sections["quota"].text.toPlainText()
+    shown = page.sections["quota"].toPlainText()
     assert t("health.quota_unlimited") in shown and t("health.quota_largest") in shown
-    assert "12.0 GB  big@example.org" in shown
+    assert page.sections["quota"].table.rows_text() == [["big@example.org", "12.0 GB"]]
     page.show_results(results)
     badge = page.sections["services"].badge
     assert badge is not None and badge.text().startswith("✖")  # icon + words
@@ -192,7 +196,9 @@ def test_queue_page_and_actions(window_for, admin_profile, confirmations, monkey
     page.loaded((["mta1.example.org"], data))
     assert page.tree.topLevelItemCount() == 1
     assert page.next_btn.isEnabled() and not page.prev_btn.isEnabled()
-    assert "timeout" in page.summary.toPlainText()
+    group = page.summary.topLevelItem(0)
+    assert group.text(0).startswith(t("queue.summary.reason"))
+    assert [group.child(0).text(0), group.child(0).text(1)] == ["timeout", "1"]
     page.action("hold")  # nothing selected
     assert page.status.kind == "warning" and not confirmations
 
@@ -262,7 +268,7 @@ def test_accounts_page_and_dialogs(window_for, admin_profile, confirmations, mon
     page.runner.confirm_and_run(plan)
     wait_idle(page)
     assert confirmations and confirmations[0][1] is True
-    assert f"[{t('plan.result.dry-run')}]" in page.results.toPlainText()
+    assert f" - {t('plan.result.dry-run')}" in page.results.toPlainText()
     assert page.status.kind == "ok"
 
     off = OffboardingDialog(page, "u@example.org")
@@ -1582,7 +1588,7 @@ def test_logins_page(window_for, admin_profile, confirmations, monkeypatch):
     change, dry = confirmations[-1]
     soap = t("logins.session.soap")
     assert dry is True and any(f"{soap} 11" in line for line in change.lines)
-    assert f"[{t('plan.result.dry-run')}]" in page.results.toPlainText()
+    assert f" - {t('plan.result.dry-run')}" in page.results.toPlainText()
 
 
 def test_account_card_login_rows():
