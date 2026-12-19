@@ -215,8 +215,22 @@ QLabel[badge="warning"] {{ background: {p.badge_warning}; color: {p.badge_text};
     border-radius: 4px; padding: 2px 8px; font-weight: bold; }}
 QLabel[badge="ok"] {{ background: {p.badge_ok}; color: {p.badge_text};
     border-radius: 4px; padding: 2px 8px; font-weight: bold; }}
-QTreeWidget#sidebar {{ background: {p.alt_base}; border: none; font-size: 11pt; }}
-QTreeWidget#sidebar::item {{ padding: 5px 4px; }}
+QWidget#topBar {{ background: {p.highlight}; }}
+QWidget#topBar QLabel {{ color: {p.highlight_text}; }}
+QWidget#topBar QLabel[badge] {{ color: {p.badge_text}; border: 1px solid {p.highlight_text}; }}
+QToolButton#newButton {{ background: {p.highlight}; color: {p.highlight_text};
+    border: 1px solid {p.highlight_text}; font-weight: bold; }}
+QToolButton#newButton:focus {{ border: 2px solid {p.focus}; }}
+QWidget#rail {{ background: {p.alt_base}; border-right: 1px solid {p.border}; }}
+QToolButton#railButton {{ background: transparent; border: none; border-radius: 6px;
+    padding: 6px 2px; font-size: 8pt; }}
+QToolButton#railButton:hover {{ background: {p.button}; }}
+QToolButton#railButton:checked {{ background: {p.highlight}; color: {p.highlight_text}; }}
+QToolButton#railButton:focus {{ border: 2px solid {p.focus}; }}
+QLabel#breadcrumb {{ font-size: 9pt; }}
+QTreeWidget#sidebar {{ background: {p.base}; border: none;
+    border-right: 1px solid {p.border}; font-size: 11pt; }}
+QTreeWidget#sidebar::item {{ padding: 6px 8px; }}
 QFrame#tile {{ background: {p.base}; border: 1px solid {p.border}; border-radius: 6px; }}
 QListWidget#sidebar {{ background: {p.alt_base}; border: none; font-size: 11pt; }}
 QListWidget#sidebar::item {{ padding: 7px 10px; }}

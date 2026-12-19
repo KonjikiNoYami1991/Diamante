@@ -34,6 +34,12 @@ uses [Semantic Versioning](https://semver.org/).
   `over`). Status and perfdata unchanged.
 
 ### Changed
+- **Window like a desktop admin console**: a coloured top bar (name, profile, status,
+  search, a "New" menu to create an account, employee, list or resource), a primary bar
+  on the left with one button per section (icon + words), a secondary bar with only the
+  pages of that section (the last page opened there is remembered) and a breadcrumb
+  above the page. The Overview has no secondary bar. Icons are simple line drawings of
+  our own (`diamante/qt/icons.py`).
 - **Organised views instead of text boxes**: the confirmation dialog and the
   "Results" of every page show the plan as a tree (one row per step, its details
   below, undo lines muted, outcome marked with icon, words and colour); Bulk shows its

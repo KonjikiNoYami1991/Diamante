@@ -125,7 +125,11 @@ docs/
 - All SOAP calls go through `SoapClient`; no module builds HTTP requests by itself.
 - Qt interface design (maintainer): professional but simple — functions easy to reach,
   well divided and nested where useful (grouped sidebar, object cards with sub-tabs,
-  action bars, right-click menus, global search, command palette). **Every action that
+  action bars, right-click menus, global search, command palette). Window shell
+  (maintainer 2026-12-19, "like a real desktop program", inspired by the layout of
+  admin consoles, never by Zextras branding): coloured top bar with search and "New",
+  primary bar of sections (icons from `qt/icons.py` + words), secondary bar with the
+  section's pages, breadcrumb above the page. **Every action that
   changes Carbonio shows the confirmation dialog**, whatever started it (button,
   context menu, shortcut, palette), with dry run, write mode and audit log. Status is
   always icon + words; contrast WCAG AA (tested); every control keyboard-reachable

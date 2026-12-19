@@ -2019,3 +2019,33 @@ def test_domains_page_seats_by_size(window_for, admin_profile):
     assert "25.00 GB" in page.cos_card.subtitle.text()
     usage = [page.usage.topLevelItem(0).text(c) for c in range(4)]
     assert usage == ["example.org", "3", "1", t("dom.seats.over", n=2)]
+
+
+# --------------------------------------------------------------------------- shell
+def test_primary_bar_sections_and_breadcrumb(window_for, admin_profile):
+    from diamante.qt.app import BREADCRUMB_SEP, ROLE_GROUP
+
+    window = window_for(
+        admin_profile.model_copy(update={"enabled_modules": ["health", "accounts", "lists"]})
+    )
+    assert set(window.rail_buttons) == {"home", "monitoring", "users"}
+    assert window.rail_buttons["home"].isChecked() and window.sidebar.isHidden()
+    window.rail_buttons["users"].click()
+    assert window.current_page() == "accounts" and window.rail_buttons["users"].isChecked()
+    assert not window.sidebar.isHidden()
+    shown = [
+        window.sidebar.topLevelItem(i).data(0, ROLE_GROUP)
+        for i in range(window.sidebar.topLevelItemCount())
+        if not window.sidebar.topLevelItem(i).isHidden()
+    ]
+    assert shown == ["users"]  # the secondary bar lists only this section's pages
+    assert window.breadcrumb.text() == BREADCRUMB_SEP.join(
+        [t("qt.group.users"), window.page_title("accounts")]
+    )
+    window.show_page("lists")
+    window.rail_buttons["monitoring"].click()
+    window.rail_buttons["users"].click()
+    assert window.current_page() == "lists"  # the page last opened in the section
+    labels = [a.text() for a in window.new_menu.actions()]
+    assert labels == [t("qt.new.accounts"), t("qt.new.lists")]
+    assert window.rail_buttons["users"].accessibleName() == t("qt.group.users")

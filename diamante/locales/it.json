@@ -1692,5 +1692,18 @@
   "cal.state.nodata": "nessun dato",
   "qt.log.time": "Ora",
   "qt.log.event": "Evento",
-  "sig.tab.preview": "Anteprima"
+  "sig.tab.preview": "Anteprima",
+  "qt.new": "Nuovo",
+  "qt.new_tip": "Crea un account, una lista o una risorsa",
+  "qt.new.accounts": "Account…",
+  "qt.new.onboarding": "Nuovo dipendente da modello…",
+  "qt.new.lists": "Lista di distribuzione…",
+  "qt.new.resources": "Risorsa (sala o attrezzatura)…",
+  "qt.breadcrumb": "Posizione",
+  "qt.rail.favourites": "Preferiti",
+  "qt.rail.monitoring": "Monitoraggio",
+  "qt.rail.users": "Utenti",
+  "qt.rail.mailboxes": "Caselle",
+  "qt.rail.admin": "Gestione",
+  "qt.rail.other": "Altro"
 }

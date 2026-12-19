@@ -22,10 +22,11 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-from PySide6.QtCore import QStringListModel, Qt, QTimer
+from PySide6.QtCore import QSize, QStringListModel, Qt, QTimer
 from PySide6.QtGui import QAction, QGuiApplication, QIcon, QKeySequence, QShortcut, QShowEvent
 from PySide6.QtWidgets import (
     QApplication,
+    QButtonGroup,
     QCompleter,
     QHBoxLayout,
     QLabel,
@@ -34,6 +35,7 @@ from PySide6.QtWidgets import (
     QMainWindow,
     QMenu,
     QPushButton,
+    QSizePolicy,
     QSplitter,
     QStackedWidget,
     QStatusBar,
@@ -57,7 +59,7 @@ from diamante.core.scope import scope_of
 from diamante.core.settings import AppSettings, load_settings, save_settings
 from diamante.core.tls import is_insecure
 from diamante.modules import ModuleInfo, enabled_for, load_builtin_modules
-from diamante.qt import theme
+from diamante.qt import icons, theme
 from diamante.qt.about import DIAMOND_GLYPH, AboutDialog, SettingsDialog
 from diamante.qt.home import HomePage
 from diamante.qt.navigation import GROUP_ICONS, arrange, group_of
@@ -70,6 +72,14 @@ from diamante.qt.worker import run_in_background
 
 log = logging.getLogger("diamante.qt")
 HOME = "home"
+BREADCRUMB_SEP = "  \u203a  "  # single right-pointing angle quotation mark
+# "New" menu of the top bar: (page, method of the page that starts the creation)
+NEW_ACTIONS = (
+    ("accounts", "new_account"),
+    ("onboarding", "focus_person"),
+    ("lists", "new_list"),
+    ("resources", "new_resource"),
+)
 PAGE = "page"  # recents kind of a module page
 ROLE_ID = Qt.ItemDataRole.UserRole
 ROLE_GROUP = Qt.ItemDataRole.UserRole + 1
@@ -160,7 +170,24 @@ class MainWindow(QMainWindow):
         root = QWidget()
         outer = QVBoxLayout(root)
         outer.setContentsMargins(0, 0, 0, 0)
+        outer.setSpacing(0)
         outer.addWidget(self._build_top())
+        body = QHBoxLayout()
+        body.setContentsMargins(0, 0, 0, 0)
+        body.setSpacing(0)
+        # Primary bar (one button per section, icon + words), then the secondary bar
+        # (the pages of that section) and the page with its breadcrumb.
+        self.rail = QWidget()
+        self.rail.setObjectName("rail")
+        self.rail.setAccessibleName(t("qt.navigation"))
+        self.rail_layout = QVBoxLayout(self.rail)
+        self.rail_layout.setContentsMargins(4, 8, 4, 8)
+        self.rail_layout.setSpacing(4)
+        self.rail_group = QButtonGroup(self)
+        self.rail_group.setExclusive(True)
+        self.rail_buttons: dict[str, QToolButton] = {}
+        self.last_page: dict[str, str] = {}
+        body.addWidget(self.rail)
         split = QSplitter(Qt.Orientation.Horizontal)
         self.sidebar = QTreeWidget()
         self.sidebar.setObjectName("sidebar")
@@ -170,11 +197,27 @@ class MainWindow(QMainWindow):
         self.sidebar.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
         self.sidebar.customContextMenuRequested.connect(self._sidebar_menu)
         self.stack = QStackedWidget()
+        content = QWidget()
+        content_layout = QVBoxLayout(content)
+        content_layout.setContentsMargins(12, 8, 0, 0)
+        content_layout.setSpacing(2)
+        self.breadcrumb = QLabel()
+        self.breadcrumb.setObjectName("breadcrumb")
+        self.breadcrumb.setProperty("role", "muted")
+        self.breadcrumb.setAccessibleName(t("qt.breadcrumb"))
+        content_layout.addWidget(self.breadcrumb)
+        content_layout.addWidget(self.stack, 1)
+        self.sidebar.setMaximumWidth(320)
+        # one section at a time: its name is the title, its pages always shown
+        self.sidebar.setRootIsDecorated(False)
+        self.sidebar.setItemsExpandable(False)
+        self.sidebar.setIndentation(12)
         split.addWidget(self.sidebar)
-        split.addWidget(self.stack)
+        split.addWidget(content)
         split.setStretchFactor(1, 1)
-        split.setSizes([240, 1000])
-        outer.addWidget(split, 1)
+        split.setSizes([220, 1000])
+        body.addWidget(split, 1)
+        outer.addLayout(body, 1)
         self.setCentralWidget(root)
 
         self._build_status_bar()
@@ -195,6 +238,7 @@ class MainWindow(QMainWindow):
         self.home.clear_recent_btn.clicked.connect(lambda _c=False: self.clear_recent())
         self.home.clear_log_btn.clicked.connect(lambda _c=False: self.clear_log())
         self._add_page(HOME, t("qt.home.title"), self.home, None)
+        self._add_rail_button(HOME, t("qt.home.title"), t("qt.home.title"))
         modules = {m.id: m for m in self.modules()}
         favourites = [m for m in modules if self._is_fav(PAGE, m)]
         collapsed = set(self.settings.collapsed_groups)
@@ -211,6 +255,9 @@ class MainWindow(QMainWindow):
                 module = modules[page_id]
                 self._add_page(page_id, t(module.title_key), self._module_page(module), head)
             head.setExpanded(group not in collapsed)
+            self._add_rail_button(group, t(f"qt.rail.{group}"), t(f"qt.group.{group}"))
+        self.rail_layout.addStretch(1)
+        self._fill_new_menu()
         self.sidebar.itemExpanded.connect(lambda item: self._group_toggled(item, True))
         self.sidebar.itemCollapsed.connect(lambda item: self._group_toggled(item, False))
         self.sidebar.currentItemChanged.connect(self._show_item)
@@ -236,8 +283,10 @@ class MainWindow(QMainWindow):
 
     def _build_top(self) -> QWidget:
         top = QWidget()
+        top.setObjectName("topBar")
+        top.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
         row = QHBoxLayout(top)
-        row.setContentsMargins(12, 8, 12, 8)
+        row.setContentsMargins(14, 8, 12, 8)
         brand = title_label(f"{DIAMOND_GLYPH} {APP_NAME}")
         row.addWidget(brand)
         # the active profile: changed from Menu -> Profiles only (maintainer, 2026-12-11)
@@ -272,6 +321,18 @@ class MainWindow(QMainWindow):
         self.search.setCompleter(completer)
         self.completer = completer
         row.addWidget(self.search, 1)
+        p = theme.current()
+        self.new_btn = QToolButton()
+        self.new_btn.setObjectName("newButton")
+        self.new_btn.setText(t("qt.new"))
+        self.new_btn.setIcon(icons.icon("plus", p.highlight_text))
+        self.new_btn.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextBesideIcon)
+        self.new_btn.setAccessibleName(t("qt.new"))
+        self.new_btn.setToolTip(t("qt.new_tip"))
+        self.new_btn.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
+        self.new_menu = QMenu(self.new_btn)
+        self.new_btn.setMenu(self.new_menu)
+        row.addWidget(self.new_btn)
         self.test_btn = QPushButton(t("menu.test_connection"))
         self.test_btn.clicked.connect(self.test_connection)
         row.addWidget(self.test_btn)
@@ -293,6 +354,22 @@ class MainWindow(QMainWindow):
         menu_btn.setMenu(menu)
         row.addWidget(menu_btn)
         return top
+
+    def _fill_new_menu(self) -> None:
+        """ "New" in the top bar: create an object from wherever you are."""
+        self.new_menu.clear()
+        for page_id, method in NEW_ACTIONS:
+            page = self.pages.get(page_id)
+            slot = getattr(page, method, None)
+            if slot is None:
+                continue
+
+            def run(p: str = page_id, s: Callable[[], None] = slot) -> None:
+                self.show_page(p)
+                s()
+
+            self.new_menu.addAction(t(f"qt.new.{page_id}"), run)
+        self.new_btn.setEnabled(not self.new_menu.isEmpty())
 
     def is_delegated(self) -> bool:
         return self.current is not None and self.current.detected_role == "delegated"
@@ -349,6 +426,55 @@ class MainWindow(QMainWindow):
         page_id = item.data(0, ROLE_ID)
         if page_id:
             self.stack.setCurrentWidget(self.pages[page_id])
+            self._sync_nav(page_id)
+
+    # -- primary bar ---------------------------------------------------------
+    def _add_rail_button(self, section: str, label: str, full: str) -> None:
+        """``label``: short words under the icon; ``full``: tooltip and accessible name."""
+        p = theme.current()
+        btn = QToolButton()
+        btn.setObjectName("railButton")
+        btn.setText(label)
+        btn.setToolTip(full)
+        btn.setAccessibleName(full)
+        btn.setCheckable(True)
+        btn.setIcon(icons.icon(section, p.text, p.highlight_text))
+        btn.setIconSize(QSize(26, 26))
+        btn.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextUnderIcon)
+        btn.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Fixed)
+        btn.setFixedWidth(96)
+        btn.clicked.connect(lambda _c=False, s=section: self.open_section(s))
+        self.rail_group.addButton(btn)
+        self.rail_layout.addWidget(btn)
+        self.rail_buttons[section] = btn
+
+    def open_section(self, section: str) -> None:
+        """Show a section: the page last opened there, otherwise its first page."""
+        if section == HOME:
+            self.show_page(HOME)
+            return
+        wanted = self.last_page.get(section)
+        pages = [p for p in self.page_ids() if self.page_group(p) == section]
+        if pages:
+            self.show_page(wanted if wanted in pages else pages[0])
+
+    def _sync_nav(self, page_id: str) -> None:
+        """Primary bar, secondary bar and breadcrumb follow the page shown."""
+        section = self.page_group(page_id) or HOME
+        if section != HOME:
+            self.last_page[section] = page_id
+        btn = self.rail_buttons.get(section)
+        if btn is not None:
+            btn.setChecked(True)
+        for i in range(self.sidebar.topLevelItemCount()):
+            top = self.sidebar.topLevelItem(i)
+            top.setHidden(top.data(0, ROLE_GROUP) != section)
+            if top.data(0, ROLE_GROUP) == section:
+                top.setExpanded(True)
+        self.sidebar.setVisible(section != HOME)
+        title = self.page_title(page_id)
+        crumbs = [t(f"qt.group.{section}"), title] if section != HOME else [title]
+        self.breadcrumb.setText(BREADCRUMB_SEP.join(crumbs))
 
     def _group_toggled(self, item: QTreeWidgetItem, expanded: bool) -> None:
         group = item.data(0, ROLE_GROUP)
