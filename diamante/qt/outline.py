@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import re
 from collections.abc import Iterable, Sequence
+from datetime import datetime
 
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtGui import QBrush, QColor, QFont, QKeySequence, QPainter, QShortcut
@@ -23,6 +24,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from diamante.core.i18n import t
 from diamante.qt import theme
 from diamante.qt.widgets import ICONS
 
@@ -222,6 +224,66 @@ class DataTable(_Placeholder, QTreeWidget):
         cols = range(self.columnCount())
         QApplication.clipboard().setText(
             "\n".join("\t".join(i.text(c) for c in cols) for i in items)
+        )
+
+    def paintEvent(self, event) -> None:
+        super().paintEvent(event)
+        self._paint_placeholder()
+
+
+class LogView(_Placeholder, QTreeWidget):
+    """An activity log as a list: time, then the event; the newest row stays in view."""
+
+    def __init__(self, parent: QWidget | None = None, *, max_rows: int = 500) -> None:
+        super().__init__(parent)
+        self.max_rows = max_rows
+        self.setRootIsDecorated(False)
+        self.setHeaderLabels([t("qt.log.time"), t("qt.log.event")])
+        self.setSelectionMode(QAbstractItemView.SelectionMode.ExtendedSelection)
+        self.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
+        self.setAlternatingRowColors(True)
+        self.setWordWrap(True)
+        self.setUniformRowHeights(False)
+        self.header().setStretchLastSection(True)
+        self._lines: list[str] = []
+        QShortcut(QKeySequence.StandardKey.Copy, self, activated=self.copy)
+
+    def append_line(self, line: str, when: str | None = None) -> None:
+        stamp = datetime.now().strftime("%H:%M:%S") if when is None else when
+        item = QTreeWidgetItem([stamp, line])
+        item.setToolTip(1, line)
+        self.addTopLevelItem(item)
+        self._lines.append(line)
+        while self.topLevelItemCount() > self.max_rows:
+            self.takeTopLevelItem(0)
+            self._lines.pop(0)
+        if self.columnWidth(0) < 10:
+            self.resizeColumnToContents(0)
+        self.scrollToItem(item)
+
+    def set_lines(self, lines: Iterable[str]) -> None:
+        self.set_rows(("", line) for line in lines)
+
+    def set_rows(self, rows: Iterable[tuple[str, str]]) -> None:
+        """Rows already timed (e.g. the log kept while the window is rebuilt)."""
+        self.clear()
+        for when, line in rows:
+            self.append_line(line, when)
+
+    def clear(self) -> None:  # type: ignore[override]
+        super().clear()
+        self._lines = []
+        self.viewport().update()
+
+    def toPlainText(self) -> str:
+        return "\n".join(self._lines)
+
+    def copy(self) -> None:
+        items = self.selectedItems() or [
+            self.topLevelItem(r) for r in range(self.topLevelItemCount())
+        ]
+        QApplication.clipboard().setText(
+            "\n".join(f"{i.text(0)} {i.text(1)}".strip() for i in items)
         )
 
     def paintEvent(self, event) -> None:

@@ -29,6 +29,7 @@ from diamante.core.i18n import t
 from diamante.modules.signatures import plans
 from diamante.modules.signatures.template import PLACEHOLDERS, Template, TemplateError
 from diamante.qt import confirm
+from diamante.qt.outline import Line, OutlineView
 from diamante.qt.page import ModulePage, fit_columns, make_tree, tree_item
 from diamante.qt.widgets import ReadOnlyText, muted
 
@@ -111,9 +112,15 @@ class SignaturesPage(ModulePage):
             [t("sig.col.account"), t("sig.col.state"), t("sig.col.detail")], multi=True
         )
         self.result_tabs.addTab(self.accounts_tree, t("sig.tab.accounts"))
-        self.results = ReadOnlyText()
+        self.results = OutlineView()
         self.results.setPlaceholderText(t("sig.hint"))
+        self.results.setAccessibleName(t("sig.tab.details"))
         self.result_tabs.addTab(self.results, t("sig.tab.details"))
+        # the signature as it will look: a document, so plain text here
+        self.preview_text = ReadOnlyText(wrap=True)
+        self.preview_text.setPlaceholderText(t("sig.hint"))
+        self.preview_text.setAccessibleName(t("sig.tab.preview"))
+        self.result_tabs.addTab(self.preview_text, t("sig.tab.preview"))
         sb.addWidget(self.result_tabs, 1)
         split.addWidget(steps)
         split.setSizes([300, 320])
@@ -207,12 +214,20 @@ class SignaturesPage(ModulePage):
                     missing = ", ".join(x.rendered.missing) or "-"
                     rows.append((x.account, t("sig.ready"), f"{t('sig.missing')}: {missing}"))
             self._show_accounts(rows)
-            lines = [t("sig.previewed", count=len(result))]
+            lines: list[Line] = [t("sig.previewed", count=len(result))]
+            lines += [
+                (f"  {x.account}: {x.error}", "danger")
+                if x.rendered is None
+                else f"  {x.account}: {t('sig.ready')}"
+                for x in result
+            ]
+            self.results.set_lines(lines)
+            body: list[str] = []
             first = next((x for x in result if x.rendered), None)
             if first and first.rendered:
-                for ctype, body in first.rendered.contents().items():
-                    lines += ["", f"--- {first.account} ({ctype}) ---", body]
-            self.results.set_lines(lines)
+                for ctype, text in first.rendered.contents().items():
+                    body += [f"--- {first.account} ({ctype}) ---", text, ""]
+            self.preview_text.set_lines(body)
             self.status.set("ok", t("sig.previewed", count=len(result)))
             self.update_buttons()
 
@@ -261,15 +276,15 @@ class SignaturesPage(ModulePage):
             self._show_accounts(
                 [(d.account, plans.action_text(d.action), d.message or "") for d in result]
             )
-            lines: list[str] = []
+            lines: list[Line] = []
             for d in result:
                 lines.append(
-                    f"[{plans.action_text(d.action)}] {d.account}"
-                    + (f"  {d.message}" if d.message else "")
+                    f"{d.account}: {plans.action_text(d.action)}"
+                    + (f" - {d.message}" if d.message else "")
                 )
                 lines += [f"    {line}" for line in d.diff_lines()]
             todo = plans.changes(template, result)
-            lines += ["", t("sig.to_change", count=len(todo))]
+            lines += ["", (t("sig.to_change", count=len(todo)), "info")]
             self.results.set_lines(lines)
             self.status.set("info", t("sig.to_change", count=len(todo)))
             self.update_buttons()
@@ -295,7 +310,12 @@ class SignaturesPage(ModulePage):
             failed = [r for r in result if r[1] not in ("ok", "dry-run")]
             shown = [(account, plans.push_result_text(res), "") for account, res in result]
             self._show_accounts(shown)
-            self.results.set_lines([f"{account}: {res}" for account, res, _x in shown])
+            self.results.set_lines(
+                [
+                    (f"{account}: {text}", "ok" if res in ("ok", "dry-run") else "danger")
+                    for (account, res), (_a, text, _x) in zip(result, shown, strict=True)
+                ]
+            )
             if not dry_run:
                 self.decisions = []  # the mailboxes changed: check again before re-applying
             if failed:

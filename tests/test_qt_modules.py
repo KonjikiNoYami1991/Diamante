@@ -1811,7 +1811,7 @@ def test_role_badge_and_global_only_pages(window_for, admin_profile):
         assert window.pages[page_id].property("global_only") is True
     assert window.pages["finder"].property("global_only") is None
     assert not window.home.available()
-    assert any(t("role.detected", role="").strip() in line for line in window._log)
+    assert any(t("role.detected", role="").strip() in line for _when, line in window._log)
 
     user = RoleReport(ok=True, role=Role.USER, account=profile.username)
     window.apply_role(profile.id, user)
@@ -1819,7 +1819,7 @@ def test_role_badge_and_global_only_pages(window_for, admin_profile):
     failed = RoleReport(ok=False, account=profile.username, message="x", error_kind="network")
     window.apply_role(profile.id, failed)  # nothing changes, a line in the activity log
     assert window.current.detected_role == "user"
-    assert t("role.detect_failed", detail="").strip() in window._log[-1]
+    assert t("role.detect_failed", detail="").strip() in window._log[-1][1]
 
 
 def test_profile_form_shows_the_detected_role(qapp, admin_profile):

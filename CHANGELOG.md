@@ -42,6 +42,9 @@ uses [Semantic Versioning](https://semver.org/).
   grouped table (item, messages). New shared widgets in `diamante/qt/outline.py`.
 - Calendars: free/busy is a table (a row per person under each day, a column per
   step, hours in the header); each cell has its symbol, a tint and a tooltip in words.
+- The Overview activity log and the Watcher events are lists with the time of each
+  line; Signatures shows its details as a tree and the signature itself in a new
+  Preview tab.
 - **Account card in words**: the General and Status and access tabs and the text output
   of `diamante account show` show labels instead of attribute names, the account status
   and the class of service by name (`GetAllCos`, best effort in the CLI: the id when it

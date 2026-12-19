@@ -18,6 +18,7 @@ import logging
 import sys
 import time
 from collections.abc import Callable
+from datetime import datetime
 from pathlib import Path
 from typing import Any
 
@@ -110,7 +111,7 @@ class MainWindow(QMainWindow):
         self.recents: Recents | None = None
         self.pages: dict[str, QWidget] = {}
         self.openers: dict[str, tuple[str, Callable[[str], None]]] = {}
-        self._log: list[str] = []
+        self._log: list[tuple[str, str]] = []  # (time, line)
         self._shortcuts: list[QShortcut] = []
         # search box: row text -> what it opens; directory results for directory_text
         self.search_targets: dict[str, Target] = {}
@@ -182,7 +183,7 @@ class MainWindow(QMainWindow):
         self.fav_list = self.home.fav_list
         self.recent_list = self.home.recent_list
         self.log_box = self.home.log_box
-        self.log_box.set_lines(self._log)
+        self.log_box.set_rows(self._log)
         for widget in (self.fav_list, self.recent_list):
             widget.itemActivated.connect(self._open_item)
             widget.customContextMenuRequested.connect(
@@ -773,9 +774,10 @@ class MainWindow(QMainWindow):
 
     # -- actions -------------------------------------------------------------
     def log_line(self, line: str) -> None:
-        self._log.append(line)
+        when = datetime.now().strftime("%H:%M:%S")
+        self._log.append((when, line))
         del self._log[:-500]
-        self.log_box.append_line(line)
+        self.log_box.append_line(line, when)
 
     def _set_current(self, profile: Profile | None) -> None:
         """Change the active profile; the passwords typed this session are forgotten

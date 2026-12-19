@@ -30,8 +30,9 @@ from diamante.modules.watcher.engine import Watcher
 from diamante.modules.watcher.rules import RULES
 from diamante.modules.watcher.setup import WatchSpec, build_watcher
 from diamante.qt import confirm
+from diamante.qt.outline import LogView
 from diamante.qt.page import ModulePage
-from diamante.qt.widgets import Badge, ReadOnlyText, StatusLabel, add_row
+from diamante.qt.widgets import Badge, StatusLabel, add_row
 from diamante.qt.worker import run_in_background
 
 POLL_MS = 250
@@ -95,9 +96,8 @@ class WatcherPage(ModulePage):
             self.write_hint = hint
         controls.addStretch(1)
         self.root.addLayout(controls)
-        self.log_view = ReadOnlyText()
+        self.log_view = LogView(max_rows=MAX_LOG_LINES)
         self.log_view.setAccessibleName(t("watch.events"))
-        self.log_view.setMaximumBlockCount(MAX_LOG_LINES)
         self.log_view.setPlaceholderText(t("watch.hint"))  # how to start, not an event
         self.root.addWidget(self.log_view, 1)
         self.root.addWidget(self.status)

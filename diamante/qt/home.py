@@ -31,8 +31,9 @@ from diamante.core.errors import DiamanteError
 from diamante.core.i18n import t
 from diamante.core.redact import redact
 from diamante.modules.health.checks import CHECKS, CheckResult, Status, run_dashboard
+from diamante.qt.outline import LogView
 from diamante.qt.page import STATUS_KIND
-from diamante.qt.widgets import Badge, ReadOnlyText, StatusLabel, muted, title_label
+from diamante.qt.widgets import Badge, StatusLabel, muted, title_label
 from diamante.qt.worker import run_in_background
 
 QUICK_COLUMNS = 4
@@ -162,7 +163,7 @@ class HomePage(QWidget):
         box = QVBoxLayout(holder)
         box.setContentsMargins(0, 0, 0, 0)
         log_label = QLabel(f"<b>{t('qt.activity')}</b>")
-        self.log_box = ReadOnlyText(wrap=True)
+        self.log_box = LogView()
         self.log_box.setAccessibleName(t("qt.activity"))
         log_label.setBuddy(self.log_box)
         head_row = QHBoxLayout()

@@ -1689,5 +1689,8 @@
   "cal.state.busy": "busy",
   "cal.state.tentative": "tentative",
   "cal.state.unavailable": "out of office",
-  "cal.state.nodata": "no data"
+  "cal.state.nodata": "no data",
+  "qt.log.time": "Time",
+  "qt.log.event": "Event",
+  "sig.tab.preview": "Preview"
 }
