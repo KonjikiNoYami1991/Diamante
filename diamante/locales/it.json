@@ -1705,5 +1705,14 @@
   "qt.rail.users": "Utenti",
   "qt.rail.mailboxes": "Caselle",
   "qt.rail.admin": "Gestione",
-  "qt.rail.other": "Altro"
+  "qt.rail.other": "Altro",
+  "account.general.edit": "Dati modificabili",
+  "account.general.info": "Altre informazioni",
+  "account.general.save": "Salva i dati generali",
+  "account.general.cos_default": "(quella predefinita del dominio)",
+  "account.general.cos_hint": "La classe di servizio decide funzioni, criteri password e limiti dell'account.",
+  "account.general.hide": "Nascondi dalla rubrica globale (GAL)",
+  "account.general.hide_hint": "L'account resta attivo ma non compare nelle ricerche della rubrica degli utenti.",
+  "account.general.display_hint": "Il nome che gli altri vedono nei messaggi e in rubrica.",
+  "plan.cos_default": "(predefinita del dominio)"
 }

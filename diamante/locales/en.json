@@ -1705,5 +1705,14 @@
   "qt.rail.users": "Users",
   "qt.rail.mailboxes": "Mailboxes",
   "qt.rail.admin": "Admin",
-  "qt.rail.other": "Other"
+  "qt.rail.other": "Other",
+  "account.general.edit": "Editable data",
+  "account.general.info": "Other information",
+  "account.general.save": "Save general data",
+  "account.general.cos_default": "(the domain's default)",
+  "account.general.cos_hint": "The class of service decides the account's features, password policy and limits.",
+  "account.general.hide": "Hide from the global address list (GAL)",
+  "account.general.hide_hint": "The account stays active but does not appear in the users' address book searches.",
+  "account.general.display_hint": "The name others see in messages and in the address book.",
+  "plan.cos_default": "(domain default)"
 }

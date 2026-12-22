@@ -7,6 +7,10 @@ uses [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- **Account general data can be edited**: the General tab of the account card is a form
+  (first name, last name, display name, description, class of service, hidden from the
+  GAL, administrators' notes; "Save general data" shows the usual confirmation with
+  classes of service by name), with the other general information read-only beside it.
 - **Doctor DNS servers**: a profile can name the DNS servers (IP addresses) its DNS
   checks ask, for a computer whose own DNS is a company server with internal copies of
   the zones (split DNS). Empty = this computer's DNS, as before. Set in the profile form,

@@ -40,6 +40,7 @@ from diamante.modules.accounts import MODULE_ID, api, plans, shares, text
 from diamante.modules.accounts.qt_mail import (
     AccessTab,
     ForwardingTab,
+    GeneralTab,
     OutOfOfficeTab,
     SendRightsTab,
 )
@@ -255,8 +256,11 @@ class AccountsPage(ModulePage):
         self.card.add_action(self.danger(self.button("account.offboard", self.offboard)))
         self.card.end_actions()
 
-        self.general = AttributeTable()
-        self.card.add_tab(self.general, t("account.tab.general"))
+        self.general_tab = GeneralTab(
+            self.row(self.button("account.general.save", self.save_general))
+        )
+        self.general = self.general_tab.info  # the read-only rows
+        self.card.add_tab(self.general_tab, t("account.tab.general"))
         self.card.add_tab(self._aliases_tab(), t("account.aliases"))
         self.card.add_tab(self._lists_tab(), t("account.tab.lists"))
         self.ooo = OutOfOfficeTab(
@@ -437,7 +441,7 @@ class AccountsPage(ModulePage):
         self.account, self.lists = None, []
         for tree in (self.alias_tree, self.list_tree):
             tree.clear()
-        self.general.set_rows([])
+        self.general_tab.clear()
         self.all_attrs.set_rows([])
         self.state.set_rows([])
         self.state_rows = []
@@ -461,7 +465,7 @@ class AccountsPage(ModulePage):
             a.get("zimbraMailHost") or "",
         ]
         self.card.set_header(a.name, " · ".join(x for x in sub if x), status_badges(a))
-        self.general.set_rows([("ID", a.id), *attribute_rows(a, self.cos)])
+        self.general_tab.show_account(a, self.cos)
         self.all_attrs.set_rows(text.all_rows(a))
         login = result[7] if len(result) > 7 else None
         self.state_rows = status_rows(a, login)
@@ -653,6 +657,11 @@ class AccountsPage(ModulePage):
         chosen = [str(item_data(i)) for i in self.list_tree.selectedItems() if not i.text(1)]
         if chosen:
             self.plan(lambda c, a: plans.plan_lists(c, a, [], chosen))
+
+    def save_general(self) -> None:
+        wanted = self.general_tab.collect()
+        names = {c.id: c.name for c in self.cos}
+        self.plan(lambda _c, a: plans.plan_modify(a, wanted, names))
 
     def save_out_of_office(self) -> None:
         wanted = self.ooo.collect()

@@ -2049,3 +2049,36 @@ def test_primary_bar_sections_and_breadcrumb(window_for, admin_profile):
     labels = [a.text() for a in window.new_menu.actions()]
     assert labels == [t("qt.new.accounts"), t("qt.new.lists")]
     assert window.rail_buttons["users"].accessibleName() == t("qt.group.users")
+
+
+def test_account_general_form(window_for, admin_profile):
+    from diamante.modules.accounts import api, plans
+
+    window = window_for(admin_profile.model_copy(update={"enabled_modules": ["accounts"]}))
+    page = page_of(window, "accounts")
+    account = api.Account(
+        "u@example.org",
+        "id1",
+        {"givenName": ["Ugo"], "sn": ["Bassi"], "zimbraCOSId": ["c1"], "zimbraMailHost": ["m"]},
+    )
+    cos = [api.Cos("c1", "default"), api.Cos("c2", "staff")]
+    page.loaded((account, [], cos))
+    tab = page.general_tab
+    assert tab.fields["givenName"].text() == "Ugo" and tab.cos.currentText() == "default"
+    assert tab.cos.itemData(0) == ""  # the domain's default comes first
+    assert not tab.hidden.isChecked()
+    shown = [
+        tab.info.tree.topLevelItem(i).text(0) for i in range(tab.info.tree.topLevelItemCount())
+    ]
+    assert t("account.attr.zimbraMailHost") in shown  # read-only rows below the form
+    assert t("account.attr.givenName") not in shown  # edited above, not repeated
+    # nothing changed: nothing to do (no FALSE written for "hidden")
+    assert plans.plan_modify(account, tab.collect()).steps == []
+    tab.fields["sn"].setText("Bassini")
+    tab.cos.setCurrentIndex(tab.cos.findData("c2"))
+    tab.hidden.setChecked(True)
+    plan = plans.plan_modify(account, tab.collect(), {c.id: c.name for c in cos})
+    attrs = plan.steps[0].change.details["attrs"]
+    assert attrs == {"sn": "Bassini", "zimbraCOSId": "c2", "zimbraHideInGal": "TRUE"}
+    lines = "\n".join(plan.steps[0].change.lines)
+    assert "default → staff" in lines and "c2" not in lines  # names, not ids

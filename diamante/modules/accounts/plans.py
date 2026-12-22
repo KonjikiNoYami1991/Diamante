@@ -150,15 +150,26 @@ def restore_note(previous: dict[str, list[str]], kind: str = "account") -> str:
 
 
 def _modify_step(
-    account: api.Account, action: str, summary: str, attrs: dict[str, api.AttrValue]
+    account: api.Account,
+    action: str,
+    summary: str,
+    attrs: dict[str, api.AttrValue],
+    cos_names: dict[str, str] | None = None,
 ) -> Step:
     api.attr_list(attrs)  # validate now, not at run time
+
+    def shown(values: api.AttrValue, name: str) -> str:
+        if name == "zimbraCOSId" and cos_names:  # classes of service by name
+            items = values if isinstance(values, list) else ([values] if values else [])
+            return ", ".join(cos_names.get(v, v) for v in items) or t("plan.cos_default")
+        return _show(values, name)
+
     lines = tuple(
-        f"{_label(name)}: {_show(account.values(name), name)} → {_show(value, name)}"
+        f"{_label(name)}: {shown(account.values(name), name)} → {shown(value, name)}"
         for name, value in attrs.items()
     )
     previous = {name: account.values(name) for name in attrs}
-    rollback = "; ".join(f"{_label(n)} = {_show(v, n)}" for n, v in previous.items())
+    rollback = "; ".join(f"{_label(n)} = {shown(v, n)}" for n, v in previous.items())
     return Step(
         change=PlannedChange(
             action=action,
@@ -220,7 +231,11 @@ def plan_create(
     return Plan(title=t("plan.create.title", name=name), account=name, steps=[step])
 
 
-def plan_modify(account: api.Account, attrs: dict[str, api.AttrValue]) -> Plan:
+def plan_modify(
+    account: api.Account,
+    attrs: dict[str, api.AttrValue],
+    cos_names: dict[str, str] | None = None,
+) -> Plan:
     changed = {
         k: v
         for k, v in attrs.items()
@@ -229,7 +244,9 @@ def plan_modify(account: api.Account, attrs: dict[str, api.AttrValue]) -> Plan:
     plan = Plan(title=t("plan.modify.title", name=account.name), account=account.name)
     if changed:
         plan.steps.append(
-            _modify_step(account, "account.modify", t("plan.modify", name=account.name), changed)
+            _modify_step(
+                account, "account.modify", t("plan.modify", name=account.name), changed, cos_names
+            )
         )
     else:
         plan.notes.append(t("plan.already_set"))

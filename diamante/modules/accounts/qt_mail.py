@@ -17,6 +17,7 @@ from PySide6.QtWidgets import (
     QComboBox,
     QDateTimeEdit,
     QFormLayout,
+    QGroupBox,
     QHBoxLayout,
     QLabel,
     QLineEdit,
@@ -27,8 +28,9 @@ from PySide6.QtWidgets import (
 
 from diamante.core.i18n import t
 from diamante.core.values import parse_gentime
-from diamante.modules.accounts import api, plans, shares
+from diamante.modules.accounts import api, plans, shares, text
 from diamante.modules.audit_reports.api import Share
+from diamante.qt.card import AttributeTable
 from diamante.qt.page import MenuEntry, fit_columns, item_data, make_tree, set_tree_menu, tree_item
 from diamante.qt.widgets import add_row, muted
 
@@ -278,3 +280,86 @@ class AccessTab(QWidget):
 
     def selected(self) -> tuple[Share, ...]:
         return tuple(item_data(i) for i in self.tree.selectedItems())
+
+
+# Attributes edited on the General tab, in the order of the form.
+GENERAL_TEXT = ("givenName", "sn", "displayName", "description")
+GENERAL_EDITED = (*GENERAL_TEXT, "zimbraNotes", "zimbraCOSId", "zimbraHideInGal")
+
+
+class GeneralTab(QWidget):
+    """General data: one field per attribute that can be changed, then the rest of the
+    general information (read only) in words."""
+
+    def __init__(self, save: QWidget) -> None:
+        super().__init__()
+        box = QHBoxLayout(self)  # the form on the left, the rest on the right
+        edit = QGroupBox(t("account.general.edit"))
+        form = QFormLayout(edit)
+        self.fields: dict[str, QLineEdit] = {}
+        for attr in GENERAL_TEXT:
+            field = QLineEdit()
+            field.setClearButtonEnabled(True)
+            add_row(form, text.label(attr) + ":", field)
+            self.fields[attr] = field
+        self.fields["displayName"].setToolTip(t("account.general.display_hint"))
+        self.cos = QComboBox()
+        self.cos.setToolTip(t("account.general.cos_hint"))
+        add_row(form, text.label("zimbraCOSId") + ":", self.cos)
+        self.hidden = QCheckBox(t("account.general.hide"))
+        self.hidden.setToolTip(t("account.general.hide_hint"))
+        form.addRow("", self.hidden)
+        self.notes = _text_box(80)
+        add_row(form, text.label("zimbraNotes") + ":", self.notes)
+        form.addRow(save)
+        box.addWidget(edit, 3)
+        info = QGroupBox(t("account.general.info"))
+        info_box = QVBoxLayout(info)
+        self.info = AttributeTable()
+        self.info.setAccessibleName(t("account.general.info"))
+        info_box.addWidget(self.info)
+        box.addWidget(info, 2)
+        self._hidden_before = ""
+
+    def show_account(self, account: api.Account, cos: list[api.Cos]) -> None:
+        for attr, field in self.fields.items():
+            field.setText(account.get(attr) or "")
+        self.notes.setPlainText(account.get("zimbraNotes") or "")
+        self.cos.clear()
+        self.cos.addItem(t("account.general.cos_default"), "")
+        for c in sorted(cos, key=lambda c: c.name.lower()):
+            self.cos.addItem(c.name, c.id)
+        current = account.get("zimbraCOSId") or ""
+        index = self.cos.findData(current)
+        if index < 0 and current:  # a class of service this login cannot list
+            self.cos.addItem(current, current)
+            index = self.cos.count() - 1
+        self.cos.setCurrentIndex(max(index, 0))
+        self._hidden_before = account.get("zimbraHideInGal") or ""
+        self.hidden.setChecked(self._hidden_before == "TRUE")
+        shown = [a for a in api.ACCOUNT_ATTRS if a not in GENERAL_EDITED]
+        self.info.set_rows(
+            [("ID", account.id), *text.rows(account, {c.id: c.name for c in cos}, shown)]
+        )
+
+    def clear(self) -> None:
+        for field in self.fields.values():
+            field.clear()
+        self.notes.clear()
+        self.cos.clear()
+        self.hidden.setChecked(False)
+        self.info.set_rows([])
+
+    def collect(self) -> dict[str, api.AttrValue]:
+        """The wanted values ("" removes the attribute); unchanged ones are dropped by
+        ``plans.plan_modify``."""
+        wanted: dict[str, api.AttrValue] = {
+            attr: field.text().strip() for attr, field in self.fields.items()
+        }
+        wanted["zimbraNotes"] = self.notes.toPlainText().strip()
+        wanted["zimbraCOSId"] = self.cos.currentData() or ""
+        if self.hidden.isChecked():
+            wanted["zimbraHideInGal"] = "TRUE"
+        else:  # never write FALSE where nothing was set
+            wanted["zimbraHideInGal"] = "FALSE" if self._hidden_before else ""
+        return wanted
