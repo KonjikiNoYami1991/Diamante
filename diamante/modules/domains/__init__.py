@@ -1,5 +1,6 @@
 """Domains and classes of service module (M17h): every domain with its accounts,
-account limits and settings, every class of service with who uses it. Read-only."""
+account limits and settings, every class of service with who uses it. Settings and
+policies can be changed (ModifyDomain / ModifyCos)."""
 
 from __future__ import annotations
 
@@ -22,7 +23,7 @@ INFO = ModuleInfo(
     description_key="dom.description",
     requires_admin=True,
     required_rights=("global admin, or domain admin for its own domains",),
-    writes=False,
+    writes=True,
     qt_factory=_qt_factory,
 )
 

@@ -67,6 +67,10 @@ COS_SETTINGS = (
     "zimbraMailHostPool",
     "zimbraNotes",
 )
+# What Diamante changes on a domain / class of service (the settings and policies shown
+# on the cards, nothing else): ModifyDomain / ModifyCos refuse anything outside these.
+DOMAIN_EDITABLE = frozenset(a for a in DOMAIN_SETTINGS if a != "zimbraDomainType")
+COS_EDITABLE = frozenset(COS_SETTINGS)
 # Attributes deprecated since 26.9.0 (unified quota): marked when shown.
 DEPRECATED = frozenset(
     {
@@ -418,3 +422,39 @@ def fullest(client: SoapClient, domain: str, top: int = QUOTA_TOP) -> list[Quota
     if accounts and all(e.limit <= 0 for e in accounts):
         return quota_usage(client, domain, limit=top, sort_by="totalUsed").accounts
     return accounts
+
+
+# --------------------------------------------------------------------------- writes
+def _elements(attrs: dict[str, list[str]], allowed: frozenset[str]) -> list[dict[str, str]]:
+    """{name: [values]} -> ``a`` elements; ``[]`` removes the attribute."""
+    out = []
+    for name, values in attrs.items():
+        if name not in allowed:
+            raise ValueError(f"Attribute not editable with Diamante: {name}")
+        for v in values or [""]:
+            out.append({"n": name, "_content": v})
+    return out
+
+
+def modify_domain(client: SoapClient, domain_id: str, attrs: dict[str, list[str]]) -> None:
+    """ModifyDomain: an empty value removes the attribute."""
+    if not attrs:
+        raise ValueError("Nothing to modify.")
+    client.call(
+        "ModifyDomainRequest",
+        NS_ADMIN,
+        {"id": domain_id, "a": _elements(attrs, DOMAIN_EDITABLE)},
+        idempotent=False,
+    )
+
+
+def modify_cos(client: SoapClient, cos_id: str, attrs: dict[str, list[str]]) -> None:
+    """ModifyCos (``id`` is an element there): an empty value removes the attribute."""
+    if not attrs:
+        raise ValueError("Nothing to modify.")
+    client.call(
+        "ModifyCosRequest",
+        NS_ADMIN,
+        {"id": {"_content": cos_id}, "a": _elements(attrs, COS_EDITABLE)},
+        idempotent=False,
+    )

@@ -1,4 +1,5 @@
-"""Domains and classes of service page (Qt, M17h). Read-only.
+"""Domains and classes of service page (Qt, M17h). Settings and policies can be changed
+(ModifyDomain / ModifyCos, through the usual plan: confirmation, dry run, audit).
 
 Two tabs. **Domains**: every domain with its status, accounts (and account limit) and
 default class of service; the domain card shows its settings, accounts by class of
@@ -23,9 +24,11 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from diamante.core.errors import DiamanteError
 from diamante.core.i18n import t
 from diamante.core.redact import redact
-from diamante.modules.domains import MODULE_ID, api
+from diamante.modules.domains import MODULE_ID, api, plans
+from diamante.modules.domains.forms import CosForm, DomainForm
 from diamante.modules.domains.text import (
     free_text,
     policy_rows,
@@ -45,6 +48,7 @@ from diamante.qt.page import (
     set_tree_menu,
     tree_item,
 )
+from diamante.qt.plans import PlanRunner
 from diamante.qt.widgets import muted
 
 KIND_DOMAIN = "domain"
@@ -89,8 +93,16 @@ class DomainsPage(ModulePage):
         self.tabs = QTabWidget()
         self.tabs.addTab(self._domains_tab(), t("dom.tab.domains"))
         self.tabs.addTab(self._cos_tab(), t("dom.tab.cos"))
-        self.root.addWidget(self.tabs, 1)
+        split = QSplitter(Qt.Orientation.Vertical)
+        split.addWidget(self.tabs)
+        self.results_group, self.results = self.results_box()
+        split.addWidget(self.results_group)
+        split.setSizes([560, 120])
+        self.root.addWidget(split, 1)
+        self.root.addWidget(self.write_bar("dom.read_only_hint"))
         self.root.addWidget(self.status)
+        self.runner = PlanRunner(self, self.results)
+        self.servers: dict[str, str] = {}
         if hasattr(app, "register_opener"):
             app.register_opener(KIND_DOMAIN, MODULE_ID, self.open_domain)
             app.register_opener(KIND_COS, MODULE_ID, self.open_cos)
@@ -116,8 +128,12 @@ class DomainsPage(ModulePage):
         )
         card = ObjectCard(t("dom.press_load"), on_close=self.close_domain, start=self.domain_start)
         self.domain_card = card
+        self.domain_form = DomainForm(
+            self.row(self.button("dom.form.save_domain", self.save_domain))
+        )
+        card.add_tab(self.domain_form, t("dom.card.settings"))
         self.domain_settings = AttributeTable()
-        card.add_tab(self.domain_settings, t("dom.card.settings"))
+        card.add_tab(self.domain_settings, t("dom.card.summary"))
         self.by_cos = make_tree(
             [
                 t("dom.col.cos"),
@@ -170,8 +186,10 @@ class DomainsPage(ModulePage):
         self.members_btn = self.button("dom.list_members", self.list_members)
         card.add_action(self.members_btn)
         card.end_actions()
+        self.cos_form = CosForm(self.row(self.button("dom.form.save_cos", self.save_cos)))
+        card.add_tab(self.cos_form, t("dom.card.policies"))
         self.policies = AttributeTable()
-        card.add_tab(self.policies, t("dom.card.policies"))
+        card.add_tab(self.policies, t("dom.card.summary"))
         usage = QWidget()
         ub = QVBoxLayout(usage)
         self.usage = make_tree(
@@ -376,6 +394,7 @@ class DomainsPage(ModulePage):
             sub.append(t("dom.default_cos", name=default.name))
         self.domain_card.set_header(domain.name, " · ".join(sub), badges)
         self.domain_settings.set_rows(setting_rows(domain, view))
+        self.domain_form.show_domain(domain, view.cos)
         self.domain_general.set_rows(all_rows(domain.name, domain.id, domain.attrs))
 
         self.by_cos.clear()
@@ -457,9 +476,10 @@ class DomainsPage(ModulePage):
                 client = self.client()
                 view = cached or api.overview(client)
                 cos = api.get_cos(client, name)
-                servers = (
-                    api.server_names_by_id(client) if cos.attrs.get("zimbraMailHostPool") else {}
-                )
+                try:  # every server, for the pool of the form (GetAllServers)
+                    servers = api.server_names_by_id(client)
+                except DiamanteError:
+                    servers = {}
                 return cos, view, servers
             except ValueError:
                 raise
@@ -485,7 +505,9 @@ class DomainsPage(ModulePage):
             )
         )
         self.cos_card.set_header(cos.name, sub, badges)
+        self.servers = servers
         self.policies.set_rows(policy_rows(cos, servers))
+        self.cos_form.show_cos(cos, servers)
         self.cos_general.set_rows(all_rows(cos.name, cos.id, cos.attrs))
         self.usage.clear()
         defaults = {
@@ -546,5 +568,32 @@ class DomainsPage(ModulePage):
         self.status.set("warning" if truncated else "ok", t(key, count=len(members)))
 
     # -- quick actions --------------------------------------------------------------
+    # -- changes -----------------------------------------------------------------
+    def save_domain(self) -> None:
+        domain, view = self.domain, self.view
+        if domain is None:
+            self.status.set("warning", t("dom.form.open_first"))
+            return
+        wanted = self.domain_form.changed()
+        cos = view.cos if view is not None else []
+        names = {c.id: c.name for c in cos}
+        self.runner.build(
+            lambda _c: plans.plan_domain(domain, wanted, names),
+            reload=None,
+            after=lambda: self.open_domain(domain.name),
+        )
+
+    def save_cos(self) -> None:
+        cos = self.cos
+        if cos is None:
+            self.status.set("warning", t("dom.form.open_first"))
+            return
+        wanted, servers = self.cos_form.changed(), dict(self.servers)
+        self.runner.build(
+            lambda _c: plans.plan_cos(cos, wanted, servers),
+            reload=None,
+            after=lambda: self.open_cos(cos.name),
+        )
+
     def quick_actions(self) -> list[tuple[str, Any]]:
         return [(t("qt.quick.domains"), self.load)]

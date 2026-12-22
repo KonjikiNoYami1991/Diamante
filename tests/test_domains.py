@@ -96,7 +96,7 @@ def client(profile) -> SoapClient:
 def test_registered():
     load_builtin_modules()
     info = next(m for m in all_modules() if m.id == "domains")
-    assert info.requires_admin and not info.writes
+    assert info.requires_admin and info.writes  # settings and policies (ModifyDomain/Cos)
 
 
 def test_domain_attributes():
@@ -442,3 +442,51 @@ def test_cli_domains_show_seats(cli, mocked):
     )
     large = next(x for x in data["limits"] if x["cos"] == "mail-25gb")
     assert large["over"] == 2 and large["free"] == 0 and large["size"] == 25 * 1024**3
+
+
+def test_modify_domain_and_cos_plans(admin_profile, mocked, tmp_path):
+    from diamante.core.audit import AuditLog
+    from diamante.core.i18n import t
+    from diamante.modules.accounts import plans as account_plans
+    from diamante.modules.domains import plans
+
+    writable = admin_profile.model_copy(update={"write_mode_enabled": True})
+    mocked.on("ModifyDomainRequest", env("ModifyDomainResponse", {}))
+    mocked.on("ModifyCosRequest", env("ModifyCosResponse", {}))
+    domain = api.Domain("example.org", "d1", {"zimbraDomainDefaultCOSId": ["c1"]})
+    names = {"c1": "default", "c2": "staff"}
+    assert plans.plan_domain(domain, {}, names).steps == []
+    plan = plans.plan_domain(
+        domain,
+        {"zimbraDomainDefaultCOSId": ["c2"], "zimbraDomainCOSMaxAccounts": ["c2:10"]},
+        names,
+    )
+    lines = "\n".join(plan.steps[0].change.lines)
+    assert "default → staff" in lines and "staff: 10" in lines  # names, not ids
+    with pytest.raises(ValueError):
+        api.modify_domain(client(admin_profile), "d1", {"zimbraDomainType": ["alias"]})
+    cos = api.Cos("default", "c1", attrs={"zimbraPasswordMinLength": ["6"]})
+    cos_plan = plans.plan_cos(
+        cos, {"zimbraPasswordMinLength": ["10"], "zimbraMailTrashLifetime": ["30d"]}, {}
+    )
+    assert t("dom.unit.d", n=30) in "\n".join(cos_plan.steps[0].change.lines)
+    audit = AuditLog(tmp_path / "a.jsonl")
+    c = client(writable)
+    for p in (plan, cos_plan):
+        assert account_plans.plan_succeeded(
+            account_plans.run_plan(c, writable, p, dry_run=False, audit=audit)
+        )
+    assert mocked.bodies("ModifyDomainRequest")[0] == {
+        "_jsns": NS_ADMIN,
+        "id": "d1",
+        "a": [
+            {"n": "zimbraDomainDefaultCOSId", "_content": "c2"},
+            {"n": "zimbraDomainCOSMaxAccounts", "_content": "c2:10"},
+        ],
+    }
+    body = mocked.bodies("ModifyCosRequest")[0]
+    assert (
+        body["id"] == {"_content": "c1"}
+        and {"n": "zimbraPasswordMinLength", "_content": "10"} in body["a"]
+    )
+    assert [e["action"] for e in audit.entries()] == ["domain.modify", "cos.modify"]

@@ -99,7 +99,8 @@ diamante/
     onboarding/      # new employee from a template (per-profile JSON store, one plan)
     logins/          # logins and lockouts: locked/expiring/inactive, sessions, unlock,
                      # end web sessions, `check lockouts`
-    domains/         # domains and classes of service (read-only): accounts by COS
+    domains/         # domains and classes of service (settings / policies forms: forms.py,
+                     # plans.py; ModifyDomain / ModifyCos): accounts by COS
                      # (CountAccount), account limits, who uses a COS, `check domain-limits`
     reverse/         # reverse searches from a person: can open (grants, shares received by
                      # walking GetShareInfo per mailbox), can send for, forwarded by, appears in
@@ -218,7 +219,7 @@ Requests currently used (re-check each page when it changes or before touching i
   GetCalendarResource, GetCos, GetDistributionList, GetDomain, GetGrants, GetMailQueue,
   GetMailQueueInfo, GetQuotaUsage, GetServerStats, GetServiceStatus, GetSessions, GetShareInfo,
   GetVersionInfo, GrantRight, MailQueueAction, MailQueueFlush, ModifyAccount,
-  ModifyCalendarResource, ModifyCos, ModifyDistributionList, RemoveAccountAlias,
+  ModifyCalendarResource, ModifyCos, ModifyDistributionList, ModifyDomain, RemoveAccountAlias,
   RemoveDistributionListAlias, RemoveDistributionListMember, RenameAccount, RevokeRight,
   SearchDirectory,
   SetPassword.

@@ -16,7 +16,8 @@ import pytest
 
 pytest.importorskip("PySide6.QtWidgets")
 
-from PySide6.QtWidgets import QApplication, QLabel
+from PySide6.QtCore import Qt
+from PySide6.QtWidgets import QApplication, QLabel, QWidget
 
 from diamante.core.i18n import t
 from diamante.core.profiles import ProfileStore
@@ -2104,3 +2105,34 @@ def test_account_rename_and_delete_ask_first(window_for, admin_profile, monkeypa
     monkeypatch.setattr(page, "ask_text", lambda *a: "v@example.org")
     page.rename()
     assert built[-1].steps[0].change.action == "account.rename"
+
+
+def test_domain_and_cos_forms_send_only_changes(qapp):
+    from diamante.modules.domains import api
+    from diamante.modules.domains.forms import CosForm, DomainForm
+
+    cos = [api.Cos("default", "c1"), api.Cos("staff", "c2")]
+    form = DomainForm(QWidget())
+    domain = api.Domain(
+        "example.org",
+        "d1",
+        {"zimbraDomainStatus": ["active"], "zimbraDomainCOSMaxAccounts": ["c1:5"]},
+    )
+    form.show_domain(domain, cos)
+    assert form.changed() == {}  # shown as it is: nothing to send
+    form.cos_spins["c2"].setValue(3)
+    form.default_cos.setCurrentIndex(form.default_cos.findData("c2"))
+    assert form.changed() == {
+        "zimbraDomainDefaultCOSId": ["c2"],
+        "zimbraDomainCOSMaxAccounts": ["c1:5", "c2:3"],
+    }
+    pol = CosForm(QWidget())
+    pol.show_cos(
+        api.Cos("default", "c1", attrs={"zimbraMailTrashLifetime": ["30d"]}), {"s1": "mbox1"}
+    )
+    assert pol.changed() == {}
+    trash = pol.fields["zimbraMailTrashLifetime"][0]
+    assert trash.number.value() == 30 and trash.unit.currentData() == "d"
+    trash.unit.setCurrentIndex(trash.unit.findData("h"))
+    pol.pool.item(0).setCheckState(Qt.CheckState.Checked)
+    assert pol.changed() == {"zimbraMailTrashLifetime": ["30h"], "zimbraMailHostPool": ["s1"]}

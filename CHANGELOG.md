@@ -7,6 +7,15 @@ uses [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- **Domains and classes of service can be changed**: the domain card's Settings tab is a
+  form (description, status, default class of service, GAL mode, time zone, notes,
+  account limit for the domain and per class of service, virtual host names, public
+  service host name; the type is shown only) and the class of service card's Policies
+  tab too (description, password length and age, lockout, retention of messages, trash
+  and junk with number + unit, mobile sync, mailbox server pool as check boxes, notes).
+  Only the fields that change are sent (ModifyDomain / ModifyCos), in words in the
+  confirmation; the previous read-only view stays as Summary. Not yet verified on a
+  real server.
 - **Rename and delete an account** from its card (More menu): RenameAccount and
   DeleteAccount, each a plan with the usual confirmation, dry run and audit; deleting
   first asks to type the address and says it cannot be undone (Offboarding or the Closed
