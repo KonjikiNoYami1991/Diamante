@@ -2430,5 +2430,18 @@
   "srv.plan.server": "Change server {name}",
   "srv.restart_note": "For the change to take effect restart: {services}. Diamante does not restart services.",
   "srv.quick": "Servers and global configuration",
-  "attrtree.default": "Default: {value}"
+  "attrtree.default": "Default: {value}",
+  "browser.filter": "Filter by name or address (empty = all)",
+  "browser.list": "List",
+  "browser.listing": "Reading the list…",
+  "browser.col.name": "Address",
+  "browser.col.display": "Name",
+  "browser.col.status": "Status",
+  "browser.title.account": "List of accounts",
+  "browser.title.dl": "List of distribution lists",
+  "browser.hint": "Press List to see the objects; a click opens the card on the right.",
+  "browser.count": "{count} found. A click opens the card on the right.",
+  "browser.count_more": "First {count}: narrow the filter to see the others.",
+  "browser.dl.enabled": "Enabled",
+  "browser.dl.disabled": "Disabled"
 }

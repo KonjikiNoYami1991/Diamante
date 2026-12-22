@@ -2430,5 +2430,18 @@
   "srv.plan.server": "Modifica il server {name}",
   "srv.restart_note": "Perché la modifica abbia effetto vanno riavviati: {services}. Diamante non riavvia i servizi.",
   "srv.quick": "Server e configurazione globale",
-  "attrtree.default": "Predefinito: {value}"
+  "attrtree.default": "Predefinito: {value}",
+  "browser.filter": "Filtra per nome o indirizzo (vuoto = tutti)",
+  "browser.list": "Elenca",
+  "browser.listing": "Lettura dell'elenco…",
+  "browser.col.name": "Indirizzo",
+  "browser.col.display": "Nome",
+  "browser.col.status": "Stato",
+  "browser.title.account": "Elenco degli account",
+  "browser.title.dl": "Elenco delle liste",
+  "browser.hint": "Premi Elenca per vedere gli oggetti; un clic apre la scheda a destra.",
+  "browser.count": "{count} trovati. Un clic apre la scheda a destra.",
+  "browser.count_more": "Primi {count}: restringi il filtro per vedere gli altri.",
+  "browser.dl.enabled": "Attiva",
+  "browser.dl.disabled": "Disattivata"
 }

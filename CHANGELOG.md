@@ -7,6 +7,11 @@ uses [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- **List on the left, card on the right**: the Accounts and Distribution lists pages
+  have a list beside the card, like Domains and Resources: a filter (empty = all),
+  "List" and the objects found with address, status in words and name (first 500,
+  SearchDirectory); a click or Enter opens the card, and the open object is
+  highlighted in the list.
 - **Servers and configuration page**: the global configuration and every server in a
   list on the left, their settings on the right (737 settings: those in words in 17
   groups such as MTA and relay, anti-spam, anti-virus, attachments, IMAP, POP3, LMTP,

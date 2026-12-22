@@ -27,6 +27,7 @@ from diamante.modules.accounts.plans import Plan
 from diamante.modules.accounts.qt import _buttons
 from diamante.modules.lists import MODULE_ID, api, plans
 from diamante.modules.lists.api import DistList
+from diamante.qt.browser import ObjectBrowser
 from diamante.qt.card import AttributeTable, CardStart, ObjectCard
 from diamante.qt.page import (
     MenuEntry,
@@ -96,8 +97,13 @@ class ListsPage(ModulePage):
         self.general = AttributeTable()
         self.card.add_tab(self.general, t("account.tab.general"))
 
+        self.browser = ObjectBrowser(self, "dl", lambda name: self.load(name))
+        side = QSplitter(Qt.Orientation.Horizontal)
+        side.addWidget(self.browser)
+        side.addWidget(self.card)
+        side.setSizes([340, 900])
         split = QSplitter(Qt.Orientation.Vertical)
-        split.addWidget(self.card)
+        split.addWidget(side)
         self.results_group, self.results = self.results_box()
         split.addWidget(self.results_group)
         split.setSizes([540, 130])
@@ -252,6 +258,7 @@ class ListsPage(ModulePage):
 
     def loaded(self, dl: DistList) -> None:
         self.dl = dl
+        self.browser.select(dl.name)
         sub = [dl.get("displayName") or "", t("dl.members_count", count=len(dl.members))]
         self.card.set_header(dl.name, " · ".join(x for x in sub if x), badges(dl))
         self.member_tree.clear()

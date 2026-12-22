@@ -51,6 +51,7 @@ from diamante.modules.audit_reports.model import RunControl
 from diamante.modules.logins.api import LoginInfo, Sessions, all_sessions, login_info
 from diamante.modules.reverse.api import SEARCHES, Person, Result, add_shares, reverse_person
 from diamante.modules.reverse.qt import ReverseView
+from diamante.qt.browser import ObjectBrowser
 from diamante.qt.card import AttributeTable, CardStart, ObjectCard
 from diamante.qt.page import (
     MenuEntry,
@@ -312,8 +313,13 @@ class AccountsPage(ModulePage):
         self.all_attrs = AttributeTable()
         self.card.add_tab(self.all_attrs, t("account.tab.all"))
 
+        self.browser = ObjectBrowser(self, "account", lambda name: self.load(name))
+        side = QSplitter(Qt.Orientation.Horizontal)
+        side.addWidget(self.browser)
+        side.addWidget(self.card)
+        side.setSizes([340, 900])
         split = QSplitter(Qt.Orientation.Vertical)
-        split.addWidget(self.card)
+        split.addWidget(side)
         self.results_group, self.results = self.results_box()
         split.addWidget(self.results_group)
         split.setSizes([520, 140])
@@ -475,6 +481,7 @@ class AccountsPage(ModulePage):
         grants, error = (result[3], result[4]) if len(result) > 3 else ([], "")
         found, share_error = (result[5], result[6]) if len(result) > 5 else ([], "")
         a = self.account
+        self.browser.select(a.name)
         cos_names = {c.id: c.name for c in self.cos}
         sub = [
             a.get("displayName") or "",

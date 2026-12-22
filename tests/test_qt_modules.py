@@ -2235,3 +2235,28 @@ def test_servers_page(window_for, admin_profile, monkeypatch):
     attrs = built[-1].steps[0].change.details["attrs"]
     assert attrs == {"zimbraImapBindPort": ["1143"], "zimbraMtaRelayHost": []}
     assert built[-1].steps[0].change.action == "server.modify"
+
+
+def test_object_browser_lists_and_opens(window_for, admin_profile, monkeypatch):
+    from diamante.modules.finder.api import DirEntry
+
+    window = window_for(admin_profile.model_copy(update={"enabled_modules": ["accounts", "lists"]}))
+    page = page_of(window, "accounts")
+    found = [
+        DirEntry("account", "b@example.org", "2", "Bea", "locked"),
+        DirEntry("account", "a@example.org", "1", "Ada", "active"),
+    ]
+    monkeypatch.setattr(page, "start", lambda work, done, **kw: (done(found), True)[1])
+    opened = []
+    monkeypatch.setattr(page, "load", lambda name=None: opened.append(name))
+    page.browser.on_open = lambda name: page.load(name)
+    page.browser.list_objects()
+    tree = page.browser.tree
+    assert tree.topLevelItemCount() == 2
+    assert tree.topLevelItem(1).text(1) == t("account.state.locked")  # status in words
+    page.browser._open(tree.topLevelItem(0))
+    assert opened == ["a@example.org"]  # sorted by address
+    page.browser.select("B@example.org")
+    assert tree.currentItem().text(0) == "b@example.org"
+    lists = page_of(window, "lists")
+    assert lists.browser.kind == "dl"
