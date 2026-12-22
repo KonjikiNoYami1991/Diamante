@@ -1,6 +1,6 @@
 """Account features and preferences (``zimbraFeature*``, ``zimbraPref*``, ``carbonio*``):
 the catalogue in ``features.json`` (built by ``tools/attr_catalog.py`` from the
-attribute definitions of the Carbonio mailbox source) with labels and values in words.
+official table of directory attributes) with labels and values in words.
 
 An account either sets a value itself or inherits it from its class of service
 (GetAccount with ``applyCos`` 1 gives the value in effect, with 0 only the account's

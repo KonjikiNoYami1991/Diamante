@@ -1,6 +1,6 @@
 """Attribute catalogues: the settings Diamante shows one by one (account features and
 preferences, server and global configuration), read from JSON files built by
-``tools/attr_catalog.py`` from the attribute definitions of the Carbonio mailbox source.
+``tools/attr_catalog.py`` from the official table of directory attributes.
 
 Each catalogue has a locale prefix: ``<prefix>.<name>`` is the label of an attribute,
 ``<prefix>.group.<group>`` the name of its group and ``<prefix>.v.<value>`` an allowed
@@ -14,13 +14,14 @@ from functools import cache
 from pathlib import Path
 
 from diamante.core.i18n import t
+from diamante.core.values import parse_gentime
 
 
 @dataclass(frozen=True)
 class Attr:
     name: str
     group: str
-    type: str  # boolean, string, enum, integer, long, port, duration, email…
+    type: str  # boolean, string, enum, integer, long, port, duration, gentime, email…
     prefix: str
     multi: bool = False
     default: tuple[str, ...] = ()
@@ -52,6 +53,8 @@ class Attr:
             key = f"{self.prefix}.v.{value}"
             shown = t(key)
             return value if shown == key else shown
+        if self.type == "gentime" and (moment := parse_gentime(value)) is not None:
+            return f"{moment.astimezone():%Y-%m-%d %H:%M}"
         return value
 
 

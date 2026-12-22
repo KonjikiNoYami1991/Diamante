@@ -110,7 +110,7 @@ def align_cmd(
         list[str] | None,
         typer.Option(
             "--pick",
-            help="section[:key[=value]], repeatable: e.g. attrs:zimbraFeatureMailEnabled, "
+            help="section[:key[=value]], repeatable: e.g. attrs:zimbraFeatureCalendarEnabled, "
             "attrs:zimbraZimletAvailableZimlets=com_x, memberships, aliases:a@example.org, "
             "members, shares. Without --pick only the differences are shown.",
         ),

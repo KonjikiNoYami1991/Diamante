@@ -1,6 +1,6 @@
 """Groups and labels (Italian, English) of the account features and preferences shown
 on the "Features and preferences" tab. Used by tools/attr_catalog.py, which reads the
-attribute definitions (attrs.xml of the Carbonio mailbox source) and writes
+official table of directory attributes (docs.zextras.com/attr) and writes
 diamante/modules/accounts/features.json plus the locale keys. Attributes not listed
 here are not shown on that tab (they stay in "All attributes")."""
 
@@ -36,6 +36,7 @@ LABELS = {
     "carbonioFeatureFilesEnabled": ("access", "Carbonio Files", "Carbonio Files"),
     "carbonioFeatureFilesAppEnabled": ("access", "App mobile Files", "Files mobile app"),
     "carbonioFeatureTasksEnabled": ("access", "Carbonio Tasks", "Carbonio Tasks"),
+    "carbonioFeatureStoragesEnabled": ("access", "Carbonio Storages", "Carbonio Storages"),
     "zimbraFeatureTasksEnabled": ("access", "Attività (Tasks)", "Tasks"),
     "zimbraFeatureCalendarEnabled": ("access", "Calendario", "Calendar"),
     "zimbraFeatureContactsEnabled": ("access", "Contatti", "Contacts"),
@@ -508,8 +509,8 @@ LABELS = {
     ),
     "zimbraPrefCalendarApptReminderWarningTime": (
         "calendar",
-        "Promemoria (minuti prima; -1 nessuno)",
-        "Reminder (minutes before; -1 none)",
+        "Promemoria (minuti prima; 0 mai, -1 all'inizio)",
+        "Reminder (minutes before; 0 never, -1 at the start)",
     ),
     "zimbraPrefCalendarReminderEmail": (
         "calendar",
@@ -699,6 +700,21 @@ LABELS = {
         "Gestione delle password monouso (OTP)",
         "One-time password (OTP) management",
     ),
+    "carbonioOtpWizardFromUntrusted": (
+        "security",
+        "Configurazione guidata OTP da reti o dispositivi non fidati",
+        "OTP setup wizard from untrusted networks or devices",
+    ),
+    "carbonioOtpGracePeriodEnabled": (
+        "security",
+        "Periodo di tolleranza per l'OTP",
+        "OTP grace period",
+    ),
+    "carbonioOtpGracePeriodEndingTime": (
+        "security",
+        "Fine del periodo di tolleranza OTP",
+        "OTP grace period ends",
+    ),
     "zimbraFeatureAppSpecificPasswordsEnabled": (
         "security",
         "Password per le applicazioni",
@@ -730,15 +746,11 @@ LABELS = {
         "Verification expiry",
     ),
     # chats and video calls
-    "carbonioFeatureChatsEnabled": ("chat", "Chat", "Chats"),
-    "carbonioFeatureChatsAppEnabled": ("chat", "App mobile Chats", "Chats mobile app"),
     "carbonioFeatureWscEnabled": (
         "chat",
         "Chat e videochiamate (WSC)",
         "Chats and video calls (WSC)",
     ),
-    "carbonioFeatureMeetingEnabled": ("chat", "Riunioni", "Meetings"),
-    "carbonioFeatureTeamEnabled": ("chat", "Team", "Team"),
     "carbonioWscVideoCallEnabled": ("chat", "Videochiamate", "Video calls"),
     "carbonioWscRecordingEnabled": ("chat", "Registrazione delle chiamate", "Call recording"),
     "carbonioVideoServerRecordingEnabled": (
@@ -771,8 +783,8 @@ LABELS = {
     "carbonioWscAttachmentUpload": ("chat", "Invio di file in chat", "File upload in chats"),
     "carbonioWscMaxAttachmentSize": (
         "chat",
-        "Dimensione massima dei file (byte)",
-        "Maximum file size (bytes)",
+        "Dimensione massima dei file (MB)",
+        "Maximum file size (MB)",
     ),
     "carbonioWscMaxGroupMembers": (
         "chat",
@@ -781,8 +793,8 @@ LABELS = {
     ),
     "carbonioWscMaxRoomPictureSize": (
         "chat",
-        "Dimensione massima dell'immagine del gruppo (byte)",
-        "Maximum group picture size (bytes)",
+        "Dimensione massima dell'immagine del gruppo (MB)",
+        "Maximum group picture size (MB)",
     ),
     "carbonioWscMessageEditTimeLimit": (
         "chat",
@@ -794,7 +806,6 @@ LABELS = {
         "Tempo per eliminare un messaggio",
         "Time to delete a message",
     ),
-    "zimbraPrefChatEnabled": ("chat", "Chat attiva", "Chat on"),
     "zimbraPrefChatPlaySound": ("chat", "Suono della chat", "Chat sound"),
     "zimbraPrefIMToasterEnabled": (
         "chat",
@@ -806,6 +817,7 @@ LABELS = {
     "zimbraPrefTimeZoneId": ("look", "Fuso orario", "Time zone"),
     "carbonioPrefDarkMode": ("look", "Tema scuro", "Dark theme"),
     "carbonioPrefWebUiDarkMode": ("look", "Tema scuro nella webmail", "Dark theme in webmail"),
+    "carbonioPrefTimeFormat": ("look", "Formato dell'ora", "Time format"),
     "carbonioPrefSendAnalytics": (
         "look",
         "Invia statistiche d'uso anonime",
@@ -924,6 +936,8 @@ LABELS = {
 
 # enum value -> (Italian, English); values not listed are shown as they are
 VALUES = {
+    "12h": ("12 ore (AM/PM)", "12-hour (AM/PM)"),
+    "24h": ("24 ore", "24-hour"),
     # product names stay as they are
     "Facebook": ("Facebook", "Facebook"),
     "LinkedIn": ("LinkedIn", "LinkedIn"),

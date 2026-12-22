@@ -1,5 +1,5 @@
 """Labels (Italian, English) of the server and global configuration settings shown in
-words on the Servers and configuration page. Every other attribute that attrs.xml lets
+words on the Servers and configuration page. Every other attribute that the official table lets
 an administrator set on the global configuration or on a server is shown too, in the
 "Advanced" group under its own name (mostly Postfix and proxy values, known by name).
 Used by tools/attr_catalog.py; the application reads the generated JSON only."""
@@ -439,6 +439,11 @@ LABELS = {
         "Special characters in domain names",
     ),
     # calendar
+    "carbonioPublicFreeBusyAllowed": (
+        "calendar",
+        "Disponibilità visibile senza accesso",
+        "Free/busy visible without signing in",
+    ),
     "zimbraCalendarCompatibilityMode": (
         "calendar",
         "Compatibilità del calendario",

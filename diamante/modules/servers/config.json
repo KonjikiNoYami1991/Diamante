@@ -2069,6 +2069,18 @@
   ]
  },
  {
+  "name": "carbonioPublicFreeBusyAllowed",
+  "group": "calendar",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ],
+  "scope": [
+   "global"
+  ]
+ },
+ {
   "name": "zimbraCalendarCompatibilityMode",
   "group": "calendar",
   "type": "enum",
@@ -2991,6 +3003,19 @@
   ]
  },
  {
+  "name": "carbonioMemcachedEndpoint",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [
+   "127.78.0.7:20006"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
   "name": "carbonioReverseProxyResponseCSPHeader",
   "group": "advanced",
   "type": "string",
@@ -3890,18 +3915,6 @@
   ]
  },
  {
-  "name": "zimbraChatConversationAuditEnabled",
-  "group": "advanced",
-  "type": "boolean",
-  "multi": false,
-  "default": [
-   "FALSE"
-  ],
-  "scope": [
-   "global"
-  ]
- },
- {
   "name": "zimbraClamAVBindAddress",
   "group": "advanced",
   "type": "string",
@@ -4207,60 +4220,6 @@
   "scope": [
    "global",
    "server"
-  ]
- },
- {
-  "name": "zimbraDomainAggregateQuota",
-  "group": "advanced",
-  "type": "long",
-  "multi": false,
-  "default": [
-   "0"
-  ],
-  "min": "0",
-  "scope": [
-   "global"
-  ]
- },
- {
-  "name": "zimbraDomainAggregateQuotaPolicy",
-  "group": "advanced",
-  "type": "enum",
-  "multi": false,
-  "default": [
-   "ALLOWSENDRECEIVE"
-  ],
-  "values": [
-   "ALLOWSENDRECEIVE",
-   "BLOCKSEND",
-   "BLOCKSENDRECEIVE"
-  ],
-  "scope": [
-   "global"
-  ]
- },
- {
-  "name": "zimbraDomainAggregateQuotaWarnEmailRecipient",
-  "group": "advanced",
-  "type": "email",
-  "multi": true,
-  "default": [],
-  "scope": [
-   "global"
-  ]
- },
- {
-  "name": "zimbraDomainAggregateQuotaWarnPercent",
-  "group": "advanced",
-  "type": "integer",
-  "multi": false,
-  "default": [
-   "80"
-  ],
-  "min": "0",
-  "max": "100",
-  "scope": [
-   "global"
   ]
  },
  {
@@ -5514,19 +5473,6 @@
   ]
  },
  {
-  "name": "zimbraMailDomainQuota",
-  "group": "advanced",
-  "type": "long",
-  "multi": false,
-  "default": [
-   "0"
-  ],
-  "min": "0",
-  "scope": [
-   "global"
-  ]
- },
- {
   "name": "zimbraMailEmptyFolderBatchSize",
   "group": "advanced",
   "type": "integer",
@@ -5735,36 +5681,6 @@
   ],
   "restart": [
    "mailbox"
-  ]
- },
- {
-  "name": "zimbraMemcachedBindAddress",
-  "group": "advanced",
-  "type": "string",
-  "multi": true,
-  "default": [],
-  "max": "128",
-  "scope": [
-   "server"
-  ],
-  "restart": [
-   "memcached"
-  ]
- },
- {
-  "name": "zimbraMemcachedBindPort",
-  "group": "advanced",
-  "type": "port",
-  "multi": false,
-  "default": [
-   "11211"
-  ],
-  "scope": [
-   "global",
-   "server"
-  ],
-  "restart": [
-   "memcached"
   ]
  },
  {
@@ -9075,7 +8991,8 @@
   ],
   "values": [
    "https",
-   "redirect"
+   "redirect",
+   "both"
   ],
   "scope": [
    "global",
@@ -9354,22 +9271,6 @@
   ]
  },
  {
-  "name": "zimbraReverseProxySNIEnabled",
-  "group": "advanced",
-  "type": "boolean",
-  "multi": false,
-  "default": [
-   "TRUE"
-  ],
-  "scope": [
-   "global",
-   "server"
-  ],
-  "restart": [
-   "nginxproxy"
-  ]
- },
- {
   "name": "zimbraReverseProxySSLCiphers",
   "group": "advanced",
   "type": "string",
@@ -9548,7 +9449,6 @@
   "default": [
    "1h"
   ],
-  "min": "0",
   "scope": [
    "global",
    "server"
@@ -9562,7 +9462,6 @@
   "default": [
    "60s"
   ],
-  "min": "0",
   "scope": [
    "global",
    "server"
@@ -9576,7 +9475,6 @@
   "default": [
    "60s"
   ],
-  "min": "0",
   "scope": [
    "global",
    "server"

@@ -60,6 +60,10 @@ def test_catalogue_words_and_safety():
             assert a.labelled, a.name
             for value in a.values:
                 assert t(f"cfg.v.{value}") != f"cfg.v.{value}", (a.name, value)
+    # attribute table 5.5.0: new in 26.3 / 26.9, and what those releases deprecate
+    assert {"carbonioMemcachedEndpoint", "carbonioPublicFreeBusyAllowed"} <= names
+    assert not {"zimbraMemcachedBindPort", "zimbraMailDomainQuota"} & names
+    assert not {"zimbraDomainAggregateQuota", "zimbraReverseProxySNIEnabled"} & names
     relay = next(a for a in cat if a.name == "zimbraMtaRelayHost")
     assert relay.group == "mta" and relay.restart  # Postfix needs a restart
     assert "zimbraServiceHostname" in api.names("server")

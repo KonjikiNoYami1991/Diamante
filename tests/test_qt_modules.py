@@ -2126,6 +2126,11 @@ def test_domain_and_cos_forms_send_only_changes(qapp):
         "zimbraDomainDefaultCOSId": ["c2"],
         "zimbraDomainCOSMaxAccounts": ["c1:5", "c2:3"],
     }
+    form.show_domain(domain, cos)
+    busy = form.fields["carbonioPublicFreeBusyAllowed"][0]
+    assert busy.currentData() == ""  # not set: the global configuration's value
+    busy.setCurrentIndex(busy.findData("FALSE"))
+    assert form.changed() == {"carbonioPublicFreeBusyAllowed": ["FALSE"]}
     pol = CosForm(QWidget())
     pol.show_cos(
         api.Cos("default", "c1", attrs={"zimbraMailTrashLifetime": ["30d"]}), {"s1": "mbox1"}
@@ -2136,6 +2141,19 @@ def test_domain_and_cos_forms_send_only_changes(qapp):
     trash.unit.setCurrentIndex(trash.unit.findData("h"))
     pol.pool.item(0).setCheckState(Qt.CheckState.Checked)
     assert pol.changed() == {"zimbraMailTrashLifetime": ["30h"], "zimbraMailHostPool": ["s1"]}
+
+
+def test_date_setting_editor(qapp):
+    from diamante.core.attrcat import Attr
+    from diamante.qt.attrtree import editor_for
+
+    editor = editor_for(Attr("carbonioOtpGracePeriodEndingTime", "security", "gentime", "feat"))
+    editor.put([])
+    assert editor.get() == []  # no date: nothing is sent
+    editor.put(["20270115120000Z"])
+    assert editor.get() == ["20270115120000Z"]  # shown in local time, sent in UTC
+    editor.widget.use.setChecked(False)
+    assert editor.get() == []
 
 
 def test_account_features_tab(window_for, admin_profile, monkeypatch):

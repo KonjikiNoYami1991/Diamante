@@ -7,6 +7,15 @@ uses [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Changed
+- **Aligned with the official attribute table 5.5.0** (docs.zextras.com/attr, checked
+  2026-12-22; before, an older attrs.xml of the mailbox source): `tools/attr_catalog.py`
+  now reads that table's data. New settings: Carbonio Storages, 12/24-hour time format,
+  OTP setup wizard and OTP grace period with its end date (account), free/busy visible
+  without signing in (domain and global configuration, 26.9), `carbonioMemcachedEndpoint`
+  (26.3). No longer offered because deprecated: the old chat settings (26.3: use *Chats
+  and video calls (WSC)*), Memcached address and port (26.3), domain quota settings and
+  `zimbraReverseProxySNIEnabled` (26.9); an old value still shows in *All attributes* of
+  an account. Not yet verified on a real server.
 - **A more modern, accessible look**: rounded controls with more room, the main action
   of each page filled with the accent colour, tables with clear headers and row
   hover, tabs with an accent underline, panels as cards, slim scroll bars and menus
@@ -42,6 +51,11 @@ uses [Semantic Versioning](https://semver.org/).
   of service, server or the global configuration while a form has changes asks first
   (Discard / Cancel); reloading the same object after saving does not ask.
 
+### Fixed
+- **Two wrong labels** in Features and preferences: the maximum size of chat files and of
+  the group picture is in **MB**, not bytes, and the calendar reminder is off with **0**
+  (-1 means at the time of the event).
+
 ### Added
 - **List on the left, card on the right**: the Accounts and Distribution lists pages
   have a list beside the card, like Domains and Resources: a filter (empty = all),
@@ -49,7 +63,7 @@ uses [Semantic Versioning](https://semver.org/).
   SearchDirectory); a click or Enter opens the card, and the open object is
   highlighted in the list.
 - **Servers and configuration page**: the global configuration and every server in a
-  list on the left, their settings on the right (737 settings: those in words in 17
+  list on the left, their settings on the right (730 settings: those in words in 17
   groups such as MTA and relay, anti-spam, anti-virus, attachments, IMAP, POP3, LMTP,
   web and ports, security, calendar, GAL, backup, logs, look of the web interfaces; the
   others, mostly Postfix and proxy values, under their own name in Advanced). Each row
@@ -68,9 +82,8 @@ uses [Semantic Versioning](https://semver.org/).
   limits, duration with unit, text), with where each value comes from (the account
   itself or its class of service), a search box and "only those set on the account".
   Right-click a row to go back to the class of service value. Only changed rows are
-  sent (ModifyAccount). Names, types, allowed values and limits come from the attribute
-  definitions in the public Carbonio mailbox source (`tools/attr_catalog.py` builds
-  `accounts/features.json`); not yet verified on a real server.
+  sent (ModifyAccount). Names, types, allowed values and limits come from the official
+  attribute table (`tools/attr_catalog.py` builds `accounts/features.json`); not yet verified on a real server.
 - **Domains and classes of service can be changed**: the domain card's Settings tab is a
   form (description, status, default class of service, GAL mode, time zone, notes,
   account limit for the domain and per class of service, virtual host names, public

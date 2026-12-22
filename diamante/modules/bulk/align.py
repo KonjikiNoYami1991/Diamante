@@ -82,7 +82,7 @@ class Pick:
 
     @classmethod
     def parse(cls, text: str) -> Pick:
-        """``section[:key[=value]]``, e.g. ``attrs:zimbraFeatureMailEnabled``,
+        """``section[:key[=value]]``, e.g. ``attrs:zimbraFeatureCalendarEnabled``,
         ``attrs:zimbraZimletAvailableZimlets=com_x``, ``memberships``, ``aliases:a@b``."""
         section, _, rest = text.strip().partition(":")
         key, eq, value = rest.partition("=")

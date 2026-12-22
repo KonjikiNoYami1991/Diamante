@@ -205,6 +205,10 @@ if a change breaks an existing feature, stop and ask before adapting it.
     (e.g. `zimbraAdmin/SearchDirectory.html`).
 - Directory attributes (names, types, defaults):
   https://docs.zextras.com/carbonio/html/attrs/toc.html and https://docs.zextras.com/attr/index.html
+  (data: https://docs.zextras.com/attr/attrs.js, input of `tools/attr_catalog.py`; last
+  checked: 5.5.0)
+- All API references (REST included, e.g. the Storage Quota API):
+  https://docs.zextras.com/carbonio/html/develop/api-reference.html
 - Admin guide (account status, quota and other concepts shown in the UI):
   https://docs.zextras.com/carbonio/html/ (e.g. `adminpanel/domains/account_status.html`,
   `adminpanel/domains/account_quota.html`)

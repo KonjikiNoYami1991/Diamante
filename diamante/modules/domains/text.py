@@ -22,7 +22,13 @@ from diamante.modules.domains import api
 GIB = 1024**3
 _DURATION = re.compile(r"^\s*(\d+)\s*(ms|[smhd])?\s*$")
 _UNIT_KEYS = {"ms": "dom.unit.ms", "s": "dom.unit.s", "m": "dom.unit.m", "h": "dom.unit.h"}
-BOOLEANS = frozenset({"zimbraPasswordLockoutEnabled", "zimbraFeatureMobileSyncEnabled"})
+BOOLEANS = frozenset(
+    {
+        "zimbraPasswordLockoutEnabled",
+        "zimbraFeatureMobileSyncEnabled",
+        "carbonioPublicFreeBusyAllowed",
+    }
+)
 DURATIONS = frozenset(
     {
         "zimbraPasswordLockoutDuration",

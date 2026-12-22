@@ -514,6 +514,32 @@ def test_feature_catalogue_has_words_for_everything():
         api.attr_list({"zimbraIsAdminAccount": "TRUE"})
 
 
+def test_feature_catalogue_follows_the_attribute_table_5_5_0():
+    from diamante.modules.accounts import features
+
+    cat = {f.name: f for f in features.catalog()}
+    # deprecated since 26.3.0 (the chats are carbonioFeatureWscEnabled now)
+    for gone in (
+        "carbonioFeatureChatsEnabled",
+        "carbonioFeatureChatsAppEnabled",
+        "carbonioFeatureMeetingEnabled",
+        "carbonioFeatureTeamEnabled",
+        "zimbraPrefChatEnabled",
+    ):
+        assert gone not in cat
+    assert cat["carbonioFeatureStoragesEnabled"].default == ("TRUE",)
+    assert cat["carbonioOtpWizardFromUntrusted"].type == "boolean"
+    assert cat["carbonioPrefTimeFormat"].values == ("12h", "24h")
+    # documented in megabytes; 0 = never and -1 = at the time of the event
+    assert "(MB)" in cat["carbonioWscMaxAttachmentSize"].label
+    assert "(MB)" in cat["carbonioWscMaxRoomPictureSize"].label
+    assert "0 mai" in cat["zimbraPrefCalendarApptReminderWarningTime"].label
+    end = cat["carbonioOtpGracePeriodEndingTime"]
+    assert end.type == "gentime"
+    assert end.words("20270115120000Z").startswith("2027-01-15 ")
+    assert end.words("not a date") == "not a date"
+
+
 def test_read_features_in_effect_and_own(admin_profile, mocked):
     from diamante.modules.accounts import features
 

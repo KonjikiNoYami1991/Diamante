@@ -295,6 +295,12 @@ class DomainForm(AttrForm):
         )
         self.lines(rform, "zimbraVirtualHostname", t("dom.set.zimbraVirtualHostname"))
         self.line(rform, "zimbraPublicServiceHostname", t("dom.set.zimbraPublicServiceHostname"))
+        self.choice(
+            rform,
+            "carbonioPublicFreeBusyAllowed",
+            t("dom.set.carbonioPublicFreeBusyAllowed"),
+            [("", t("dom.form.not_set")), ("TRUE", t("report.yes")), ("FALSE", t("report.no"))],
+        )
         outer.addLayout(_column(left), 1)
         outer.addLayout(_column(right), 1)
         self._cos: list[api.Cos] = []

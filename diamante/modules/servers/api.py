@@ -9,8 +9,8 @@
   configuration again.
 
 Only attributes of the catalogue (``config.json``) can be changed, and only where
-attrs.xml says they may be set (global configuration, server). Not yet verified on a
-real server."""
+the official attribute table says they may be set (global configuration, server). Not
+yet verified on a real server."""
 
 from __future__ import annotations
 

@@ -27,6 +27,9 @@ from PySide6.QtWidgets import (
 
 from diamante.core.attrcat import Attr, Values
 from diamante.core.i18n import t
+from diamante.core.values import parse_gentime
+from diamante.modules.accounts.plans import to_gentime
+from diamante.modules.accounts.qt_mail import DateField
 from diamante.modules.domains.forms import DurationField
 from diamante.qt.page import MenuEntry, set_tree_menu
 from diamante.qt.widgets import muted
@@ -110,6 +113,14 @@ def editor_for(attr: Attr) -> Editor:
                 field.number.setValue(-1)
 
         return Editor(field, get_duration, put_duration)
+    if attr.type == "gentime" and not attr.multi:
+        date = DateField(t("attrtree.set_date"))
+
+        def get_date() -> list[str]:
+            when = date.value()
+            return [to_gentime(when)] if when is not None else []
+
+        return Editor(date, get_date, lambda v: date.set_value(parse_gentime(v[0] if v else None)))
     line = QLineEdit()
     if attr.type == "long" and not attr.multi:
         line.setValidator(QRegularExpressionValidator(QRegularExpression(r"-?\d{0,19}")))

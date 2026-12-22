@@ -48,6 +48,7 @@ DOMAIN_SETTINGS = (
     "zimbraPublicServiceHostname",
     "zimbraGalMode",
     "zimbraPrefTimeZoneId",
+    "carbonioPublicFreeBusyAllowed",  # since 26.9.0; not set = global configuration
     "description",
     "zimbraNotes",
 )

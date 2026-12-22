@@ -1,9 +1,10 @@
 """Build the attribute catalogues of Diamante (and the locale keys of their labels)
-from attrs.xml, the attribute definitions published in the Carbonio mailbox source:
+from attrs.js, the data behind the official table of Carbonio directory attributes
+(https://docs.zextras.com/attr/index.html, version in version.js next to it):
 
-    https://raw.githubusercontent.com/zextras/carbonio-mailbox/4.23.0/store/src/main/resources/conf/attrs/attrs.xml
+    https://docs.zextras.com/attr/attrs.js
 
-Usage: python tools/attr_catalog.py PATH/TO/attrs.xml
+Usage: python tools/attr_catalog.py PATH/TO/attrs.js
 
 - diamante/modules/accounts/features.json: the features and preferences of an account
   listed in tools/feature_labels.py (locale keys ``feat.*``).
@@ -14,7 +15,7 @@ Usage: python tools/attr_catalog.py PATH/TO/attrs.xml
 
 Kept facts: type, single or many values, allowed values, limits, default value, where
 the attribute may be set, which services need a restart. No descriptions. Run it again
-when a newer attrs.xml is published; the application reads the JSON files only.
+when a newer table is published; the application reads the JSON files only.
 """
 
 from __future__ import annotations
@@ -22,9 +23,9 @@ from __future__ import annotations
 import json
 import re
 import sys
-import xml.etree.ElementTree as ET
 from pathlib import Path
 from types import ModuleType
+from typing import Any
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -42,9 +43,11 @@ TYPES = {
     "long",
     "port",
     "duration",
+    "gentime",
     "email",
     "cs_emailp",
 }
+NO_LIMIT = {"duration": ("0", "9223372036854775807")}
 # never shown: secrets, keys, certificates, licences, access lists and internal values
 SECRET = {
     "zimbraAuthTokenKey", "zimbraSslCaKey", "zimbraSslCaCert", "zimbraSSLPrivateKey",
@@ -67,57 +70,64 @@ INTERNAL = {
 
 
 def _secret_like(name: str) -> bool:
-    """A newer attrs.xml may add secrets: leave out anything named like one."""
+    """A newer table may add secrets: leave out anything named like one."""
     return bool(re.search(r"(Password|Secret|PrivateKey|TokenKey|Credentials)$", name))
 
 
-def _entry(node: ET.Element, group: str, default_tag: str) -> dict[str, object]:
-    kind = node.get("type") or "string"
+def read_table(path: Path) -> dict[str, dict[str, Any]]:
+    """``window.ATTRS_DATA = {...};`` -> the attributes by name."""
+    text = path.read_text(encoding="utf-8")
+    data = json.loads(text[text.index("{") : text.rindex("}") + 1])
+    return {str(a["name"]): a for a in data["attrs"]}
+
+
+def _entry(node: dict[str, Any], group: str, default_key: str) -> dict[str, object]:
+    kind = node["type"]
     entry: dict[str, object] = {
-        "name": node.get("name"),
+        "name": node["name"],
         "group": group,
         "type": kind,
-        "multi": node.get("cardinality") == "multi",
-        "default": [d.text or "" for d in node.findall(default_tag)],
+        "multi": node["cardinality"] == "multi",
+        "default": list(node[default_key]),
     }
     if kind == "enum":
-        entry["values"] = (node.get("value") or "").split(",")
+        entry["values"] = list(node["enumValues"])
     for limit in ("min", "max"):
-        if node.get(limit) is not None:
-            entry[limit] = node.get(limit)
+        # the table gives every duration the limits of a Java long: no real limit
+        if node[limit] is not None and node[limit] not in NO_LIMIT.get(kind, ()):
+            entry[limit] = node[limit]
     return entry
 
 
-def features(defs: dict[str, ET.Element]) -> list[dict[str, object]]:
+def features(defs: dict[str, dict[str, Any]]) -> list[dict[str, object]]:
     out = []
     for name, (group, _it, _en) in feature_labels.LABELS.items():
         node = defs.get(name)
         if node is None:
-            raise SystemExit(f"{name}: not in attrs.xml")
-        if "account" not in (node.get("optionalIn") or "").split(","):
+            raise SystemExit(f"{name}: not in the table")
+        if "account" not in node["optionalIn"]:
             raise SystemExit(f"{name}: not an account attribute")
-        if node.get("deprecatedSince"):
-            raise SystemExit(f"{name}: deprecated since {node.get('deprecatedSince')}")
-        if (node.get("type") or "string") not in TYPES:
-            raise SystemExit(f"{name}: type {node.get('type')} not handled")
-        out.append(_entry(node, group, "defaultCOSValue"))
+        if node["deprecated"]:
+            raise SystemExit(f"{name}: deprecated since {node['deprecatedSince']}")
+        if node["type"] not in TYPES:
+            raise SystemExit(f"{name}: type {node['type']} not handled")
+        out.append(_entry(node, group, "defaultCosValues"))
     order = list(feature_labels.GROUPS)
     out.sort(key=lambda e: order.index(str(e["group"])))
     return out
 
 
-def config(defs: dict[str, ET.Element]) -> list[dict[str, object]]:
+def config(defs: dict[str, dict[str, Any]]) -> list[dict[str, object]]:
     labelled = config_labels.LABELS
     for name in labelled:
         if name not in defs:
-            raise SystemExit(f"{name}: not in attrs.xml")
+            raise SystemExit(f"{name}: not in the table")
     out = []
     for name, node in defs.items():
-        where = (node.get("optionalIn") or "").split(",")
-        scope = [s for s in ("globalConfig", "server") if s in where]
-        if not scope or node.get("deprecatedSince") or node.get("immutable") == "1":
+        scope = [s for s in ("globalConfig", "server") if s in node["optionalIn"]]
+        if not scope or node["deprecated"] or node["immutable"]:
             continue
-        if (node.get("type") or "string") not in TYPES:
+        if node["type"] not in TYPES:
             continue
         if (
             name in SECRET
@@ -129,11 +139,10 @@ def config(defs: dict[str, ET.Element]) -> list[dict[str, object]]:
                 raise SystemExit(f"{name}: labelled but excluded")
             continue
         group = labelled[name][0] if name in labelled else "advanced"
-        entry = _entry(node, group, "globalConfigValue")
+        entry = _entry(node, group, "globalConfigValues")
         entry["scope"] = ["global" if s == "globalConfig" else "server" for s in scope]
-        restart = node.get("requiresRestart")
-        if restart:
-            entry["restart"] = restart.split(",")
+        if node["requiresRestart"]:
+            entry["restart"] = list(node["requiresRestart"])
         out.append(entry)
     order = list(config_labels.GROUPS)
     labels = list(labelled)
@@ -164,9 +173,7 @@ def write_locales(prefix: str, labels: ModuleType, entries: list[dict[str, objec
 
 
 def main() -> None:
-    # attrs.xml of the Carbonio mailbox source, downloaded by the maintainer
-    root = ET.parse(sys.argv[1]).getroot()  # noqa: S314
-    defs = {str(a.get("name")): a for a in root.iter("attr")}
+    defs = read_table(Path(sys.argv[1]))
     for prefix, labels, build, out in (
         ("feat", feature_labels, features, ROOT / "diamante/modules/accounts/features.json"),
         ("cfg", config_labels, config, ROOT / "diamante/modules/servers/config.json"),

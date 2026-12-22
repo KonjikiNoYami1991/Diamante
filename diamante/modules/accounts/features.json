@@ -72,6 +72,15 @@
   ]
  },
  {
+  "name": "carbonioFeatureStoragesEnabled",
+  "group": "access",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ]
+ },
+ {
   "name": "zimbraFeatureTasksEnabled",
   "group": "access",
   "type": "boolean",
@@ -1773,6 +1782,31 @@
   ]
  },
  {
+  "name": "carbonioOtpWizardFromUntrusted",
+  "group": "security",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ]
+ },
+ {
+  "name": "carbonioOtpGracePeriodEnabled",
+  "group": "security",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ]
+ },
+ {
+  "name": "carbonioOtpGracePeriodEndingTime",
+  "group": "security",
+  "type": "gentime",
+  "multi": false,
+  "default": []
+ },
+ {
   "name": "zimbraFeatureAppSpecificPasswordsEnabled",
   "group": "security",
   "type": "boolean",
@@ -1825,43 +1859,7 @@
   ]
  },
  {
-  "name": "carbonioFeatureChatsEnabled",
-  "group": "chat",
-  "type": "boolean",
-  "multi": false,
-  "default": [
-   "FALSE"
-  ]
- },
- {
-  "name": "carbonioFeatureChatsAppEnabled",
-  "group": "chat",
-  "type": "boolean",
-  "multi": false,
-  "default": [
-   "TRUE"
-  ]
- },
- {
   "name": "carbonioFeatureWscEnabled",
-  "group": "chat",
-  "type": "boolean",
-  "multi": false,
-  "default": [
-   "FALSE"
-  ]
- },
- {
-  "name": "carbonioFeatureMeetingEnabled",
-  "group": "chat",
-  "type": "boolean",
-  "multi": false,
-  "default": [
-   "FALSE"
-  ]
- },
- {
-  "name": "carbonioFeatureTeamEnabled",
   "group": "chat",
   "type": "boolean",
   "multi": false,
@@ -2003,15 +2001,6 @@
   ]
  },
  {
-  "name": "zimbraPrefChatEnabled",
-  "group": "chat",
-  "type": "boolean",
-  "multi": false,
-  "default": [
-   "TRUE"
-  ]
- },
- {
   "name": "zimbraPrefChatPlaySound",
   "group": "chat",
   "type": "boolean",
@@ -2068,6 +2057,19 @@
   "multi": false,
   "default": [
    "FALSE"
+  ]
+ },
+ {
+  "name": "carbonioPrefTimeFormat",
+  "group": "look",
+  "type": "enum",
+  "multi": false,
+  "default": [
+   "24h"
+  ],
+  "values": [
+   "12h",
+   "24h"
   ]
  },
  {
