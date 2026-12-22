@@ -206,8 +206,8 @@ def eval_quota(
     elif unlimited:  # no percentage to show: GetQuotaUsage gives no limit (open point 30)
         summary = (
             f"no quota limit from GetQuotaUsage in {len(domains)} domain(s), "
-            f"{accounts} account(s): unlimited, or the unified quota of Carbonio 26.9+ "
-            "(not read yet)"
+            f"{accounts} account(s): unlimited, or the unified quota of Carbonio 26.06+ "
+            "(shown in the account, domain and class of service cards)"
         )
     else:
         summary = (

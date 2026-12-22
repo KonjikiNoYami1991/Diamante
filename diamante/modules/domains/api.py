@@ -417,7 +417,7 @@ def cos_members(
 
 def fullest(client: SoapClient, domain: str, top: int = QUOTA_TOP) -> list[QuotaEntry]:
     """The ``top`` fullest mailboxes of a domain (GetQuotaUsage, by percent used); when
-    none has a quota limit (unlimited, or the unified quota of 26.9+ that GetQuotaUsage
+    none has a quota limit (unlimited, or the unified quota of 26.06+ that GetQuotaUsage
     does not give), the ``top`` largest by space used (sortBy totalUsed)."""
     accounts = quota_usage(client, domain, limit=top).accounts
     if accounts and all(e.limit <= 0 for e in accounts):

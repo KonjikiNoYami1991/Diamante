@@ -104,7 +104,7 @@
   "health.unhealthy": "Il server si dichiara NON in salute.",
   "health.services_summary": "Servizi fermi: {down} su {total}",
   "health.queue_thresholds": "Soglie per server: attenzione {warn}, critico {crit} messaggi",
-  "health.quota_unlimited": "Il server non indica limiti di quota (GetQuotaUsage): le caselle sono illimitate, oppure il server usa la quota unificata di Carbonio 26.9 e successive, che Diamante non legge ancora.",
+  "health.quota_unlimited": "Il server non indica limiti di quota (GetQuotaUsage): le caselle sono illimitate, oppure il server usa la quota unificata di Carbonio 26.06 e successive: vedi la scheda Quota unificata di un account, un dominio o una classe di servizio.",
   "health.quota_largest": "Caselle più grandi (spazio usato, solo posta):",
   "health.quota_thresholds": "Soglie: attenzione {warn}%, critico {crit}% - caselle più piene:",
   "form.module": "Modulo",

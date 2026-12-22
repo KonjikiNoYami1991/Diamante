@@ -6,6 +6,17 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Documentation
+- **Official sources** ([docs/SOURCES.md](docs/SOURCES.md)): versions checked and when,
+  a link for each SOAP request, the attribute table, the quota API, the sign-in guides,
+  the administration guide and the mail DNS standards; what is not documented and what
+  Diamante does about it; how to check again. A test keeps it equal to the code.
+- **README** brought up to date with the new interface, with the Carbonio versions
+  Diamante is written for and its known limits (2FA, unified quota read only, little
+  tried on a real server); new screenshots, made by `tools/screenshots.py`.
+- Health and `check quota` no longer say that the unified quota cannot be read: they
+  point to the cards that show it.
+
 ### Changed
 - **Aligned with the official attribute table 5.5.0** (docs.zextras.com/attr, checked
   2026-12-22; before, an older attrs.xml of the mailbox source): `tools/attr_catalog.py`

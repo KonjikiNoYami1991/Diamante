@@ -104,7 +104,7 @@
   "health.unhealthy": "The server reports it is NOT healthy.",
   "health.services_summary": "Stopped services: {down} of {total}",
   "health.queue_thresholds": "Per-server thresholds: warning {warn}, critical {crit} messages",
-  "health.quota_unlimited": "The server reports no quota limit (GetQuotaUsage): the mailboxes are unlimited, or the server uses the unified quota of Carbonio 26.9 and later, which Diamante cannot read yet.",
+  "health.quota_unlimited": "The server reports no quota limit (GetQuotaUsage): the mailboxes are unlimited, or the server uses the unified quota of Carbonio 26.06 and later: see the Unified quota tab of an account, domain or class of service.",
   "health.quota_largest": "Largest mailboxes (space used, mail only):",
   "health.quota_thresholds": "Thresholds: warning {warn}%, critical {crit}% - fullest mailboxes:",
   "form.module": "Module",

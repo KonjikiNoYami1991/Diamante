@@ -250,7 +250,7 @@ def test_quota_check_says_when_no_account_has_a_limit(admin_profile, mocked):
     result = run_check("quota", admin_profile, lambda: PASSWORD)
     assert result.status is Status.OK and result.details["unlimited"] is True
     assert "no quota limit from GetQuotaUsage in 1 domain(s), 2 account(s)" in result.summary
-    assert "unified quota of Carbonio 26.9+" in result.summary  # open point 30
+    assert "unified quota of Carbonio 26.06+" in result.summary  # open point 30
     assert "max 0.0%" not in result.summary and "max_pct=0%;85;95" in result.line()
     mocked.script["GetQuotaUsageRequest"] = [
         (200, quota_env([("a@example.org", 10 * MB, 100 * MB), ("u@example.org", GB, 0)]))

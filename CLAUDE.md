@@ -213,7 +213,7 @@ if a change breaks an existing feature, stop and ask before adapting it.
   https://docs.zextras.com/carbonio/html/ (e.g. `adminpanel/domains/account_status.html`,
   `adminpanel/domains/account_quota.html`)
 - CLI reference (only to understand behaviour; Diamante never runs these commands):
-  https://docs.zextras.com/carbonio/html/cli_commands/
+  https://docs.zextras.com/carbonio/html/cli_commands/toc.html
 - Mail DNS standards used by the Doctor: SPF RFC 7208 (https://www.rfc-editor.org/rfc/rfc7208),
   DMARC RFC 7489 (https://www.rfc-editor.org/rfc/rfc7489), DKIM RFC 6376
   (https://www.rfc-editor.org/rfc/rfc6376), null MX RFC 7505
@@ -246,7 +246,8 @@ Requests currently used (re-check each page when it changes or before touching i
   `/admin/quota/config/domains/{id}`
   (https://docs.zextras.com/apidoc/carbonio-storages/storages-quota-api.html).
 
-When a request is added or removed, update this list in the same commit.
+When a request is added or removed, update this list and `docs/SOURCES.md` (public page
+with a link per request, checked by `tests/test_sources.py`) in the same commit.
 
 ## Settings / profiles
 

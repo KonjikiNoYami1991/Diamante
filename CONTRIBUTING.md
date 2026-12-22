@@ -13,7 +13,8 @@ Thanks for helping! Please read these rules first: they keep the project safe to
 - **No PowerShell, no code generated or compiled at runtime, no subprocess tricks.**
 - All SOAP calls go through `diamante.core.soap.SoapClient`.
 - Before implementing a SOAP request, read its page in the official API reference and add a
-  test with a mocked response. Do not invent attributes.
+  test with a mocked response. Do not invent attributes. Add the request, with its link, to
+  [docs/SOURCES.md](docs/SOURCES.md) (a test checks it).
 - Test fixtures use `example.org` / `mail.example.org` only. Never commit real data, exports
   or screenshots with real data.
 - Do not use Zextras/Carbonio logos, colours or UI screenshots as branding.
@@ -23,7 +24,8 @@ Thanks for helping! Please read these rules first: they keep the project safe to
 1. Create a virtual environment and `pip install -e .[dev]`.
 2. Make small, reviewable changes.
 3. Run `ruff check .`, `ruff format --check .` and `pytest`; all must pass.
-4. Update `CHANGELOG.md` (and the README when behaviour changes).
+4. Update `CHANGELOG.md` (and the README when behaviour changes; `python tools/screenshots.py`
+   renders its screenshots again when the interface changes).
 5. Code, comments, docstrings and commit messages in English; UI text goes in
    `diamante/locales/it.json` **and** `en.json` (a test checks both have the same keys).
 

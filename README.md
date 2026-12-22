@@ -18,14 +18,16 @@
   <a href="#download">Download</a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="#command-line">Command line</a> ·
+  <a href="#carbonio-versions-and-known-limits">Versions and limits</a> ·
+  <a href="docs/SOURCES.md">Official sources</a> ·
   <a href="#italiano">🇮🇹 Italiano</a>
 </p>
 
 ---
 
 Diamante is an open-source **desktop app and command line for the administrators of
-Carbonio mail servers**. It talks to the server only through the official SOAP API and
-aims to be a full replacement for the web admin console, plus the clever, often-requested
+Carbonio mail servers**. It talks to the server only through the official APIs (SOAP, and
+REST to read the unified quota) and aims to be a full replacement for the web admin console, plus the clever, often-requested
 tools the console does not have: who has access to what, side-by-side comparisons, bulk
 changes from a model, a "Doctor" that finds forgotten problems, trends and quota forecasts.
 
@@ -33,14 +35,16 @@ It works with any Carbonio installation: nothing about your environment is hardc
 everything comes from the connection profiles you create.
 
 > [!NOTE]
-> **Status: v1.2.0 — who is signed in (global or delegated admin, user), reverse
-> searches from a person, a reviewed interface and passwords that need not be saved**
-> (M19), after the releases for Windows, Linux (AppImage) and macOS (Apple Silicon) of
-> M18 and the everyday tools of M17 (search as you type, export of every table,
-> distribution lists, automatic reply / forwarding / send rights, resources, mailbox
-> access, domains and classes of service). Every request is written from the official API
-> reference and tested against mocked responses; not yet verified on a real server.
-> What comes next: [docs/ROADMAP.md](docs/ROADMAP.md).
+> **Status.** The latest release is v1.2.0. This page describes the `main` branch, which
+> already has more: the new window (sections, "New" menu, a list beside every card),
+> forms to change accounts, domains, classes of service, servers and global configuration,
+> and the unified quota (read only). To use it before the next release, [run it from
+> source](#quick-start); what changed is in [CHANGELOG.md](CHANGELOG.md).
+>
+> Every request is written from the [official documentation](docs/SOURCES.md) and tested
+> against mocked responses. **Almost nothing has been tried on a real server yet**: read
+> [Carbonio versions and known limits](#carbonio-versions-and-known-limits) before using
+> write mode in production.
 
 ## Safe by design
 
@@ -55,8 +59,9 @@ everything comes from the connection profiles you create.
 
 ## Features
 
-The sidebar groups the pages as below. Admin pages need an admin profile; a page appears
-only if it is enabled in the profile.
+The icon bar on the left opens the sections below; the bar next to it lists the pages of
+the section. Admin pages need an admin profile; a page appears only if it is enabled in
+the profile (a new profile starts with Health only: turn on the others in Menu → Profiles).
 
 **Who is signed in.** At start, at every profile switch (Menu → Profiles, "Use this
 profile") and with "Test connection"
@@ -105,7 +110,7 @@ secrets), useful to check a delegated account.
 
 | Page | What it does |
 |---|---|
-| **Domains and classes of service** | Every domain with its status, accounts per class of service against the **account limits** (whole domain and per class of service, marked in words when near full), **seats by size** (per class of service: mailbox size, accounts, seats, free or how many over the limit; providers often sell these seats as licences), default class of service, virtual host names and every setting **in words** (names instead of ids, Yes/No, sizes, durations; raw attributes in their own tab and in `--json`), plus the fullest mailboxes; every class of service with its policies and **who uses it** (accounts per domain, and the accounts themselves on request, including those that get it as the domain default). The settings of a domain and the policies of a class of service can be **changed in a form** (one field per setting; only what changes is sent, with the usual confirmation, dry run and audit). |
+| **Domains and classes of service** | Every domain with its status, accounts per class of service against the **account limits** (whole domain and per class of service, marked in words when near full), **seats by size** (per class of service: mailbox size, accounts, seats, free or how many over the limit; providers often sell these seats as licences), default class of service, virtual host names and every setting **in words** (names instead of ids, Yes/No, sizes, durations; raw attributes in their own tab and in `--json`), plus the fullest mailboxes; every class of service with its policies and **who uses it** (accounts per domain, and the accounts themselves on request, including those that get it as the domain default). The settings of a domain and the policies of a class of service can be **changed in a form** (one field per setting; only what changes is sent, with the usual confirmation, dry run and audit). The **unified quota** of a domain or class of service is shown read only (Carbonio 26.06+). |
 | **Servers and configuration** | The **global configuration** and every **server** in a list on the left, their settings on the right: every setting the official attribute table lets an administrator give them (MTA and relay, anti-spam, anti-virus, attachments and sizes, IMAP, POP3, LMTP, web and ports, security, calendar, GAL, backup, logs, look of the web interfaces, and the other ones under their own name in *Advanced*), one control each, with where the value comes from (set on the server, from the global configuration, or the product default) and which services to restart. Secrets, keys and certificates are never shown. Changes are plans (ModifyConfig / ModifyServer) with confirmation, dry run and audit. Global administrators. |
 | **Bulk** | Make accounts, lists, classes of service or calendar shares like a model, choosing exactly what (an attribute, a value, an alias, a member, a share…), also across servers; clone an account; changes from a CSV. Identity, system and secret attributes are never written. |
 | **Compare** | Two to four accounts, classes of service, lists or calendars side by side, also from different servers (e.g. production and test); differences marked in words and symbols. **Snapshots** save them locally to see later what changed. |
@@ -113,7 +118,12 @@ secrets), useful to check a delegated account.
 
 ### ✨ Everywhere
 
-- **Overview** with the state of the servers at a glance.
+- **Overview** with the state of the servers at a glance and the most used actions.
+- **"New" menu** in the top bar: account, list, resource… from any page; a breadcrumb
+  says where you are.
+- **List beside the card** for accounts, lists, domains, classes of service and servers:
+  click one, change it on the right. Leaving a form with unsaved changes asks first.
+- **Failures say what to do**, in words, next to the technical detail.
 - **Search as you type** (Ctrl+F): accounts, lists, aliases, resources and domains in the
   directory, next to your recent objects.
 - **Command palette** (Ctrl+K), Ctrl+1…9 to jump to a section, favourites and recent
@@ -122,17 +132,22 @@ secrets), useful to check a delegated account.
 - **Right-click on any table**: copy, export to Excel or CSV exactly as shown, plus the
   actions of the page. Exported cells are always text, never formulas.
 - Italian or English; light, dark, high-contrast or system theme (contrast tested to WCAG AA);
-  status always shown with icon **and** words; every control reachable from the keyboard.
+  status always shown with icon **and** words; every control reachable from the keyboard
+  and named for screen readers; text size from 80 % to 200 % (Ctrl +, Ctrl -, Ctrl 0).
 
 ## Screenshots
 
 <p align="center">
-  <img src="docs/screenshots/overview.png" width="49%" alt="Overview">
-  <img src="docs/screenshots/account.png" width="49%" alt="Account card">
+  <img src="docs/screenshots/overview.png" width="49%" alt="Overview: state of the servers and quick actions">
+  <img src="docs/screenshots/account.png" width="49%" alt="Accounts: the list on the left, the card with its form on the right">
+</p>
+<p align="center">
+  <img src="docs/screenshots/domain.png" width="49%" alt="Settings of a domain in a form">
+  <img src="docs/screenshots/servers.png" width="49%" alt="Global configuration and servers, one control per setting">
 </p>
 
-More: [Find](docs/screenshots/find.png) · [Doctor](docs/screenshots/doctor.png) ·
-[Calendars](docs/screenshots/calendar.png). Screenshots use example data only.
+More: [Doctor](docs/screenshots/doctor.png) · [Calendars](docs/screenshots/calendar.png).
+Screenshots use example data only (`python tools/screenshots.py`).
 
 ## Download
 
@@ -452,6 +467,33 @@ diamante calendar freebusy alice@example.org bob@example.org --profile NAME --fr
 
 Distribution lists, resources and mailbox access are managed from the graphical interface.
 
+## Carbonio versions and known limits
+
+| | |
+|---|---|
+| **Written for** | The SOAP API reference 4.36.3, the attribute table 5.5.0 and the changelogs of Carbonio 26.3, 26.6 and 26.9 (checked on 2026-12-22). |
+| **Seen on a real server** | Carbonio 26.9, reading only: role of the account, visible domains and classes of service, `GetQuotaUsage`. |
+| **Not tried on a real server** | Everything else, **including every change**. Start with write mode off, use dry run, then try on a test account. The list of checks is in [docs/REAL_SERVER_CHECKS.md](docs/REAL_SERVER_CHECKS.md): results are welcome. |
+| **Older versions** | They may work, but none was tested, so no minimum version is promised. The unified quota needs 26.6 or later. |
+
+Known limits:
+
+- **Two-factor authentication**: an account with 2FA enabled cannot sign in to Diamante.
+  [Since Carbonio 26.6](https://docs.zextras.com/carbonio/html/upgrade/changelogs/changelog-26.06.0.html)
+  the SOAP sign-in enforces the second factor, and the reference does not say how to send the code.
+- **Unified quota: read only.** Its
+  [official API](https://docs.zextras.com/apidoc/carbonio-storages/storages-quota-api.html)
+  is a beta that does not state the public address or the unit of the numbers. Diamante
+  asks on the admin port (or at the address set in the profile) and shows the size "if in
+  bytes"; it does not change the quota.
+- **Health, History and `check quota`** still use `GetQuotaUsage`, which counts mail only
+  and may give no limit where the unified quota is active.
+- Some changes to servers and global configuration need a service restart: Diamante says
+  which services, but does not restart them.
+
+Every request, attribute and standard used, with a link to its official page:
+**[docs/SOURCES.md](docs/SOURCES.md)**.
+
 ## Development
 
 ```bash
@@ -469,8 +511,10 @@ pip install -e .[build]
 python tools/build.py
 ```
 
-See [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md) and
-[CHANGELOG.md](CHANGELOG.md).
+Documentation: [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md),
+[CHANGELOG.md](CHANGELOG.md), [official sources](docs/SOURCES.md),
+[roadmap and open points](docs/ROADMAP.md),
+[checks on a real server](docs/REAL_SERVER_CHECKS.md).
 
 ---
 
@@ -479,8 +523,8 @@ See [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md) and
 <p align="center"><em>Suite di gestione e controllo dello stato per Carbonio</em></p>
 
 Diamante è un'applicazione desktop e a riga di comando, open source, **per chi amministra
-server di posta Carbonio**. Parla con il server solo attraverso le API SOAP ufficiali e
-punta a sostituire la console web di amministrazione, aggiungendo gli strumenti furbi e
+server di posta Carbonio**. Parla con il server solo attraverso le API ufficiali (SOAP, e
+REST per leggere la quota unificata) e punta a sostituire la console web di amministrazione, aggiungendo gli strumenti furbi e
 spesso richiesti che la console non ha: chi ha accesso a cosa, confronti affiancati,
 modifiche in blocco da un modello, un "Doctor" che trova i problemi dimenticati, andamenti
 e previsione delle quote.
@@ -489,14 +533,17 @@ Funziona con qualsiasi installazione di Carbonio: nulla del tuo ambiente è scri
 codice, tutto arriva dai profili di connessione che crei.
 
 > [!NOTE]
-> **Stato: v1.2.0 — chi ha fatto l'accesso (admin globale o delegato, utente), ricerche
-> inverse a partire da una persona, interfaccia rivista e password che si possono non
-> salvare** (M19), dopo le release per Windows, Linux (AppImage) e macOS (Apple Silicon)
-> dell'M18 e gli strumenti quotidiani dell'M17 (ricerca mentre scrivi, esportazione di
-> ogni tabella, liste di distribuzione, risposta automatica / inoltro / deleghe di invio,
-> risorse, accesso alle caselle, domini e classi di servizio). Ogni richiesta è scritta
-> dalla documentazione ufficiale delle API e provata con risposte simulate; non ancora
-> verificata su un server reale. I prossimi passi: [docs/ROADMAP.md](docs/ROADMAP.md).
+> **Stato.** L'ultima release è la v1.2.0. Questa pagina descrive il ramo `main`, che ha
+> già di più: la nuova finestra (sezioni, menu "Nuovo", un elenco accanto a ogni scheda),
+> le maschere per modificare account, domini, classi di servizio, server e configurazione
+> globale, e la quota unificata (sola lettura). Per usarlo prima della prossima release,
+> [avvialo dai sorgenti](#primi-passi); le novità sono in [CHANGELOG.md](CHANGELOG.md)
+> (in inglese).
+>
+> Ogni richiesta è scritta dalla [documentazione ufficiale](docs/SOURCES.md) e provata con
+> risposte simulate. **Quasi nulla è stato ancora provato su un server reale**: leggi
+> [Versioni di Carbonio e limiti noti](#versioni-di-carbonio-e-limiti-noti) prima di usare
+> la modalità scrittura in produzione.
 
 ### Sicuro per progetto
 
@@ -511,8 +558,10 @@ codice, tutto arriva dai profili di connessione che crei.
 
 ### Funzioni
 
-La barra laterale raggruppa le pagine come qui sotto. Le pagine di amministrazione
-richiedono un profilo amministratore; una pagina compare solo se è attiva nel profilo.
+La barra con le icone a sinistra apre le sezioni qui sotto; quella accanto elenca le pagine
+della sezione. Le pagine di amministrazione richiedono un profilo amministratore; una
+pagina compare solo se è attiva nel profilo (un profilo nuovo parte solo con Salute: le
+altre si attivano in Menu → Profili).
 
 **Chi ha fatto l'accesso.** All'avvio, a ogni cambio di profilo (Menu → Profili, "Usa
 questo profilo") e con "Test connessione"
@@ -561,7 +610,7 @@ stati trovati (senza segreti), utile per verificare un account delegato.
 
 | Pagina | Cosa fa |
 |---|---|
-| **Domini e classi di servizio** | Ogni dominio con stato, account per classe di servizio confrontati con i **limiti di account** (dell'intero dominio e per classe di servizio, segnalati a parole quando sono quasi pieni), **posti per taglia** (per classe di servizio: taglia della casella, account, posti, liberi o quanti oltre il limite; spesso il fornitore li vende come licenze), classe di servizio predefinita, nomi host virtuali e tutte le impostazioni **in parole** (nomi invece di id, Sì/No, dimensioni, durate; gli attributi grezzi nella loro scheda e in `--json`), più le caselle più piene; ogni classe di servizio con le sue regole e **chi la usa** (account per dominio e, su richiesta, gli account stessi, compresi quelli che la ricevono come predefinita del dominio). Le impostazioni di un dominio e le regole di una classe di servizio si **modificano in una maschera** (un campo per impostazione; viene inviato solo ciò che cambia, con la solita conferma, simulazione e audit). |
+| **Domini e classi di servizio** | Ogni dominio con stato, account per classe di servizio confrontati con i **limiti di account** (dell'intero dominio e per classe di servizio, segnalati a parole quando sono quasi pieni), **posti per taglia** (per classe di servizio: taglia della casella, account, posti, liberi o quanti oltre il limite; spesso il fornitore li vende come licenze), classe di servizio predefinita, nomi host virtuali e tutte le impostazioni **in parole** (nomi invece di id, Sì/No, dimensioni, durate; gli attributi grezzi nella loro scheda e in `--json`), più le caselle più piene; ogni classe di servizio con le sue regole e **chi la usa** (account per dominio e, su richiesta, gli account stessi, compresi quelli che la ricevono come predefinita del dominio). Le impostazioni di un dominio e le regole di una classe di servizio si **modificano in una maschera** (un campo per impostazione; viene inviato solo ciò che cambia, con la solita conferma, simulazione e audit). La **quota unificata** di un dominio o di una classe di servizio si vede in sola lettura (Carbonio 26.06+). |
 | **Server e configurazione** | La **configurazione globale** e ogni **server** in un elenco a sinistra, le impostazioni a destra: tutte quelle che la tabella ufficiale degli attributi permette di dare (MTA e relay, antispam, antivirus, allegati e dimensioni, IMAP, POP3, LMTP, web e porte, sicurezza, calendario, GAL, backup, log, aspetto delle interfacce web, e le altre con il loro nome in *Avanzate*), ognuna con il suo controllo, da dove viene il valore (impostato sul server, dalla configurazione globale o predefinito) e quali servizi riavviare. Segreti, chiavi e certificati non sono mai mostrati. Le modifiche sono piani (ModifyConfig / ModifyServer) con conferma, simulazione e registro. Amministratori globali. |
 | **Operazioni massive** | Rende account, liste, classi di servizio o condivisioni di agenda uguali a un modello scegliendo esattamente cosa (un attributo, un valore, un alias, un membro, una condivisione…), anche tra server diversi; clona un account; modifiche da CSV. Attributi di identità, di sistema e segreti non vengono mai scritti. |
 | **Confronta** | Da due a quattro account, classi di servizio, liste o agende affiancati, anche da server diversi (per esempio produzione e test); differenze indicate a parole e con simboli. Le **istantanee** li salvano in locale per vedere più avanti cosa è cambiato. |
@@ -569,7 +618,12 @@ stati trovati (senza segreti), utile per verificare un account delegato.
 
 #### ✨ Ovunque
 
-- **Panoramica** con lo stato dei server a colpo d'occhio.
+- **Panoramica** con lo stato dei server a colpo d'occhio e le azioni più usate.
+- **Menu "Nuovo"** nella barra in alto: account, lista, risorsa… da qualsiasi pagina; un
+  percorso dice sempre dove sei.
+- **Elenco accanto alla scheda** per account, liste, domini, classi di servizio e server:
+  un clic e modifichi a destra. Se lasci una maschera non salvata, prima te lo chiede.
+- **Gli errori dicono cosa fare**, a parole, accanto al dettaglio tecnico.
 - **Ricerca mentre scrivi** (Ctrl+F): account, liste, alias, risorse e domini nella
   directory, accanto agli oggetti recenti.
 - **Palette dei comandi** (Ctrl+K), Ctrl+1…9 per saltare a una sezione, preferiti e
@@ -579,7 +633,10 @@ stati trovati (senza segreti), utile per verificare un account delegato.
   più le azioni della pagina. Le celle esportate sono sempre testo, mai formule.
 - Italiano (predefinito) o inglese; tema chiaro, scuro, alto contrasto o come il sistema
   (contrasto verificato WCAG AA); lo stato è sempre icona **e** parole; ogni comando si
-  raggiunge da tastiera.
+  raggiunge da tastiera e ha un nome per i lettori di schermo; testo dall'80 % al 200 %
+  (Ctrl +, Ctrl -, Ctrl 0).
+
+Le immagini sono nella [sezione inglese](#screenshots).
 
 ### Scaricare
 
@@ -644,6 +701,33 @@ funziona sempre e non invia nulla), chiedono conferma salvo `--yes` e vengono re
 in `audit.jsonl` nella cartella di configurazione. I report contengono dati personali:
 conservali secondo la vostra policy privacy e non metterli mai nel repository. Liste di
 distribuzione, risorse e accesso alle caselle si gestiscono dall'interfaccia grafica.
+
+### Versioni di Carbonio e limiti noti
+
+| | |
+|---|---|
+| **Scritto per** | La documentazione delle API SOAP 4.36.3, la tabella degli attributi 5.5.0 e i changelog di Carbonio 26.3, 26.6 e 26.9 (controllati il 22/12/2026). |
+| **Visto su un server reale** | Carbonio 26.9, solo in lettura: ruolo dell'account, domini e classi di servizio visibili, `GetQuotaUsage`. |
+| **Mai provato su un server reale** | Tutto il resto, **comprese tutte le modifiche**. Comincia con la modalità scrittura spenta, usa la simulazione, poi prova su un account di test. L'elenco dei controlli è in [docs/REAL_SERVER_CHECKS.md](docs/REAL_SERVER_CHECKS.md) (in inglese): i risultati sono benvenuti. |
+| **Versioni precedenti** | Potrebbero funzionare, ma nessuna è stata provata, quindi non è promessa una versione minima. La quota unificata richiede la 26.6 o successiva. |
+
+Limiti noti:
+
+- **Autenticazione a due fattori**: un account con la 2FA attiva non può accedere a
+  Diamante. [Da Carbonio 26.6](https://docs.zextras.com/carbonio/html/upgrade/changelogs/changelog-26.06.0.html)
+  l'accesso SOAP pretende il secondo fattore, e la documentazione non dice come inviare il codice.
+- **Quota unificata: sola lettura.** La sua
+  [API ufficiale](https://docs.zextras.com/apidoc/carbonio-storages/storages-quota-api.html)
+  è una beta che non indica l'indirizzo pubblico né l'unità dei numeri. Diamante la chiede
+  sulla porta admin (o all'indirizzo scritto nel profilo) e mostra la dimensione "se in
+  byte"; non modifica la quota.
+- **Salute, Storico e `check quota`** usano ancora `GetQuotaUsage`, che conta solo la posta
+  e può non indicare limiti dove è attiva la quota unificata.
+- Alcune modifiche a server e configurazione globale richiedono il riavvio di un servizio:
+  Diamante dice quali, ma non li riavvia.
+
+Ogni richiesta, attributo e standard usato, con il link alla pagina ufficiale:
+**[docs/SOURCES.md](docs/SOURCES.md)** (in inglese).
 
 ---
 
