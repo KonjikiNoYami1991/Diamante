@@ -2453,5 +2453,17 @@
   "empty.compare": "Scrivi due o più oggetti e premi Confronta: qui compaiono le differenze.",
   "empty.bulk": "Scrivi il modello e i destinatari, poi «Leggi e confronta»: qui compaiono le differenze da allineare.",
   "qt.unsaved.title": "Modifiche non salvate",
-  "qt.unsaved.text": "Hai cambiato dei valori senza salvarli. Se apri un altro oggetto le modifiche vanno perse.\n\nScartarle?"
+  "qt.unsaved.text": "Hai cambiato dei valori senza salvarli. Se apri un altro oggetto le modifiche vanno perse.\n\nScartarle?",
+  "qt.text.bigger": "Testo più grande (Ctrl +)",
+  "qt.text.smaller": "Testo più piccolo (Ctrl -)",
+  "qt.text.normal": "Testo normale (Ctrl 0)",
+  "qt.text.now": "Dimensione del testo: {percent}%",
+  "qt.table_named": "Tabella: {columns}",
+  "qt.hint.tls": "Il certificato del server non è stato accettato: controlla nel profilo la modalità TLS o il file della CA.",
+  "qt.hint.timeout": "Il server non ha risposto in tempo: riprova, oppure aumenta il tempo di attesa nel profilo.",
+  "qt.hint.network": "Il server non è raggiungibile: controlla la rete o la VPN e il nome host nel profilo, poi riprova.",
+  "qt.hint.auth": "Accesso rifiutato: controlla utente e password del profilo (o se l'account è bloccato).",
+  "qt.hint.expired": "La sessione è scaduta: riprova, Diamante accede di nuovo.",
+  "qt.hint.rights": "L'account del profilo non ha i diritti per questa operazione.",
+  "qt.hint.two_factor": "L'account chiede la verifica in due passaggi, che Diamante non gestisce ancora."
 }

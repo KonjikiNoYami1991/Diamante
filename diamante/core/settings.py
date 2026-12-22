@@ -11,6 +11,8 @@ from diamante.core import paths
 from diamante.core.i18n import AVAILABLE_LANGUAGES, DEFAULT_LANGUAGE
 from diamante.core.profiles import THEMES, atomic_write_json
 
+TEXT_SCALE_MIN, TEXT_SCALE_MAX, TEXT_SCALE_STEP = 80, 200, 10
+
 
 class AppSettings(BaseModel):
     model_config = ConfigDict(extra="ignore")
@@ -19,6 +21,12 @@ class AppSettings(BaseModel):
     theme: str = "dark"
     last_profile_id: str | None = None
     collapsed_groups: list[str] = []  # sidebar groups the user closed (Qt interface)
+    text_scale: int = 100  # text size in percent of the system's (Qt interface)
+
+    @field_validator("text_scale")
+    @classmethod
+    def _text_scale(cls, value: int) -> int:
+        return min(max(int(value), TEXT_SCALE_MIN), TEXT_SCALE_MAX)
 
     @field_validator("language")
     @classmethod

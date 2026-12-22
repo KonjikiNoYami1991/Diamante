@@ -56,7 +56,14 @@ from diamante.core.recents import Item, Recents
 from diamante.core.redact import install_log_redaction
 from diamante.core.role import RoleReport, connection_text, detect_role, role_label, role_summary
 from diamante.core.scope import scope_of
-from diamante.core.settings import AppSettings, load_settings, save_settings
+from diamante.core.settings import (
+    TEXT_SCALE_MAX,
+    TEXT_SCALE_MIN,
+    TEXT_SCALE_STEP,
+    AppSettings,
+    load_settings,
+    save_settings,
+)
 from diamante.core.tls import is_insecure
 from diamante.modules import ModuleInfo, enabled_for, load_builtin_modules
 from diamante.qt import icons, theme
@@ -351,6 +358,9 @@ class MainWindow(QMainWindow):
             ("menu.about", self.open_about),
         ):
             menu.addAction(t(key), slot)
+        menu.addSeparator()
+        for key, step in (("qt.text.bigger", 1), ("qt.text.smaller", -1), ("qt.text.normal", 0)):
+            menu.addAction(t(key), lambda step=step: self.text_size(step))
         menu_btn.setMenu(menu)
         row.addWidget(menu_btn)
         return top
@@ -521,6 +531,10 @@ class MainWindow(QMainWindow):
             self._shortcuts.append(shortcut)
 
         add("Ctrl+K", self.open_palette)
+        add(QKeySequence.StandardKey.ZoomIn, lambda: self.text_size(1))
+        add("Ctrl+=", lambda: self.text_size(1))
+        add(QKeySequence.StandardKey.ZoomOut, lambda: self.text_size(-1))
+        add("Ctrl+0", lambda: self.text_size(0))
         add(QKeySequence.StandardKey.Find, self.focus_search)
         for n in range(1, 10):
             add(f"Ctrl+{n}", lambda n=n: self._jump(n - 1))
@@ -932,6 +946,19 @@ class MainWindow(QMainWindow):
         self._rebuild()
         self.detect_role()
 
+    def text_size(self, step: int) -> None:
+        """Bigger (1), smaller (-1) or normal (0) text in the whole window (Ctrl +, Ctrl -,
+        Ctrl 0, and the Menu); kept in the settings. Nothing is rebuilt: what is shown
+        stays."""
+        scale = 100 if step == 0 else self.settings.text_scale + step * TEXT_SCALE_STEP
+        scale = min(max(scale, TEXT_SCALE_MIN), TEXT_SCALE_MAX)
+        self.settings.text_scale = scale
+        save_settings(self.settings)
+        app = QApplication.instance()
+        if isinstance(app, QApplication):
+            theme.rescale(app, scale)
+        self.status.set("info", t("qt.text.now", percent=scale))
+
     def apply_prefs(self, language: str, theme_name: str, *, save_to_profile: bool = True) -> None:
         self.settings.language = language
         self.settings.theme = theme_name
@@ -943,7 +970,7 @@ class MainWindow(QMainWindow):
         set_language(language)
         app = QApplication.instance()
         if isinstance(app, QApplication):
-            theme.apply(app, theme_name)
+            theme.apply(app, theme_name, self.settings.text_scale)
         self._rebuild()
 
     def profiles_changed(self, profile: Profile | None) -> None:
@@ -1098,7 +1125,8 @@ def create_app(argv: list[str] | None = None) -> QApplication:
         app = QApplication(argv if argv is not None else sys.argv)
     app.setApplicationName(APP_NAME)
     app.setApplicationVersion(__version__)
-    theme.apply(app, load_settings().theme)
+    settings = load_settings()
+    theme.apply(app, settings.theme, settings.text_scale)
     return app
 
 

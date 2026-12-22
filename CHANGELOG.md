@@ -13,6 +13,18 @@ uses [Semantic Versioning](https://semver.org/).
   in the same style. Borders, focus and accent now reach the WCAG non-text contrast
   (3:1) in every theme, checked by a test (`theme.UI_PAIRS`), as the text already did
   (4.5:1).
+- **Text size**: Ctrl + / Ctrl - / Ctrl 0 and three entries in the Menu make the text
+  of the whole window bigger or smaller, from 80 % to 200 % of the system size (WCAG
+  1.4.4), titles and sidebar included; kept in the settings. Changing it is instant
+  (the fixed sizes are set on the widgets, not through the stylesheet).
+- **Screen readers**: every table has a name (its columns until the page gives a
+  better one), and results and errors in the status line are announced (Qt 6.8+). A
+  test walks every page and checks that every control has a name and takes the
+  keyboard focus.
+- **Failures say what to do**: next to the technical detail, a line in words for an
+  unreachable server (network, VPN, host name), a timeout (try again or raise the
+  profile's timeout), a refused certificate, a refused sign-in, an expired session,
+  missing rights and two-step verification.
 - **Empty tables say what to do** ("Choose the sections and press Run the checks…")
   instead of staying blank.
 - **Double click or Enter on a row opens it**: in tables with a right-click menu and

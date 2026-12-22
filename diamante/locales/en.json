@@ -2453,5 +2453,17 @@
   "empty.compare": "Type two or more objects and press Compare: the differences appear here.",
   "empty.bulk": "Type the model and the receivers, then “Read and compare”: the differences to align appear here.",
   "qt.unsaved.title": "Unsaved changes",
-  "qt.unsaved.text": "You changed some values without saving them. Opening another object loses them.\n\nDiscard them?"
+  "qt.unsaved.text": "You changed some values without saving them. Opening another object loses them.\n\nDiscard them?",
+  "qt.text.bigger": "Bigger text (Ctrl +)",
+  "qt.text.smaller": "Smaller text (Ctrl -)",
+  "qt.text.normal": "Normal text (Ctrl 0)",
+  "qt.text.now": "Text size: {percent}%",
+  "qt.table_named": "Table: {columns}",
+  "qt.hint.tls": "The server's certificate was not accepted: check the TLS mode or the CA file in the profile.",
+  "qt.hint.timeout": "The server did not answer in time: try again, or raise the timeout in the profile.",
+  "qt.hint.network": "The server cannot be reached: check the network or VPN and the host name in the profile, then try again.",
+  "qt.hint.auth": "Sign-in refused: check the profile's user name and password (or whether the account is locked).",
+  "qt.hint.expired": "The session expired: try again, Diamante signs in again.",
+  "qt.hint.rights": "The profile's account lacks the rights for this operation.",
+  "qt.hint.two_factor": "The account asks for two-step verification, which Diamante does not handle yet."
 }

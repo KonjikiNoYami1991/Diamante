@@ -2321,3 +2321,102 @@ def test_double_click_runs_the_first_read_only_menu_entry(qapp):
     own.addTopLevelItem(other)
     own.itemActivated.emit(other, 0)
     assert ran == ["open", "own"]  # the page's own action wins
+
+
+def test_every_control_of_every_page_has_a_name_and_takes_the_keyboard(window_for, admin_profile):
+    """Screen readers and keyboard users: every control a page shows has a name (its
+    own, its text or a label pointing to it) and can take the keyboard focus. Qt's
+    own parts (headers, combo pop-ups, clear buttons, tab scroll arrows) are left out."""
+    from PySide6.QtWidgets import (
+        QAbstractButton,
+        QAbstractItemView,
+        QAbstractSpinBox,
+        QComboBox,
+        QHeaderView,
+        QLabel,
+        QLineEdit,
+        QPlainTextEdit,
+        QTabBar,
+        QTextEdit,
+    )
+
+    from diamante.modules import load_builtin_modules
+
+    controls = (
+        QAbstractButton,
+        QLineEdit,
+        QComboBox,
+        QAbstractSpinBox,
+        QAbstractItemView,
+        QTextEdit,
+        QPlainTextEdit,
+    )
+    ids = [m.id for m in load_builtin_modules()]
+    assert len(ids) > 15
+    window = window_for(admin_profile.model_copy(update={"enabled_modules": ids}))
+
+    def qt_part(widget) -> bool:
+        if isinstance(widget, QHeaderView) or isinstance(widget.parent(), (QTabBar, QComboBox)):
+            return True
+        if isinstance(widget, QAbstractButton) and isinstance(widget.parent(), QLineEdit):
+            return True  # the clear button: Esc / select-all + Delete do the same
+        node = widget
+        while node is not None:
+            if isinstance(node.parent(), (QAbstractSpinBox, QComboBox)):
+                return True
+            node = node.parent()
+        return False
+
+    problems = []
+    for module_id in ids:
+        page = page_of(window, module_id)
+        buddies = {id(label.buddy()) for label in page.findChildren(QLabel) if label.buddy()}
+        for widget in page.findChildren(QWidget):
+            if not isinstance(widget, controls) or qt_part(widget):
+                continue
+            if widget.objectName().startswith("qt_"):  # Qt's own (e.g. table corner)
+                continue
+            named = (
+                bool(widget.accessibleName())
+                or (isinstance(widget, QAbstractButton) and bool(widget.text().strip()))
+                or id(widget) in buddies
+            )
+            focus = widget.focusPolicy() != Qt.FocusPolicy.NoFocus
+            if not (named and focus):
+                problems.append(f"{module_id}: {type(widget).__name__} {widget.objectName()}")
+    assert not problems, problems
+
+
+def test_text_size_grows_and_is_kept(window_for, admin_profile, qapp):
+    from diamante.core.settings import load_settings
+    from diamante.qt import theme
+
+    window = window_for(admin_profile)
+    window.text_size(0)
+    normal = qapp.font().pointSizeF()
+    window.text_size(1)
+    window.text_size(1)
+    assert qapp.font().pointSizeF() == pytest.approx(normal * 1.2)
+    assert load_settings().text_scale == 120
+    title = next(
+        w for w in qapp.allWidgets() if w.property("role") == "title" and w.window() is window
+    )
+    assert title.font().pointSizeF() == pytest.approx(18 * 1.2)  # titles too
+    window.settings.text_scale = 190
+    window.text_size(1)
+    window.text_size(1)
+    assert load_settings().text_scale == 200  # at most twice the size (WCAG 1.4.4)
+    window.text_size(0)
+    assert qapp.font().pointSizeF() == pytest.approx(normal)
+    assert theme.CURRENT["scale"] == 100
+
+
+def test_failures_say_what_to_do():
+    from diamante.core import errors
+    from diamante.qt.page import error_hint
+
+    assert error_hint(errors.RequestTimeout("x")) == t("qt.hint.timeout")
+    assert error_hint(errors.TlsError("x")) == t("qt.hint.tls")
+    assert error_hint(errors.TransportError("x")) == t("qt.hint.network")
+    assert error_hint(errors.PermissionDenied("c", "r")) == t("qt.hint.rights")
+    assert error_hint(ValueError("x")) == ""

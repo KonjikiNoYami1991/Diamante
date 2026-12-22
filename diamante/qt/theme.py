@@ -11,9 +11,9 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from PySide6.QtCore import Qt
+from PySide6.QtCore import QEvent, QObject, Qt
 from PySide6.QtGui import QColor, QGuiApplication, QPalette
-from PySide6.QtWidgets import QApplication
+from PySide6.QtWidgets import QApplication, QWidget
 
 SYSTEM = "system"
 WCAG_AA = 4.5
@@ -169,11 +169,11 @@ def resolve(name: str) -> str:
     return "light" if scheme == Qt.ColorScheme.Light else "dark"
 
 
-CURRENT: dict[str, Palette] = {"palette": PALETTES["dark"]}
+CURRENT: dict[str, object] = {"palette": PALETTES["dark"]}
 
 
 def current() -> Palette:
-    return CURRENT["palette"]
+    return CURRENT["palette"]  # type: ignore[return-value]
 
 
 def mix(a: str, b: str, amount: float) -> str:
@@ -199,7 +199,11 @@ WCAG_UI = 3.0
 
 
 def stylesheet(p: Palette) -> str:
+    """The style of every widget. No font sizes here: they follow the text size
+    setting through :class:`FontSizes` (setting a stylesheet again restyles every
+    widget, seconds on a full window)."""
     hc = p is PALETTES.get("high_contrast")
+
     hover = p.button if hc else mix(p.base, p.highlight, 0.10)
     header = p.alt_base if hc else mix(p.alt_base, p.highlight, 0.06)
     pressed = p.button if hc else mix(p.button, p.highlight, 0.18)
@@ -277,9 +281,9 @@ QPushButton[role="danger"]:disabled {{ color: {p.muted}; }}
 QLabel[role="warning"] {{ color: {p.warning_text}; }}
 QLabel[role="ok"] {{ color: {p.ok_text}; }}
 QLabel[role="muted"] {{ color: {p.muted}; }}
-QLabel[role="title"] {{ font-size: 18pt; font-weight: bold; }}
-QLabel[role="heading"] {{ font-size: 13pt; font-weight: bold; }}
-QLabel[role="profile"] {{ font-size: 12pt; font-weight: bold; padding: 0 4px; }}
+QLabel[role="title"] {{ font-weight: bold; }}
+QLabel[role="heading"] {{ font-weight: bold; }}
+QLabel[role="profile"] {{ font-weight: bold; padding: 0 4px; }}
 QLabel[badge="danger"] {{ background: {p.badge_danger}; color: {p.badge_text};
     border-radius: 9px; padding: 2px 10px; font-weight: bold; }}
 QLabel[badge="warning"] {{ background: {p.badge_warning}; color: {p.badge_text};
@@ -295,22 +299,68 @@ QToolButton#newButton {{ background: {p.highlight}; color: {p.highlight_text};
 QToolButton#newButton:focus {{ border: 2px solid {p.focus}; }}
 QWidget#rail {{ background: {p.alt_base}; border-right: 1px solid {p.border}; }}
 QToolButton#railButton {{ background: transparent; border: none; border-radius: 8px;
-    padding: 6px 2px; font-size: 8pt; }}
+    padding: 6px 2px; }}
 QToolButton#railButton:hover {{ background: {hover}; }}
 QToolButton#railButton:checked {{ background: {p.highlight}; color: {p.highlight_text}; }}
 QToolButton#railButton:focus {{ border: 2px solid {p.focus}; }}
-QLabel#breadcrumb {{ font-size: 9pt; }}
+QLabel#breadcrumb {{ }}
 QTreeWidget#sidebar {{ background: {p.base}; border: none; border-radius: 0;
-    border-right: 1px solid {p.border}; font-size: 11pt; }}
+    border-right: 1px solid {p.border}; }}
 QTreeWidget#sidebar::item {{ padding: 6px 8px; border-radius: 6px; }}
 QFrame#tile {{ background: {p.base}; border: 1px solid {p.border}; border-radius: 10px; }}
-QListWidget#sidebar {{ background: {p.alt_base}; border: none; font-size: 11pt; }}
+QListWidget#sidebar {{ background: {p.alt_base}; border: none; }}
 QListWidget#sidebar::item {{ padding: 7px 10px; }}
 """
 
 
-def apply(app: QApplication, name: str) -> str:
-    """Apply the theme ``name`` to the whole application; returns the palette used."""
+# Fixed sizes (points at 100 %) of some widgets, by ``role`` property or object name.
+ROLE_POINTS = {"title": 18.0, "heading": 13.0, "profile": 12.0}
+NAME_POINTS = {"railButton": 8.0, "breadcrumb": 9.0, "sidebar": 11.0}
+
+
+def _points(widget: QWidget) -> float | None:
+    role = widget.property("role")
+    if isinstance(role, str) and role in ROLE_POINTS:
+        return ROLE_POINTS[role]
+    return NAME_POINTS.get(widget.objectName())
+
+
+def size_font(widget: QWidget, scale: int) -> None:
+    points = _points(widget)
+    if points is not None:
+        font = widget.font()
+        size = points * scale / 100
+        if font.pointSizeF() != size:
+            font.setPointSizeF(size)
+            widget.setFont(font)
+
+
+class FontSizes(QObject):
+    """Gives the widgets with a fixed size (titles, sidebar, rail) their size at the
+    current text scale when they are first shown; :func:`rescale` updates those
+    already shown."""
+
+    def eventFilter(self, obj: QObject, event: QEvent) -> bool:
+        if event.type() == QEvent.Type.Polish and isinstance(obj, QWidget):
+            size_font(obj, int(CURRENT.get("scale", 100)))  # type: ignore[arg-type]
+        return False
+
+
+def rescale(app: QApplication, scale: int) -> None:
+    """New text size for the whole application (Ctrl +, Ctrl -, Ctrl 0): fast, the
+    stylesheet is not set again."""
+    base = float(CURRENT.setdefault("base_font", app.font().pointSizeF() or 10.0))  # type: ignore[arg-type]
+    CURRENT["scale"] = scale
+    font = app.font()
+    font.setPointSizeF(base * scale / 100)
+    app.setFont(font)
+    for widget in app.allWidgets():
+        size_font(widget, scale)
+
+
+def apply(app: QApplication, name: str, scale: int = 100) -> str:
+    """Apply the theme ``name`` to the whole application, with text at ``scale``
+    percent of the system size; returns the palette used."""
     resolved = resolve(name)
     p = PALETTES[resolved]
     CURRENT["palette"] = p
@@ -340,5 +390,9 @@ def apply(app: QApplication, name: str) -> str:
     ):
         pal.setColor(QPalette.ColorGroup.Disabled, role, QColor(p.muted))
     app.setPalette(pal)
+    if "font_sizes" not in CURRENT:
+        CURRENT["font_sizes"] = FontSizes(app)
+        app.installEventFilter(CURRENT["font_sizes"])  # type: ignore[arg-type]
     app.setStyleSheet(stylesheet(p))
+    rescale(app, scale)
     return resolved

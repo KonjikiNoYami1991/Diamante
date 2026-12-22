@@ -109,7 +109,9 @@ class ModulePage(QWidget):
         def finished(result: Any, error: BaseException | None) -> None:
             self.set_busy(False)
             if error is not None:
-                self.status.set("danger", t(failed_key, detail=str(redact(str(error)))))
+                message = t(failed_key, detail=str(redact(str(error))))
+                hint = error_hint(error)
+                self.status.set("danger", f"{message} {hint}".strip())
                 return
             self.status.clear_status()
             done(result)
@@ -296,6 +298,24 @@ class ModulePage(QWidget):
             self.app.log_line(line)
 
 
+def error_hint(error: BaseException) -> str:
+    """What to do about a failure, in words (the technical detail stays beside it)."""
+    from diamante.core import errors
+
+    for kind, key in (
+        (errors.TlsError, "qt.hint.tls"),
+        (errors.RequestTimeout, "qt.hint.timeout"),
+        (errors.TransportError, "qt.hint.network"),
+        (errors.AuthFailed, "qt.hint.auth"),
+        (errors.AuthExpired, "qt.hint.expired"),
+        (errors.PermissionDenied, "qt.hint.rights"),
+        (errors.TwoFactorRequired, "qt.hint.two_factor"),
+    ):
+        if isinstance(error, kind):
+            return t(key)
+    return ""
+
+
 class EmptyTree(QTreeWidget):
     """A table that says what to do while it is empty (never fake content inside it):
     ``empty_text`` is drawn in the middle, in the secondary text colour."""
@@ -334,6 +354,8 @@ class EmptyTree(QTreeWidget):
 def make_tree(headers: list[str], *, multi: bool = False, empty: str = "") -> QTreeWidget:
     tree = EmptyTree(empty)
     tree.setHeaderLabels(headers)
+    # a name for screen readers until the page gives a better one
+    tree.setAccessibleName(t("qt.table_named", columns=", ".join(h for h in headers if h)))
     tree.setAlternatingRowColors(True)
     tree.setRootIsDecorated(False)
     tree.setUniformRowHeights(True)

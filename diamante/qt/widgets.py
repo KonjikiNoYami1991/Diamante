@@ -40,9 +40,23 @@ class StatusLabel(QLabel):
         self.setProperty("role", kind if kind in ("ok", "warning", "danger") else "")
         self.setAccessibleDescription(text)
         _restyle(self)
+        if text and kind in ("ok", "warning", "danger"):
+            announce(self, text)
 
     def clear_status(self) -> None:
         self.set("", "")
+
+
+def announce(widget: QWidget, text: str) -> None:
+    """Have screen readers say ``text`` now (results and errors appear in a status
+    line the reader would not otherwise notice). Qt 6.8+; nothing on older Qt or when
+    no assistive technology is listening."""
+    from PySide6 import QtGui
+
+    event_type = getattr(QtGui, "QAccessibleAnnouncementEvent", None)
+    if event_type is None or not QtGui.QAccessible.isActive():
+        return
+    QtGui.QAccessible.updateAccessibility(event_type(widget, text))
 
 
 class Badge(QLabel):
