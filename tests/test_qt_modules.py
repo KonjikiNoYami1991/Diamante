@@ -2082,3 +2082,25 @@ def test_account_general_form(window_for, admin_profile):
     assert attrs == {"sn": "Bassini", "zimbraCOSId": "c2", "zimbraHideInGal": "TRUE"}
     lines = "\n".join(plan.steps[0].change.lines)
     assert "default → staff" in lines and "c2" not in lines  # names, not ids
+
+
+def test_account_rename_and_delete_ask_first(window_for, admin_profile, monkeypatch):
+    from diamante.modules.accounts import api
+
+    window = window_for(admin_profile.model_copy(update={"enabled_modules": ["accounts"]}))
+    page = page_of(window, "accounts")
+    built = []
+    monkeypatch.setattr(page.runner, "build", lambda build, **kw: built.append(build(None)))
+    page.loaded((api.Account("u@example.org", "id1", {}), [], []))
+    monkeypatch.setattr(page, "ask_text", lambda *a: "someone.else@example.org")
+    page.delete()  # the typed address must match
+    assert not built and page.status.kind == "warning"
+    monkeypatch.setattr(page, "ask_text", lambda *a: "U@example.org")
+    page.delete()
+    assert built[-1].steps[0].change.action == "account.delete"
+    monkeypatch.setattr(page, "ask_text", lambda *a: None)  # cancelled
+    page.rename()
+    assert len(built) == 1
+    monkeypatch.setattr(page, "ask_text", lambda *a: "v@example.org")
+    page.rename()
+    assert built[-1].steps[0].change.action == "account.rename"

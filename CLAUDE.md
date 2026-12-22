@@ -211,14 +211,16 @@ Requests currently used (re-check each page when it changes or before touching i
 
 - `urn:zimbraAdmin`: AddAccountAlias, AddDistributionListAlias, AddDistributionListMember,
   Auth, CheckHealth, CountAccount, CreateAccount, CreateCalendarResource,
-  CreateDistributionList, DelegateAuth, DeleteCalendarResource, DeleteDistributionList,
+  CreateDistributionList, DelegateAuth, DeleteAccount, DeleteCalendarResource,
+  DeleteDistributionList,
   GetAccount, GetAccountMembership, GetAllCalendarResources, GetAllCos,
   GetAllDistributionLists, GetAllDomains, GetAllEffectiveRights, GetAllServers,
   GetCalendarResource, GetCos, GetDistributionList, GetDomain, GetGrants, GetMailQueue,
   GetMailQueueInfo, GetQuotaUsage, GetServerStats, GetServiceStatus, GetSessions, GetShareInfo,
   GetVersionInfo, GrantRight, MailQueueAction, MailQueueFlush, ModifyAccount,
   ModifyCalendarResource, ModifyCos, ModifyDistributionList, RemoveAccountAlias,
-  RemoveDistributionListAlias, RemoveDistributionListMember, RevokeRight, SearchDirectory,
+  RemoveDistributionListAlias, RemoveDistributionListMember, RenameAccount, RevokeRight,
+  SearchDirectory,
   SetPassword.
 - `urn:zimbraAccount`: Auth, CreateSignature, EndSession, GetInfo, GetPrefs,
   GetSignatures, GetVersionInfo, ModifyPrefs, ModifySignature.

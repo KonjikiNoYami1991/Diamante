@@ -253,6 +253,57 @@ def plan_modify(
     return plan
 
 
+def plan_rename(account: api.Account, new_name: str) -> Plan:
+    """Give the account a new address (RenameAccount); the old one is not kept as an
+    alias unless the administrator adds it."""
+    new_name = api.validate_email(new_name.strip().lower(), "account")
+    plan = Plan(title=t("plan.rename.title", name=account.name), account=new_name)
+    if new_name == account.name.lower():
+        plan.notes.append(t("plan.already_set"))
+        return plan
+    plan.steps.append(
+        Step(
+            change=PlannedChange(
+                action="account.rename",
+                target=account.name,
+                summary=t("plan.rename", name=account.name, new=new_name),
+                lines=(
+                    t("plan.rename.line", old=account.name, new=new_name),
+                    t("plan.rename.aliases", count=len(account.aliases)),
+                ),
+                details={"account_id": account.id, "old": account.name, "new": new_name},
+            ),
+            run=lambda c: api.rename_account(c, account.id, new_name),
+            rollback=t("plan.rename.undo", new=new_name, old=account.name),
+        )
+    )
+    plan.notes.append(t("plan.rename.note", old=account.name))
+    return plan
+
+
+def plan_delete(account: api.Account) -> Plan:
+    """Delete the account and its mailbox (DeleteAccount). Cannot be undone."""
+    plan = Plan(title=t("plan.delete.title", name=account.name), account=account.name)
+    plan.steps.append(
+        Step(
+            change=PlannedChange(
+                action="account.delete",
+                target=account.name,
+                summary=t("plan.delete", name=account.name),
+                lines=(
+                    t("plan.delete.mailbox"),
+                    *(f"{t('plan.delete.alias')}: {a}" for a in sorted(account.aliases)),
+                ),
+                details={"account_id": account.id, "aliases": sorted(account.aliases)},
+            ),
+            run=lambda c: api.delete_account(c, account.id),
+            rollback=t("plan.delete.undo"),
+        )
+    )
+    plan.notes.append(t("plan.delete.note"))
+    return plan
+
+
 def plan_status(account: api.Account, status: str) -> Plan:
     if status not in api.STATUSES:
         raise ValueError(f"Unknown account status: {status}")

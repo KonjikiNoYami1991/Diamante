@@ -262,6 +262,21 @@ def modify_account(client: SoapClient, account_id: str, attrs: dict[str, AttrVal
     )
 
 
+def rename_account(client: SoapClient, account_id: str, new_name: str) -> None:
+    """RenameAccount (domain admin access is enough; aliases are kept)."""
+    client.call(
+        "RenameAccountRequest",
+        NS_ADMIN,
+        {"id": account_id, "newName": validate_email(new_name, "account")},
+        idempotent=False,
+    )
+
+
+def delete_account(client: SoapClient, account_id: str) -> None:
+    """DeleteAccount: the account and, on its home server, its mailbox. Cannot be undone."""
+    client.call("DeleteAccountRequest", NS_ADMIN, {"id": account_id}, idempotent=False)
+
+
 def add_alias(client: SoapClient, account_id: str, alias: str) -> None:
     client.call(
         "AddAccountAliasRequest",

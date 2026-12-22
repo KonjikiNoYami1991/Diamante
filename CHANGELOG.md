@@ -7,6 +7,10 @@ uses [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- **Rename and delete an account** from its card (More menu): RenameAccount and
+  DeleteAccount, each a plan with the usual confirmation, dry run and audit; deleting
+  first asks to type the address and says it cannot be undone (Offboarding or the Closed
+  status suggested instead). Not yet verified on a real server.
 - **Account general data can be edited**: the General tab of the account card is a form
   (first name, last name, display name, description, class of service, hidden from the
   GAL, administrators' notes; "Save general data" shows the usual confirmation with

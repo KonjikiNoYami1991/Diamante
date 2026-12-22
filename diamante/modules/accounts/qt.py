@@ -25,6 +25,7 @@ from PySide6.QtWidgets import (
     QDialogButtonBox,
     QFormLayout,
     QHBoxLayout,
+    QInputDialog,
     QLabel,
     QLineEdit,
     QPlainTextEdit,
@@ -249,6 +250,13 @@ class AccountsPage(ModulePage):
             + [
                 (t(f"account.state.{s}"), lambda s=s: self.set_status(s))
                 for s in plans.LOCK_STATUSES
+            ],
+        )
+        self.card.add_menu_action(
+            t("account.more_menu"),
+            [
+                (t("account.rename"), self.rename),
+                (t("account.delete"), self.delete),
             ],
         )
         self.card.add_action(self.button("account.open_mailbox", self.open_mailbox))
@@ -657,6 +665,41 @@ class AccountsPage(ModulePage):
         chosen = [str(item_data(i)) for i in self.list_tree.selectedItems() if not i.text(1)]
         if chosen:
             self.plan(lambda c, a: plans.plan_lists(c, a, [], chosen))
+
+    def ask_text(self, title: str, label: str, value: str = "") -> str | None:
+        """One line typed by the administrator (None when cancelled)."""
+        text_value, ok = QInputDialog.getText(self, title, label, QLineEdit.EchoMode.Normal, value)
+        return text_value.strip() if ok else None
+
+    def rename(self) -> None:
+        account = self._need_account()
+        if account is None:
+            return
+        new = self.ask_text(t("account.rename_title"), t("account.rename_label"), account.name)
+        if not new or new.lower() == account.name.lower():
+            return
+        self.runner.build(
+            lambda _c: plans.plan_rename(account, new), reload=None, after=lambda: self.load(new)
+        )
+
+    def delete(self) -> None:
+        account = self._need_account()
+        if account is None:
+            return
+        typed = self.ask_text(
+            t("account.delete_title"), t("account.delete_label", name=account.name)
+        )
+        if typed is None:
+            return
+        if typed.lower() != account.name.lower():  # a second, typed confirmation
+            self.status.set("warning", t("account.delete_mismatch"))
+            return
+        self.runner.build(lambda _c: plans.plan_delete(account), reload=None, after=self.forget)
+
+    def forget(self) -> None:
+        """The account no longer exists: empty the card."""
+        self.account = None
+        QTimer.singleShot(0, self.close_card)
 
     def save_general(self) -> None:
         wanted = self.general_tab.collect()

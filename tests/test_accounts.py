@@ -460,3 +460,33 @@ def test_cli_create_generated_password_shown_once(writable, mocked):
     assert sent["password"] in result.output  # shown once to the operator
     assert {"n": "zimbraPasswordMustChange", "_content": "TRUE"} in sent["a"]
     assert sent["password"] not in json.dumps(list(AuditLog().entries()))
+
+
+def test_rename_and_delete(writable, mocked, tmp_path):
+    mocked.on(
+        "RenameAccountRequest",
+        env("RenameAccountResponse", {"account": [{"name": "x", "id": UID}]}),
+    )
+    mocked.on("DeleteAccountRequest", env("DeleteAccountResponse", {}))
+    account = acct(zimbraMailAlias=["m.rossi@example.org"])
+    assert plans.plan_rename(account, USER.upper()).steps == []  # same address
+    with pytest.raises(ValueError):
+        plans.plan_rename(account, "not an address")
+    rename = plans.plan_rename(account, " Mario.Bianchi@example.org ")
+    assert rename.account == "mario.bianchi@example.org"
+    assert t("plan.rename.note", old=USER) in rename.notes
+    delete = plans.plan_delete(account)
+    assert "m.rossi@example.org" in "\n".join(delete.steps[0].change.lines)
+    assert delete.steps[0].rollback == t("plan.delete.undo")  # says it cannot be undone
+    audit = AuditLog(tmp_path / "a.jsonl")
+    c = client(writable)
+    for plan in (rename, delete):
+        results = plans.run_plan(c, writable, plan, dry_run=False, audit=audit)
+        assert plans.plan_succeeded(results)
+    assert mocked.bodies("RenameAccountRequest")[0] == {
+        "_jsns": NS_ADMIN,
+        "id": UID,
+        "newName": "mario.bianchi@example.org",
+    }
+    assert mocked.bodies("DeleteAccountRequest")[0] == {"_jsns": NS_ADMIN, "id": UID}
+    assert [e["action"] for e in audit.entries()] == ["account.rename", "account.delete"]
