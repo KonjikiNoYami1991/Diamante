@@ -219,17 +219,17 @@ class ModulePage(QWidget):
         return box, text
 
     def ask_discard(self) -> bool:
-        """Changes typed in a form and not saved yet: ask before they are lost."""
-        from PySide6.QtWidgets import QMessageBox
+        """Changes typed in a form and not saved yet: ask before they are lost
+        (Cancel, the safe answer, is the default and Esc)."""
+        from diamante.qt.dialogs import ask
 
-        answer = QMessageBox.question(
+        return ask(
             self,
             t("qt.unsaved.title"),
             t("qt.unsaved.text"),
-            QMessageBox.StandardButton.Discard | QMessageBox.StandardButton.Cancel,
-            QMessageBox.StandardButton.Cancel,
+            t("qt.unsaved.discard"),
+            kind="warning",
         )
-        return answer == QMessageBox.StandardButton.Discard
 
     def leave_ok(self, current: str | None, wanted: str, unsaved: bool) -> bool:
         """True when the page may show ``wanted`` instead of ``current``: always for

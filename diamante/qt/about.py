@@ -7,7 +7,6 @@ from collections.abc import Callable
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
     QComboBox,
-    QDialog,
     QDialogButtonBox,
     QFormLayout,
     QLabel,
@@ -18,12 +17,13 @@ from PySide6.QtWidgets import (
 from diamante import APP_NAME, COPYRIGHT, TAGLINE, TRADEMARK_NOTICE, __version__
 from diamante.core.i18n import AVAILABLE_LANGUAGES, t
 from diamante.core.profiles import THEMES
+from diamante.qt.dialogs import Dialog
 from diamante.qt.widgets import add_row, muted, title_label
 
 DIAMOND_GLYPH = "◆"
 
 
-class AboutDialog(QDialog):
+class AboutDialog(Dialog):
     def __init__(self, parent: QWidget | None) -> None:
         super().__init__(parent)
         self.setWindowTitle(t("dialog.about_title"))
@@ -47,7 +47,7 @@ class AboutDialog(QDialog):
         layout.addWidget(buttons)
 
 
-class SettingsDialog(QDialog):
+class SettingsDialog(Dialog):
     """Language and theme. Applying rebuilds the main window."""
 
     def __init__(

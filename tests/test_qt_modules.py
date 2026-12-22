@@ -2420,3 +2420,51 @@ def test_failures_say_what_to_do():
     assert error_hint(errors.TransportError("x")) == t("qt.hint.network")
     assert error_hint(errors.PermissionDenied("c", "r")) == t("qt.hint.rights")
     assert error_hint(ValueError("x")) == ""
+
+
+def test_every_dialog_follows_the_same_hierarchy(window_for, admin_profile, monkeypatch):
+    """Every dialog class derives from qt.dialogs.Dialog: it belongs to the window
+    it was opened from, is modal to that window only, and question boxes speak the
+    interface language with the safe answer as default and Esc."""
+    import importlib
+    import inspect
+    import pkgutil
+
+    from PySide6.QtWidgets import QDialog
+
+    import diamante
+    from diamante.qt import dialogs
+
+    found = []
+    for info in pkgutil.walk_packages(diamante.__path__, "diamante."):
+        if not info.name.endswith(("qt", "confirm", "about", "palette", "profile_editor")):
+            continue
+        module = importlib.import_module(info.name)
+        for _name, cls in inspect.getmembers(module, inspect.isclass):
+            if issubclass(cls, QDialog) and cls.__module__ == module.__name__:
+                found.append(cls)
+                assert issubclass(cls, dialogs.Dialog), cls
+    assert len(found) >= 10
+
+    window = window_for(admin_profile.model_copy(update={"enabled_modules": ["accounts"]}))
+    page = page_of(window, "accounts")
+    dialog = dialogs.Dialog(page.name)  # opened from a control deep in the page
+    assert dialog.parentWidget() is window  # belongs to the window, not to the control
+    assert dialog.windowModality() == Qt.WindowModality.WindowModal
+    child = dialogs.Dialog(dialog)
+    assert child.parentWidget() is dialog  # a dialog opened from a dialog
+
+    seen = {}
+
+    def fake_run(box):
+        seen["buttons"] = [b.text() for b in box.buttons()]
+        seen["default"] = box.defaultButton().text()
+        seen["escape"] = box.escapeButton().text()
+        seen["parent"] = box.parentWidget()
+        return 0
+
+    monkeypatch.setattr(dialogs, "_run", fake_run)
+    assert not dialogs.ask(page, "Titolo", "Testo", "Elimina")
+    assert set(seen["buttons"]) == {"Elimina", t("dialog.cancel")}
+    assert seen["default"] == seen["escape"] == t("dialog.cancel")  # the safe answer
+    assert seen["parent"] is window

@@ -2465,5 +2465,9 @@
   "qt.hint.auth": "Accesso rifiutato: controlla utente e password del profilo (o se l'account è bloccato).",
   "qt.hint.expired": "La sessione è scaduta: riprova, Diamante accede di nuovo.",
   "qt.hint.rights": "L'account del profilo non ha i diritti per questa operazione.",
-  "qt.hint.two_factor": "L'account chiede la verifica in due passaggi, che Diamante non gestisce ancora."
+  "qt.hint.two_factor": "L'account chiede la verifica in due passaggi, che Diamante non gestisce ancora.",
+  "dialog.ok": "OK",
+  "dialog.yes": "Sì",
+  "dialog.no": "No",
+  "qt.unsaved.discard": "Scarta le modifiche"
 }

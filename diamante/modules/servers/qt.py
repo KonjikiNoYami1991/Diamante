@@ -64,8 +64,10 @@ class ServersPage(ModulePage):
             words(False),
             t("srv.settings"),
         )
-        self.settings.setEnabled(False)
+        self.settings.setVisible(False)  # shown once something is chosen
         box.addWidget(self.settings, 1)
+        self.filler = QWidget()  # keeps the heading at the top while nothing is shown
+        box.addWidget(self.filler, 1)
 
         split = QSplitter(Qt.Orientation.Horizontal)
         split.addWidget(self.list)
@@ -142,7 +144,8 @@ class ServersPage(ModulePage):
         self.settings.only_own.setText(self.settings.words.only_own)
         scope = api.SERVER if server is not None else api.GLOBAL
         self.settings.show_values(values, api.names(scope))
-        self.settings.setEnabled(True)
+        self.settings.setVisible(True)
+        self.filler.setVisible(False)
 
     def _reselect(self) -> None:
         """Back to the row of what is shown (the move was cancelled)."""

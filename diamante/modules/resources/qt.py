@@ -28,6 +28,7 @@ from diamante.modules.accounts.qt import _buttons
 from diamante.modules.resources import MODULE_ID, api, plans
 from diamante.modules.resources.api import Resource
 from diamante.qt.card import AttributeTable, CardStart, ObjectCard
+from diamante.qt.dialogs import Dialog
 from diamante.qt.page import (
     MenuEntry,
     ModulePage,
@@ -310,7 +311,7 @@ class ResourcesPage(ModulePage):
         )
 
 
-class NewResourceDialog(QDialog):
+class NewResourceDialog(Dialog):
     """``values`` = (name, type, display name, attrs), or None if cancelled."""
 
     EXTRA = ("zimbraCalResCapacity", "zimbraCalResSite", "zimbraCalResBuilding",

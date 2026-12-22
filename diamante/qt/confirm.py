@@ -14,6 +14,7 @@ from PySide6.QtWidgets import (
 
 from diamante.core.i18n import t
 from diamante.core.writes import PlannedChange
+from diamante.qt.dialogs import Dialog
 from diamante.qt.outline import Line, OutlineView
 from diamante.qt.widgets import ICONS, bold
 
@@ -33,7 +34,7 @@ def marked(lines: list[str]) -> list[Line]:
     return out
 
 
-class ConfirmDialog(QDialog):
+class ConfirmDialog(Dialog):
     """Modal. Accepted only through the confirm button, which stays disabled until the
     "I have checked" box is ticked, so a stray Enter key can never start a write."""
 

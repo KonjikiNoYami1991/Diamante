@@ -13,6 +13,13 @@ uses [Semantic Versioning](https://semver.org/).
   in the same style. Borders, focus and accent now reach the WCAG non-text contrast
   (3:1) in every theme, checked by a test (`theme.UI_PAIRS`), as the text already did
   (4.5:1).
+- **One hierarchy for every dialog** (`qt/dialogs.py`): every dialog belongs to the
+  window it was opened from (a dialog opened from a dialog belongs to that dialog), is
+  modal to that window only, opens centred on it, cancels with Esc and gives the
+  keyboard focus back to the control it came from. Questions, messages and one-line
+  inputs use the same helpers: buttons in the interface language (they showed Qt's
+  English "Yes/No/Discard/OK" before) and, where work can be lost, the safe answer as
+  default and Esc. A test checks that every dialog class uses the shared base.
 - **Text size**: Ctrl + / Ctrl - / Ctrl 0 and three entries in the Menu make the text
   of the whole window bigger or smaller, from 80 % to 200 % of the system size (WCAG
   1.4.4), titles and sidebar included; kept in the settings. Changing it is instant

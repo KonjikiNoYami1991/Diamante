@@ -119,7 +119,8 @@ diamante/
                      # page.py (module page base, tables + right-click menu), plans.py,
                      # charts.py (QPainter), navigation.py (sidebar groups), home.py
                      # (Overview), attrtree.py (settings tree of a catalogue),
-                     # browser.py (list beside an object card),
+                     # browser.py (list beside an object card), dialogs.py (base and
+                     # helpers of every dialog: owner window, modality, Esc, focus),
                      # card.py (object card, CardStart), search.py (search
                      # as you type in the top box), password.py (asks a password
                      # that is not saved, from any thread)

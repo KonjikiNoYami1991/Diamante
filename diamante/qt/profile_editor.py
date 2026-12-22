@@ -10,7 +10,6 @@ from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
     QCheckBox,
     QComboBox,
-    QDialog,
     QFileDialog,
     QFormLayout,
     QHBoxLayout,
@@ -43,6 +42,7 @@ from diamante.core.profiles import (
 from diamante.core.role import RoleReport, connection_text, role_summary
 from diamante.core.tls import TlsMode
 from diamante.modules import all_modules
+from diamante.qt.dialogs import Dialog
 from diamante.qt.widgets import StatusLabel, add_row, ask_yes_no, error, info, muted
 from diamante.qt.worker import run_in_background
 
@@ -343,7 +343,7 @@ class ProfileForm(QWidget):
         )
 
 
-class ProfileDialog(QDialog):
+class ProfileDialog(Dialog):
     """Create or edit a profile. With ``require_test`` (wizard) saving needs a passed test."""
 
     def __init__(
@@ -483,7 +483,7 @@ class ProfileDialog(QDialog):
             secrets.remember_session(profile_id, value)
 
 
-class ProfilesDialog(QDialog):
+class ProfilesDialog(Dialog):
     """List, create, edit, delete, import and export profiles."""
 
     def __init__(

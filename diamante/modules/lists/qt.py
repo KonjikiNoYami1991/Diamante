@@ -29,6 +29,7 @@ from diamante.modules.lists import MODULE_ID, api, plans
 from diamante.modules.lists.api import DistList
 from diamante.qt.browser import ObjectBrowser
 from diamante.qt.card import AttributeTable, CardStart, ObjectCard
+from diamante.qt.dialogs import Dialog
 from diamante.qt.page import (
     MenuEntry,
     ModulePage,
@@ -412,7 +413,7 @@ class ListsPage(ModulePage):
         self.runner.build(lambda _c: plans.plan_create(name, attrs), reload=self.load)
 
 
-class NewListDialog(QDialog):
+class NewListDialog(Dialog):
     """``values`` = (name, attrs), or None if cancelled. Creates a static list."""
 
     FIELDS = (

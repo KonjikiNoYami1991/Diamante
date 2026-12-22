@@ -25,7 +25,6 @@ from PySide6.QtWidgets import (
     QDialogButtonBox,
     QFormLayout,
     QHBoxLayout,
-    QInputDialog,
     QLabel,
     QLineEdit,
     QPlainTextEdit,
@@ -53,6 +52,7 @@ from diamante.modules.reverse.api import SEARCHES, Person, Result, add_shares, r
 from diamante.modules.reverse.qt import ReverseView
 from diamante.qt.browser import ObjectBrowser
 from diamante.qt.card import AttributeTable, CardStart, ObjectCard
+from diamante.qt.dialogs import Dialog, ask_line
 from diamante.qt.page import (
     MenuEntry,
     ModulePage,
@@ -690,8 +690,8 @@ class AccountsPage(ModulePage):
 
     def ask_text(self, title: str, label: str, value: str = "") -> str | None:
         """One line typed by the administrator (None when cancelled)."""
-        text_value, ok = QInputDialog.getText(self, title, label, QLineEdit.EchoMode.Normal, value)
-        return text_value.strip() if ok else None
+        text_value = ask_line(self, title, label, value)
+        return text_value.strip() if text_value is not None else None
 
     def rename(self) -> None:
         account = self._need_account()
@@ -877,7 +877,7 @@ def _buttons(dialog: QDialog, ok_key: str) -> QDialogButtonBox:
     return buttons
 
 
-class OffboardingDialog(QDialog):
+class OffboardingDialog(Dialog):
     """Collects the offboarding options; ``options`` is None if cancelled."""
 
     def __init__(self, parent: QWidget | None, account: str) -> None:
@@ -926,7 +926,7 @@ class OffboardingDialog(QDialog):
         self.accept()
 
 
-class NewAccountDialog(QDialog):
+class NewAccountDialog(Dialog):
     """``values`` = (name, attrs, cos name or None), or None if cancelled."""
 
     FIELDS = (
@@ -970,7 +970,7 @@ class NewAccountDialog(QDialog):
         self.accept()
 
 
-class PasswordDialog(QDialog):
+class PasswordDialog(Dialog):
     """Shows a generated password once, selectable for copying; never logged."""
 
     def __init__(self, parent: QWidget | None, password: str) -> None:

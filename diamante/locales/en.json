@@ -2465,5 +2465,9 @@
   "qt.hint.auth": "Sign-in refused: check the profile's user name and password (or whether the account is locked).",
   "qt.hint.expired": "The session expired: try again, Diamante signs in again.",
   "qt.hint.rights": "The profile's account lacks the rights for this operation.",
-  "qt.hint.two_factor": "The account asks for two-step verification, which Diamante does not handle yet."
+  "qt.hint.two_factor": "The account asks for two-step verification, which Diamante does not handle yet.",
+  "dialog.ok": "OK",
+  "dialog.yes": "Yes",
+  "dialog.no": "No",
+  "qt.unsaved.discard": "Discard changes"
 }

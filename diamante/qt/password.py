@@ -8,7 +8,7 @@ import threading
 from dataclasses import dataclass, field
 
 from PySide6.QtCore import QObject, QThread, Signal
-from PySide6.QtWidgets import QInputDialog, QLineEdit, QWidget
+from PySide6.QtWidgets import QWidget
 
 from diamante.core import secrets
 from diamante.core.errors import ConfigError
@@ -18,16 +18,15 @@ from diamante.core.profiles import ProfileStore
 
 def ask_password_dialog(parent: QWidget | None, name: str, username: str) -> str | None:
     """The dialog itself (replaced in tests); None when cancelled."""
-    dialog = QInputDialog(parent)
-    dialog.setWindowTitle(t("password.prompt_title", name=name))
-    dialog.setLabelText(t("password.prompt_label", name=name, username=username))
-    dialog.setTextEchoMode(QLineEdit.EchoMode.Password)
-    dialog.setCancelButtonText(t("dialog.cancel"))
-    dialog.setAccessibleName(t("password.prompt_title", name=name))
-    ok = dialog.exec() == QInputDialog.DialogCode.Accepted
-    text = dialog.textValue()
-    dialog.deleteLater()
-    return text if ok and text else None
+    from diamante.qt.dialogs import ask_line
+
+    text = ask_line(
+        parent,
+        t("password.prompt_title", name=name),
+        t("password.prompt_label", name=name, username=username),
+        password=True,
+    )
+    return text or None
 
 
 @dataclass

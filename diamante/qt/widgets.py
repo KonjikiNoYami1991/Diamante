@@ -6,7 +6,6 @@ from PySide6.QtGui import QFont, QFontDatabase
 from PySide6.QtWidgets import (
     QFormLayout,
     QLabel,
-    QMessageBox,
     QPlainTextEdit,
     QSizePolicy,
     QWidget,
@@ -124,19 +123,19 @@ def bold(widget: QWidget) -> QWidget:
 
 
 def error(parent: QWidget | None, text: str) -> None:
-    QMessageBox.critical(parent, t("dialog.error"), text)
+    from diamante.qt.dialogs import message
+
+    message(parent, "error", t("dialog.error"), text)
 
 
 def info(parent: QWidget | None, title: str, text: str) -> None:
-    QMessageBox.information(parent, title, text)
+    from diamante.qt.dialogs import message
+
+    message(parent, "info", title, text)
 
 
 def ask_yes_no(parent: QWidget | None, title: str, text: str) -> bool:
-    answer = QMessageBox.question(
-        parent,
-        title,
-        text,
-        QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-        QMessageBox.StandardButton.No,
-    )
-    return answer == QMessageBox.StandardButton.Yes
+    """Yes / No in words; No is the default and Esc."""
+    from diamante.qt.dialogs import ask
+
+    return ask(parent, title, text, t("dialog.yes"), t("dialog.no"))

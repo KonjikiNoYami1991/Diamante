@@ -17,6 +17,7 @@ from PySide6.QtWidgets import (
 )
 
 from diamante.core.i18n import t
+from diamante.qt.dialogs import Dialog
 
 
 @dataclass(frozen=True)
@@ -37,7 +38,7 @@ def matches(command: Command, query: str) -> bool:
     return all(word in haystack for word in query.lower().split())
 
 
-class CommandPalette(QDialog):
+class CommandPalette(Dialog):
     def __init__(self, parent: QWidget | None, commands: list[Command]) -> None:
         super().__init__(parent)
         self.setWindowTitle(t("qt.palette"))

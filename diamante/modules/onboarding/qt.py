@@ -17,7 +17,6 @@ from PySide6.QtWidgets import (
     QGroupBox,
     QLabel,
     QLineEdit,
-    QMessageBox,
     QPlainTextEdit,
     QScrollArea,
     QSplitter,
@@ -32,6 +31,7 @@ from diamante.modules.accounts.plans import generate_password
 from diamante.modules.accounts.qt import show_password
 from diamante.modules.onboarding import plans, templates
 from diamante.modules.onboarding.templates import OnboardingTemplate, TemplateFileError
+from diamante.qt.dialogs import ask
 from diamante.qt.page import (
     MenuEntry,
     ModulePage,
@@ -444,10 +444,13 @@ class OnboardingPage(ModulePage):
         name = self.editing
         if store is None or not name:
             return
-        answer = QMessageBox.question(
-            self, t("onb.delete_template"), t("onb.confirm_remove", name=name)
-        )
-        if answer != QMessageBox.StandardButton.Yes:
+        if not ask(
+            self,
+            t("onb.delete_template"),
+            t("onb.confirm_remove", name=name),
+            t("onb.delete_template"),
+            kind="warning",
+        ):
             return
         try:
             store.remove(name)
