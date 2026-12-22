@@ -13,7 +13,7 @@ GROUPS: tuple[tuple[str, tuple[str, ...]], ...] = (
         ("accounts", "onboarding", "logins", "lists", "resources", "finder", "whohas", "reverse"),
     ),
     ("mailboxes", ("mailbox", "calendar", "signatures", "watcher")),
-    ("admin", ("domains", "bulk", "compare", "audit_reports")),
+    ("admin", ("domains", "servers", "bulk", "compare", "audit_reports")),
 )
 FAVOURITES = "favourites"
 OTHER = "other"

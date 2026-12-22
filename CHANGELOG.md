@@ -7,6 +7,19 @@ uses [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- **Servers and configuration page**: the global configuration and every server in a
+  list on the left, their settings on the right (737 settings: those in words in 17
+  groups such as MTA and relay, anti-spam, anti-virus, attachments, IMAP, POP3, LMTP,
+  web and ports, security, calendar, GAL, backup, logs, look of the web interfaces; the
+  others, mostly Postfix and proxy values, under their own name in Advanced). Each row
+  says where its value comes from (set on the server, from the global configuration,
+  or the product default) and which services to restart; secrets, keys, certificates
+  and values the server keeps for itself are left out. Right-click a row to remove its
+  value. Changes are plans with confirmation, dry run and audit (GetAllConfig,
+  GetServer, ModifyConfig, ModifyServer). `tools/attr_catalog.py` now builds both
+  catalogues; the settings tree is shared (`qt/attrtree.py`, `core/attrcat.py`).
+  Numbers and durations that are not set show "(not set)". Not yet verified on a real
+  server.
 - **Features and preferences of an account**: a new tab of the account card lists 260
   features and preferences (services such as calendar, contacts, files and chat; mail,
   writing, identities, notifications, cleanup, filters, calendar, contacts, security,

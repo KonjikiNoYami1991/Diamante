@@ -38,6 +38,7 @@ DATAS = [
     (str(ROOT / "diamante" / "locales"), "diamante/locales"),
     (str(ROOT / "diamante" / "assets"), "diamante/assets"),
     (str(ROOT / "diamante" / "modules" / "accounts" / "features.json"), "diamante/modules/accounts"),
+    (str(ROOT / "diamante" / "modules" / "servers" / "config.json"), "diamante/modules/servers"),
 ]
 # The GUI is Qt (PySide6-Essentials, M16); Tk is never shipped.
 NOT_SHIPPED = ["tkinter", "_tkinter"]
@@ -47,7 +48,7 @@ GUI_ONLY = [
     "diamante.qt",
     *(f"diamante.modules.{m}.qt" for m in
       ("accounts", "audit_reports", "bulk", "calendar", "compare", "doctor", "domains", "finder",
-       "health", "history", "lists", "logins", "mailbox", "onboarding", "queue", "resources", "reverse", "signatures", "watcher", "whohas")),
+       "health", "history", "lists", "logins", "mailbox", "onboarding", "queue", "resources", "reverse", "servers", "signatures", "watcher", "whohas")),
 ]
 COMMON_EXCLUDES = ["pytest", "responses", "ruff", "IPython", "matplotlib", "numpy"]
 

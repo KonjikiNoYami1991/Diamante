@@ -88,6 +88,7 @@ diamante/
     audit.py         # append-only JSONL audit log of write actions
     role.py          # who is signed in: global / delegated admin / user, effective rights
     i18n.py
+    attrcat.py       # attribute catalogues (features.json, config.json): labels, values
     tables.py        # export a table as shown to XLSX/CSV (cells always text, never formulas)
   modules/           # one package per feature, each exposes: info, required rights, GUI tab, CLI cmds
     health/          # CheckHealth, GetServiceStatus, GetServerStats, GetMailQueueInfo, GetQuotaUsage
@@ -104,6 +105,8 @@ diamante/
     domains/         # domains and classes of service (settings / policies forms: forms.py,
                      # plans.py; ModifyDomain / ModifyCos): accounts by COS
                      # (CountAccount), account limits, who uses a COS, `check domain-limits`
+    servers/         # global configuration and servers: settings tree from config.json
+                     # (tools/attr_catalog.py), ModifyConfig / ModifyServer plans
     reverse/         # reverse searches from a person: can open (grants, shares received by
                      # walking GetShareInfo per mailbox), can send for, forwarded by, appears in
     lists/           # distribution list card: create/delete, members, aliases, properties
@@ -115,7 +118,8 @@ diamante/
   qt/                # PySide6 app shell: sidebar, themes (WCAG AA tested), palette, dialogs,
                      # page.py (module page base, tables + right-click menu), plans.py,
                      # charts.py (QPainter), navigation.py (sidebar groups), home.py
-                     # (Overview), card.py (object card, CardStart), search.py (search
+                     # (Overview), attrtree.py (settings tree of a catalogue),
+                     # card.py (object card, CardStart), search.py (search
                      # as you type in the top box), password.py (asks a password
                      # that is not saved, from any thread)
   cli/               # `diamante` CLI; check commands return monitoring exit codes
@@ -217,11 +221,12 @@ Requests currently used (re-check each page when it changes or before touching i
   CreateDistributionList, DelegateAuth, DeleteAccount, DeleteCalendarResource,
   DeleteDistributionList,
   GetAccount, GetAccountMembership, GetAllCalendarResources, GetAllCos,
-  GetAllDistributionLists, GetAllDomains, GetAllEffectiveRights, GetAllServers,
+  GetAllConfig, GetAllDistributionLists, GetAllDomains, GetAllEffectiveRights, GetAllServers,
   GetCalendarResource, GetCos, GetDistributionList, GetDomain, GetGrants, GetMailQueue,
-  GetMailQueueInfo, GetQuotaUsage, GetServerStats, GetServiceStatus, GetSessions, GetShareInfo,
+  GetMailQueueInfo, GetQuotaUsage, GetServer, GetServerStats, GetServiceStatus, GetSessions, GetShareInfo,
   GetVersionInfo, GrantRight, MailQueueAction, MailQueueFlush, ModifyAccount,
-  ModifyCalendarResource, ModifyCos, ModifyDistributionList, ModifyDomain, RemoveAccountAlias,
+  ModifyCalendarResource, ModifyConfig, ModifyCos, ModifyDistributionList, ModifyDomain,
+  ModifyServer, RemoveAccountAlias,
   RemoveDistributionListAlias, RemoveDistributionListMember, RenameAccount, RevokeRight,
   SearchDirectory,
   SetPassword.

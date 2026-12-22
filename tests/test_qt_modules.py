@@ -2187,3 +2187,51 @@ def test_account_features_tab(window_for, admin_profile, monkeypatch):
     tab.filter.clear()
     tab.only_own.setChecked(True)
     assert cal.isHidden() and not tab.items["zimbraPrefLocale"].isHidden()
+
+
+def test_servers_page(window_for, admin_profile, monkeypatch):
+    from diamante.core.attrcat import Values
+    from diamante.modules.servers import api
+
+    window = window_for(admin_profile.model_copy(update={"enabled_modules": ["servers"]}))
+    page = page_of(window, "servers")
+    built = []
+    monkeypatch.setattr(page.runner, "build", lambda build, **kw: built.append(build(None)))
+    reads = {
+        "": Values({"zimbraSpamKillPercent": ["75"]}, {"zimbraSpamKillPercent": ["75"]}),
+        "s1": Values(
+            {"zimbraImapBindPort": ["143"], "zimbraMtaRelayHost": ["relay.example.org"]},
+            {"zimbraMtaRelayHost": ["relay.example.org"]},
+        ),
+    }
+    opened = []
+
+    def start(work, done, **_kw):
+        if not page.servers:
+            done([api.Server("s1", "mail.example.org")])
+        else:
+            key = opened[-1] if opened else ""
+            done(reads[key])
+        return True
+
+    monkeypatch.setattr(page, "start", start)
+    real_open = page.open
+    monkeypatch.setattr(page, "open", lambda key: (opened.append(str(key or "")), real_open(key)))
+    page.load()
+    assert page.list.topLevelItemCount() == 2 and page.heading.text() == t("srv.global")
+    tree = page.settings
+    assert tree.items["zimbraSpamKillPercent"].text(2) == t("srv.from.global.own")
+    assert tree.items["zimbraServiceHostname"].isHidden()  # server only
+    page.list.setCurrentItem(page.list.topLevelItem(1))
+    assert page.heading.text() == "mail.example.org"
+    assert not tree.items["zimbraServiceHostname"].isHidden()
+    assert tree.items["zimbraImapBindPort"].text(2) == t("srv.from.server.global")
+    assert tree.items["zimbraMtaRelayHost"].text(2) == t("srv.from.server.own")
+    page.save()
+    assert built[-1].steps == []
+    tree.editors["zimbraImapBindPort"].widget.setValue(1143)
+    tree.set_inherit("zimbraMtaRelayHost")
+    page.save()
+    attrs = built[-1].steps[0].change.details["attrs"]
+    assert attrs == {"zimbraImapBindPort": ["1143"], "zimbraMtaRelayHost": []}
+    assert built[-1].steps[0].change.action == "server.modify"

@@ -9,52 +9,20 @@ class of service."""
 
 from __future__ import annotations
 
-import json
-from dataclasses import dataclass, field
-from functools import cache
 from pathlib import Path
 
-from diamante.core.i18n import t
+from diamante.core.attrcat import Attr, Values, load
 from diamante.core.soap import SoapClient
 from diamante.modules.accounts import api
 
 CATALOG = Path(__file__).with_name("features.json")
+Feature = Attr
+
+__all__ = ["CATALOG", "Feature", "Values", "catalog", "groups", "names", "read", "value_words"]
 
 
-@dataclass(frozen=True)
-class Feature:
-    name: str
-    group: str
-    type: str  # boolean | string | astring | enum | integer | duration | email | cs_emailp
-    multi: bool = False
-    default: tuple[str, ...] = ()
-    values: tuple[str, ...] = ()
-    min: int | None = None
-    max: int | None = None
-
-    @property
-    def label(self) -> str:
-        return t(f"feat.{self.name}")
-
-
-@cache
-def catalog() -> tuple[Feature, ...]:
-    entries = json.loads(CATALOG.read_text(encoding="utf-8"))
-    out = []
-    for e in entries:
-        out.append(
-            Feature(
-                name=e["name"],
-                group=e["group"],
-                type=e["type"],
-                multi=bool(e.get("multi")),
-                default=tuple(e.get("default", [])),
-                values=tuple(e.get("values", [])),
-                min=int(e["min"]) if "min" in e else None,
-                max=int(e["max"]) if "max" in e else None,
-            )
-        )
-    return tuple(out)
+def catalog() -> tuple[Attr, ...]:
+    return load(CATALOG, "feat")
 
 
 def names() -> frozenset[str]:
@@ -65,26 +33,9 @@ def groups() -> list[str]:
     return list(dict.fromkeys(f.group for f in catalog()))
 
 
-def value_words(feature: Feature, value: str) -> str:
+def value_words(feature: Attr, value: str) -> str:
     """A value in words: Yes/No, the meaning of an enum value, or the value itself."""
-    if feature.type == "boolean":
-        upper = value.upper()
-        if upper in ("TRUE", "FALSE"):
-            return t("report.yes") if upper == "TRUE" else t("report.no")
-    if feature.type == "enum":
-        key = f"feat.v.{value}"
-        words = t(key)
-        return words if words != key else value
-    return value
-
-
-@dataclass
-class Values:
-    """What the account has: ``effective`` (with the class of service applied) and
-    ``own`` (set on the account itself)."""
-
-    effective: dict[str, list[str]] = field(default_factory=dict)
-    own: dict[str, list[str]] = field(default_factory=dict)
+    return feature.words(value)
 
 
 def read(client: SoapClient, account: str) -> Values:

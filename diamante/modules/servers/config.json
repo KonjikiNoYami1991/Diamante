@@ -1,0 +1,10416 @@
+[
+ {
+  "name": "description",
+  "group": "general",
+  "type": "string",
+  "multi": true,
+  "default": [],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraNotes",
+  "group": "general",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "max": "1024",
+  "scope": [
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraDefaultDomainName",
+  "group": "general",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "max": "256",
+  "scope": [
+   "global"
+  ],
+  "restart": [
+   "mailbox"
+  ]
+ },
+ {
+  "name": "zimbraPublicServiceHostname",
+  "group": "general",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "max": "256",
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraPublicServiceProtocol",
+  "group": "general",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "max": "256",
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraPublicServicePort",
+  "group": "general",
+  "type": "port",
+  "multi": false,
+  "default": [],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraServiceHostname",
+  "group": "general",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "max": "256",
+  "scope": [
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraLocale",
+  "group": "general",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "max": "64",
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraIPMode",
+  "group": "general",
+  "type": "enum",
+  "multi": false,
+  "default": [
+   "ipv4"
+  ],
+  "values": [
+   "ipv4",
+   "ipv6",
+   "both"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "all"
+  ]
+ },
+ {
+  "name": "zimbraInternalSharingCrossDomainEnabled",
+  "group": "general",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraArchiveEnabled",
+  "group": "general",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraHttpProxyURL",
+  "group": "general",
+  "type": "astring",
+  "multi": false,
+  "default": [],
+  "max": "256",
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "carbonioSendAnalytics",
+  "group": "general",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "carbonioAllowFeedback",
+  "group": "general",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "carbonioSendFullErrorStack",
+  "group": "general",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "carbonioUserDocumentationUrl",
+  "group": "general",
+  "type": "string",
+  "multi": false,
+  "default": [
+   "https://docs.zextras.com/carbonio/html/usage.html"
+  ],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraServiceEnabled",
+  "group": "services",
+  "type": "string",
+  "multi": true,
+  "default": [],
+  "max": "256",
+  "scope": [
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraUserServicesEnabled",
+  "group": "services",
+  "type": "boolean",
+  "multi": false,
+  "default": [],
+  "scope": [
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraIsMonitorHost",
+  "group": "services",
+  "type": "boolean",
+  "multi": false,
+  "default": [],
+  "scope": [
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMtaAuthTarget",
+  "group": "services",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "mta"
+  ]
+ },
+ {
+  "name": "zimbraMessageChannelEnabled",
+  "group": "services",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "mailbox"
+  ]
+ },
+ {
+  "name": "zimbraMilterServerEnabled",
+  "group": "services",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "mta"
+  ]
+ },
+ {
+  "name": "zimbraSmtpHostname",
+  "group": "mta",
+  "type": "astring",
+  "multi": true,
+  "default": [
+   "127.78.0.7"
+  ],
+  "max": "256",
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraSmtpPort",
+  "group": "mta",
+  "type": "port",
+  "multi": false,
+  "default": [
+   "20025"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "mta"
+  ]
+ },
+ {
+  "name": "zimbraSmtpTimeout",
+  "group": "mta",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "60"
+  ],
+  "min": "0",
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMtaRelayHost",
+  "group": "mta",
+  "type": "astring",
+  "multi": true,
+  "default": [],
+  "max": "256",
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "mta"
+  ]
+ },
+ {
+  "name": "zimbraMtaFallbackRelayHost",
+  "group": "mta",
+  "type": "astring",
+  "multi": false,
+  "default": [],
+  "max": "256",
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "mta"
+  ]
+ },
+ {
+  "name": "zimbraMtaMyNetworks",
+  "group": "mta",
+  "type": "astring",
+  "multi": true,
+  "default": [],
+  "max": "10240",
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "mta"
+  ]
+ },
+ {
+  "name": "zimbraMtaMyHostname",
+  "group": "mta",
+  "type": "astring",
+  "multi": false,
+  "default": [],
+  "max": "256",
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "mta"
+  ]
+ },
+ {
+  "name": "zimbraMtaMyOrigin",
+  "group": "mta",
+  "type": "astring",
+  "multi": false,
+  "default": [],
+  "max": "256",
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "mta"
+  ]
+ },
+ {
+  "name": "zimbraMtaMyDestination",
+  "group": "mta",
+  "type": "astring",
+  "multi": false,
+  "default": [
+   "localhost"
+  ],
+  "max": "256",
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "mta"
+  ]
+ },
+ {
+  "name": "zimbraMtaMaxMessageSize",
+  "group": "mta",
+  "type": "long",
+  "multi": false,
+  "default": [
+   "10240000"
+  ],
+  "min": "0",
+  "scope": [
+   "global"
+  ],
+  "restart": [
+   "mta"
+  ]
+ },
+ {
+  "name": "zimbraMtaTlsAuthOnly",
+  "group": "mta",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "mta"
+  ]
+ },
+ {
+  "name": "zimbraMtaTlsSecurityLevel",
+  "group": "mta",
+  "type": "enum",
+  "multi": false,
+  "default": [
+   "may"
+  ],
+  "values": [
+   "may",
+   "none"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "mta"
+  ]
+ },
+ {
+  "name": "zimbraMtaSmtpTlsSecurityLevel",
+  "group": "mta",
+  "type": "enum",
+  "multi": false,
+  "default": [
+   "may"
+  ],
+  "values": [
+   "none",
+   "may",
+   "encrypt",
+   "dane",
+   "dane-only",
+   "fingerprint",
+   "verify",
+   "secure"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMtaSaslAuthEnable",
+  "group": "mta",
+  "type": "enum",
+  "multi": false,
+  "default": [
+   "yes"
+  ],
+  "values": [
+   "yes",
+   "no"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "mta"
+  ]
+ },
+ {
+  "name": "zimbraMtaRestriction",
+  "group": "mta",
+  "type": "string",
+  "multi": true,
+  "default": [
+   "reject_invalid_helo_hostname",
+   "reject_non_fqdn_sender",
+   "reject_unknown_sender_domain"
+  ],
+  "max": "2048",
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMtaRecipientDelimiter",
+  "group": "mta",
+  "type": "astring",
+  "multi": true,
+  "default": [],
+  "max": "256",
+  "scope": [
+   "global"
+  ],
+  "restart": [
+   "mta"
+  ]
+ },
+ {
+  "name": "zimbraMtaSmtpdBanner",
+  "group": "mta",
+  "type": "string",
+  "multi": false,
+  "default": [
+   "$myhostname ESMTP $mail_name"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMtaSmtpdHeloRequired",
+  "group": "mta",
+  "type": "enum",
+  "multi": false,
+  "default": [
+   "yes"
+  ],
+  "values": [
+   "yes",
+   "no"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMtaSmtpdRejectUnlistedRecipient",
+  "group": "mta",
+  "type": "enum",
+  "multi": false,
+  "default": [
+   "yes"
+  ],
+  "values": [
+   "yes",
+   "no"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMtaSmtpdRejectUnlistedSender",
+  "group": "mta",
+  "type": "enum",
+  "multi": false,
+  "default": [
+   "yes"
+  ],
+  "values": [
+   "yes",
+   "no"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMtaBounceQueueLifetime",
+  "group": "mta",
+  "type": "string",
+  "multi": false,
+  "default": [
+   "5d"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMtaDelayWarningTime",
+  "group": "mta",
+  "type": "string",
+  "multi": false,
+  "default": [
+   "0h"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMtaEnableSmtpdPolicyd",
+  "group": "mta",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "mta"
+  ]
+ },
+ {
+  "name": "zimbraSmtpSendAddOriginatingIP",
+  "group": "mta",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ],
+  "scope": [
+   "global"
+  ],
+  "restart": [
+   "mailbox"
+  ]
+ },
+ {
+  "name": "zimbraSmtpSendAddMailer",
+  "group": "mta",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraSmtpSendAddAuthenticatedUser",
+  "group": "mta",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraAutoSubmittedNullReturnPath",
+  "group": "mta",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraMailRedirectSetEnvelopeSender",
+  "group": "mta",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraSpamKillPercent",
+  "group": "antispam",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "75"
+  ],
+  "min": "0",
+  "scope": [
+   "global"
+  ],
+  "restart": [
+   "antispam"
+  ]
+ },
+ {
+  "name": "zimbraSpamTagPercent",
+  "group": "antispam",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "16"
+  ],
+  "min": "0",
+  "scope": [
+   "global"
+  ],
+  "restart": [
+   "antispam"
+  ]
+ },
+ {
+  "name": "zimbraSpamSubjectTag",
+  "group": "antispam",
+  "type": "astring",
+  "multi": false,
+  "default": [],
+  "max": "32",
+  "scope": [
+   "global"
+  ],
+  "restart": [
+   "antispam"
+  ]
+ },
+ {
+  "name": "zimbraSpamIsSpamAccount",
+  "group": "antispam",
+  "type": "email",
+  "multi": false,
+  "default": [],
+  "max": "256",
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraSpamIsNotSpamAccount",
+  "group": "antispam",
+  "type": "email",
+  "multi": false,
+  "default": [],
+  "max": "256",
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraAmavisFinalSpamDestiny",
+  "group": "antispam",
+  "type": "enum",
+  "multi": false,
+  "default": [
+   "D_DISCARD"
+  ],
+  "values": [
+   "D_PASS",
+   "D_BOUNCE",
+   "D_REJECT",
+   "D_DISCARD"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "mta"
+  ]
+ },
+ {
+  "name": "zimbraAmavisEnableDKIMVerification",
+  "group": "antispam",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "mta"
+  ]
+ },
+ {
+  "name": "zimbraAmavisOriginatingBypassSA",
+  "group": "antispam",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "mta"
+  ]
+ },
+ {
+  "name": "zimbraAmavisDSPAMEnabled",
+  "group": "antispam",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "mta"
+  ]
+ },
+ {
+  "name": "zimbraAmavisMaxServers",
+  "group": "antispam",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "10"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "mta"
+  ]
+ },
+ {
+  "name": "zimbraSpamTrainingSubjectPrefix",
+  "group": "antispam",
+  "type": "astring",
+  "multi": false,
+  "default": [
+   "spam-report:"
+  ],
+  "max": "32",
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraVirusWarnAdmin",
+  "group": "antivirus",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ],
+  "scope": [
+   "global"
+  ],
+  "restart": [
+   "mta"
+  ]
+ },
+ {
+  "name": "zimbraVirusWarnRecipient",
+  "group": "antivirus",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ],
+  "scope": [
+   "global"
+  ],
+  "restart": [
+   "antispam"
+  ]
+ },
+ {
+  "name": "zimbraVirusBlockEncryptedArchive",
+  "group": "antivirus",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ],
+  "scope": [
+   "global"
+  ],
+  "restart": [
+   "mta"
+  ]
+ },
+ {
+  "name": "zimbraVirusDefinitionsUpdateFrequency",
+  "group": "antivirus",
+  "type": "duration",
+  "multi": false,
+  "default": [
+   "2h"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "mta"
+  ]
+ },
+ {
+  "name": "zimbraAmavisQuarantineAccount",
+  "group": "antivirus",
+  "type": "email",
+  "multi": false,
+  "default": [],
+  "max": "256",
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraClamAVMaxThreads",
+  "group": "antivirus",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "10"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "mta"
+  ]
+ },
+ {
+  "name": "zimbraClamAVDatabaseMirror",
+  "group": "antivirus",
+  "type": "string",
+  "multi": true,
+  "default": [
+   "database.clamav.net"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "carbonioClamAVDatabaseCustomURL",
+  "group": "antivirus",
+  "type": "string",
+  "multi": true,
+  "default": [],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "carbonioAmavisDisableVirusCheck",
+  "group": "antivirus",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "mta"
+  ]
+ },
+ {
+  "name": "zimbraMtaBlockedExtension",
+  "group": "attachments",
+  "type": "string",
+  "multi": true,
+  "default": [],
+  "max": "64",
+  "scope": [
+   "global"
+  ],
+  "restart": [
+   "antispam"
+  ]
+ },
+ {
+  "name": "zimbraMtaCommonBlockedExtension",
+  "group": "attachments",
+  "type": "string",
+  "multi": true,
+  "default": [
+   "asd",
+   "bat",
+   "chm",
+   "cmd",
+   "com",
+   "dll",
+   "do",
+   "exe",
+   "hlp",
+   "hta",
+   "js",
+   "jse",
+   "lnk",
+   "ocx",
+   "pif",
+   "reg",
+   "scr",
+   "shb",
+   "shm",
+   "shs",
+   "vbe",
+   "vbs",
+   "vbx",
+   "vxd",
+   "wsf",
+   "wsh",
+   "xl"
+  ],
+  "max": "64",
+  "scope": [
+   "global"
+  ],
+  "restart": [
+   "mta"
+  ]
+ },
+ {
+  "name": "zimbraMtaBlockedExtensionWarnAdmin",
+  "group": "attachments",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ],
+  "scope": [
+   "global"
+  ],
+  "restart": [
+   "mta"
+  ]
+ },
+ {
+  "name": "zimbraMtaBlockedExtensionWarnRecipient",
+  "group": "attachments",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ],
+  "scope": [
+   "global"
+  ],
+  "restart": [
+   "mta"
+  ]
+ },
+ {
+  "name": "zimbraAttachmentsBlocked",
+  "group": "attachments",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraAttachmentsViewInHtmlOnly",
+  "group": "attachments",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraFileUploadMaxSize",
+  "group": "attachments",
+  "type": "long",
+  "multi": false,
+  "default": [
+   "10485760"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraFileUploadMaxSizePerFile",
+  "group": "attachments",
+  "type": "long",
+  "multi": false,
+  "default": [
+   "2147483648"
+  ],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraMailContentMaxSize",
+  "group": "attachments",
+  "type": "long",
+  "multi": false,
+  "default": [
+   "10240000"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraSoapRequestMaxSize",
+  "group": "attachments",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "15360000"
+  ],
+  "min": "0",
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraImapServerEnabled",
+  "group": "imap",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "mailbox"
+  ]
+ },
+ {
+  "name": "zimbraImapSSLServerEnabled",
+  "group": "imap",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "mailbox"
+  ]
+ },
+ {
+  "name": "zimbraImapBindPort",
+  "group": "imap",
+  "type": "port",
+  "multi": false,
+  "default": [
+   "7143"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "mailbox"
+  ]
+ },
+ {
+  "name": "zimbraImapSSLBindPort",
+  "group": "imap",
+  "type": "port",
+  "multi": false,
+  "default": [
+   "7993"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "mailbox"
+  ]
+ },
+ {
+  "name": "zimbraImapCleartextLoginEnabled",
+  "group": "imap",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraImapNumThreads",
+  "group": "imap",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "200"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "mailbox"
+  ]
+ },
+ {
+  "name": "zimbraImapMaxConnections",
+  "group": "imap",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "200"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "mailbox"
+  ]
+ },
+ {
+  "name": "zimbraImapExposeVersionOnBanner",
+  "group": "imap",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "mailbox"
+  ]
+ },
+ {
+  "name": "zimbraImapProxyBindPort",
+  "group": "imap",
+  "type": "port",
+  "multi": false,
+  "default": [
+   "143"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "nginxproxy"
+  ]
+ },
+ {
+  "name": "zimbraImapSSLProxyBindPort",
+  "group": "imap",
+  "type": "port",
+  "multi": false,
+  "default": [
+   "993"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "nginxproxy"
+  ]
+ },
+ {
+  "name": "zimbraPop3ServerEnabled",
+  "group": "pop",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "mailbox"
+  ]
+ },
+ {
+  "name": "zimbraPop3SSLServerEnabled",
+  "group": "pop",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "mailbox"
+  ]
+ },
+ {
+  "name": "zimbraPop3BindPort",
+  "group": "pop",
+  "type": "port",
+  "multi": false,
+  "default": [
+   "7110"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "mailbox"
+  ]
+ },
+ {
+  "name": "zimbraPop3SSLBindPort",
+  "group": "pop",
+  "type": "port",
+  "multi": false,
+  "default": [
+   "7995"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "mailbox"
+  ]
+ },
+ {
+  "name": "zimbraPop3CleartextLoginEnabled",
+  "group": "pop",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraPop3NumThreads",
+  "group": "pop",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "100"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "mailbox"
+  ]
+ },
+ {
+  "name": "zimbraPop3MaxConnections",
+  "group": "pop",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "200"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "mailbox"
+  ]
+ },
+ {
+  "name": "zimbraPop3ExposeVersionOnBanner",
+  "group": "pop",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "mailbox"
+  ]
+ },
+ {
+  "name": "zimbraPop3ProxyBindPort",
+  "group": "pop",
+  "type": "port",
+  "multi": false,
+  "default": [
+   "110"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "nginxproxy"
+  ]
+ },
+ {
+  "name": "zimbraPop3SSLProxyBindPort",
+  "group": "pop",
+  "type": "port",
+  "multi": false,
+  "default": [
+   "995"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "nginxproxy"
+  ]
+ },
+ {
+  "name": "zimbraLmtpServerEnabled",
+  "group": "lmtp",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "mailbox"
+  ]
+ },
+ {
+  "name": "zimbraLmtpBindPort",
+  "group": "lmtp",
+  "type": "port",
+  "multi": false,
+  "default": [
+   "7025"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "mailbox"
+  ]
+ },
+ {
+  "name": "zimbraLmtpNumThreads",
+  "group": "lmtp",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "20"
+  ],
+  "min": "0",
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "mailbox"
+  ]
+ },
+ {
+  "name": "zimbraLmtpPermanentFailureWhenOverQuota",
+  "group": "lmtp",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "mailbox"
+  ]
+ },
+ {
+  "name": "zimbraLmtpExposeVersionOnBanner",
+  "group": "lmtp",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "mailbox"
+  ]
+ },
+ {
+  "name": "zimbraMailDiskStreamingThreshold",
+  "group": "lmtp",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "1048576"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMessageIdDedupeCacheSize",
+  "group": "lmtp",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "3000"
+  ],
+  "min": "0",
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraMessageIdDedupeCacheTimeout",
+  "group": "lmtp",
+  "type": "duration",
+  "multi": false,
+  "default": [
+   "0"
+  ],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraMailMode",
+  "group": "web",
+  "type": "enum",
+  "multi": false,
+  "default": [
+   "both"
+  ],
+  "values": [
+   "http",
+   "https",
+   "both",
+   "mixed",
+   "redirect"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMailPort",
+  "group": "web",
+  "type": "port",
+  "multi": false,
+  "default": [
+   "80"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "mailbox",
+   "mta",
+   "nginxproxy"
+  ]
+ },
+ {
+  "name": "zimbraMailSSLPort",
+  "group": "web",
+  "type": "port",
+  "multi": false,
+  "default": [
+   "0"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "mailbox",
+   "mta",
+   "nginxproxy"
+  ]
+ },
+ {
+  "name": "zimbraMailProxyPort",
+  "group": "web",
+  "type": "port",
+  "multi": false,
+  "default": [
+   "0"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "nginxproxy"
+  ]
+ },
+ {
+  "name": "zimbraMailSSLProxyPort",
+  "group": "web",
+  "type": "port",
+  "multi": false,
+  "default": [
+   "0"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "nginxproxy"
+  ]
+ },
+ {
+  "name": "zimbraAdminPort",
+  "group": "web",
+  "type": "port",
+  "multi": false,
+  "default": [
+   "7071"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraAdminProxyPort",
+  "group": "web",
+  "type": "port",
+  "multi": false,
+  "default": [
+   "9071"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "carbonioAdminProxyPort",
+  "group": "web",
+  "type": "port",
+  "multi": false,
+  "default": [
+   "6071"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "nginxproxy"
+  ]
+ },
+ {
+  "name": "zimbraMailReferMode",
+  "group": "web",
+  "type": "enum",
+  "multi": false,
+  "default": [
+   "reverse-proxied"
+  ],
+  "values": [
+   "always",
+   "wronghost",
+   "reverse-proxied"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraWebClientLoginURL",
+  "group": "web",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "max": "256",
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraWebClientLogoutURL",
+  "group": "web",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "max": "256",
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraAdminConsoleLoginURL",
+  "group": "web",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "max": "256",
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraAdminConsoleLogoutURL",
+  "group": "web",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "max": "256",
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraChangePasswordURL",
+  "group": "web",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "max": "256",
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraWebGzipEnabled",
+  "group": "web",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "mailbox"
+  ]
+ },
+ {
+  "name": "zimbraHttpNumThreads",
+  "group": "web",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "250"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "mailbox"
+  ]
+ },
+ {
+  "name": "zimbraMailTrustedIP",
+  "group": "web",
+  "type": "string",
+  "multi": true,
+  "default": [
+   "127.0.0.1"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "mailbox"
+  ]
+ },
+ {
+  "name": "zimbraHttpThrottleSafeIPs",
+  "group": "web",
+  "type": "string",
+  "multi": true,
+  "default": [],
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "mailbox"
+  ]
+ },
+ {
+  "name": "zimbraThrottleSafeHosts",
+  "group": "web",
+  "type": "string",
+  "multi": true,
+  "default": [],
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "mailbox"
+  ]
+ },
+ {
+  "name": "zimbraMailClearTextPasswordEnabled",
+  "group": "security",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraCalendarCalDavClearTextPasswordEnabled",
+  "group": "security",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraAuthFallbackToLocal",
+  "group": "security",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraCsrfTokenCheckEnabled",
+  "group": "security",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraCsrfRefererCheckEnabled",
+  "group": "security",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraCsrfAllowedRefererHosts",
+  "group": "security",
+  "type": "string",
+  "multi": true,
+  "default": [],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraWebClientStaySignedInDisabled",
+  "group": "security",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraSSLExcludeCipherSuites",
+  "group": "security",
+  "type": "string",
+  "multi": true,
+  "default": [
+   ".*_RC4_.*",
+   "^.*_(MD5|SHA|SHA1)$",
+   "^TLS_RSA_.*"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "mailbox"
+  ]
+ },
+ {
+  "name": "zimbraMailSSLClientCertMode",
+  "group": "security",
+  "type": "enum",
+  "multi": false,
+  "default": [
+   "Disabled"
+  ],
+  "values": [
+   "Disabled",
+   "NeedClientAuth",
+   "WantClientAuth"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "mailbox"
+  ]
+ },
+ {
+  "name": "zimbraLastLogonTimestampFrequency",
+  "group": "security",
+  "type": "duration",
+  "multi": false,
+  "default": [
+   "1d"
+  ],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraTwoFactorCodeLength",
+  "group": "security",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "6"
+  ],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraTwoFactorTimeWindowLength",
+  "group": "security",
+  "type": "duration",
+  "multi": false,
+  "default": [
+   "30s"
+  ],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraTwoFactorScratchCodeLength",
+  "group": "security",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "8"
+  ],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraAppSpecificPasswordLength",
+  "group": "security",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "16"
+  ],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraAllowNonLDHCharsInDomain",
+  "group": "security",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraCalendarCompatibilityMode",
+  "group": "calendar",
+  "type": "enum",
+  "multi": false,
+  "default": [
+   "standard"
+  ],
+  "values": [
+   "standard",
+   "exchange"
+  ],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraCalendarCalDavDisableScheduling",
+  "group": "calendar",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraCalendarCalDavDisableFreebusy",
+  "group": "calendar",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraCalendarRecurrenceMaxInstances",
+  "group": "calendar",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "0"
+  ],
+  "min": "0",
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraFreebusyExchangeURL",
+  "group": "calendar",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "max": "256",
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraFreebusyExchangeAuthUsername",
+  "group": "calendar",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "max": "256",
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraFreebusyExchangeAuthScheme",
+  "group": "calendar",
+  "type": "enum",
+  "multi": false,
+  "default": [],
+  "values": [
+   "basic",
+   "form"
+  ],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraFreebusyExchangeUserOrg",
+  "group": "calendar",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "max": "256",
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraFreebusyExternalZimbraURL",
+  "group": "calendar",
+  "type": "string",
+  "multi": true,
+  "default": [],
+  "max": "256",
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraGalMaxResults",
+  "group": "gal",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "100"
+  ],
+  "min": "0",
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraGalAlwaysIncludeLocalCalendarResources",
+  "group": "gal",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraGalGroupIndicatorEnabled",
+  "group": "gal",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraGalSyncMaxConcurrentClients",
+  "group": "gal",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "2"
+  ],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraLdapGalSyncDisabled",
+  "group": "gal",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraGalTokenizeAutoCompleteKey",
+  "group": "gal",
+  "type": "enum",
+  "multi": false,
+  "default": [
+   "and"
+  ],
+  "values": [
+   "and",
+   "or"
+  ],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraGalTokenizeSearchKey",
+  "group": "gal",
+  "type": "enum",
+  "multi": false,
+  "default": [
+   "and"
+  ],
+  "values": [
+   "and",
+   "or"
+  ],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraMobileMaxMessageSize",
+  "group": "mobile",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "10240000"
+  ],
+  "min": "0",
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "mailbox"
+  ]
+ },
+ {
+  "name": "zimbraNetworkMobileNGEnabled",
+  "group": "mobile",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "mailbox"
+  ]
+ },
+ {
+  "name": "zimbraMobileMetadataMaxSizeEnabled",
+  "group": "mobile",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraBackupTarget",
+  "group": "backup",
+  "type": "string",
+  "multi": false,
+  "default": [
+   "/opt/zextras/backup"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraBackupMode",
+  "group": "backup",
+  "type": "enum",
+  "multi": false,
+  "default": [
+   "Standard"
+  ],
+  "values": [
+   "Standard",
+   "Auto-Grouped"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraBackupMinFreeSpace",
+  "group": "backup",
+  "type": "string",
+  "multi": false,
+  "default": [
+   "0"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraBackupReportEmailRecipients",
+  "group": "backup",
+  "type": "string",
+  "multi": true,
+  "default": [],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraBackupReportEmailSender",
+  "group": "backup",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraBackupReportEmailSubjectPrefix",
+  "group": "backup",
+  "type": "string",
+  "multi": false,
+  "default": [
+   "ZCS Backup Report"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraBackupSkipSearchIndex",
+  "group": "backup",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraBackupSkipBlobs",
+  "group": "backup",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraBackupSkipHsmBlobs",
+  "group": "backup",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraHsmPolicy",
+  "group": "backup",
+  "type": "string",
+  "multi": true,
+  "default": [
+   "message,document:before:-30days"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraHsmBatchSize",
+  "group": "backup",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "10000"
+  ],
+  "min": "1",
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMailPurgeSleepInterval",
+  "group": "backup",
+  "type": "duration",
+  "multi": false,
+  "default": [
+   "1m"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraLastPurgeMaxDuration",
+  "group": "backup",
+  "type": "duration",
+  "multi": false,
+  "default": [
+   "30d"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraLogHostname",
+  "group": "logs",
+  "type": "astring",
+  "multi": true,
+  "default": [],
+  "max": "256",
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraLogToSyslog",
+  "group": "logs",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "mailbox"
+  ]
+ },
+ {
+  "name": "zimbraLogRawLifetime",
+  "group": "logs",
+  "type": "duration",
+  "multi": false,
+  "default": [
+   "7d"
+  ],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraLogSummaryLifetime",
+  "group": "logs",
+  "type": "duration",
+  "multi": false,
+  "default": [
+   "30d"
+  ],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraAmavisLogLevel",
+  "group": "logs",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "1"
+  ],
+  "min": "0",
+  "max": "5",
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "mta"
+  ]
+ },
+ {
+  "name": "carbonioNotificationFrom",
+  "group": "logs",
+  "type": "email",
+  "multi": false,
+  "default": [],
+  "max": "256",
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "carbonioNotificationRecipients",
+  "group": "logs",
+  "type": "email",
+  "multi": true,
+  "default": [],
+  "max": "256",
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraShareNotificationMtaEnabled",
+  "group": "logs",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraShareNotificationMtaHostname",
+  "group": "logs",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "max": "128",
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraShareNotificationMtaPort",
+  "group": "logs",
+  "type": "integer",
+  "multi": false,
+  "default": [],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraShareNotificationMtaConnectionType",
+  "group": "logs",
+  "type": "enum",
+  "multi": false,
+  "default": [
+   "CLEARTEXT"
+  ],
+  "values": [
+   "CLEARTEXT",
+   "SSL",
+   "STARTTLS"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraShareNotificationMtaAuthRequired",
+  "group": "logs",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraShareNotificationMtaAuthAccount",
+  "group": "logs",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "max": "128",
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "carbonioWebUiTitle",
+  "group": "look",
+  "type": "string",
+  "multi": false,
+  "default": [
+   "Carbonio Client"
+  ],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "carbonioWebUiDescription",
+  "group": "look",
+  "type": "string",
+  "multi": false,
+  "default": [
+   "Carbonio Client"
+  ],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "carbonioWebUiBannerText",
+  "group": "look",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "carbonioWebUiDarkMode",
+  "group": "look",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "carbonioWebUiPrimaryColor",
+  "group": "look",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "carbonioWebUiDarkPrimaryColor",
+  "group": "look",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "carbonioWebUiLoginLogo",
+  "group": "look",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "carbonioWebUiDarkLoginLogo",
+  "group": "look",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "carbonioWebUiLoginBackground",
+  "group": "look",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "carbonioWebUiDarkLoginBackground",
+  "group": "look",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "carbonioWebUiAppLogo",
+  "group": "look",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "carbonioWebUiDarkAppLogo",
+  "group": "look",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "carbonioWebUiFavicon",
+  "group": "look",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "carbonioLogoUrl",
+  "group": "look",
+  "type": "string",
+  "multi": false,
+  "default": [
+   "https://www.zextras.com"
+  ],
+  "max": "256",
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "carbonioAdminUiTitle",
+  "group": "look",
+  "type": "string",
+  "multi": false,
+  "default": [
+   "Carbonio Admin UI"
+  ],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "carbonioAdminUiDescription",
+  "group": "look",
+  "type": "string",
+  "multi": false,
+  "default": [
+   "Carbonio Admin UI"
+  ],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "carbonioAdminWebUiBannerText",
+  "group": "look",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "carbonioAdminUiLoginLogo",
+  "group": "look",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "carbonioAdminUiDarkLoginLogo",
+  "group": "look",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "carbonioAdminUiAppLogo",
+  "group": "look",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "carbonioAdminUiDarkAppLogo",
+  "group": "look",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "carbonioAdminUiBackground",
+  "group": "look",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "carbonioAdminUiDarkBackground",
+  "group": "look",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "carbonioAdminUiFavicon",
+  "group": "look",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraAdminConsoleLoginMessage",
+  "group": "look",
+  "type": "string",
+  "multi": true,
+  "default": [],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "carbonioAdminDocumentationUrl",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [
+   "https://docs.zextras.com/carbonio/html/adminpanel/introduction.html"
+  ],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "carbonioAdminUILoginURL",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "max": "256",
+  "scope": [
+   "global"
+  ],
+  "restart": [
+   "nginxproxy"
+  ]
+ },
+ {
+  "name": "carbonioAdminUILogoutURL",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "max": "256",
+  "scope": [
+   "global"
+  ],
+  "restart": [
+   "nginxproxy"
+  ]
+ },
+ {
+  "name": "carbonioAutoProvTimestampFormat",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [
+   "yyyyMMddHHmmss.SSS'Z'"
+  ],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "carbonioClamAVReadTimeout",
+  "group": "advanced",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "900"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "mta",
+   "antivirus"
+  ]
+ },
+ {
+  "name": "carbonioReverseProxyResponseCSPHeader",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [
+   "Content-Security-Policy: \"default-src 'self' data: blob: cid:; script-src 'self' 'unsafe-inline' 'unsafe-eval' *.zextras.tools *.jsdelivr.net; style-src * 'unsafe-inline'; img-src * data: blob: cid:; font-src * data:; connect-src 'self' *.zextras.tools *.jsdelivr.net; media-src * blob: data: cid:; object-src 'self'; child-src 'self' blob: data: cid:; frame-src 'self' blob: data: cid:; frame-ancestors 'self'; form-action 'self';\""
+  ],
+  "scope": [
+   "global"
+  ],
+  "restart": [
+   "nginxproxy"
+  ]
+ },
+ {
+  "name": "carbonioSearchAllDomainsByFeature",
+  "group": "advanced",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "carbonioSMIMESignatureVerificationEnabled",
+  "group": "advanced",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "carbonioVideoServerRecordingEnabled",
+  "group": "advanced",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "carbonioWebUILoginURL",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "max": "256",
+  "scope": [
+   "global"
+  ],
+  "restart": [
+   "nginxproxy"
+  ]
+ },
+ {
+  "name": "carbonioWebUILogoutURL",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "max": "256",
+  "scope": [
+   "global"
+  ],
+  "restart": [
+   "nginxproxy"
+  ]
+ },
+ {
+  "name": "zimbraActiveSyncEhcacheExpiration",
+  "group": "advanced",
+  "type": "duration",
+  "multi": false,
+  "default": [
+   "5m"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "mailbox"
+  ]
+ },
+ {
+  "name": "zimbraActiveSyncEhcacheHeapSize",
+  "group": "advanced",
+  "type": "long",
+  "multi": false,
+  "default": [
+   "10485760"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "mailbox"
+  ]
+ },
+ {
+  "name": "zimbraActiveSyncEhcacheMaxDiskSize",
+  "group": "advanced",
+  "type": "long",
+  "multi": false,
+  "default": [
+   "10737418240"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "mailbox"
+  ]
+ },
+ {
+  "name": "zimbraAdminBindAddress",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "max": "128",
+  "scope": [
+   "server"
+  ],
+  "restart": [
+   "mailbox"
+  ]
+ },
+ {
+  "name": "zimbraAdminConsoleCatchAllAddressEnabled",
+  "group": "advanced",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraAdminConsoleLDAPAuthEnabled",
+  "group": "advanced",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraAdminConsoleSkinEnabled",
+  "group": "advanced",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraAdminImapImportNumThreads",
+  "group": "advanced",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "20"
+  ],
+  "min": "0",
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "mailbox"
+  ]
+ },
+ {
+  "name": "zimbraAdminURL",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [
+   "/carbonioAdmin"
+  ],
+  "max": "1024",
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraAmavisOutboundDisclaimersOnly",
+  "group": "advanced",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ],
+  "scope": [
+   "global"
+  ],
+  "restart": [
+   "mta"
+  ]
+ },
+ {
+  "name": "zimbraAmavisSALogLevel",
+  "group": "advanced",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "0"
+  ],
+  "min": "0",
+  "max": "1",
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "mta"
+  ]
+ },
+ {
+  "name": "zimbraAntispamExtractionBatchDelay",
+  "group": "advanced",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "100"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraAntispamExtractionBatchSize",
+  "group": "advanced",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "25"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraAPNSProduction",
+  "group": "advanced",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraArchiveMailFrom",
+  "group": "advanced",
+  "type": "email",
+  "multi": false,
+  "default": [],
+  "max": "256",
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraAttachmentsIndexedTextLimit",
+  "group": "advanced",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "1048576"
+  ],
+  "min": "0",
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraAttachmentsScanClass",
+  "group": "advanced",
+  "type": "cstring",
+  "multi": false,
+  "default": [
+   "com.zimbra.cs.scan.ClamScanner"
+  ],
+  "max": "256",
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraAttachmentsScanEnabled",
+  "group": "advanced",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraAttachmentsScanURL",
+  "group": "advanced",
+  "type": "string",
+  "multi": true,
+  "default": [],
+  "max": "256",
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraAuthTokenNotificationInterval",
+  "group": "advanced",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "60000"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraAuthTokenValidityValueEnabled",
+  "group": "advanced",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraAutoProvBatchSize",
+  "group": "advanced",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "20"
+  ],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraAutoProvNotificationBody",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [
+   "Your account has been auto provisioned.  Your email address is ${ACCOUNT_ADDRESS}."
+  ],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraAutoProvNotificationSubject",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [
+   "New account auto provisioned"
+  ],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraAutoProvPollingInterval",
+  "group": "advanced",
+  "type": "duration",
+  "multi": false,
+  "default": [
+   "15m"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraAutoProvScheduledDomains",
+  "group": "advanced",
+  "type": "string",
+  "multi": true,
+  "default": [],
+  "scope": [
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraBackupAutoGroupedInterval",
+  "group": "advanced",
+  "type": "astring",
+  "multi": false,
+  "default": [
+   "1d"
+  ],
+  "max": "256",
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraBackupAutoGroupedNumGroups",
+  "group": "advanced",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "7"
+  ],
+  "min": "1",
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraBackupAutoGroupedThrottled",
+  "group": "advanced",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraBasicAuthRealm",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [
+   "Carbonio"
+  ],
+  "max": "256",
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraCalendarCalDavAlternateCalendarHomeSet",
+  "group": "advanced",
+  "type": "string",
+  "multi": true,
+  "default": [],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraCalendarCalDavCalendarAutoScheduleEnabled",
+  "group": "advanced",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraCalendarCalDavDefaultCalendarId",
+  "group": "advanced",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "10"
+  ],
+  "min": "1",
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraCalendarRecurrenceDailyMaxDays",
+  "group": "advanced",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "730"
+  ],
+  "min": "0",
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraCalendarRecurrenceMonthlyMaxMonths",
+  "group": "advanced",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "360"
+  ],
+  "min": "0",
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraCalendarRecurrenceOtherFrequencyMaxYears",
+  "group": "advanced",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "1"
+  ],
+  "min": "0",
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraCalendarRecurrenceWeeklyMaxWeeks",
+  "group": "advanced",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "520"
+  ],
+  "min": "0",
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraCalendarRecurrenceYearlyMaxYears",
+  "group": "advanced",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "100"
+  ],
+  "min": "0",
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraCBPolicydAccessControlEnabled",
+  "group": "advanced",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "mta"
+  ]
+ },
+ {
+  "name": "zimbraCBPolicydAccountingEnabled",
+  "group": "advanced",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "mta"
+  ]
+ },
+ {
+  "name": "zimbraCBPolicydAmavisEnabled",
+  "group": "advanced",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "mta"
+  ]
+ },
+ {
+  "name": "zimbraCBPolicydBindPort",
+  "group": "advanced",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "10031"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraCBPolicydBypassMode",
+  "group": "advanced",
+  "type": "enum",
+  "multi": false,
+  "default": [
+   "tempfail"
+  ],
+  "values": [
+   "tempfail",
+   "pass"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "mta"
+  ]
+ },
+ {
+  "name": "zimbraCBPolicydBypassTimeout",
+  "group": "advanced",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "30"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraCBPolicydCheckHeloEnabled",
+  "group": "advanced",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "mta"
+  ]
+ },
+ {
+  "name": "zimbraCBPolicydCheckSPFEnabled",
+  "group": "advanced",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "mta"
+  ]
+ },
+ {
+  "name": "zimbraCBPolicydGreylistingBlacklistMsg",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [
+   "Greylisting in effect, sending server blacklisted"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "mta"
+  ]
+ },
+ {
+  "name": "zimbraCBPolicydGreylistingDeferMsg",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [
+   "Greylisting in effect, please come back later"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "mta"
+  ]
+ },
+ {
+  "name": "zimbraCBPolicydGreylistingEnabled",
+  "group": "advanced",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "mta"
+  ]
+ },
+ {
+  "name": "zimbraCBPolicydGreylistingTrainingEnabled",
+  "group": "advanced",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "mta"
+  ]
+ },
+ {
+  "name": "zimbraCBPolicydLogLevel",
+  "group": "advanced",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "3"
+  ],
+  "min": "0",
+  "max": "4",
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraCBPolicydMaxRequests",
+  "group": "advanced",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "1000"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraCBPolicydMaxServers",
+  "group": "advanced",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "25"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraCBPolicydMaxSpareServers",
+  "group": "advanced",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "12"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraCBPolicydMinServers",
+  "group": "advanced",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "4"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraCBPolicydMinSpareServers",
+  "group": "advanced",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "4"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraCBPolicydQuotasEnabled",
+  "group": "advanced",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "mta"
+  ]
+ },
+ {
+  "name": "zimbraCBPolicydTimeoutBusy",
+  "group": "advanced",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "120"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraCBPolicydTimeoutIdle",
+  "group": "advanced",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "1020"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraChatConversationAuditEnabled",
+  "group": "advanced",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraClamAVBindAddress",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [
+   "localhost"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "mta"
+  ]
+ },
+ {
+  "name": "zimbraClamAVListenPort",
+  "group": "advanced",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "3310"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "mta"
+  ]
+ },
+ {
+  "name": "zimbraClientTypeRegex",
+  "group": "advanced",
+  "type": "cstring",
+  "multi": true,
+  "default": [
+   "Web UI:(.*)ZimbraWebClient(.*)",
+   "ipad:(.*)iPad(.*)",
+   "iphone:(.*)iPhone(.*)",
+   "Android:(.*)Android(.*)",
+   "SyncClient:(.*)\\\\((.*)\\\\)$"
+  ],
+  "max": "256",
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraClusterType",
+  "group": "advanced",
+  "type": "enum",
+  "multi": false,
+  "default": [
+   "none"
+  ],
+  "values": [
+   "none",
+   "RedHat",
+   "Veritas"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraCommunityAPIClientID",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraCommunityBaseURL",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraCommunityHomeURL",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [
+   "/integration/zimbracollaboration"
+  ],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraCommunityUsernameMapping",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [
+   "uid"
+  ],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraConfiguredServerIDForBlobDirEnabled",
+  "group": "advanced",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraContactHiddenAttributes",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [
+   "dn,vcardUID,vcardURL,vcardXProps,member"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraContactSearchDecomposition",
+  "group": "advanced",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "2"
+  ],
+  "min": "0",
+  "max": "2",
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraConvertdURL",
+  "group": "advanced",
+  "type": "string",
+  "multi": true,
+  "default": [],
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "mailbox"
+  ]
+ },
+ {
+  "name": "zimbraConvertPoolTimeout",
+  "group": "advanced",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "60000"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "mailbox"
+  ]
+ },
+ {
+  "name": "zimbraCustomMimeHeaderNameAllowed",
+  "group": "advanced",
+  "type": "string",
+  "multi": true,
+  "default": [],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraDatabaseSlowSqlThreshold",
+  "group": "advanced",
+  "type": "duration",
+  "multi": false,
+  "default": [
+   "2s"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraDataSourceConnectionType",
+  "group": "advanced",
+  "type": "enum",
+  "multi": false,
+  "default": [
+   "cleartext"
+  ],
+  "values": [
+   "cleartext",
+   "ssl",
+   "tls",
+   "tls_if_available"
+  ],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraDataSourceConnectTimeout",
+  "group": "advanced",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "30"
+  ],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraDataSourceReadTimeout",
+  "group": "advanced",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "60"
+  ],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraDefaultAnalyzerStopWords",
+  "group": "advanced",
+  "type": "string",
+  "multi": true,
+  "default": [
+   "a",
+   "an",
+   "and",
+   "are",
+   "as",
+   "at",
+   "be",
+   "but",
+   "by",
+   "for",
+   "if",
+   "in",
+   "into",
+   "is",
+   "it",
+   "no",
+   "not",
+   "of",
+   "on",
+   "or",
+   "such",
+   "that",
+   "the",
+   "their",
+   "then",
+   "there",
+   "these",
+   "they",
+   "this",
+   "to",
+   "was",
+   "will",
+   "with"
+  ],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraDNSTCPUpstream",
+  "group": "advanced",
+  "type": "enum",
+  "multi": false,
+  "default": [
+   "no"
+  ],
+  "values": [
+   "yes",
+   "no"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraDomainAggregateQuota",
+  "group": "advanced",
+  "type": "long",
+  "multi": false,
+  "default": [
+   "0"
+  ],
+  "min": "0",
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraDomainAggregateQuotaPolicy",
+  "group": "advanced",
+  "type": "enum",
+  "multi": false,
+  "default": [
+   "ALLOWSENDRECEIVE"
+  ],
+  "values": [
+   "ALLOWSENDRECEIVE",
+   "BLOCKSEND",
+   "BLOCKSENDRECEIVE"
+  ],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraDomainAggregateQuotaWarnEmailRecipient",
+  "group": "advanced",
+  "type": "email",
+  "multi": true,
+  "default": [],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraDomainAggregateQuotaWarnPercent",
+  "group": "advanced",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "80"
+  ],
+  "min": "0",
+  "max": "100",
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraDomainMandatoryMailSignatureEnabled",
+  "group": "advanced",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraDomainStatus",
+  "group": "advanced",
+  "type": "enum",
+  "multi": false,
+  "default": [],
+  "values": [
+   "active",
+   "maintenance",
+   "locked",
+   "closed",
+   "suspended",
+   "shutdown"
+  ],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraEmptyFolderOpTimeout",
+  "group": "advanced",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "3"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraEphemeralBackendURL",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [
+   "ldap://default"
+  ],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraErrorReportUrl",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "max": "256",
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraExportMaxDays",
+  "group": "advanced",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "0"
+  ],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraExtensionBindAddress",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "max": "128",
+  "scope": [
+   "server"
+  ],
+  "restart": [
+   "mailbox"
+  ]
+ },
+ {
+  "name": "zimbraExtensionBindPort",
+  "group": "advanced",
+  "type": "port",
+  "multi": false,
+  "default": [
+   "7072"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "mailbox"
+  ]
+ },
+ {
+  "name": "zimbraExternalAccountStatusCheckInterval",
+  "group": "advanced",
+  "type": "duration",
+  "multi": false,
+  "default": [
+   "1d"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "mailbox"
+  ]
+ },
+ {
+  "name": "zimbraExternalShareInvitationUrlExpiration",
+  "group": "advanced",
+  "type": "duration",
+  "multi": false,
+  "default": [
+   "0"
+  ],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraFeatureContactBackupLifeTime",
+  "group": "advanced",
+  "type": "duration",
+  "multi": false,
+  "default": [
+   "15d"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraFeatureDistributionListFolderEnabled",
+  "group": "advanced",
+  "type": "boolean",
+  "multi": false,
+  "default": [],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraForceClearCookies",
+  "group": "advanced",
+  "type": "boolean",
+  "multi": false,
+  "default": [],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraFreebusyExchangeCachedInterval",
+  "group": "advanced",
+  "type": "duration",
+  "multi": false,
+  "default": [
+   "60d"
+  ],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraFreebusyExchangeCachedIntervalStart",
+  "group": "advanced",
+  "type": "duration",
+  "multi": false,
+  "default": [
+   "7d"
+  ],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraFreebusyExchangeServerType",
+  "group": "advanced",
+  "type": "enum",
+  "multi": false,
+  "default": [
+   "webdav"
+  ],
+  "values": [
+   "webdav"
+  ],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraFreebusyPropagationRetryInterval",
+  "group": "advanced",
+  "type": "duration",
+  "multi": false,
+  "default": [
+   "1m"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraGalAutoCompleteLdapFilter",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [
+   "externalLdapAutoComplete"
+  ],
+  "max": "4096",
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraGalInternalSearchBase",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [
+   "DOMAIN"
+  ],
+  "max": "256",
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraGalLdapAttrMap",
+  "group": "advanced",
+  "type": "string",
+  "multi": true,
+  "default": [
+   "co=workCountry",
+   "company=company",
+   "zimbraPhoneticCompany,ms-DS-Phonetic-Company-Name=phoneticCompany",
+   "givenName,gn=firstName",
+   "zimbraPhoneticFirstName,ms-DS-Phonetic-First-Name=phoneticFirstName",
+   "sn=lastName",
+   "zimbraPhoneticLastName,ms-DS-Phonetic-Last-Name=phoneticLastName",
+   "displayName,cn=fullName,fullName2,fullName3,fullName4,fullName5,fullName6,fullName7,fullName8,fullName9,fullName10",
+   "initials=initials",
+   "description=notes",
+   "l=workCity",
+   "physicalDeliveryOfficeName=office",
+   "ou=department",
+   "street,streetAddress=workStreet",
+   "postalCode=workPostalCode",
+   "facsimileTelephoneNumber,fax=workFax",
+   "homeTelephoneNumber,homePhone=homePhone",
+   "mobileTelephoneNumber,mobile=mobilePhone",
+   "pagerTelephoneNumber,pager=pager",
+   "telephoneNumber=workPhone",
+   "st=workState",
+   "zimbraMailDeliveryAddress,zimbraMailAlias,mail=email,email2,email3,email4,email5,email6,email7,email8,email9,email10,email11,email12,email13,email14,email15,email16",
+   "title=jobTitle",
+   "whenChanged,modifyTimeStamp=modifyTimeStamp",
+   "whenCreated,createTimeStamp=createTimeStamp",
+   "zimbraId=zimbraId",
+   "objectClass=objectClass",
+   "zimbraMailForwardingAddress=member",
+   "zimbraCalResType,msExchResourceSearchProperties=zimbraCalResType",
+   "zimbraCalResLocationDisplayName=zimbraCalResLocationDisplayName",
+   "zimbraCalResBuilding=zimbraCalResBuilding",
+   "zimbraCalResCapacity,msExchResourceCapacity=zimbraCalResCapacity",
+   "zimbraCalResFloor=zimbraCalResFloor",
+   "zimbraCalResSite=zimbraCalResSite",
+   "zimbraCalResContactEmail=zimbraCalResContactEmail",
+   "zimbraDistributionListSubscriptionPolicy=zimbraDistributionListSubscriptionPolicy",
+   "zimbraDistributionListUnsubscriptionPolicy=zimbraDistributionListUnsubscriptionPolicy",
+   "msExchResourceSearchProperties=zimbraAccountCalendarUserType",
+   "(certificate) userCertificate=userCertificate",
+   "(binary) userSMIMECertificate=userSMIMECertificate",
+   "(binary) thumbnailPhoto=thumbnailPhoto"
+  ],
+  "max": "4096",
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraGalLdapFilterDef",
+  "group": "advanced",
+  "type": "string",
+  "multi": true,
+  "default": [
+   "zimbraAccounts:(&(|(displayName=*%s*)(cn=*%s*)(sn=*%s*)(gn=*%s*)(zimbraPhoneticFirstName=*%s*)(zimbraPhoneticLastName=*%s*)(mail=*%s*)(zimbraMailDeliveryAddress=*%s*)(zimbraMailAlias=*%s*))(|(objectclass=zimbraAccount)(objectclass=zimbraDistributionList)(objectclass=zimbraGroup))(!(objectclass=zimbraCalendarResource)))",
+   "zimbraAccountAutoComplete:(&(|(displayName=*%s*)(cn=%s*)(sn=%s*)(gn=%s*)(zimbraPhoneticFirstName=%s*)(zimbraPhoneticLastName=%s*)(mail=%s*)(zimbraMailDeliveryAddress=%s*)(zimbraMailAlias=%s*))(|(objectclass=zimbraAccount)(objectclass=zimbraDistributionList)(objectclass=zimbraGroup))(!(objectclass=zimbraCalendarResource)))",
+   "zimbraAccountSync:(&(|(objectclass=zimbraAccount)(objectclass=zimbraDistributionList)(objectclass=zimbraGroup))(!(objectclass=zimbraCalendarResource)))",
+   "zimbraResources:(&(|(displayName=*%s*)(cn=*%s*)(sn=*%s*)(gn=*%s*)(mail=*%s*)(zimbraMailDeliveryAddress=*%s*)(zimbraMailAlias=*%s*))(objectclass=zimbraCalendarResource)(zimbraAccountStatus=active))",
+   "zimbraResourceAutoComplete:(&(|(displayName=%s*)(cn=%s*)(sn=%s*)(gn=%s*)(mail=%s*)(zimbraMailDeliveryAddress=%s*)(zimbraMailAlias=%s*))(objectclass=zimbraCalendarResource)(zimbraAccountStatus=active))",
+   "zimbraResourceSync:(&(objectclass=zimbraCalendarResource)(zimbraAccountStatus=active))",
+   "zimbraGroups:(&(|(displayName=*%s*)(cn=*%s*)(sn=*%s*)(gn=*%s*)(mail=*%s*)(zimbraMailDeliveryAddress=*%s*)(zimbraMailAlias=*%s*))(|(objectclass=zimbraDistributionList)(objectclass=zimbraGroup)))",
+   "zimbraGroupAutoComplete:(&(|(displayName=%s*)(cn=%s*)(sn=%s*)(gn=%s*)(mail=%s*)(zimbraMailDeliveryAddress=%s*)(zimbraMailAlias=%s*))(|(objectclass=zimbraDistributionList)(objectclass=zimbraGroup)))",
+   "zimbraGroupSync:(|(objectclass=zimbraDistributionList)(objectclass=zimbraGroup))",
+   "zimbraAutoComplete:(&(|(displayName=%s*)(cn=%s*)(sn=%s*)(gn=%s*)(zimbraPhoneticFirstName=%s*)(zimbraPhoneticLastName=%s*)(mail=%s*)(zimbraMailDeliveryAddress=%s*)(zimbraMailAlias=%s*))(|(objectclass=zimbraAccount)(objectclass=zimbraDistributionList)(objectclass=zimbraGroup)))",
+   "zimbraSearch:(&(|(displayName=*%s*)(cn=*%s*)(sn=*%s*)(gn=*%s*)(zimbraPhoneticFirstName=*%s*)(zimbraPhoneticLastName=*%s*)(mail=*%s*)(zimbraMailDeliveryAddress=*%s*)(zimbraMailAlias=*%s*))(|(objectclass=zimbraAccount)(objectclass=zimbraDistributionList)(objectclass=zimbraGroup)))",
+   "zimbraSync:(&(|(objectclass=zimbraAccount)(objectclass=zimbraDistributionList)(objectclass=zimbraGroup)(objectclass=zimbraAddressList)(objectclass=zimbraHabGroup))(!(&(objectclass=zimbraCalendarResource)(!(|(zimbraAccountStatus=active)(zimbraIsAddressListActive=TRUE)(zimbraMailStatus=enabled))))))",
+   "ad:(&(|(displayName=*%s*)(cn=*%s*)(sn=*%s*)(givenName=*%s*)(mail=*%s*))(!(msExchHideFromAddressLists=TRUE))(|(&(objectCategory=person)(objectClass=user)(!(homeMDB=*))(!(msExchHomeServerName=*)))(&(objectCategory=person)(objectClass=user)(|(homeMDB=*)(msExchHomeServerName=*)))(&(objectCategory=person)(objectClass=contact))(objectCategory=group)(objectCategory=publicFolder)(objectCategory=msExchDynamicDistributionList)))",
+   "adAutoComplete:(&(|(displayName=%s*)(cn=%s*)(sn=%s*)(givenName=%s*)(mail=%s*))(!(msExchHideFromAddressLists=TRUE))(|(&(objectCategory=person)(objectClass=user)(!(homeMDB=*))(!(msExchHomeServerName=*)))(&(objectCategory=person)(objectClass=user)(|(homeMDB=*)(msExchHomeServerName=*)))(&(objectCategory=person)(objectClass=contact))(objectCategory=group)(objectCategory=publicFolder)(objectCategory=msExchDynamicDistributionList)))",
+   "externalLdapAutoComplete:(|(cn=%s*)(sn=%s*)(gn=%s*)(mail=%s*))",
+   "email_has:(mail=*%s*)",
+   "email2_has:(mail=*%s*)",
+   "email3_has:(mail=*%s*)",
+   "email4_has:(mail=*%s*)",
+   "email5_has:(mail=*%s*)",
+   "email6_has:(mail=*%s*)",
+   "email7_has:(mail=*%s*)",
+   "email8_has:(mail=*%s*)",
+   "email9_has:(mail=*%s*)",
+   "email10_has:(mail=*%s*)",
+   "email11_has:(mail=*%s*)",
+   "email12_has:(mail=*%s*)",
+   "email13_has:(mail=*%s*)",
+   "email14_has:(mail=*%s*)",
+   "email15_has:(mail=*%s*)",
+   "email16_has:(mail=*%s*)",
+   "department_has:(ou=*%s*)",
+   "firstName_has:(gn=*%s*)",
+   "lastName_has:(sn=*%s*)",
+   "middleName_has:(initials=*%s*)",
+   "nickname_has:(|(displayName=*%s*)(cn=*%s*))",
+   "phoneticFirstName_has:(zimbraPhoneticFirstName=*%s*)",
+   "phoneticLastName_has:(zimbraPhoneticLastName=*%s*)",
+   "notes_has:(description=*%s*)"
+  ],
+  "max": "4096",
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraGalLdapGroupHandlerClass",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "max": "1024",
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraGalLdapPageSize",
+  "group": "advanced",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "1000"
+  ],
+  "max": "1000",
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraGalLdapValueMap",
+  "group": "advanced",
+  "type": "string",
+  "multi": true,
+  "default": [
+   "zimbraCalResType: Room Location",
+   "zimbraAccountCalendarUserType: Room|Equipment RESOURCE"
+  ],
+  "max": "4096",
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraGalSyncInternalSearchBase",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "max": "256",
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraGalSyncLdapPageSize",
+  "group": "advanced",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "1000"
+  ],
+  "max": "1000",
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraGalSyncSizeLimit",
+  "group": "advanced",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "30000"
+  ],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraGalSyncTimestampFormat",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [
+   "yyyyMMddHHmmss'Z'"
+  ],
+  "max": "256",
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraGCMSenderId",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraGCMUrl",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [
+   "https://android.googleapis.com/gcm/send"
+  ],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraHelpAdminURL",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "max": "256",
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraHelpAdvancedURL",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "max": "256",
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraHelpDelegatedURL",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "max": "256",
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraHelpStandardURL",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "max": "256",
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraHsmMovePreviousRevisions",
+  "group": "advanced",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraHttpCompressionEnabled",
+  "group": "advanced",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "mailbox"
+  ]
+ },
+ {
+  "name": "zimbraHttpConnectorMaxIdleTimeMillis",
+  "group": "advanced",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "60000"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "mailbox"
+  ]
+ },
+ {
+  "name": "zimbraHttpContextPathBasedThreadPoolBalancingFilterRules",
+  "group": "advanced",
+  "type": "string",
+  "multi": true,
+  "default": [
+   "/service:max=80%",
+   "/zimbra:max=15%",
+   "/zimbraAdmin:max=5%"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "mailbox"
+  ]
+ },
+ {
+  "name": "zimbraHttpDebugHandlerEnabled",
+  "group": "advanced",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraHttpDosFilterDelayMillis",
+  "group": "advanced",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "-1"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "mailbox"
+  ]
+ },
+ {
+  "name": "zimbraHttpDosFilterMaxRequestsPerSec",
+  "group": "advanced",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "100"
+  ],
+  "min": "1",
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "mailbox"
+  ]
+ },
+ {
+  "name": "zimbraHttpHeaderCacheSize",
+  "group": "advanced",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "512"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "mailbox"
+  ]
+ },
+ {
+  "name": "zimbraHttpMaxFormContentSize",
+  "group": "advanced",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "200000"
+  ],
+  "min": "0",
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "mailbox"
+  ]
+ },
+ {
+  "name": "zimbraHttpOutputBufferSize",
+  "group": "advanced",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "32768"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "mailbox"
+  ]
+ },
+ {
+  "name": "zimbraHttpRequestHeaderSize",
+  "group": "advanced",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "8192"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "mailbox"
+  ]
+ },
+ {
+  "name": "zimbraHttpResponseHeaderSize",
+  "group": "advanced",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "8192"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "mailbox"
+  ]
+ },
+ {
+  "name": "zimbraHttpThreadPoolMaxIdleTimeMillis",
+  "group": "advanced",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "10000"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "mailbox"
+  ]
+ },
+ {
+  "name": "zimbraImapActiveSessionEhcacheMaxDiskSize",
+  "group": "advanced",
+  "type": "long",
+  "multi": false,
+  "default": [
+   "107374182400"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "mailbox"
+  ]
+ },
+ {
+  "name": "zimbraImapAdvertisedName",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "max": "128",
+  "scope": [
+   "server"
+  ],
+  "restart": [
+   "mailbox"
+  ]
+ },
+ {
+  "name": "zimbraImapBindAddress",
+  "group": "advanced",
+  "type": "string",
+  "multi": true,
+  "default": [],
+  "max": "128",
+  "scope": [
+   "server"
+  ],
+  "restart": [
+   "mailbox"
+  ]
+ },
+ {
+  "name": "zimbraImapBindOnStartup",
+  "group": "advanced",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "mailbox"
+  ]
+ },
+ {
+  "name": "zimbraImapDisabledCapability",
+  "group": "advanced",
+  "type": "string",
+  "multi": true,
+  "default": [],
+  "max": "256",
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "mailbox"
+  ]
+ },
+ {
+  "name": "zimbraImapDisplayMailFoldersOnly",
+  "group": "advanced",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "mailbox"
+  ]
+ },
+ {
+  "name": "zimbraImapInactiveSessionCacheMaxDiskSize",
+  "group": "advanced",
+  "type": "long",
+  "multi": false,
+  "default": [
+   "10737418240"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "mailbox"
+  ]
+ },
+ {
+  "name": "zimbraImapInactiveSessionEhcacheMaxDiskSize",
+  "group": "advanced",
+  "type": "long",
+  "multi": false,
+  "default": [
+   "107374182400"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "mailbox"
+  ]
+ },
+ {
+  "name": "zimbraImapInactiveSessionEhcacheSize",
+  "group": "advanced",
+  "type": "long",
+  "multi": false,
+  "default": [
+   "1048576"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "mailbox"
+  ]
+ },
+ {
+  "name": "zimbraImapLoadBalancingAlgorithm",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [
+   "AccountIdHash"
+  ],
+  "max": "512",
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraImapMaxRequestSize",
+  "group": "advanced",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "10240"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraImapSaslGssapiEnabled",
+  "group": "advanced",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "mailbox"
+  ]
+ },
+ {
+  "name": "zimbraImapShutdownGraceSeconds",
+  "group": "advanced",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "10"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraImapSSLBindAddress",
+  "group": "advanced",
+  "type": "string",
+  "multi": true,
+  "default": [],
+  "max": "128",
+  "scope": [
+   "server"
+  ],
+  "restart": [
+   "mailbox"
+  ]
+ },
+ {
+  "name": "zimbraImapSSLBindOnStartup",
+  "group": "advanced",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "mailbox"
+  ]
+ },
+ {
+  "name": "zimbraImapSSLDisabledCapability",
+  "group": "advanced",
+  "type": "string",
+  "multi": true,
+  "default": [],
+  "max": "256",
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "mailbox"
+  ]
+ },
+ {
+  "name": "zimbraInvalidLoginFilterDelayInMinBetwnReqBeforeReinstating",
+  "group": "advanced",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "15"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraInvalidLoginFilterMaxFailedLogin",
+  "group": "advanced",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "10"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraInvalidLoginFilterMaxSizeOfFailedIpDb",
+  "group": "advanced",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "7000"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraInvalidLoginFilterReinstateIpTaskIntervalInMin",
+  "group": "advanced",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "5"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraItemActionBatchSize",
+  "group": "advanced",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "1000"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraLdapGentimeFractionalSecondsEnabled",
+  "group": "advanced",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "mailbox"
+  ]
+ },
+ {
+  "name": "zimbraLmtpAdvertisedName",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "max": "128",
+  "scope": [
+   "server"
+  ],
+  "restart": [
+   "mailbox"
+  ]
+ },
+ {
+  "name": "zimbraLmtpBindAddress",
+  "group": "advanced",
+  "type": "string",
+  "multi": true,
+  "default": [],
+  "max": "128",
+  "scope": [
+   "server"
+  ],
+  "restart": [
+   "mailbox"
+  ]
+ },
+ {
+  "name": "zimbraLmtpBindOnStartup",
+  "group": "advanced",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "mailbox"
+  ]
+ },
+ {
+  "name": "zimbraLmtpLHLORequired",
+  "group": "advanced",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraLmtpShutdownGraceSeconds",
+  "group": "advanced",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "10"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraLowestSupportedAuthVersion",
+  "group": "advanced",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "2"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMailAddressValidationRegex",
+  "group": "advanced",
+  "type": "string",
+  "multi": true,
+  "default": [],
+  "max": "512",
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraMailBindAddress",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "max": "128",
+  "scope": [
+   "server"
+  ],
+  "restart": [
+   "mailbox"
+  ]
+ },
+ {
+  "name": "zimbraMailboxdSSLProtocols",
+  "group": "advanced",
+  "type": "string",
+  "multi": true,
+  "default": [
+   "TLSv1.2"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "mailbox"
+  ]
+ },
+ {
+  "name": "zimbraMailboxdSSLRenegotiationAllowed",
+  "group": "advanced",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "mailbox"
+  ]
+ },
+ {
+  "name": "zimbraMailboxMoveFailedCleanupTaskInterval",
+  "group": "advanced",
+  "type": "duration",
+  "multi": false,
+  "default": [
+   "20m"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMailboxMoveSkipBlobs",
+  "group": "advanced",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMailboxMoveSkipHsmBlobs",
+  "group": "advanced",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMailboxMoveSkipSearchIndex",
+  "group": "advanced",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMailboxMoveTempDir",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [
+   "/opt/zextras/backup/tmp/mboxmove"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMailboxThrottleReapInterval",
+  "group": "advanced",
+  "type": "duration",
+  "multi": false,
+  "default": [
+   "60s"
+  ],
+  "min": "1",
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMailDomainQuota",
+  "group": "advanced",
+  "type": "long",
+  "multi": false,
+  "default": [
+   "0"
+  ],
+  "min": "0",
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraMailEmptyFolderBatchSize",
+  "group": "advanced",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "1000"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMailFileDescriptorBufferSize",
+  "group": "advanced",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "4096"
+  ],
+  "min": "0",
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMailFileDescriptorCacheSize",
+  "group": "advanced",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "1000"
+  ],
+  "min": "0",
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMailProxyMaxFails",
+  "group": "advanced",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "1"
+  ],
+  "min": "0",
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMailProxyReconnectTimeout",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [
+   "10"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMailPurgeBatchSize",
+  "group": "advanced",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "1000"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMailSSLBindAddress",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "max": "128",
+  "scope": [
+   "server"
+  ],
+  "restart": [
+   "mailbox"
+  ]
+ },
+ {
+  "name": "zimbraMailSSLClientCertBindAddress",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "max": "128",
+  "scope": [
+   "server"
+  ],
+  "restart": [
+   "mailbox"
+  ]
+ },
+ {
+  "name": "zimbraMailSSLClientCertOCSPEnabled",
+  "group": "advanced",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "mailbox"
+  ]
+ },
+ {
+  "name": "zimbraMailSSLClientCertPort",
+  "group": "advanced",
+  "type": "port",
+  "multi": false,
+  "default": [
+   "9443"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "mailbox"
+  ]
+ },
+ {
+  "name": "zimbraMailSSLClientCertPrincipalMap",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [
+   "SUBJECT_EMAILADDRESS=name"
+  ],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraMailSSLClientCertPrincipalMapLdapFilterEnabled",
+  "group": "advanced",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraMailSSLProxyClientCertPort",
+  "group": "advanced",
+  "type": "port",
+  "multi": false,
+  "default": [
+   "3443"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "nginxproxy"
+  ]
+ },
+ {
+  "name": "zimbraMailURL",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [
+   "/"
+  ],
+  "max": "1024",
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMailUseDirectBuffers",
+  "group": "advanced",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "mailbox"
+  ]
+ },
+ {
+  "name": "zimbraMemcachedBindAddress",
+  "group": "advanced",
+  "type": "string",
+  "multi": true,
+  "default": [],
+  "max": "128",
+  "scope": [
+   "server"
+  ],
+  "restart": [
+   "memcached"
+  ]
+ },
+ {
+  "name": "zimbraMemcachedBindPort",
+  "group": "advanced",
+  "type": "port",
+  "multi": false,
+  "default": [
+   "11211"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "memcached"
+  ]
+ },
+ {
+  "name": "zimbraMemcachedClientBinaryProtocolEnabled",
+  "group": "advanced",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMemcachedClientExpirySeconds",
+  "group": "advanced",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "86400"
+  ],
+  "min": "0",
+  "max": "2592000",
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMemcachedClientHashAlgorithm",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [
+   "KETAMA_HASH"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMemcachedClientServerList",
+  "group": "advanced",
+  "type": "string",
+  "multi": true,
+  "default": [],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMemcachedClientTimeoutMillis",
+  "group": "advanced",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "10000"
+  ],
+  "min": "0",
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMessageCacheSize",
+  "group": "advanced",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "200"
+  ],
+  "max": "10000",
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMessageChannelPort",
+  "group": "advanced",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "7285"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "mailbox"
+  ]
+ },
+ {
+  "name": "zimbraMilterBindAddress",
+  "group": "advanced",
+  "type": "string",
+  "multi": true,
+  "default": [],
+  "max": "128",
+  "scope": [
+   "server"
+  ],
+  "restart": [
+   "mta"
+  ]
+ },
+ {
+  "name": "zimbraMilterBindPort",
+  "group": "advanced",
+  "type": "port",
+  "multi": false,
+  "default": [
+   "7026"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "mta"
+  ]
+ },
+ {
+  "name": "zimbraMilterMaxConnections",
+  "group": "advanced",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "20000"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "mta"
+  ]
+ },
+ {
+  "name": "zimbraMilterNumThreads",
+  "group": "advanced",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "100"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "mta"
+  ]
+ },
+ {
+  "name": "zimbraMobileGatewayProxyImapConnectionType",
+  "group": "advanced",
+  "type": "enum",
+  "multi": false,
+  "default": [],
+  "values": [
+   "cleartext",
+   "ssl",
+   "tls",
+   "tls_if_available"
+  ],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraMobileGatewayProxyImapHost",
+  "group": "advanced",
+  "type": "astring",
+  "multi": false,
+  "default": [],
+  "max": "256",
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraMobileGatewayProxyImapPort",
+  "group": "advanced",
+  "type": "port",
+  "multi": false,
+  "default": [],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraMobileGatewayProxySmtpConnectionType",
+  "group": "advanced",
+  "type": "enum",
+  "multi": false,
+  "default": [],
+  "values": [
+   "cleartext",
+   "ssl"
+  ],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraMobileGatewayProxySmtpHost",
+  "group": "advanced",
+  "type": "astring",
+  "multi": false,
+  "default": [],
+  "max": "256",
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraMobileGatewayProxySmtpPort",
+  "group": "advanced",
+  "type": "port",
+  "multi": false,
+  "default": [],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraMobileItemsToTrackPerFolderMaxSize",
+  "group": "advanced",
+  "type": "string",
+  "multi": true,
+  "default": [],
+  "max": "30",
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraMobileMetadataRetentionPolicy",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [
+   "180:30:1"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMtaAddressVerifyNegativeRefreshTime",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [
+   "10m"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMtaAddressVerifyPollCount",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [
+   "${stress?3}${stress:5}"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMtaAddressVerifyPollDelay",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [
+   "3s"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMtaAddressVerifyPositiveRefreshTime",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [
+   "12h"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMtaAliasMaps",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [
+   "lmdb:/etc/aliases"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMtaAlwaysAddMissingHeaders",
+  "group": "advanced",
+  "type": "enum",
+  "multi": false,
+  "default": [
+   "yes"
+  ],
+  "values": [
+   "yes",
+   "no"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMtaAntiSpamLockMethod",
+  "group": "advanced",
+  "type": "astring",
+  "multi": false,
+  "default": [
+   "flock"
+  ],
+  "max": "64",
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "mta"
+  ]
+ },
+ {
+  "name": "zimbraMtaAuthBindAddress",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "max": "128",
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "mta"
+  ]
+ },
+ {
+  "name": "zimbraMtaAuthPort",
+  "group": "advanced",
+  "type": "port",
+  "multi": false,
+  "default": [
+   "7073"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMtaBounceNoticeRecipient",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [
+   "postmaster"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMtaBrokenSaslAuthClients",
+  "group": "advanced",
+  "type": "enum",
+  "multi": false,
+  "default": [
+   "yes"
+  ],
+  "values": [
+   "yes",
+   "no"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMtaCanonicalMaps",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [
+   "proxy:ldap:/opt/zextras/conf/ldap-canonical.cf"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMtaCommandDirectory",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [
+   "/opt/zextras/common/sbin"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMtaDaemonDirectory",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [
+   "/opt/zextras/common/libexec"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMtaDefaultProcessLimit",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [
+   "100"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMtaHeaderChecks",
+  "group": "advanced",
+  "type": "string",
+  "multi": true,
+  "default": [
+   "pcre:/opt/zextras/conf/postfix_header_checks"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMtaHopcountLimit",
+  "group": "advanced",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "50"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMtaImportEnvironment",
+  "group": "advanced",
+  "type": "string",
+  "multi": true,
+  "default": [],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMtaInFlowDelay",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [
+   "1s"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMtaLmdbMapSize",
+  "group": "advanced",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "16777216"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMtaLmtpConnectionCacheDestinations",
+  "group": "advanced",
+  "type": "string",
+  "multi": true,
+  "default": [],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMtaLmtpConnectionCacheTimeLimit",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [
+   "4s"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMtaLmtpHostLookup",
+  "group": "advanced",
+  "type": "enum",
+  "multi": true,
+  "default": [
+   "dns"
+  ],
+  "values": [
+   "dns",
+   "native"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMtaLmtpTlsCAfile",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMtaLmtpTlsCApath",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMtaLmtpTlsCiphers",
+  "group": "advanced",
+  "type": "enum",
+  "multi": false,
+  "default": [
+   "export"
+  ],
+  "values": [
+   "export",
+   "low",
+   "medium",
+   "high",
+   "null"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMtaLmtpTlsExcludeCiphers",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMtaLmtpTlsLoglevel",
+  "group": "advanced",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "0"
+  ],
+  "min": "0",
+  "max": "4",
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMtaLmtpTlsMandatoryCiphers",
+  "group": "advanced",
+  "type": "enum",
+  "multi": false,
+  "default": [
+   "medium"
+  ],
+  "values": [
+   "export",
+   "low",
+   "medium",
+   "high",
+   "null"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMtaLmtpTlsMandatoryProtocols",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [
+   "!SSLv2, !SSLv3"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMtaLmtpTlsProtocols",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [
+   "!SSLv2, !SSLv3"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMtaLmtpTlsSecurityLevel",
+  "group": "advanced",
+  "type": "enum",
+  "multi": false,
+  "default": [
+   "may"
+  ],
+  "values": [
+   "none",
+   "may",
+   "encrypt",
+   "dane",
+   "dane-only",
+   "fingerprint",
+   "verify",
+   "secure"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMtaMailqPath",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [
+   "/opt/zextras/common/sbin/mailq"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMtaManpageDirectory",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [
+   "/opt/zextras/common/share/man"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMtaMaximalBackoffTime",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [
+   "4000s"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMtaMaximalQueueLifetime",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [
+   "5d"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMtaMaxUse",
+  "group": "advanced",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "100"
+  ],
+  "min": "1",
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMtaMilterCommandTimeout",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [
+   "30s"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMtaMilterConnectTimeout",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [
+   "30s"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMtaMilterContentTimeout",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [
+   "300s"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMtaMilterDefaultAction",
+  "group": "advanced",
+  "type": "enum",
+  "multi": false,
+  "default": [
+   "tempfail"
+  ],
+  "values": [
+   "accept",
+   "reject",
+   "tempfail",
+   "quarantine"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMtaMinimalBackoffTime",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [
+   "300s"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMtaNewaliasesPath",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [
+   "/opt/zextras/common/sbin/newaliases"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMtaNonSmtpdMilters",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "max": "1024",
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "mta"
+  ]
+ },
+ {
+  "name": "zimbraMtaNotifyClasses",
+  "group": "advanced",
+  "type": "enum",
+  "multi": true,
+  "default": [
+   "resource",
+   "software"
+  ],
+  "values": [
+   "bounce",
+   "2bounce",
+   "data",
+   "delay",
+   "policy",
+   "protocol",
+   "resource",
+   "software"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMtaPolicyTimeLimit",
+  "group": "advanced",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "3600"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMtaPostscreenAccessList",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [
+   "permit_mynetworks"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMtaPostscreenBareNewlineAction",
+  "group": "advanced",
+  "type": "enum",
+  "multi": false,
+  "default": [
+   "ignore"
+  ],
+  "values": [
+   "ignore",
+   "enforce",
+   "drop"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMtaPostscreenBareNewlineEnable",
+  "group": "advanced",
+  "type": "enum",
+  "multi": false,
+  "default": [
+   "no"
+  ],
+  "values": [
+   "yes",
+   "no"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMtaPostscreenBareNewlineTTL",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [
+   "30d"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMtaPostscreenBlacklistAction",
+  "group": "advanced",
+  "type": "enum",
+  "multi": false,
+  "default": [
+   "ignore"
+  ],
+  "values": [
+   "ignore",
+   "enforce",
+   "drop"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMtaPostscreenCacheCleanupInterval",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [
+   "12h"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMtaPostscreenCacheRetentionTime",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [
+   "7d"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMtaPostscreenCommandCountLimit",
+  "group": "advanced",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "20"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMtaPostscreenDnsblAction",
+  "group": "advanced",
+  "type": "enum",
+  "multi": false,
+  "default": [
+   "ignore"
+  ],
+  "values": [
+   "ignore",
+   "enforce",
+   "drop"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMtaPostscreenDnsblMaxTTL",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [
+   "${postscreen_dnsbl_ttl?{$postscreen_dnsbl_ttl}:{1}}h"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMtaPostscreenDnsblMinTTL",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [
+   "60s"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMtaPostscreenDnsblReplyMap",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMtaPostscreenDnsblSites",
+  "group": "advanced",
+  "type": "string",
+  "multi": true,
+  "default": [],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMtaPostscreenDnsblThreshold",
+  "group": "advanced",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "1"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMtaPostscreenDnsblTimeout",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [
+   "10s"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMtaPostscreenDnsblTTL",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [
+   "1h"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMtaPostscreenDnsblWhitelistThreshold",
+  "group": "advanced",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "0"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMtaPostscreenGreetAction",
+  "group": "advanced",
+  "type": "enum",
+  "multi": false,
+  "default": [
+   "ignore"
+  ],
+  "values": [
+   "ignore",
+   "enforce",
+   "drop"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMtaPostscreenGreetTTL",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [
+   "1d"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMtaPostscreenNonSmtpCommandAction",
+  "group": "advanced",
+  "type": "enum",
+  "multi": false,
+  "default": [
+   "drop"
+  ],
+  "values": [
+   "ignore",
+   "enforce",
+   "drop"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMtaPostscreenNonSmtpCommandEnable",
+  "group": "advanced",
+  "type": "enum",
+  "multi": false,
+  "default": [
+   "no"
+  ],
+  "values": [
+   "yes",
+   "no"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMtaPostscreenNonSmtpCommandTTL",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [
+   "30d"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMtaPostscreenPipeliningAction",
+  "group": "advanced",
+  "type": "enum",
+  "multi": false,
+  "default": [
+   "enforce"
+  ],
+  "values": [
+   "ignore",
+   "enforce",
+   "drop"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMtaPostscreenPipeliningEnable",
+  "group": "advanced",
+  "type": "enum",
+  "multi": false,
+  "default": [
+   "no"
+  ],
+  "values": [
+   "yes",
+   "no"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMtaPostscreenPipeliningTTL",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [
+   "30d"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMtaPostscreenUpstreamProxyProtocol",
+  "group": "advanced",
+  "type": "enum",
+  "multi": false,
+  "default": [],
+  "values": [
+   "haproxy"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMtaPostscreenWatchdogTimeout",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [
+   "10s"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMtaPostscreenWhitelistInterfaces",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [
+   "static:all"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMtaPropagateUnmatchedExtensions",
+  "group": "advanced",
+  "type": "enum",
+  "multi": true,
+  "default": [
+   "canonical"
+  ],
+  "values": [
+   "canonical",
+   "virtual",
+   "alias",
+   "forward",
+   "include",
+   "generic"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMtaQueueDirectory",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [
+   "/opt/zextras/data/postfix/spool"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMtaQueueRunDelay",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [
+   "300s"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMtaSaslSmtpdMechList",
+  "group": "advanced",
+  "type": "string",
+  "multi": true,
+  "default": [
+   "PLAIN",
+   "LOGIN"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMtaSenderCanonicalMaps",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMtaSendmailPath",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [
+   "/opt/zextras/common/sbin/sendmail"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMtaSmtpCnameOverridesServername",
+  "group": "advanced",
+  "type": "enum",
+  "multi": false,
+  "default": [
+   "no"
+  ],
+  "values": [
+   "yes",
+   "no"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMtaSmtpdClientAuthRateLimit",
+  "group": "advanced",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "0"
+  ],
+  "min": "0",
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMtaSmtpdClientPortLogging",
+  "group": "advanced",
+  "type": "enum",
+  "multi": false,
+  "default": [
+   "no"
+  ],
+  "values": [
+   "yes",
+   "no"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMtaSmtpdClientRestrictions",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [
+   "reject_unauth_pipelining"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMtaSmtpdDataRestrictions",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [
+   "reject_unauth_pipelining"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMtaSmtpdErrorSleepTime",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [
+   "1s"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMtaSmtpdHardErrorLimit",
+  "group": "advanced",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "20"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMtaSmtpdMilters",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "max": "1024",
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "mta"
+  ]
+ },
+ {
+  "name": "zimbraMtaSmtpDnsSupportLevel",
+  "group": "advanced",
+  "type": "enum",
+  "multi": false,
+  "default": [
+   "enabled"
+  ],
+  "values": [
+   "disabled",
+   "enabled",
+   "dnssec"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMtaSmtpdProxyTimeout",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [
+   "100s"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMtaSmtpdSaslAuthenticatedHeader",
+  "group": "advanced",
+  "type": "enum",
+  "multi": false,
+  "default": [
+   "no"
+  ],
+  "values": [
+   "yes",
+   "no"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMtaSmtpdSaslSecurityOptions",
+  "group": "advanced",
+  "type": "enum",
+  "multi": true,
+  "default": [
+   "noanonymous"
+  ],
+  "values": [
+   "noplaintext",
+   "noactive",
+   "nodictionary",
+   "noanonymous",
+   "mutual_auth"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMtaSmtpdSaslTlsSecurityOptions",
+  "group": "advanced",
+  "type": "string",
+  "multi": true,
+  "default": [
+   "$smtpd_sasl_security_options"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMtaSmtpdSenderLoginMaps",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [
+   "proxy:ldap:/opt/zextras/conf/ldap-slm.cf"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMtaSmtpdSenderRestrictions",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [
+   "reject_sender_login_mismatch"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMtaSmtpdSoftErrorLimit",
+  "group": "advanced",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "10"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMtaSmtpdTlsAskCcert",
+  "group": "advanced",
+  "type": "enum",
+  "multi": false,
+  "default": [
+   "no"
+  ],
+  "values": [
+   "yes",
+   "no"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMtaSmtpdTlsCAfile",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMtaSmtpdTlsCApath",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMtaSmtpdTlsCcertVerifydepth",
+  "group": "advanced",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "9"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMtaSmtpdTlsCiphers",
+  "group": "advanced",
+  "type": "enum",
+  "multi": false,
+  "default": [
+   "high"
+  ],
+  "values": [
+   "export",
+   "low",
+   "medium",
+   "high",
+   "null"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMtaSmtpdTlsExcludeCiphers",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMtaSmtpdTlsLoglevel",
+  "group": "advanced",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "1"
+  ],
+  "min": "1",
+  "max": "4",
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMtaSmtpdTlsMandatoryCiphers",
+  "group": "advanced",
+  "type": "enum",
+  "multi": false,
+  "default": [
+   "high"
+  ],
+  "values": [
+   "export",
+   "low",
+   "medium",
+   "high",
+   "null"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMtaSmtpdTlsMandatoryProtocols",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [
+   "!SSLv2, !SSLv3, !TLSv1, !TLSv1.1"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMtaSmtpdTlsProtocols",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [
+   "!SSLv2, !SSLv3, !TLSv1, !TLSv1.1"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMtaSmtpdTlsReceivedHeader",
+  "group": "advanced",
+  "type": "enum",
+  "multi": false,
+  "default": [
+   "yes"
+  ],
+  "values": [
+   "yes",
+   "no"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMtaSmtpdVirtualTransport",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [
+   "error"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMtaSmtpGenericMaps",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMtaSmtpHeloName",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [
+   "$myhostname"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMtaSmtpSaslAuthEnable",
+  "group": "advanced",
+  "type": "enum",
+  "multi": false,
+  "default": [
+   "no"
+  ],
+  "values": [
+   "yes",
+   "no"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMtaSmtpSaslMechanismFilter",
+  "group": "advanced",
+  "type": "string",
+  "multi": true,
+  "default": [],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMtaSmtpSaslPasswordMaps",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMtaSmtpSaslSecurityOptions",
+  "group": "advanced",
+  "type": "enum",
+  "multi": true,
+  "default": [
+   "noplaintext,noanonymous"
+  ],
+  "values": [
+   "noplaintext",
+   "noactive",
+   "nodictionary",
+   "noanonymous",
+   "mutual_auth"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMtaSmtpTlsCAfile",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMtaSmtpTlsCApath",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMtaSmtpTlsCiphers",
+  "group": "advanced",
+  "type": "enum",
+  "multi": false,
+  "default": [
+   "high"
+  ],
+  "values": [
+   "export",
+   "low",
+   "medium",
+   "high",
+   "null"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMtaSmtpTlsDaneInsecureMXPolicy",
+  "group": "advanced",
+  "type": "enum",
+  "multi": false,
+  "default": [
+   "dane"
+  ],
+  "values": [
+   "may",
+   "encrypt",
+   "dane"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMtaSmtpTlsLoglevel",
+  "group": "advanced",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "0"
+  ],
+  "min": "0",
+  "max": "4",
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMtaSmtpTlsMandatoryCiphers",
+  "group": "advanced",
+  "type": "enum",
+  "multi": false,
+  "default": [
+   "high"
+  ],
+  "values": [
+   "export",
+   "low",
+   "medium",
+   "high",
+   "null"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMtaSmtpTlsMandatoryProtocols",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [
+   "!SSLv2, !SSLv3, !TLSv1, !TLSv1.1"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMtaSmtpTlsProtocols",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [
+   "!SSLv2, !SSLv3, !TLSv1, !TLSv1.1"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMtaSmtpTransportRateDelay",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [
+   "$default_transport_rate_delay"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMtaTlsAppendDefaultCA",
+  "group": "advanced",
+  "type": "enum",
+  "multi": false,
+  "default": [
+   "no"
+  ],
+  "values": [
+   "yes",
+   "no"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMtaTransportMaps",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [
+   "proxy:ldap:/opt/zextras/conf/ldap-transport.cf"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMtaUnverifiedRecipientDeferCode",
+  "group": "advanced",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "250"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMtaVirtualAliasDomains",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [
+   "proxy:ldap:/opt/zextras/conf/ldap-vad.cf"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMtaVirtualAliasExpansionLimit",
+  "group": "advanced",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "10000"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMtaVirtualAliasMaps",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [
+   "proxy:ldap:/opt/zextras/conf/ldap-vam.cf"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMtaVirtualMailboxDomains",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [
+   "proxy:ldap:/opt/zextras/conf/ldap-vmd.cf"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraMtaVirtualMailboxMaps",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [
+   "proxy:ldap:/opt/zextras/conf/ldap-vmm.cf"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraNetworkAdminNGEnabled",
+  "group": "advanced",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "mailbox"
+  ]
+ },
+ {
+  "name": "zimbraNetworkModulesNGEnabled",
+  "group": "advanced",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "mailbox"
+  ]
+ },
+ {
+  "name": "zimbraOAuthConsumerAPIScope",
+  "group": "advanced",
+  "type": "string",
+  "multi": true,
+  "default": [],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraOAuthConsumerRedirectUri",
+  "group": "advanced",
+  "type": "string",
+  "multi": true,
+  "default": [],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraOpenidConsumerAllowedOPEndpointURL",
+  "group": "advanced",
+  "type": "string",
+  "multi": true,
+  "default": [],
+  "max": "256",
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraOpenidConsumerStatelessModeEnabled",
+  "group": "advanced",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraOpenImapFolderRequestChunkSize",
+  "group": "advanced",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "1000"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraPasswordChangeListener",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "max": "256",
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraPop3AdvertisedName",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "max": "128",
+  "scope": [
+   "server"
+  ],
+  "restart": [
+   "mailbox"
+  ]
+ },
+ {
+  "name": "zimbraPop3BindAddress",
+  "group": "advanced",
+  "type": "string",
+  "multi": true,
+  "default": [],
+  "max": "128",
+  "scope": [
+   "server"
+  ],
+  "restart": [
+   "mailbox"
+  ]
+ },
+ {
+  "name": "zimbraPop3BindOnStartup",
+  "group": "advanced",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "mailbox"
+  ]
+ },
+ {
+  "name": "zimbraPop3SaslGssapiEnabled",
+  "group": "advanced",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "mailbox"
+  ]
+ },
+ {
+  "name": "zimbraPop3ShutdownGraceSeconds",
+  "group": "advanced",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "10"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraPop3SSLBindAddress",
+  "group": "advanced",
+  "type": "string",
+  "multi": true,
+  "default": [],
+  "max": "128",
+  "scope": [
+   "server"
+  ],
+  "restart": [
+   "mailbox"
+  ]
+ },
+ {
+  "name": "zimbraPop3SSLBindOnStartup",
+  "group": "advanced",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "mailbox"
+  ]
+ },
+ {
+  "name": "zimbraPrevFoldersToTrackMax",
+  "group": "advanced",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "10"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraPurgedConversationsQueueSize",
+  "group": "advanced",
+  "type": "long",
+  "multi": false,
+  "default": [
+   "1000000"
+  ],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraRedoLogArchiveDir",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [
+   "redolog/archive"
+  ],
+  "max": "256",
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "mailbox"
+  ]
+ },
+ {
+  "name": "zimbraRedoLogCrashRecoveryLookbackSec",
+  "group": "advanced",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "10"
+  ],
+  "min": "0",
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "mailbox"
+  ]
+ },
+ {
+  "name": "zimbraRedoLogDeleteOnRollover",
+  "group": "advanced",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "mailbox"
+  ]
+ },
+ {
+  "name": "zimbraRedoLogEnabled",
+  "group": "advanced",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "mailbox"
+  ]
+ },
+ {
+  "name": "zimbraRedoLogFsyncIntervalMS",
+  "group": "advanced",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "10"
+  ],
+  "min": "0",
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "mailbox"
+  ]
+ },
+ {
+  "name": "zimbraRedoLogLogPath",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [
+   "redolog/redo.log"
+  ],
+  "max": "256",
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "mailbox"
+  ]
+ },
+ {
+  "name": "zimbraRedoLogProvider",
+  "group": "advanced",
+  "type": "string",
+  "multi": true,
+  "default": [],
+  "max": "256",
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "mailbox"
+  ]
+ },
+ {
+  "name": "zimbraRedoLogRolloverFileSizeKB",
+  "group": "advanced",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "1048576"
+  ],
+  "min": "0",
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "mailbox"
+  ]
+ },
+ {
+  "name": "zimbraRedoLogRolloverHardMaxFileSizeKB",
+  "group": "advanced",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "4194304"
+  ],
+  "min": "0",
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "mailbox"
+  ]
+ },
+ {
+  "name": "zimbraRedoLogRolloverMinFileAge",
+  "group": "advanced",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "60"
+  ],
+  "min": "0",
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "mailbox"
+  ]
+ },
+ {
+  "name": "zimbraRegexMaxAccessesWhenMatching",
+  "group": "advanced",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "1000000"
+  ],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraRemoteManagementCommand",
+  "group": "advanced",
+  "type": "astring",
+  "multi": false,
+  "default": [
+   "/opt/zextras/libexec/zmrcd"
+  ],
+  "max": "1024",
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraRemoteManagementPort",
+  "group": "advanced",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "22"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "mailbox"
+  ]
+ },
+ {
+  "name": "zimbraRemoteManagementPrivateKeyPath",
+  "group": "advanced",
+  "type": "astring",
+  "multi": false,
+  "default": [
+   "/opt/zextras/.ssh/zimbra_identity"
+  ],
+  "max": "1024",
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraRemoteManagementUser",
+  "group": "advanced",
+  "type": "astring",
+  "multi": false,
+  "default": [
+   "zextras"
+  ],
+  "max": "256",
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraResponseHeader",
+  "group": "advanced",
+  "type": "string",
+  "multi": true,
+  "default": [],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraReverseProxyAcceptMutex",
+  "group": "advanced",
+  "type": "enum",
+  "multi": false,
+  "default": [
+   "on"
+  ],
+  "values": [
+   "on",
+   "off"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "nginxproxy"
+  ]
+ },
+ {
+  "name": "zimbraReverseProxyAdminEnabled",
+  "group": "advanced",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraReverseProxyAdminIPAddress",
+  "group": "advanced",
+  "type": "astring",
+  "multi": true,
+  "default": [],
+  "max": "256",
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraReverseProxyAdminPortAttribute",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [
+   "zimbraAdminPort"
+  ],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraReverseProxyAuthWaitInterval",
+  "group": "advanced",
+  "type": "duration",
+  "multi": false,
+  "default": [
+   "10s"
+  ],
+  "scope": [
+   "global"
+  ],
+  "restart": [
+   "nginxproxy"
+  ]
+ },
+ {
+  "name": "zimbraReverseProxyAvailableLookupTargets",
+  "group": "advanced",
+  "type": "string",
+  "multi": true,
+  "default": [],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraReverseProxyCacheEntryTTL",
+  "group": "advanced",
+  "type": "duration",
+  "multi": false,
+  "default": [
+   "1h"
+  ],
+  "scope": [
+   "global"
+  ],
+  "restart": [
+   "nginxproxy"
+  ]
+ },
+ {
+  "name": "zimbraReverseProxyCacheFetchTimeout",
+  "group": "advanced",
+  "type": "duration",
+  "multi": false,
+  "default": [
+   "3s"
+  ],
+  "scope": [
+   "global"
+  ],
+  "restart": [
+   "nginxproxy"
+  ]
+ },
+ {
+  "name": "zimbraReverseProxyCacheReconnectInterval",
+  "group": "advanced",
+  "type": "duration",
+  "multi": false,
+  "default": [
+   "1m"
+  ],
+  "scope": [
+   "global"
+  ],
+  "restart": [
+   "nginxproxy"
+  ]
+ },
+ {
+  "name": "zimbraReverseProxyClientCertCA",
+  "group": "advanced",
+  "type": "astring",
+  "multi": false,
+  "default": [],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraReverseProxyClientCertMode",
+  "group": "advanced",
+  "type": "enum",
+  "multi": false,
+  "default": [
+   "off"
+  ],
+  "values": [
+   "on",
+   "off",
+   "optional"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraReverseProxyConnectTimeout",
+  "group": "advanced",
+  "type": "duration",
+  "multi": false,
+  "default": [
+   "120000ms"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "nginxproxy"
+  ]
+ },
+ {
+  "name": "zimbraReverseProxyDefaultRealm",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "nginxproxy"
+  ]
+ },
+ {
+  "name": "zimbraReverseProxyDomainNameAttribute",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [
+   "zimbraDomainName"
+  ],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraReverseProxyDomainNameQuery",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [
+   "(&(zimbraVirtualIPAddress=${IPADDR})(objectClass=zimbraDomain))"
+  ],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraReverseProxyDomainNameSearchBase",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraReverseProxyErrorHandlerURL",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraReverseProxyExactServerVersionCheck",
+  "group": "advanced",
+  "type": "enum",
+  "multi": false,
+  "default": [
+   "on"
+  ],
+  "values": [
+   "on",
+   "off"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "nginxproxy"
+  ]
+ },
+ {
+  "name": "zimbraReverseProxyExternalRouteIncludeOriginalAuthusername",
+  "group": "advanced",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraReverseProxyGenConfigPerVirtualHostname",
+  "group": "advanced",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraReverseProxyHttpEnabled",
+  "group": "advanced",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "nginxproxy"
+  ]
+ },
+ {
+  "name": "zimbraReverseProxyHttpPortAttribute",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [
+   "zimbraMailPort"
+  ],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraReverseProxyHttpSSLPortAttribute",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [
+   "zimbraMailSSLPort"
+  ],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraReverseProxyImapEnabledCapability",
+  "group": "advanced",
+  "type": "string",
+  "multi": true,
+  "default": [
+   "IMAP4rev1",
+   "ACL",
+   "BINARY",
+   "CATENATE",
+   "CHILDREN",
+   "CONDSTORE",
+   "ENABLE",
+   "ESEARCH",
+   "ESORT",
+   "I18NLEVEL=1",
+   "ID",
+   "IDLE",
+   "LIST-EXTENDED",
+   "LIST-STATUS",
+   "LITERAL+",
+   "MULTIAPPEND",
+   "NAMESPACE",
+   "QRESYNC",
+   "QUOTA",
+   "RIGHTS=ektx",
+   "SASL-IR",
+   "SEARCHRES",
+   "SORT",
+   "THREAD=ORDEREDSUBJECT",
+   "UIDPLUS",
+   "UNSELECT",
+   "WITHIN",
+   "XLIST"
+  ],
+  "max": "256",
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "nginxproxy"
+  ]
+ },
+ {
+  "name": "zimbraReverseProxyImapExposeVersionOnBanner",
+  "group": "advanced",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "nginxproxy"
+  ]
+ },
+ {
+  "name": "zimbraReverseProxyImapPortAttribute",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [
+   "zimbraImapBindPort"
+  ],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraReverseProxyImapSaslGssapiEnabled",
+  "group": "advanced",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "nginxproxy"
+  ]
+ },
+ {
+  "name": "zimbraReverseProxyImapSaslPlainEnabled",
+  "group": "advanced",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "nginxproxy"
+  ]
+ },
+ {
+  "name": "zimbraReverseProxyImapSSLPortAttribute",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [
+   "zimbraImapSSLBindPort"
+  ],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraReverseProxyImapStartTlsMode",
+  "group": "advanced",
+  "type": "enum",
+  "multi": false,
+  "default": [
+   "only"
+  ],
+  "values": [
+   "on",
+   "off",
+   "only"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "nginxproxy"
+  ]
+ },
+ {
+  "name": "zimbraReverseProxyIPLoginImapLimit",
+  "group": "advanced",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "0"
+  ],
+  "min": "0",
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraReverseProxyIPLoginImapLimitTime",
+  "group": "advanced",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "3600"
+  ],
+  "min": "0",
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraReverseProxyIPLoginLimit",
+  "group": "advanced",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "0"
+  ],
+  "min": "0",
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraReverseProxyIPLoginLimitTime",
+  "group": "advanced",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "3600"
+  ],
+  "min": "0",
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraReverseProxyIPLoginPop3Limit",
+  "group": "advanced",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "0"
+  ],
+  "min": "0",
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraReverseProxyIPLoginPop3LimitTime",
+  "group": "advanced",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "3600"
+  ],
+  "min": "0",
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraReverseProxyIpThrottleMsg",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [
+   "Login rejected from this IP"
+  ],
+  "scope": [
+   "global"
+  ],
+  "restart": [
+   "nginxproxy"
+  ]
+ },
+ {
+  "name": "zimbraReverseProxyIPThrottleWhitelist",
+  "group": "advanced",
+  "type": "string",
+  "multi": true,
+  "default": [],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraReverseProxyIPThrottleWhitelistTime",
+  "group": "advanced",
+  "type": "duration",
+  "multi": false,
+  "default": [
+   "300s"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraReverseProxyLogLevel",
+  "group": "advanced",
+  "type": "enum",
+  "multi": false,
+  "default": [
+   "info"
+  ],
+  "values": [
+   "debug",
+   "info",
+   "notice",
+   "warn",
+   "error",
+   "crit",
+   "debug_http",
+   "debug_mail",
+   "debug_core",
+   "debug_zimbra"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "nginxproxy"
+  ]
+ },
+ {
+  "name": "zimbraReverseProxyLookupTarget",
+  "group": "advanced",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "nginxproxy"
+  ]
+ },
+ {
+  "name": "zimbraReverseProxyMailEnabled",
+  "group": "advanced",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "nginxproxy"
+  ]
+ },
+ {
+  "name": "zimbraReverseProxyMailHostAttribute",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [
+   "zimbraMailHost"
+  ],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraReverseProxyMailHostQuery",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [
+   "(|(zimbraMailDeliveryAddress=${USER})(zimbraMailAlias=${USER})(zimbraId=${USER}))"
+  ],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraReverseProxyMailHostSearchBase",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraReverseProxyMailImapEnabled",
+  "group": "advanced",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "nginxproxy"
+  ]
+ },
+ {
+  "name": "zimbraReverseProxyMailImapsEnabled",
+  "group": "advanced",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "nginxproxy"
+  ]
+ },
+ {
+  "name": "zimbraReverseProxyMailMode",
+  "group": "advanced",
+  "type": "enum",
+  "multi": false,
+  "default": [
+   "redirect"
+  ],
+  "values": [
+   "https",
+   "redirect"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "nginxproxy"
+  ]
+ },
+ {
+  "name": "zimbraReverseProxyMailPop3Enabled",
+  "group": "advanced",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "nginxproxy"
+  ]
+ },
+ {
+  "name": "zimbraReverseProxyMailPop3sEnabled",
+  "group": "advanced",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "nginxproxy"
+  ]
+ },
+ {
+  "name": "zimbraReverseProxyPassErrors",
+  "group": "advanced",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "nginxproxy"
+  ]
+ },
+ {
+  "name": "zimbraReverseProxyPop3EnabledCapability",
+  "group": "advanced",
+  "type": "string",
+  "multi": true,
+  "default": [
+   "TOP",
+   "USER",
+   "UIDL",
+   "EXPIRE 31 USER",
+   "XOIP"
+  ],
+  "max": "256",
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "nginxproxy"
+  ]
+ },
+ {
+  "name": "zimbraReverseProxyPop3ExposeVersionOnBanner",
+  "group": "advanced",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "nginxproxy"
+  ]
+ },
+ {
+  "name": "zimbraReverseProxyPop3PortAttribute",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [
+   "zimbraPop3BindPort"
+  ],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraReverseProxyPop3SaslGssapiEnabled",
+  "group": "advanced",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "nginxproxy"
+  ]
+ },
+ {
+  "name": "zimbraReverseProxyPop3SaslPlainEnabled",
+  "group": "advanced",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "nginxproxy"
+  ]
+ },
+ {
+  "name": "zimbraReverseProxyPop3SSLPortAttribute",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [
+   "zimbraPop3SSLBindPort"
+  ],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraReverseProxyPop3StartTlsMode",
+  "group": "advanced",
+  "type": "enum",
+  "multi": false,
+  "default": [
+   "only"
+  ],
+  "values": [
+   "on",
+   "off",
+   "only"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "nginxproxy"
+  ]
+ },
+ {
+  "name": "zimbraReverseProxyPortQuery",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [
+   "(&(zimbraServiceHostname=${MAILHOST})(objectClass=zimbraServer))"
+  ],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraReverseProxyPortSearchBase",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraReverseProxyResponseHeaders",
+  "group": "advanced",
+  "type": "string",
+  "multi": true,
+  "default": [
+   "Strict-Transport-Security: \"max-age=31536000; includeSubDomains; preload\"",
+   "Permissions-Policy: \"geolocation=(self), microphone=(self)\"",
+   "Referrer-Policy: \"same-origin\"",
+   "X-Content-Type-Options: \"nosniff\"",
+   "X-Robots-Tag: \"noindex, nofollow\"",
+   "X-XSS-Protection: \"1; mode=block\"",
+   "X-Frame-Options: \"sameorigin\"",
+   "Expect-CT: max-age=86400"
+  ],
+  "scope": [
+   "global"
+  ],
+  "restart": [
+   "nginxproxy"
+  ]
+ },
+ {
+  "name": "zimbraReverseProxyRouteLookupTimeout",
+  "group": "advanced",
+  "type": "duration",
+  "multi": false,
+  "default": [
+   "15s"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "nginxproxy"
+  ]
+ },
+ {
+  "name": "zimbraReverseProxyRouteLookupTimeoutCache",
+  "group": "advanced",
+  "type": "duration",
+  "multi": false,
+  "default": [
+   "60s"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "nginxproxy"
+  ]
+ },
+ {
+  "name": "zimbraReverseProxySendImapId",
+  "group": "advanced",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ],
+  "scope": [
+   "global"
+  ],
+  "restart": [
+   "nginxproxy"
+  ]
+ },
+ {
+  "name": "zimbraReverseProxySendPop3Xoip",
+  "group": "advanced",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ],
+  "scope": [
+   "global"
+  ],
+  "restart": [
+   "nginxproxy"
+  ]
+ },
+ {
+  "name": "zimbraReverseProxySNIEnabled",
+  "group": "advanced",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "nginxproxy"
+  ]
+ },
+ {
+  "name": "zimbraReverseProxySSLCiphers",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [
+   "ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-RSA-AES128-GCM-SHA256:ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384:ECDHE-ECDSA-CHACHA20-POLY1305:ECDHE-RSA-CHACHA20-POLY1305:DHE-RSA-AES128-GCM-SHA256:DHE-RSA-AES256-GCM-SHA384"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "nginxproxy"
+  ]
+ },
+ {
+  "name": "zimbraReverseProxySSLECDHCurve",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [
+   "auto"
+  ],
+  "scope": [
+   "global"
+  ],
+  "restart": [
+   "nginxproxy"
+  ]
+ },
+ {
+  "name": "zimbraReverseProxySSLProtocols",
+  "group": "advanced",
+  "type": "string",
+  "multi": true,
+  "default": [
+   "TLSv1.2",
+   "TLSv1.3"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraReverseProxySSLSessionCacheSize",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [
+   "10m"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "nginxproxy"
+  ]
+ },
+ {
+  "name": "zimbraReverseProxySSLSessionTimeout",
+  "group": "advanced",
+  "type": "duration",
+  "multi": false,
+  "default": [
+   "10m"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "nginxproxy"
+  ]
+ },
+ {
+  "name": "zimbraReverseProxySSLToUpstreamEnabled",
+  "group": "advanced",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraReverseProxyStrictServerNameEnabled",
+  "group": "advanced",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "nginxproxy"
+  ]
+ },
+ {
+  "name": "zimbraReverseProxyUpstreamConnectTimeout",
+  "group": "advanced",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "25"
+  ],
+  "min": "0",
+  "max": "75",
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraReverseProxyUpstreamEwsServers",
+  "group": "advanced",
+  "type": "string",
+  "multi": true,
+  "default": [],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraReverseProxyUpstreamFairShmSize",
+  "group": "advanced",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "32"
+  ],
+  "min": "32",
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "nginxproxy"
+  ]
+ },
+ {
+  "name": "zimbraReverseProxyUpstreamImapServers",
+  "group": "advanced",
+  "type": "string",
+  "multi": true,
+  "default": [],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraReverseProxyUpstreamLoginServers",
+  "group": "advanced",
+  "type": "string",
+  "multi": true,
+  "default": [],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraReverseProxyUpstreamPollingTimeout",
+  "group": "advanced",
+  "type": "duration",
+  "multi": false,
+  "default": [
+   "1h"
+  ],
+  "min": "0",
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraReverseProxyUpstreamReadTimeout",
+  "group": "advanced",
+  "type": "duration",
+  "multi": false,
+  "default": [
+   "60s"
+  ],
+  "min": "0",
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraReverseProxyUpstreamSendTimeout",
+  "group": "advanced",
+  "type": "duration",
+  "multi": false,
+  "default": [
+   "60s"
+  ],
+  "min": "0",
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraReverseProxyUserLoginLimit",
+  "group": "advanced",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "0"
+  ],
+  "min": "0",
+  "scope": [
+   "global"
+  ],
+  "restart": [
+   "nginxproxy"
+  ]
+ },
+ {
+  "name": "zimbraReverseProxyUserLoginLimitTime",
+  "group": "advanced",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "3600"
+  ],
+  "min": "0",
+  "scope": [
+   "global"
+  ],
+  "restart": [
+   "nginxproxy"
+  ]
+ },
+ {
+  "name": "zimbraReverseProxyUserNameAttribute",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraReverseProxyUserThrottleMsg",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [
+   "Login rejected for this user"
+  ],
+  "scope": [
+   "global"
+  ],
+  "restart": [
+   "nginxproxy"
+  ]
+ },
+ {
+  "name": "zimbraReverseProxyWorkerConnections",
+  "group": "advanced",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "10240"
+  ],
+  "min": "1",
+  "max": "40960",
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "nginxproxy"
+  ]
+ },
+ {
+  "name": "zimbraReverseProxyWorkerProcesses",
+  "group": "advanced",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "4"
+  ],
+  "min": "1",
+  "max": "16",
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "nginxproxy"
+  ]
+ },
+ {
+  "name": "zimbraReverseProxyZmlookupCachingEnabled",
+  "group": "advanced",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "nginxproxy"
+  ]
+ },
+ {
+  "name": "zimbraSaslGssapiRequiresTls",
+  "group": "advanced",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraScheduledTaskInitialRetryDelay",
+  "group": "advanced",
+  "type": "duration",
+  "multi": false,
+  "default": [
+   "5s"
+  ],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraScheduledTaskMaxRetries",
+  "group": "advanced",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "10"
+  ],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraScheduledTaskMaxRetryDelay",
+  "group": "advanced",
+  "type": "duration",
+  "multi": false,
+  "default": [
+   "10m"
+  ],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraScheduledTaskNumThreads",
+  "group": "advanced",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "20"
+  ],
+  "min": "1",
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "mailbox"
+  ]
+ },
+ {
+  "name": "zimbraScheduledTaskRetry",
+  "group": "advanced",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraScheduledTaskRetryPolicy",
+  "group": "advanced",
+  "type": "enum",
+  "multi": false,
+  "default": [
+   "exponential"
+  ],
+  "values": [
+   "constant",
+   "linear",
+   "exponential"
+  ],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraSharingUpdatePublishInterval",
+  "group": "advanced",
+  "type": "duration",
+  "multi": false,
+  "default": [
+   "15m"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "mailbox"
+  ]
+ },
+ {
+  "name": "zimbraShortTermAllEffectiveRightsCacheExpiration",
+  "group": "advanced",
+  "type": "duration",
+  "multi": false,
+  "default": [
+   "50s"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraShortTermAllEffectiveRightsCacheSize",
+  "group": "advanced",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "128"
+  ],
+  "min": "0",
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraShortTermGranteeCacheExpiration",
+  "group": "advanced",
+  "type": "duration",
+  "multi": false,
+  "default": [
+   "50s"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraShortTermGranteeCacheSize",
+  "group": "advanced",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "128"
+  ],
+  "min": "0",
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraSkinBackgroundColor",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "max": "256",
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraSkinFavicon",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "max": "256",
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraSkinForegroundColor",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "max": "256",
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraSkinLogoAppBanner",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "max": "256",
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraSkinLogoLoginBanner",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "max": "256",
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraSkinLogoURL",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "max": "256",
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraSkinSecondaryColor",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "max": "256",
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraSkinSelectionColor",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "max": "256",
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraSmtpSendPartial",
+  "group": "advanced",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraSoapExposeVersion",
+  "group": "advanced",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraSpamHeader",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [
+   "X-Spam-Flag"
+  ],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraSpamHeaderValue",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [
+   "YES"
+  ],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraSpamReportEnvelopeFrom",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [
+   "<>"
+  ],
+  "scope": [
+   "global"
+  ],
+  "restart": [
+   "mailbox"
+  ]
+ },
+ {
+  "name": "zimbraSpamReportSenderHeader",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [
+   "X-Zimbra-Spam-Report-Sender"
+  ],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraSpamReportTypeHam",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [
+   "ham"
+  ],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraSpamReportTypeHeader",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [
+   "X-Zimbra-Spam-Report-Type"
+  ],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraSpamReportTypeSpam",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [
+   "spam"
+  ],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraSpamTrashAlias",
+  "group": "advanced",
+  "type": "string",
+  "multi": true,
+  "default": [
+   "/Deleted Messages",
+   "/Deleted Items"
+  ],
+  "max": "128",
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraSpamWhitelistHeader",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraSpamWhitelistHeaderValue",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraSpellAvailableDictionary",
+  "group": "advanced",
+  "type": "string",
+  "multi": true,
+  "default": [
+   "en_US"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraSpellCheckURL",
+  "group": "advanced",
+  "type": "astring",
+  "multi": true,
+  "default": [],
+  "max": "256",
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraSSDBResourcePoolSize",
+  "group": "advanced",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "0"
+  ],
+  "min": "0",
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraSSDBResourcePoolTimeout",
+  "group": "advanced",
+  "type": "duration",
+  "multi": false,
+  "default": [
+   "0"
+  ],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraSSLIncludeCipherSuites",
+  "group": "advanced",
+  "type": "string",
+  "multi": true,
+  "default": [],
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "mailbox"
+  ]
+ },
+ {
+  "name": "zimbraStatThreadNamePrefix",
+  "group": "advanced",
+  "type": "string",
+  "multi": true,
+  "default": [
+   "btpool",
+   "pool",
+   "LmtpServer",
+   "ImapServer",
+   "ImapSSLServer",
+   "Pop3Server",
+   "Pop3SSLServer",
+   "ScheduledTask",
+   "Timer",
+   "AnonymousIoService",
+   "CloudRoutingReaderThread",
+   "GC",
+   "SocketAcceptor",
+   "Thread",
+   "qtp"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraThreadMonitorEnabled",
+  "group": "advanced",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "mailbox"
+  ]
+ },
+ {
+  "name": "zimbraThrottleWhitelist",
+  "group": "advanced",
+  "type": "string",
+  "multi": true,
+  "default": [],
+  "scope": [
+   "global",
+   "server"
+  ],
+  "restart": [
+   "mailbox"
+  ]
+ },
+ {
+  "name": "zimbraTwoFactorAuthHashAlgorithm",
+  "group": "advanced",
+  "type": "enum",
+  "multi": false,
+  "default": [
+   "SHA1"
+  ],
+  "values": [
+   "SHA1",
+   "SHA256",
+   "SHA512"
+  ],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraTwoFactorAuthScratchCodeEncoding",
+  "group": "advanced",
+  "type": "enum",
+  "multi": false,
+  "default": [
+   "BASE32"
+  ],
+  "values": [
+   "BASE32",
+   "BASE64"
+  ],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraTwoFactorAuthSecretEncoding",
+  "group": "advanced",
+  "type": "enum",
+  "multi": false,
+  "default": [
+   "BASE32"
+  ],
+  "values": [
+   "BASE32",
+   "BASE64"
+  ],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraTwoFactorAuthSecretLength",
+  "group": "advanced",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "16"
+  ],
+  "min": "8",
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraTwoFactorTimeWindowOffset",
+  "group": "advanced",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "1"
+  ],
+  "min": "1",
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraWebClientAdminReference",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "max": "256",
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraWebClientLoginURLAllowedIP",
+  "group": "advanced",
+  "type": "string",
+  "multi": true,
+  "default": [],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraWebClientLoginURLAllowedUA",
+  "group": "advanced",
+  "type": "string",
+  "multi": true,
+  "default": [],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraWebClientLogoutURLAllowedIP",
+  "group": "advanced",
+  "type": "string",
+  "multi": true,
+  "default": [],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraWebClientLogoutURLAllowedUA",
+  "group": "advanced",
+  "type": "string",
+  "multi": true,
+  "default": [],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraWebClientMaxInputBufferLength",
+  "group": "advanced",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "1024"
+  ],
+  "min": "0",
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraWebClientSupportedHelps",
+  "group": "advanced",
+  "type": "string",
+  "multi": true,
+  "default": [
+   "productHelp",
+   "onlineHelp",
+   "newFeatures"
+  ],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraWebClientURL",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "max": "512",
+  "scope": [
+   "global",
+   "server"
+  ]
+ },
+ {
+  "name": "zimbraZimletDataSensitiveInMixedModeDisabled",
+  "group": "advanced",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ],
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraZimletDomainAvailableZimlets",
+  "group": "advanced",
+  "type": "string",
+  "multi": true,
+  "default": [],
+  "max": "256",
+  "scope": [
+   "global"
+  ]
+ },
+ {
+  "name": "zimbraZimletJspEnabled",
+  "group": "advanced",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ],
+  "scope": [
+   "global",
+   "server"
+  ]
+ }
+]
