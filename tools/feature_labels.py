@@ -702,8 +702,8 @@ LABELS = {
     ),
     "carbonioOtpWizardFromUntrusted": (
         "security",
-        "Configurazione guidata OTP da reti o dispositivi non fidati",
-        "OTP setup wizard from untrusted networks or devices",
+        "OTP guidato da reti non fidate",
+        "OTP wizard on untrusted networks",
     ),
     "carbonioOtpGracePeriodEnabled": (
         "security",
