@@ -164,6 +164,17 @@ diamante report dl --profile NAME --format xlsx --output FOLDER
 To find out: any false alarms in the Doctor? Do the reports open in Excel? (Keep the
 files local; describe what is wrong instead of sharing them.)
 
+### Unified quota (open point 30, Carbonio 26.06+)
+
+Open an account card (Accounts page), then its *Unified quota* tab; do the same on a
+class of service and on a domain. Compare with the account's *Storage Usage* in the
+Admin Panel.
+
+To find out: does it answer on the admin port, or with which error? If the Admin Panel
+calls another address (browser developer tools, Network, "quota"), write the part before
+`/admin/quota` in the profile (Storage Quota API address) and try again. Is the size
+"if in bytes" the one the Admin Panel shows?
+
 ## 8. Optional: your own mailbox (open points 13, 14, 17)
 
 Only with a **user** profile (your own account, `profile add … --user`), which reads

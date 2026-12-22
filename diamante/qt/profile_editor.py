@@ -148,6 +148,7 @@ class ProfileForm(QWidget):
         self.days = {key: line(f"form.{key}") for key in DAYS}
         self.dkim = line("form.dkim_selectors")
         self.dns_servers = line("form.dns_servers", t("doc.dns_servers_hint"))
+        self.quota_api = line("form.quota_api_url", t("form.quota_api_hint"))
         self.history_days = line("form.history_days")
         if profile is None:
             self.user_port.setText(str(SUGGESTED_USER_PORT))
@@ -236,6 +237,7 @@ class ProfileForm(QWidget):
         self._load_thresholds(p.thresholds)
         self.dkim.setText(", ".join(p.dkim_selectors))
         self.dns_servers.setText(", ".join(p.dns_servers))
+        self.quota_api.setText(p.quota_api_url or "")
         self.history_days.setText(str(p.history_days))
 
     def _load_thresholds(self, th: Thresholds) -> None:
@@ -290,6 +292,7 @@ class ProfileForm(QWidget):
             "thresholds": thresholds,
             "dkim_selectors": [s.strip() for s in self.dkim.text().split(",") if s.strip()],
             "dns_servers": [s.strip() for s in self.dns_servers.text().split(",") if s.strip()],
+            "quota_api_url": self.quota_api.text().strip() or None,
             "history_days": as_int(self.history_days, "form.history_days"),
         }
         try:

@@ -57,6 +57,15 @@ uses [Semantic Versioning](https://semver.org/).
   (-1 means at the time of the event).
 
 ### Added
+- **Unified quota (Carbonio 26.06+), read only**: a *Unified quota* tab on the account
+  card (limit in effect and where it comes from, total space used, status, space used by
+  mail, Files and chats), on the domain card (the domain's cap) and on the class of
+  service card (its limit), read when the tab is opened from the REST "Storage Quota
+  API" (1.0.0-BETA). The reference gives neither the port and path of the API nor the
+  unit of the numbers: the tab says so, shows the numbers as they are with their size
+  "if in bytes", and a profile can name another address on its own host
+  (`quota_api_url`; empty = the admin port). An unexpected answer is an error, never "no
+  limit". Changing the quota is not offered. Not yet verified on a real server.
 - **List on the left, card on the right**: the Accounts and Distribution lists pages
   have a list beside the card, like Domains and Resources: a filter (empty = all),
   "List" and the objects found with address, status in words and name (first 500,

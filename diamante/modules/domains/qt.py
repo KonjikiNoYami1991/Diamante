@@ -27,6 +27,8 @@ from PySide6.QtWidgets import (
 from diamante.core.errors import DiamanteError
 from diamante.core.i18n import t
 from diamante.core.redact import redact
+from diamante.modules.accounts import quota as unified
+from diamante.modules.accounts.qt_quota import UnifiedQuotaTab
 from diamante.modules.domains import MODULE_ID, api, plans
 from diamante.modules.domains.forms import CosForm, DomainForm
 from diamante.modules.domains.text import (
@@ -162,6 +164,8 @@ class DomainsPage(ModulePage):
         self.quota.itemActivated.connect(lambda item, _c: self._open_account(item_data(item)))
         qb.addWidget(self.quota, 1)
         card.add_tab(quota, t("dom.card.quota"))
+        self.domain_uquota = UnifiedQuotaTab(self, card.tabs, unified.domain_rows)
+        card.add_tab(self.domain_uquota, t("uquota.tab"))
         self.domain_general = AttributeTable()
         card.add_tab(self.domain_general, t("account.tab.general"))
         split = QSplitter(Qt.Orientation.Horizontal)
@@ -218,6 +222,8 @@ class DomainsPage(ModulePage):
         set_tree_menu(self.members, self._member_menu)
         ub.addWidget(self.members, 2)
         card.add_tab(usage, t("dom.card.usage"))
+        self.cos_uquota = UnifiedQuotaTab(self, card.tabs, unified.cos_rows)
+        card.add_tab(self.cos_uquota, t("uquota.tab"))
         self.cos_general = AttributeTable()
         card.add_tab(self.cos_general, t("account.tab.general"))
         split = QSplitter(Qt.Orientation.Horizontal)
@@ -235,6 +241,7 @@ class DomainsPage(ModulePage):
             tree.clear()
         self.policies.set_rows([])
         self.cos_general.set_rows([])
+        self.cos_uquota.show_object("")
         self.cos_card.reset()
         self.status.set("info", t("qt.card_closed", name=name))
 
@@ -401,6 +408,7 @@ class DomainsPage(ModulePage):
         self.domain_settings.set_rows(setting_rows(domain, view))
         self.domain_form.show_domain(domain, view.cos)
         self.domain_general.set_rows(all_rows(domain.name, domain.id, domain.attrs))
+        self.domain_uquota.show_object(domain.id)
 
         self.by_cos.clear()
         if counts.error:
@@ -466,6 +474,7 @@ class DomainsPage(ModulePage):
             tree.clear()
         self.domain_settings.set_rows([])
         self.domain_general.set_rows([])
+        self.domain_uquota.show_object("")
         self.domain_card.reset()
         self.status.set("info", t("qt.card_closed", name=name))
 
@@ -517,6 +526,7 @@ class DomainsPage(ModulePage):
         self.policies.set_rows(policy_rows(cos, servers))
         self.cos_form.show_cos(cos, servers)
         self.cos_general.set_rows(all_rows(cos.name, cos.id, cos.attrs))
+        self.cos_uquota.show_object(cos.id)
         self.usage.clear()
         defaults = {
             d.name for d in view.domains if d.alias_of is None and view.effective_default(d) == cos

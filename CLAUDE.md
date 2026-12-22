@@ -241,6 +241,11 @@ Requests currently used (re-check each page when it changes or before touching i
 - `urn:zimbraMail`: CreateWaitSet, DestroyWaitSet, FolderAction (grant / !grant only),
   GetFolder, GetFreeBusy, GetMsg, Search, WaitSet.
 
+- REST (`SoapClient.get_json`, `ZM_ADMIN_AUTH_TOKEN` cookie), Storage Quota API
+  1.0.0-BETA, GET only: `/admin/quota/accounts/{id}`, `/admin/quota/cos/{id}`,
+  `/admin/quota/config/domains/{id}`
+  (https://docs.zextras.com/apidoc/carbonio-storages/storages-quota-api.html).
+
 When a request is added or removed, update this list in the same commit.
 
 ## Settings / profiles
@@ -253,7 +258,7 @@ When a request is added or removed, update this list in the same commit.
   ca_bundle_path, timeout, write_mode_enabled, enabled_modules, language, theme,
   thresholds (quota %, queue length, Doctor and forecast days…), report output folder, DKIM
   selectors, DNS servers for the Doctor (IP addresses; empty = this computer's DNS),
-  history retention (days).
+  quota_api_url (Storage Quota API; empty = admin port), history retention (days).
 - Import/export profiles as JSON **without** secrets, so they can be shared.
 - First run: wizard → create profile → "Test connection" (auth + GetVersionInfo) → save.
 

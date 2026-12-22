@@ -11,6 +11,7 @@ import uuid
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, Literal
+from urllib.parse import urlsplit
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator, model_validator
 
@@ -117,6 +118,8 @@ class Profile(BaseModel):
     dkim_selectors: list[str] = Field(default_factory=list)
     # DNS servers (IP addresses) for the Doctor's DNS checks; empty = this computer's DNS
     dns_servers: list[str] = Field(default_factory=list)
+    # address of the Storage Quota API (unified quota); None = the admin port
+    quota_api_url: str | None = None
     # local history of health measures: rows older than this are pruned
     history_days: int = Field(400, ge=1, le=3660)
     # role found by the last detection (diamante.core.role); use_admin follows it
@@ -204,6 +207,24 @@ class Profile(BaseModel):
         if self.tls_mode is TlsMode.CA_BUNDLE and not self.ca_bundle_path:
             raise ValueError("tls_mode 'ca_bundle' requires ca_bundle_path")
         return self
+
+    @model_validator(mode="after")
+    def _quota_api(self) -> Profile:
+        if self.quota_api_url:  # the token is sent there: only to the profile's host
+            try:
+                parts = urlsplit(self.quota_api_url)
+                host, _port = (parts.hostname or "").lower(), parts.port
+            except ValueError:
+                host = ""
+            extra = not host or parts.query or parts.fragment or parts.username
+            if extra or parts.scheme != "https" or host != self.host.strip("[]"):
+                raise ValueError("quota_api_url must be https:// on the profile's own host")
+        return self
+
+    @property
+    def quota_base_url(self) -> str:
+        url = self.quota_api_url or f"https://{self.host}:{self.admin_port}"
+        return url.rstrip("/")
 
     @property
     def user_url(self) -> str:

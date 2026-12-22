@@ -56,5 +56,5 @@ Decided 2026-12-11: the active profile is changed from Menu → Profiles only.
       [docs/REAL_SERVER_CHECKS.md](docs/REAL_SERVER_CHECKS.md).
 - [ ] 2FA / TOTP sign-in (ROADMAP open point 2): needs a documented flow and the
       maintainer's decision.
-- [ ] Unified quota (Carbonio 26.06+): the REST "Storage Quota API" is documented now
-      (ROADMAP open point 30), without its public path; needs the maintainer's decision.
+- [ ] Unified quota (Carbonio 26.06+): read only in the cards (ROADMAP open point 30);
+      confirm port, path and unit on a real server, then ask the maintainer about writing.

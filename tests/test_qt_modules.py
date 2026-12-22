@@ -2207,6 +2207,39 @@ def test_account_features_tab(window_for, admin_profile, monkeypatch):
     assert cal.isHidden() and not tab.items["zimbraPrefLocale"].isHidden()
 
 
+def test_unified_quota_tab(window_for, admin_profile, monkeypatch):
+    from diamante.core.errors import TransportError
+    from diamante.modules.accounts import api
+
+    window = window_for(admin_profile.model_copy(update={"enabled_modules": ["accounts"]}))
+    page = page_of(window, "accounts")
+    monkeypatch.setattr(page, "client", lambda: None)
+    asked = []
+
+    def reader(_client, object_id):
+        asked.append(object_id)
+        if object_id == "id2":
+            raise TransportError("HTTP 404")
+        return [(t("uquota.limit"), "5")]
+
+    tab = page.uquota
+    tab.reader = reader
+    page.loaded((api.Account("u@example.org", "id1", {}), [], []))
+    QApplication.processEvents()
+    assert not asked  # read only when the tab is opened
+    page.card.tabs.setCurrentWidget(tab)
+    wait_idle(page)
+    assert asked == ["id1"] and tab.tree.topLevelItem(0).text(1) == "5"
+    assert tab.problem.isHidden()
+    page.loaded((api.Account("v@example.org", "id2", {}), [], []))
+    QApplication.processEvents()
+    wait_idle(page)
+    assert asked == ["id1", "id2"] and tab.tree.topLevelItemCount() == 0
+    assert "HTTP 404" in tab.problem.text() and not tab.problem.isHidden()
+    page.close_card()
+    assert tab.problem.isHidden() and tab.wanted == ""
+
+
 def test_servers_page(window_for, admin_profile, monkeypatch):
     from diamante.core.attrcat import Values
     from diamante.modules.servers import api

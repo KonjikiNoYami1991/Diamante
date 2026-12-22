@@ -230,6 +230,50 @@ class SoapClient:
                 raise TransportError(str(redact(str(exc)))) from exc
         raise TransportError(f"Download refused by {self.profile.host} (authentication)")
 
+    def get_json(self, url: str, *, missing_ok: bool = False) -> dict[str, Any] | None:
+        """GET a JSON object from an administration REST API (``ZM_ADMIN_AUTH_TOKEN``
+        cookie). Like :meth:`fetch`: only ``https`` on the profile's own host, without
+        redirects. ``missing_ok``: HTTP 404 gives None instead of an error."""
+        parts = urlsplit(url)
+        host = self.profile.host.strip("[]").lower()
+        if parts.scheme != "https" or (parts.hostname or "").lower() != host:
+            raise TransportError(f"Refusing to call another host: {parts.hostname}")
+        if not self.is_admin:
+            raise TransportError("This API needs an administrator profile")
+        if self._token_stale():
+            self.login()
+        for attempt in range(2):
+            assert self._auth is not None
+            log.debug("REST GET %s", parts.path)
+            try:
+                http = self._session.get(
+                    url,
+                    cookies={"ZM_ADMIN_AUTH_TOKEN": self._auth.auth_token},
+                    headers={"Accept": "application/json"},
+                    timeout=self.profile.timeout,
+                    verify=self._verify,
+                    allow_redirects=False,
+                )
+            except requests.exceptions.SSLError as exc:
+                raise TlsError(f"TLS error talking to {self.profile.host}: {exc}") from exc
+            except requests.exceptions.RequestException as exc:
+                raise TransportError(str(redact(str(exc)))) from exc
+            if http.status_code == 401 and attempt == 0:
+                self.login()
+                continue
+            break
+        if http.status_code == 404 and missing_ok:
+            return None
+        if http.status_code != 200:
+            raise TransportError(f"HTTP {http.status_code} from {self.profile.host}{parts.path}")
+        try:
+            data = http.json()
+        except ValueError:
+            data = None
+        if not isinstance(data, dict):
+            raise TransportError(f"{self.profile.host}{parts.path}: the answer is not JSON")
+        return data
+
     # -- transport -----------------------------------------------------
     def _envelope(self, request: str, body: dict[str, Any], with_token: bool) -> dict[str, Any]:
         # Only fields documented by the Carbonio guide go in the context header.

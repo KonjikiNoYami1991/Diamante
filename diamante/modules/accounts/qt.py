@@ -36,7 +36,7 @@ from PySide6.QtWidgets import (
 
 from diamante.core.errors import DiamanteError
 from diamante.core.i18n import t
-from diamante.modules.accounts import MODULE_ID, api, features, plans, shares, text
+from diamante.modules.accounts import MODULE_ID, api, features, plans, quota, shares, text
 from diamante.modules.accounts.qt_features import FeaturesTab
 from diamante.modules.accounts.qt_mail import (
     AccessTab,
@@ -45,6 +45,7 @@ from diamante.modules.accounts.qt_mail import (
     OutOfOfficeTab,
     SendRightsTab,
 )
+from diamante.modules.accounts.qt_quota import UnifiedQuotaTab
 from diamante.modules.audit_reports.api import Share, shares_of
 from diamante.modules.audit_reports.model import RunControl
 from diamante.modules.logins.api import LoginInfo, Sessions, all_sessions, login_info
@@ -312,6 +313,8 @@ class AccountsPage(ModulePage):
         self.card.add_tab(self._reverse_tab(), t("account.tab.reverse"))
         self.all_attrs = AttributeTable()
         self.card.add_tab(self.all_attrs, t("account.tab.all"))
+        self.uquota = UnifiedQuotaTab(self, self.card.tabs, quota.account_rows)
+        self.card.add_tab(self.uquota, t("uquota.tab"))
 
         self.browser = ObjectBrowser(self, "account", lambda name: self.load(name))
         side = QSplitter(Qt.Orientation.Horizontal)
@@ -469,6 +472,7 @@ class AccountsPage(ModulePage):
         self.features.show_values(None)
         self.features_of = ""
         self.all_attrs.set_rows([])
+        self.uquota.show_object("")
         self.state.set_rows([])
         self.state_rows = []
         self.reverse.set_result(None)
@@ -497,6 +501,7 @@ class AccountsPage(ModulePage):
         if self.card.tabs.currentIndex() == self.features_index:
             QTimer.singleShot(0, self.load_features)
         self.all_attrs.set_rows(text.all_rows(a))
+        self.uquota.show_object(a.id)
         login = result[7] if len(result) > 7 else None
         self.state_rows = status_rows(a, login)
         self.state.set_rows(self.state_rows)
