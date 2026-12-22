@@ -6,7 +6,7 @@ from collections.abc import Callable, Iterable
 from pathlib import Path
 from typing import Any
 
-from PySide6.QtCore import QPoint, Qt
+from PySide6.QtCore import SIGNAL, QPoint, Qt
 from PySide6.QtGui import QBrush, QColor, QFont, QKeySequence, QPainter, QShortcut
 from PySide6.QtWidgets import (
     QAbstractItemView,
@@ -303,6 +303,21 @@ class EmptyTree(QTreeWidget):
     def __init__(self, empty_text: str = "") -> None:
         super().__init__()
         self.empty_text = empty_text or t("qt.table_empty")
+        self.itemActivated.connect(lambda _item, _column: self._open_default())
+
+    def _open_default(self) -> None:
+        """Double click or Enter on a row: when the page gives the tree no action of
+        its own, the first entry of its right-click menu that only reads (e.g. "Open
+        account card") runs. Entries that change something never run this way."""
+        if self.receivers(SIGNAL("itemActivated(QTreeWidgetItem*,int)")) > 1:
+            return
+        builder = getattr(self, MENU_ATTR, None)
+        if builder is None:
+            return
+        for _label, slot, writes in builder():
+            if not writes:
+                slot()
+                return
 
     def paintEvent(self, event: Any) -> None:
         super().paintEvent(event)

@@ -2293,3 +2293,31 @@ def test_unsaved_changes_are_not_lost_silently(window_for, admin_profile, monkey
     monkeypatch.setattr(page, "ask_discard", lambda: True)
     page.open("s1")
     assert page.shown_key == "s1"
+
+
+def test_double_click_runs_the_first_read_only_menu_entry(qapp):
+    from PySide6.QtWidgets import QTreeWidgetItem
+
+    from diamante.qt.page import make_tree, set_tree_menu
+
+    ran = []
+    tree = make_tree(["x"])
+    assert tree.empty_text == t("qt.table_empty")  # an empty table says what to do
+    set_tree_menu(
+        tree,
+        lambda: [
+            ("write", lambda: ran.append("write"), True),
+            ("open", lambda: ran.append("open"), False),
+        ],
+    )
+    item = QTreeWidgetItem(["a"])
+    tree.addTopLevelItem(item)
+    tree.itemActivated.emit(item, 0)
+    assert ran == ["open"]  # never an entry that changes something
+    own = make_tree(["x"])
+    set_tree_menu(own, lambda: [("open", lambda: ran.append("menu"), False)])
+    own.itemActivated.connect(lambda *_a: ran.append("own"))
+    other = QTreeWidgetItem(["b"])
+    own.addTopLevelItem(other)
+    own.itemActivated.emit(other, 0)
+    assert ran == ["open", "own"]  # the page's own action wins

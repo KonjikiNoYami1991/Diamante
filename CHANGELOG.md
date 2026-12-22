@@ -15,6 +15,10 @@ uses [Semantic Versioning](https://semver.org/).
   (4.5:1).
 - **Empty tables say what to do** ("Choose the sections and press Run the checks…")
   instead of staying blank.
+- **Double click or Enter on a row opens it**: in tables with a right-click menu and
+  no action of their own (e.g. Logins and lockouts, Find), the first entry that only
+  reads runs, such as "Open account card"; entries that change something never run
+  this way.
 - **Unsaved changes are not lost silently**: opening another account, domain, class
   of service, server or the global configuration while a form has changes asks first
   (Discard / Cancel); reloading the same object after saving does not ask.
