@@ -74,7 +74,7 @@ class MailboxPage(ModulePage):
             self.account_entry.setEnabled(False)
         label = QLabel(t("mbx.account"))
         label.setBuddy(self.account_entry)
-        self.open_btn = self.button("mbx.open", lambda: self.open())
+        self.open_btn = self.primary(self.button("mbx.open", lambda: self.open()))
         self.close_btn = self.button("mbx.close", self.close_mailbox)
         widgets: list[QWidget] = [label, self.account_entry, self.open_btn, self.close_btn]
         if self.delegated and not self.writable:

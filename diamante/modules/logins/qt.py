@@ -50,7 +50,7 @@ class LoginsPage(ModulePage):
         self.domain.returnPressed.connect(self.load)
         domain_label = QLabel(t("logins.domain"))
         domain_label.setBuddy(self.domain)
-        self.load_btn = self.button("logins.load", self.load)
+        self.load_btn = self.primary(self.button("logins.load", self.load))
         self.sessions_btn = self.button("logins.load_sessions", self.load_sessions)
         self.root.addLayout(self.row(domain_label, self.domain, self.load_btn, self.sessions_btn))
 
@@ -64,7 +64,9 @@ class LoginsPage(ModulePage):
         filter_label.setBuddy(self.filter)
         self.root.addLayout(self.row(filter_label, self.filter))
 
-        self.tree = make_tree([t(f"logins.col.{c}") for c in COLUMNS], multi=False)
+        self.tree = make_tree(
+            [t(f"logins.col.{c}") for c in COLUMNS], multi=False, empty=t("empty.logins")
+        )
         self.tree.setRootIsDecorated(True)
         self.tree.setAccessibleName(t("logins.title"))
         set_tree_menu(self.tree, self._menu)

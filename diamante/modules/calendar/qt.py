@@ -165,7 +165,7 @@ class CalendarPage(ModulePage):
         top.addLayout(opts, 1)
         self.root.addWidget(form_box)
 
-        self.run_btn = self.button("cal.run", self.run)
+        self.run_btn = self.primary(self.button("cal.run", self.run))
         self.root.addLayout(self.row(self.run_btn))
 
         split = QSplitter(Qt.Orientation.Horizontal)

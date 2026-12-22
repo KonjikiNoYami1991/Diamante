@@ -178,7 +178,7 @@ class ComparePage(ModulePage):
         grid.setColumnStretch(5, 1)
         self.root.addLayout(grid)
 
-        self.compare_btn = self.button("cmp.run", self.run)
+        self.compare_btn = self.primary(self.button("cmp.run", self.run))
         self.export_btn = self.button("cmp.export", self.export, busy=False)
         self.export_btn.setEnabled(False)
         self.save_btn = self.button("snap.save", self.save_snapshots, busy=False)
@@ -204,7 +204,7 @@ class ComparePage(ModulePage):
                 self.filter,
             )
         )
-        self.tree = make_tree([t("cmp.col.key")], multi=True)
+        self.tree = make_tree([t("cmp.col.key")], multi=True, empty=t("empty.compare"))
         self.tree.setRootIsDecorated(True)
         self.tree.setAccessibleName(t("cmp.title"))
         self.root.addWidget(self.tree, 1)

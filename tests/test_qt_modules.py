@@ -2260,3 +2260,36 @@ def test_object_browser_lists_and_opens(window_for, admin_profile, monkeypatch):
     assert tree.currentItem().text(0) == "b@example.org"
     lists = page_of(window, "lists")
     assert lists.browser.kind == "dl"
+
+
+def test_unsaved_changes_are_not_lost_silently(window_for, admin_profile, monkeypatch):
+    from diamante.core.attrcat import Values
+    from diamante.modules.servers import api
+
+    window = window_for(admin_profile.model_copy(update={"enabled_modules": ["servers"]}))
+    page = page_of(window, "servers")
+    reads = []
+
+    def start(work, done, **_kw):
+        if not page.servers:
+            done([api.Server("s1", "mail.example.org")])
+        else:
+            reads.append(1)
+            done(Values({}, {}))
+        return True
+
+    monkeypatch.setattr(page, "start", start)
+    page.load()
+    assert page.shown_key == "" and len(reads) == 1
+    page.settings.editors["zimbraSpamKillPercent"].widget.setValue(80)
+    asked = []
+    monkeypatch.setattr(page, "ask_discard", lambda: asked.append(1) or False)
+    page.list.setCurrentItem(page.list.topLevelItem(1))  # another object: asked first
+    assert asked and page.shown_key == "" and len(reads) == 1
+    assert page.list.currentItem() is page.list.topLevelItem(0)  # back on what is shown
+    page.open("")  # the same object again (e.g. after saving): no question
+    assert len(asked) == 1 and len(reads) == 2
+    page.settings.editors["zimbraSpamKillPercent"].widget.setValue(70)
+    monkeypatch.setattr(page, "ask_discard", lambda: True)
+    page.open("s1")
+    assert page.shown_key == "s1"

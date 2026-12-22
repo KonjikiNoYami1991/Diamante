@@ -41,16 +41,17 @@ class ObjectBrowser(QWidget):
         self.filter.setClearButtonEnabled(True)
         self.filter.returnPressed.connect(self.list_objects)
         row.addWidget(self.filter, 1)
-        row.addWidget(page.button("browser.list", self.list_objects))
+        row.addWidget(page.primary(page.button("browser.list", self.list_objects)))
         box.addLayout(row)
         self.tree = make_tree(
-            [t("browser.col.name"), t("browser.col.status"), t("browser.col.display")]
+            [t("browser.col.name"), t("browser.col.status"), t("browser.col.display")],
+            empty=t("browser.hint"),
         )
         self.tree.setAccessibleName(t(f"browser.title.{kind}"))
         self.tree.itemClicked.connect(lambda item, _c: self._open(item))
         self.tree.itemActivated.connect(lambda item, _c: self._open(item))
         box.addWidget(self.tree, 1)
-        self.count = muted(t("browser.hint"))
+        self.count = muted("")
         self.count.setWordWrap(True)
         box.addWidget(self.count)
 

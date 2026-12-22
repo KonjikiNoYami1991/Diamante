@@ -297,13 +297,13 @@ class BulkPage(ModulePage):
         self.align_status.set("info", t("bulk.pick_hint"))
         box.addLayout(
             self.row(
-                self.button("bulk.read", self.read_align),
+                self.primary(self.button("bulk.read", self.read_align)),
                 self.button("bulk.plan", self.plan_align),
             )
         )
         box.addWidget(self.align_status)
         split = QSplitter(Qt.Orientation.Vertical)
-        self.tree = make_tree([t("cmp.col.key")], multi=True)
+        self.tree = make_tree([t("cmp.col.key")], multi=True, empty=t("empty.bulk"))
         self.tree.setRootIsDecorated(True)
         self.tree.setAccessibleName(t("bulk.tab.align"))
         split.addWidget(self.tree)

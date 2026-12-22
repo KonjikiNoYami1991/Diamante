@@ -2443,5 +2443,15 @@
   "browser.count": "{count} trovati. Un clic apre la scheda a destra.",
   "browser.count_more": "Primi {count}: restringi il filtro per vedere gli altri.",
   "browser.dl.enabled": "Attiva",
-  "browser.dl.disabled": "Disattivata"
+  "browser.dl.disabled": "Disattivata",
+  "qt.table_empty": "Ancora niente da mostrare: usa i comandi qui sopra.",
+  "empty.logins": "Premi «Carica account» per vedere accessi, blocchi e scadenze, oppure «Carica sessioni».",
+  "empty.finder": "Scrivi un testo, un indirizzo o una lista e premi Cerca.",
+  "empty.whohas": "Scegli cosa controllare, scrivi l'indirizzo e premi Cerca: qui compare chi ha accesso.",
+  "empty.reverse": "Scrivi l'indirizzo di una persona e premi Cerca: qui compare cosa può aprire, per chi invia, chi le inoltra la posta e dove compare.",
+  "empty.doctor": "Scegli le sezioni e premi «Esegui i controlli»: qui compaiono i problemi trovati, dal più grave.",
+  "empty.compare": "Scrivi due o più oggetti e premi Confronta: qui compaiono le differenze.",
+  "empty.bulk": "Scrivi il modello e i destinatari, poi «Leggi e confronta»: qui compaiono le differenze da allineare.",
+  "qt.unsaved.title": "Modifiche non salvate",
+  "qt.unsaved.text": "Hai cambiato dei valori senza salvarli. Se apri un altro oggetto le modifiche vanno perse.\n\nScartarle?"
 }

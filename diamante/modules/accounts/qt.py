@@ -234,7 +234,7 @@ class AccountsPage(ModulePage):
             self.row(
                 label,
                 self.name,
-                self.button("account.load", lambda: self.load()),
+                self.primary(self.button("account.load", lambda: self.load())),
                 self.reload_btn,
                 self.button("account.new", self.new_account),
             )
@@ -267,12 +267,12 @@ class AccountsPage(ModulePage):
         self.card.end_actions()
 
         self.general_tab = GeneralTab(
-            self.row(self.button("account.general.save", self.save_general))
+            self.row(self.primary(self.button("account.general.save", self.save_general)))
         )
         self.general = self.general_tab.info  # the read-only rows
         self.card.add_tab(self.general_tab, t("account.tab.general"))
         self.features = FeaturesTab(
-            self.row(self.button("account.features.save", self.save_features))
+            self.row(self.primary(self.button("account.features.save", self.save_features)))
         )
         self.features_index = self.card.add_tab(self.features, t("account.tab.features"))
         self.features_of = ""  # whose features are shown (read when the tab is opened)
@@ -280,11 +280,11 @@ class AccountsPage(ModulePage):
         self.aliases_index = self.card.add_tab(self._aliases_tab(), t("account.aliases"))
         self.lists_index = self.card.add_tab(self._lists_tab(), t("account.tab.lists"))
         self.ooo = OutOfOfficeTab(
-            self.row(self.button("account.ooo.save", self.save_out_of_office))
+            self.row(self.primary(self.button("account.ooo.save", self.save_out_of_office)))
         )
         self.card.add_tab(self.ooo, t("account.tab.ooo"))
         self.forwarding = ForwardingTab(
-            self.row(self.button("account.fwd.save", self.save_forwarding))
+            self.row(self.primary(self.button("account.fwd.save", self.save_forwarding)))
         )
         self.card.add_tab(self.forwarding, t("account.tab.forwarding"))
         self.rights = SendRightsTab(
@@ -403,6 +403,9 @@ class AccountsPage(ModulePage):
     def load(self, name: str | None = None) -> None:
         name = (name or self.name.text()).strip()
         if self.busy or self.profile is None or not name:
+            return
+        current = self.account.name if self.account is not None else None
+        if not self.leave_ok(current, name, self.unsaved()):
             return
         self.name.setText(name)
 
@@ -724,6 +727,18 @@ class AccountsPage(ModulePage):
         wanted = self.general_tab.collect()
         names = {c.id: c.name for c in self.cos}
         self.plan(lambda _c, a: plans.plan_modify(a, wanted, names))
+
+    def unsaved(self) -> bool:
+        """General data or features changed in the card and not saved."""
+        account = self.account
+        if account is None:
+            return False
+        if self.features_of and self.features.changed():
+            return True
+        try:
+            return bool(plans.plan_modify(account, self.general_tab.collect()).steps)
+        except ValueError:
+            return True
 
     def _tab_changed(self, index: int) -> None:
         if index == self.features_index:

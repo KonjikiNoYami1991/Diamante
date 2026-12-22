@@ -6,6 +6,19 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+- **A more modern, accessible look**: rounded controls with more room, the main action
+  of each page filled with the accent colour, tables with clear headers and row
+  hover, tabs with an accent underline, panels as cards, slim scroll bars and menus
+  in the same style. Borders, focus and accent now reach the WCAG non-text contrast
+  (3:1) in every theme, checked by a test (`theme.UI_PAIRS`), as the text already did
+  (4.5:1).
+- **Empty tables say what to do** ("Choose the sections and press Run the checks…")
+  instead of staying blank.
+- **Unsaved changes are not lost silently**: opening another account, domain, class
+  of service, server or the global configuration while a form has changes asks first
+  (Discard / Cancel); reloading the same object after saving does not ask.
+
 ### Added
 - **List on the left, card on the right**: the Accounts and Distribution lists pages
   have a list beside the card, like Domains and Resources: a filter (empty = all),

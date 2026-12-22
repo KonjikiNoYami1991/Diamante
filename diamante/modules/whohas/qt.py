@@ -55,7 +55,7 @@ class WhoHasPage(ModulePage):
         self.expand = QCheckBox(t("who.expand"))
         self.members = QCheckBox(t("who.members"))
         self.members.setChecked(True)
-        self.run_btn = self.button("who.run", self.run)
+        self.run_btn = self.primary(self.button("who.run", self.run))
         self.root.addLayout(
             self.row(self.target, self.name, self.folder_label, self.folder, self.run_btn)
         )
@@ -72,7 +72,9 @@ class WhoHasPage(ModulePage):
         options.addWidget(self.filter)
         self.root.addLayout(options)
 
-        self.tree = make_tree([t(f"who.col.{c}") for c in COLUMNS], multi=True)
+        self.tree = make_tree(
+            [t(f"who.col.{c}") for c in COLUMNS], multi=True, empty=t("empty.whohas")
+        )
         self.tree.setRootIsDecorated(True)
         self.tree.setAccessibleName(t("who.title"))
         set_tree_menu(self.tree, self._menu)

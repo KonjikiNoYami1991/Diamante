@@ -82,7 +82,7 @@ class ResourcesPage(ModulePage):
             self.row(
                 label,
                 self.name,
-                self.button("account.load", lambda: self.load()),
+                self.primary(self.button("account.load", lambda: self.load())),
                 self.reload_btn,
                 self.button("res.new", self.new_resource),
             )
@@ -157,7 +157,7 @@ class ResourcesPage(ModulePage):
         note = muted(t(f"res.note.{tab}"))
         note.setWordWrap(True)
         form.addRow(note)
-        form.addRow("", self.row(self.button("res.save", self.save_properties)))
+        form.addRow("", self.row(self.primary(self.button("res.save", self.save_properties))))
         return widget
 
     # -- menus -------------------------------------------------------------------

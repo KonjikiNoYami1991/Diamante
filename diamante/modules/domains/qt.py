@@ -77,7 +77,7 @@ class DomainsPage(ModulePage):
         self.domain: api.Domain | None = None
         self.cos: api.Cos | None = None
 
-        self.load_btn = self.button("dom.load", self.load)
+        self.load_btn = self.primary(self.button("dom.load", self.load))
         self.filter = QLineEdit()
         self.filter.setAccessibleName(t("cmp.filter").rstrip(":"))
         self.filter.setClearButtonEnabled(True)
@@ -129,7 +129,7 @@ class DomainsPage(ModulePage):
         card = ObjectCard(t("dom.press_load"), on_close=self.close_domain, start=self.domain_start)
         self.domain_card = card
         self.domain_form = DomainForm(
-            self.row(self.button("dom.form.save_domain", self.save_domain))
+            self.row(self.primary(self.button("dom.form.save_domain", self.save_domain)))
         )
         card.add_tab(self.domain_form, t("dom.card.settings"))
         self.domain_settings = AttributeTable()
@@ -186,7 +186,9 @@ class DomainsPage(ModulePage):
         self.members_btn = self.button("dom.list_members", self.list_members)
         card.add_action(self.members_btn)
         card.end_actions()
-        self.cos_form = CosForm(self.row(self.button("dom.form.save_cos", self.save_cos)))
+        self.cos_form = CosForm(
+            self.row(self.primary(self.button("dom.form.save_cos", self.save_cos)))
+        )
         card.add_tab(self.cos_form, t("dom.card.policies"))
         self.policies = AttributeTable()
         card.add_tab(self.policies, t("dom.card.summary"))
@@ -350,6 +352,9 @@ class DomainsPage(ModulePage):
         name = name.strip().lower()
         if self.busy or self.profile is None or not name:
             return
+        current = self.domain.name if self.domain is not None else None
+        if not self.leave_ok(current, name, bool(self.domain_form.changed())):
+            return
         cached = self.view
 
         def work() -> tuple[api.Domain, api.Overview, list[Any] | str]:
@@ -468,6 +473,9 @@ class DomainsPage(ModulePage):
     def open_cos(self, name: str) -> None:
         name = name.strip()
         if self.busy or self.profile is None or not name:
+            return
+        current = self.cos.name if self.cos is not None else None
+        if not self.leave_ok(current, name, bool(self.cos_form.changed())):
             return
         cached = self.view
 

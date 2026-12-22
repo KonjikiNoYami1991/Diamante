@@ -52,7 +52,7 @@ class FinderPage(ModulePage):
         self.domain.setAccessibleName(t("find.domain").rstrip(":"))
         domain_label = QLabel(t("find.domain"))
         domain_label.setBuddy(self.domain)
-        self.run_btn = self.button("find.run", self.run)
+        self.run_btn = self.primary(self.button("find.run", self.run))
         self.filter = QLineEdit()
         self.filter.setAccessibleName(t("cmp.filter").rstrip(":"))
         self.filter.setClearButtonEnabled(True)
@@ -65,7 +65,9 @@ class FinderPage(ModulePage):
         top.addWidget(self.filter)
         self.root.addLayout(top)
 
-        self.tree = make_tree([t(f"find.col.{c}") for c in COLUMNS], multi=True)
+        self.tree = make_tree(
+            [t(f"find.col.{c}") for c in COLUMNS], multi=True, empty=t("empty.finder")
+        )
         self.tree.setRootIsDecorated(True)
         self.tree.setAccessibleName(t("find.title"))
         set_tree_menu(self.tree, self._menu)

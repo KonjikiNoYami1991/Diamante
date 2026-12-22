@@ -95,7 +95,9 @@ class ReverseView(QWidget):
         self.tabs.setAccessibleName(t("rev.title"))
         self.trees: dict[str, QTreeWidget] = {}
         for search in SEARCHES:
-            tree = make_tree([t(f"rev.col.{c}") for c in COLUMNS], multi=True)
+            tree = make_tree(
+                [t(f"rev.col.{c}") for c in COLUMNS], multi=True, empty=t("empty.reverse")
+            )
             tree.setRootIsDecorated(True)
             tree.setAccessibleName(t(f"rev.tab.{search}"))
             set_tree_menu(tree, lambda tree=tree: self.menu(tree))
@@ -202,7 +204,7 @@ class ReversePage(ModulePage):
         self.shares.setChecked(True)
         self.shares.setToolTip(t("rev.walk_shares_hint"))
         self.shares.toggled.connect(lambda on: self.all_domains.setEnabled(on))
-        self.run_btn = self.button("rev.run", self.run)
+        self.run_btn = self.primary(self.button("rev.run", self.run))
         self.stop_btn = self.button("rev.stop", self.stop, busy=False)
         self.stop_btn.setEnabled(False)
         self.root.addLayout(self.row(name_label, self.name, self.run_btn, self.stop_btn))

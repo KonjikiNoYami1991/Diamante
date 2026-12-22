@@ -49,7 +49,7 @@ class HistoryPage(ModulePage):
         self.range.setCurrentIndex(RANGES.index(30))
         self.range.setAccessibleName(t("hist.range", days="").strip())
         self.range.currentIndexChanged.connect(lambda _i: self.render())
-        self.record_btn = self.button("hist.record", self.record_now)
+        self.record_btn = self.primary(self.button("hist.record", self.record_now))
         self.auto = QCheckBox(t("hist.auto"))
         self.auto.toggled.connect(self.auto_changed)
         self.auto_every = QComboBox()

@@ -101,7 +101,7 @@ class HealthPage(ModulePage):
     def __init__(self, app: Any) -> None:
         super().__init__(app, "health.title")
         self._last_run = 0.0
-        self.refresh_btn = self.button("health.refresh", self.refresh)
+        self.refresh_btn = self.primary(self.button("health.refresh", self.refresh))
         self.auto = QCheckBox(t("health.auto_refresh", seconds=AUTO_REFRESH_S))
         self.updated = QLabel(t("health.never_updated"))
         self.root.addLayout(self.row(self.refresh_btn, self.auto, self.updated))

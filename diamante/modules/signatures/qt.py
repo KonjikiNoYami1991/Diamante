@@ -94,7 +94,7 @@ class SignaturesPage(ModulePage):
         sb = QVBoxLayout(steps)
         self.overwrite = QCheckBox(t("sig.overwrite"))
         self.set_default = QCheckBox(t("sig.set_default"))
-        self.preview_btn = self.button("sig.preview", self.preview)
+        self.preview_btn = self.primary(self.button("sig.preview", self.preview))
         self.save_btn = self.button("sig.save_preview", self.save)
         self.check_btn = self.button("sig.check", self.check)
         self.apply_btn = self.danger(self.button("sig.apply", self.apply))

@@ -50,6 +50,14 @@ def test_palettes_meet_wcag_aa(name):
         assert ratio >= theme.WCAG_AA, f"{name}: {fg} on {bg} = {ratio:.2f}"
 
 
+@pytest.mark.parametrize("name", sorted(theme.PALETTES))
+def test_controls_and_focus_meet_wcag_non_text_contrast(name):
+    palette = theme.PALETTES[name]
+    for fg, bg in theme.UI_PAIRS:
+        ratio = theme.contrast(getattr(palette, fg), getattr(palette, bg))
+        assert ratio >= theme.WCAG_UI, f"{name}: {fg} on {bg} = {ratio:.2f}"
+
+
 def test_contrast_and_resolve(qapp):
     assert theme.contrast("#000000", "#FFFFFF") == pytest.approx(21.0)
     assert theme.contrast("#777777", "#777777") == pytest.approx(1.0)

@@ -83,7 +83,7 @@ class ReportsPage(ModulePage):
         self.root.addWidget(box)
         self.add_scope_note()
 
-        self.generate_btn = self.button("report.generate", self.generate, busy=False)
+        self.generate_btn = self.primary(self.button("report.generate", self.generate, busy=False))
         self.cancel_btn = self.button("report.cancel", self.cancel, busy=False)
         self.open_btn = self.button("report.open_folder", self.open_folder, busy=False)
         privacy = muted(t("report.privacy"))

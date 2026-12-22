@@ -51,8 +51,8 @@ PALETTES: dict[str, Palette] = {
         muted="#A7ABB2",
         button="#34373C",
         button_text="#F0F0F0",
-        border="#5A5E66",
-        highlight="#2F64C0",
+        border="#7A7F88",
+        highlight="#3570D6",
         highlight_text="#FFFFFF",
         link="#8AB4F8",
         focus="#FFB300",
@@ -72,7 +72,7 @@ PALETTES: dict[str, Palette] = {
         muted="#55595F",
         button="#E2E5EA",
         button_text="#1A1A1A",
-        border="#8A9099",
+        border="#7D848D",
         highlight="#1A5FB4",
         highlight_text="#FFFFFF",
         link="#1A5FB4",
@@ -176,31 +176,101 @@ def current() -> Palette:
     return CURRENT["palette"]
 
 
+def mix(a: str, b: str, amount: float) -> str:
+    """``a`` with ``amount`` (0 to 1) of ``b`` blended in (hover and header tints)."""
+    ca, cb = QColor(a), QColor(b)
+    parts = (
+        round(x + (y - x) * amount)
+        for x, y in ((ca.red(), cb.red()), (ca.green(), cb.green()), (ca.blue(), cb.blue()))
+    )
+    return "#{:02X}{:02X}{:02X}".format(*parts)
+
+
+# (colour, background) of controls and focus indicators: WCAG 1.4.11 asks 3:1.
+UI_PAIRS = (
+    ("border", "window"),
+    ("border", "base"),
+    ("focus", "window"),
+    ("focus", "base"),
+    ("highlight", "window"),
+    ("highlight", "base"),
+)
+WCAG_UI = 3.0
+
+
 def stylesheet(p: Palette) -> str:
+    hc = p is PALETTES.get("high_contrast")
+    hover = p.button if hc else mix(p.base, p.highlight, 0.10)
+    header = p.alt_base if hc else mix(p.alt_base, p.highlight, 0.06)
+    pressed = p.button if hc else mix(p.button, p.highlight, 0.18)
     return f"""
 QWidget {{ color: {p.text}; }}
-QToolTip {{ color: {p.text}; background: {p.alt_base}; border: 1px solid {p.border}; }}
+QToolTip {{ color: {p.text}; background: {p.alt_base}; border: 1px solid {p.border};
+    border-radius: 6px; padding: 4px 6px; }}
 QPushButton, QToolButton {{
     background: {p.button}; color: {p.button_text}; border: 1px solid {p.border};
-    border-radius: 4px; padding: 5px 12px;
+    border-radius: 6px; padding: 6px 14px; min-height: 18px;
 }}
-QToolButton {{ padding: 5px 18px 5px 12px; }}
-QToolButton::menu-indicator {{ subcontrol-position: right center; right: 5px; }}
-QPushButton:hover, QToolButton:hover {{ border-color: {p.highlight}; }}
-QLineEdit, QComboBox, QSpinBox, QDoubleSpinBox, QDateEdit {{ padding: 4px 6px; }}
-QPushButton:disabled, QToolButton:disabled {{ color: {p.muted}; }}
+QToolButton {{ padding: 6px 20px 6px 12px; }}
+QToolButton::menu-indicator {{ subcontrol-position: right center; right: 6px; }}
+QPushButton:hover, QToolButton:hover {{ border-color: {p.highlight}; background: {hover}; }}
+QPushButton:pressed, QToolButton:pressed {{ background: {pressed}; }}
+QPushButton:disabled, QToolButton:disabled {{ color: {p.muted}; background: {p.window}; }}
+QPushButton[role="primary"] {{ background: {p.highlight}; color: {p.highlight_text};
+    border: 1px solid {p.highlight}; font-weight: bold; }}
+QPushButton[role="primary"]:hover {{ border: 2px solid {p.text}; }}
+QPushButton[role="primary"]:disabled {{ background: {p.button}; color: {p.muted};
+    border: 1px solid {p.border}; font-weight: normal; }}
+QLineEdit, QComboBox, QSpinBox, QDoubleSpinBox, QDateEdit {{ padding: 5px 8px; }}
 QLineEdit, QPlainTextEdit, QTextEdit, QComboBox, QSpinBox, QDoubleSpinBox, QDateEdit,
-QListWidget, QTreeWidget, QTableWidget {{
-    background: {p.base}; border: 1px solid {p.border}; border-radius: 3px;
+QListWidget, QTreeWidget, QTreeView, QTableWidget {{
+    background: {p.base}; border: 1px solid {p.border}; border-radius: 6px;
     selection-background-color: {p.highlight}; selection-color: {p.highlight_text};
 }}
+QLineEdit:hover, QComboBox:hover, QSpinBox:hover, QDateEdit:hover {{ border-color: {p.highlight}; }}
 QPushButton:focus, QToolButton:focus, QLineEdit:focus, QPlainTextEdit:focus, QTextEdit:focus,
 QComboBox:focus, QSpinBox:focus, QDoubleSpinBox:focus, QDateEdit:focus,
-QListWidget:focus, QTreeWidget:focus, QTableWidget:focus, QCheckBox:focus,
+QListWidget:focus, QTreeWidget:focus, QTreeView:focus, QTableWidget:focus, QCheckBox:focus,
 QRadioButton:focus, QTabBar::tab:focus {{
     border: 2px solid {p.focus};
 }}
-QCheckBox:focus, QRadioButton:focus {{ padding: 1px; }}
+QCheckBox:focus, QRadioButton:focus {{ padding: 1px; border-radius: 4px; }}
+QCheckBox, QRadioButton {{ spacing: 7px; }}
+QTreeWidget::item, QTreeView::item, QListWidget::item {{ padding: 3px 2px; }}
+QTreeWidget::item:hover, QTreeView::item:hover, QListWidget::item:hover {{
+    background: {hover}; }}
+QTreeWidget::item:selected, QTreeView::item:selected, QListWidget::item:selected {{
+    background: {p.highlight}; color: {p.highlight_text}; }}
+QHeaderView {{ background: transparent; }}
+QHeaderView::section {{ background: {header}; color: {p.text}; font-weight: bold;
+    padding: 6px 8px; border: none; border-bottom: 1px solid {p.border};
+    border-right: 1px solid {mix(header, p.border, 0.5)}; }}
+QTabWidget::pane {{ border: 1px solid {p.border}; border-radius: 8px; top: -1px;
+    background: {p.window}; }}
+QTabBar::tab {{ background: transparent; color: {p.text}; padding: 7px 14px;
+    border: 1px solid transparent; border-bottom: 3px solid transparent;
+    margin-right: 2px; }}
+QTabBar::tab:hover {{ background: {hover}; border-top-left-radius: 6px;
+    border-top-right-radius: 6px; }}
+QTabBar::tab:selected {{ font-weight: bold; border-bottom: 3px solid {p.highlight}; }}
+QGroupBox {{ background: {p.base}; border: 1px solid {p.border}; border-radius: 8px;
+    margin-top: 14px; padding: 12px 8px 8px 8px; }}
+QGroupBox::title {{ subcontrol-origin: margin; left: 10px; padding: 0 4px;
+    font-weight: bold; }}
+QSplitter::handle {{ background: transparent; }}
+QSplitter::handle:hover {{ background: {hover}; }}
+QScrollBar:vertical {{ background: transparent; width: 12px; margin: 2px; }}
+QScrollBar:horizontal {{ background: transparent; height: 12px; margin: 2px; }}
+QScrollBar::handle:vertical, QScrollBar::handle:horizontal {{
+    background: {p.border}; border-radius: 4px; min-height: 28px; min-width: 28px; }}
+QScrollBar::handle:hover {{ background: {p.highlight}; }}
+QScrollBar::add-line, QScrollBar::sub-line {{ width: 0; height: 0; }}
+QScrollBar::add-page, QScrollBar::sub-page {{ background: transparent; }}
+QMenu {{ background: {p.base}; border: 1px solid {p.border}; border-radius: 6px;
+    padding: 4px; }}
+QMenu::item {{ padding: 6px 18px; border-radius: 4px; }}
+QMenu::item:selected {{ background: {p.highlight}; color: {p.highlight_text}; }}
+QMenu::separator {{ height: 1px; background: {p.border}; margin: 4px 6px; }}
 QLabel[role="danger"] {{ color: {p.danger_text}; }}
 QPushButton[role="danger"] {{ color: {p.danger_text}; font-weight: bold; }}
 QPushButton[role="danger"]:disabled {{ color: {p.muted}; }}
@@ -208,30 +278,32 @@ QLabel[role="warning"] {{ color: {p.warning_text}; }}
 QLabel[role="ok"] {{ color: {p.ok_text}; }}
 QLabel[role="muted"] {{ color: {p.muted}; }}
 QLabel[role="title"] {{ font-size: 18pt; font-weight: bold; }}
+QLabel[role="heading"] {{ font-size: 13pt; font-weight: bold; }}
 QLabel[role="profile"] {{ font-size: 12pt; font-weight: bold; padding: 0 4px; }}
 QLabel[badge="danger"] {{ background: {p.badge_danger}; color: {p.badge_text};
-    border-radius: 4px; padding: 2px 8px; font-weight: bold; }}
+    border-radius: 9px; padding: 2px 10px; font-weight: bold; }}
 QLabel[badge="warning"] {{ background: {p.badge_warning}; color: {p.badge_text};
-    border-radius: 4px; padding: 2px 8px; font-weight: bold; }}
+    border-radius: 9px; padding: 2px 10px; font-weight: bold; }}
 QLabel[badge="ok"] {{ background: {p.badge_ok}; color: {p.badge_text};
-    border-radius: 4px; padding: 2px 8px; font-weight: bold; }}
+    border-radius: 9px; padding: 2px 10px; font-weight: bold; }}
 QWidget#topBar {{ background: {p.highlight}; }}
 QWidget#topBar QLabel {{ color: {p.highlight_text}; }}
 QWidget#topBar QLabel[badge] {{ color: {p.badge_text}; border: 1px solid {p.highlight_text}; }}
+QWidget#topBar QLineEdit {{ border-radius: 16px; padding: 5px 12px; }}
 QToolButton#newButton {{ background: {p.highlight}; color: {p.highlight_text};
     border: 1px solid {p.highlight_text}; font-weight: bold; }}
 QToolButton#newButton:focus {{ border: 2px solid {p.focus}; }}
 QWidget#rail {{ background: {p.alt_base}; border-right: 1px solid {p.border}; }}
-QToolButton#railButton {{ background: transparent; border: none; border-radius: 6px;
+QToolButton#railButton {{ background: transparent; border: none; border-radius: 8px;
     padding: 6px 2px; font-size: 8pt; }}
-QToolButton#railButton:hover {{ background: {p.button}; }}
+QToolButton#railButton:hover {{ background: {hover}; }}
 QToolButton#railButton:checked {{ background: {p.highlight}; color: {p.highlight_text}; }}
 QToolButton#railButton:focus {{ border: 2px solid {p.focus}; }}
 QLabel#breadcrumb {{ font-size: 9pt; }}
-QTreeWidget#sidebar {{ background: {p.base}; border: none;
+QTreeWidget#sidebar {{ background: {p.base}; border: none; border-radius: 0;
     border-right: 1px solid {p.border}; font-size: 11pt; }}
-QTreeWidget#sidebar::item {{ padding: 6px 8px; }}
-QFrame#tile {{ background: {p.base}; border: 1px solid {p.border}; border-radius: 6px; }}
+QTreeWidget#sidebar::item {{ padding: 6px 8px; border-radius: 6px; }}
+QFrame#tile {{ background: {p.base}; border: 1px solid {p.border}; border-radius: 10px; }}
 QListWidget#sidebar {{ background: {p.alt_base}; border: none; font-size: 11pt; }}
 QListWidget#sidebar::item {{ padding: 7px 10px; }}
 """

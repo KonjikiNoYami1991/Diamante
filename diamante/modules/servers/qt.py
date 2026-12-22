@@ -42,9 +42,9 @@ class ServersPage(ModulePage):
         self.shown_key: str | None = None
         self.values = Values()
 
-        self.load_btn = self.button("srv.load", self.load)
+        self.load_btn = self.primary(self.button("srv.load", self.load))
         self.root.addLayout(self.row(self.load_btn))
-        self.list = make_tree([t("srv.col.object")])
+        self.list = make_tree([t("srv.col.object")], empty=t("srv.press_load"))
         self.list.setAccessibleName(t("srv.list"))
         self.list.itemSelectionChanged.connect(self._picked)
         self.list.itemActivated.connect(lambda item, _c: self.open(item_data(item)))
@@ -60,7 +60,7 @@ class ServersPage(ModulePage):
         box.addWidget(self.heading)
         self.settings = AttrTree(
             api.catalog(),
-            self.row(self.button("srv.save", self.save)),
+            self.row(self.primary(self.button("srv.save", self.save))),
             words(False),
             t("srv.settings"),
         )
@@ -116,6 +116,9 @@ class ServersPage(ModulePage):
         server = next((s for s in self.servers if s.id == key), None)
         if key and server is None:
             return
+        if not self.leave_ok(self.shown_key, key, bool(self.settings.changed())):
+            self._reselect()
+            return
 
         def work() -> Values:
             try:
@@ -140,6 +143,15 @@ class ServersPage(ModulePage):
         scope = api.SERVER if server is not None else api.GLOBAL
         self.settings.show_values(values, api.names(scope))
         self.settings.setEnabled(True)
+
+    def _reselect(self) -> None:
+        """Back to the row of what is shown (the move was cancelled)."""
+        self.list.blockSignals(True)
+        for i in range(self.list.topLevelItemCount()):
+            item = self.list.topLevelItem(i)
+            if str(item_data(item) or "") == self.shown_key:
+                self.list.setCurrentItem(item)
+        self.list.blockSignals(False)
 
     # -- changes -----------------------------------------------------------------------
     def save(self) -> None:

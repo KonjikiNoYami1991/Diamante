@@ -204,7 +204,7 @@ class OnboardingPage(ModulePage):
         note = muted(t("onb.person_note"))
         note.setWordWrap(True)
         form.addRow(note)
-        form.addRow(self.row(self.button("onb.build", self.onboard)))
+        form.addRow(self.row(self.primary(self.button("onb.build", self.onboard))))
         return widget
 
     def update_preview(self) -> None:

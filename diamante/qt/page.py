@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import Any
 
 from PySide6.QtCore import QPoint, Qt
-from PySide6.QtGui import QBrush, QColor, QFont, QKeySequence, QShortcut
+from PySide6.QtGui import QBrush, QColor, QFont, QKeySequence, QPainter, QShortcut
 from PySide6.QtWidgets import (
     QAbstractItemView,
     QApplication,
@@ -216,6 +216,33 @@ class ModulePage(QWidget):
         box.setVisible(False)
         return box, text
 
+    def ask_discard(self) -> bool:
+        """Changes typed in a form and not saved yet: ask before they are lost."""
+        from PySide6.QtWidgets import QMessageBox
+
+        answer = QMessageBox.question(
+            self,
+            t("qt.unsaved.title"),
+            t("qt.unsaved.text"),
+            QMessageBox.StandardButton.Discard | QMessageBox.StandardButton.Cancel,
+            QMessageBox.StandardButton.Cancel,
+        )
+        return answer == QMessageBox.StandardButton.Discard
+
+    def leave_ok(self, current: str | None, wanted: str, unsaved: bool) -> bool:
+        """True when the page may show ``wanted`` instead of ``current``: always for
+        the same object (a reload after saving), otherwise only without unsaved
+        changes or when the administrator chooses to discard them."""
+        if not unsaved or current is None or current.lower() == wanted.lower():
+            return True
+        return self.ask_discard()
+
+    def primary(self, btn: QPushButton) -> QPushButton:
+        """The main action of a page or form (filled with the accent colour)."""
+        btn.setProperty("role", "primary")
+        btn.setDefault(False)
+        return btn
+
     def danger(self, btn: QPushButton) -> QPushButton:
         btn.setProperty("role", "danger")
         return btn
@@ -269,8 +296,28 @@ class ModulePage(QWidget):
             self.app.log_line(line)
 
 
-def make_tree(headers: list[str], *, multi: bool = False) -> QTreeWidget:
-    tree = QTreeWidget()
+class EmptyTree(QTreeWidget):
+    """A table that says what to do while it is empty (never fake content inside it):
+    ``empty_text`` is drawn in the middle, in the secondary text colour."""
+
+    def __init__(self, empty_text: str = "") -> None:
+        super().__init__()
+        self.empty_text = empty_text or t("qt.table_empty")
+
+    def paintEvent(self, event: Any) -> None:
+        super().paintEvent(event)
+        if self.topLevelItemCount() or not self.empty_text:
+            return
+        painter = QPainter(self.viewport())
+        painter.setPen(self.palette().color(self.palette().ColorRole.PlaceholderText))
+        area = self.viewport().rect().adjusted(16, 16, -16, -16)
+        flags = Qt.AlignmentFlag.AlignCenter | Qt.TextFlag.TextWordWrap
+        painter.drawText(area, int(flags), self.empty_text)
+        painter.end()
+
+
+def make_tree(headers: list[str], *, multi: bool = False, empty: str = "") -> QTreeWidget:
+    tree = EmptyTree(empty)
     tree.setHeaderLabels(headers)
     tree.setAlternatingRowColors(True)
     tree.setRootIsDecorated(False)

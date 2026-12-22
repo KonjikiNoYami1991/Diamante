@@ -2443,5 +2443,15 @@
   "browser.count": "{count} found. A click opens the card on the right.",
   "browser.count_more": "First {count}: narrow the filter to see the others.",
   "browser.dl.enabled": "Enabled",
-  "browser.dl.disabled": "Disabled"
+  "browser.dl.disabled": "Disabled",
+  "qt.table_empty": "Nothing to show yet: use the commands above.",
+  "empty.logins": "Press “Load accounts” to see sign-ins, locks and expiries, or “Load sessions”.",
+  "empty.finder": "Type a text, an address or a list and press Search.",
+  "empty.whohas": "Choose what to check, type the address and press Search: who has access appears here.",
+  "empty.reverse": "Type a person's address and press Search: what they can open, for whom they send, who forwards mail to them and where they appear show here.",
+  "empty.doctor": "Choose the sections and press “Run the checks”: the problems found appear here, worst first.",
+  "empty.compare": "Type two or more objects and press Compare: the differences appear here.",
+  "empty.bulk": "Type the model and the receivers, then “Read and compare”: the differences to align appear here.",
+  "qt.unsaved.title": "Unsaved changes",
+  "qt.unsaved.text": "You changed some values without saving them. Opening another object loses them.\n\nDiscard them?"
 }

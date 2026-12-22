@@ -78,7 +78,7 @@ class ListsPage(ModulePage):
             self.row(
                 label,
                 self.name,
-                self.button("account.load", lambda: self.load()),
+                self.primary(self.button("account.load", lambda: self.load())),
                 self.reload_btn,
                 self.button("dl.new", self.new_list),
             )
@@ -193,7 +193,9 @@ class ListsPage(ModulePage):
             self.props[name] = widget
         self.props["zimbraPrefReplyToAddress"].setPlaceholderText("reply@example.org")  # type: ignore[union-attr]
         form.addRow(muted(t("dl.props_note")))
-        form.addRow("", self.row(self.button("dl.save_properties", self.save_properties)))
+        form.addRow(
+            "", self.row(self.primary(self.button("dl.save_properties", self.save_properties)))
+        )
         return tab
 
     def _owners_tab(self) -> QWidget:

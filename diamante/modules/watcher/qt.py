@@ -77,7 +77,7 @@ class WatcherPage(ModulePage):
         form.addRow(t("watch.rules"), rules_row)
         self.root.addWidget(box)
 
-        self.start_btn = self.button("watch.start", self.start_watch, busy=False)
+        self.start_btn = self.primary(self.button("watch.start", self.start_watch, busy=False))
         self.stop_btn = self.danger(self.button("watch.stop", self.stop, busy=False))
         # Start, Stop, the state and, when refused, why (short; full text in the tooltip)
         self.state_holder = QHBoxLayout()

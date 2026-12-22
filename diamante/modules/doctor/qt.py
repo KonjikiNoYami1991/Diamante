@@ -88,14 +88,14 @@ class DoctorPage(ModulePage):
         self.root.addWidget(box)
         self.add_scope_note()
 
-        self.run_btn = self.button("doc.run", self.run)
+        self.run_btn = self.primary(self.button("doc.run", self.run))
         self.problems_only = QCheckBox(t("doc.problems_only"))
         self.problems_only.toggled.connect(lambda _c: self.render())
         self.export_btn = self.button("doc.export", self.export)
         self.root.addLayout(self.row(self.run_btn, self.problems_only, self.export_btn))
 
         split = QSplitter(Qt.Orientation.Vertical)
-        self.tree = make_tree([t(f"doc.col.{c}") for c in COLUMNS])
+        self.tree = make_tree([t(f"doc.col.{c}") for c in COLUMNS], empty=t("empty.doctor"))
         self.tree.setRootIsDecorated(True)
         self.tree.setAccessibleName(t("doc.title"))
         self.tree.itemSelectionChanged.connect(self.explain)

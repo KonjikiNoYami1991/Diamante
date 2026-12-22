@@ -50,7 +50,7 @@ class QueuePage(ModulePage):
         for name in api.QUEUES:  # the words, with the Postfix name the server uses
             self.queue.addItem(t("queue.name", label=t(f"queue.kind.{name}"), name=name), name)
         self.queue.setAccessibleName(t("queue.queue").rstrip(":"))
-        self.load_btn = self.button("queue.load", self.load)
+        self.load_btn = self.primary(self.button("queue.load", self.load))
         self.scan_btn = self.button("queue.rescan", lambda: self.load(scan=True))
         self.state = QLabel(t("queue.press_load"))
         self.root.addLayout(
@@ -94,7 +94,9 @@ class QueuePage(ModulePage):
         self.summary.setRootIsDecorated(True)
         self.summary.setAccessibleName(t("queue.summary.title"))
         summary_layout.addWidget(self.summary, 1)
-        self.tree = make_tree([t(f"queue.col.{c}") for c in COLUMNS], multi=True)
+        self.tree = make_tree(
+            [t(f"queue.col.{c}") for c in COLUMNS], multi=True, empty=t("queue.press_load")
+        )
         self.tree.setAccessibleName(t("queue.title"))
         set_tree_menu(
             self.tree,
