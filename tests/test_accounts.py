@@ -490,3 +490,41 @@ def test_rename_and_delete(writable, mocked, tmp_path):
     }
     assert mocked.bodies("DeleteAccountRequest")[0] == {"_jsns": NS_ADMIN, "id": UID}
     assert [e["action"] for e in audit.entries()] == ["account.rename", "account.delete"]
+
+
+# --------------------------------------------------------------------------- features
+def test_feature_catalogue_has_words_for_everything():
+    from diamante.core.i18n import t
+    from diamante.modules.accounts import features
+
+    cat = features.catalog()
+    assert len(cat) > 200 and len({f.name for f in cat}) == len(cat)
+    for f in cat:
+        assert t(f"feat.{f.name}") != f"feat.{f.name}", f.name
+        assert t(f"feat.group.{f.group}") != f"feat.group.{f.group}"
+        for value in f.values:
+            assert t(f"feat.v.{value}") != f"feat.v.{value}", (f.name, value)
+    calendar = next(f for f in cat if f.name == "zimbraFeatureCalendarEnabled")
+    assert calendar.type == "boolean" and calendar.default == ("TRUE",)
+    # the catalogue's attributes may be changed with ModifyAccount, other ones not
+    assert api.attr_list({"zimbraFeatureCalendarEnabled": []}) == [
+        {"n": "zimbraFeatureCalendarEnabled", "_content": ""}
+    ]
+    with pytest.raises(ValueError):
+        api.attr_list({"zimbraIsAdminAccount": "TRUE"})
+
+
+def test_read_features_in_effect_and_own(admin_profile, mocked):
+    from diamante.modules.accounts import features
+
+    mocked.on(
+        "GetAccountRequest",
+        account_env(zimbraFeatureCalendarEnabled="TRUE", zimbraPrefLocale="it"),
+    )
+    mocked.on("GetAccountRequest", account_env(zimbraPrefLocale="it"))
+    values = features.read(client(admin_profile), USER)
+    assert values.effective["zimbraFeatureCalendarEnabled"] == ["TRUE"]
+    assert "zimbraFeatureCalendarEnabled" not in values.own
+    sent = mocked.bodies("GetAccountRequest")
+    assert [b["applyCos"] for b in sent] == [1, 0]
+    assert "zimbraFeatureCalendarEnabled" in sent[0]["attrs"].split(",")

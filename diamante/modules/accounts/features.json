@@ -1,0 +1,2459 @@
+[
+ {
+  "name": "zimbraFeatureWebClientEnabled",
+  "group": "access",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ]
+ },
+ {
+  "name": "zimbraFeatureZXWebEnabled",
+  "group": "access",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ]
+ },
+ {
+  "name": "zimbraFeatureModernDesktopEnabled",
+  "group": "access",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ]
+ },
+ {
+  "name": "zimbraFeatureMobileAppEnabled",
+  "group": "access",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ]
+ },
+ {
+  "name": "carbonioFeatureMailsAppEnabled",
+  "group": "access",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ]
+ },
+ {
+  "name": "carbonioFeatureFilesEnabled",
+  "group": "access",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ]
+ },
+ {
+  "name": "carbonioFeatureFilesAppEnabled",
+  "group": "access",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ]
+ },
+ {
+  "name": "carbonioFeatureTasksEnabled",
+  "group": "access",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ]
+ },
+ {
+  "name": "zimbraFeatureTasksEnabled",
+  "group": "access",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ]
+ },
+ {
+  "name": "zimbraFeatureCalendarEnabled",
+  "group": "access",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ]
+ },
+ {
+  "name": "zimbraFeatureContactsEnabled",
+  "group": "access",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ]
+ },
+ {
+  "name": "zimbraFeatureMobileSyncEnabled",
+  "group": "access",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ]
+ },
+ {
+  "name": "zimbraFeatureMobilePolicyEnabled",
+  "group": "access",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ]
+ },
+ {
+  "name": "zimbraFeatureEwsEnabled",
+  "group": "access",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ]
+ },
+ {
+  "name": "zimbraFeatureMAPIConnectorEnabled",
+  "group": "access",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ]
+ },
+ {
+  "name": "zimbraPrefImapEnabled",
+  "group": "access",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ]
+ },
+ {
+  "name": "zimbraPrefPop3Enabled",
+  "group": "access",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ]
+ },
+ {
+  "name": "zimbraFeatureImapDataSourceEnabled",
+  "group": "access",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ]
+ },
+ {
+  "name": "zimbraFeaturePop3DataSourceEnabled",
+  "group": "access",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ]
+ },
+ {
+  "name": "zimbraFeatureDataSourcePurgingEnabled",
+  "group": "access",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ]
+ },
+ {
+  "name": "zimbraFeatureImportFolderEnabled",
+  "group": "access",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ]
+ },
+ {
+  "name": "zimbraFeatureExportFolderEnabled",
+  "group": "access",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ]
+ },
+ {
+  "name": "zimbraFeatureOptionsEnabled",
+  "group": "access",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ]
+ },
+ {
+  "name": "zimbraFeatureAdminMailEnabled",
+  "group": "access",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ]
+ },
+ {
+  "name": "zimbraFeatureAdminPreferencesEnabled",
+  "group": "access",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ]
+ },
+ {
+  "name": "zimbraFeatureWebClientOfflineAccessEnabled",
+  "group": "access",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ]
+ },
+ {
+  "name": "zimbraFeatureConversationsEnabled",
+  "group": "mail",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ]
+ },
+ {
+  "name": "zimbraPrefGroupMailBy",
+  "group": "mail",
+  "type": "enum",
+  "multi": false,
+  "default": [
+   "conversation"
+  ],
+  "values": [
+   "conversation",
+   "message"
+  ]
+ },
+ {
+  "name": "zimbraPrefConversationOrder",
+  "group": "mail",
+  "type": "enum",
+  "multi": false,
+  "default": [
+   "dateDesc"
+  ],
+  "values": [
+   "dateDesc",
+   "dateAsc"
+  ]
+ },
+ {
+  "name": "zimbraPrefMailItemsPerPage",
+  "group": "mail",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "25"
+  ]
+ },
+ {
+  "name": "zimbraPrefMailPollingInterval",
+  "group": "mail",
+  "type": "duration",
+  "multi": false,
+  "default": [
+   "5m"
+  ]
+ },
+ {
+  "name": "zimbraPrefMessageViewHtmlPreferred",
+  "group": "mail",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ]
+ },
+ {
+  "name": "zimbraFeatureViewInHtmlEnabled",
+  "group": "mail",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ]
+ },
+ {
+  "name": "zimbraPrefDisplayExternalImages",
+  "group": "mail",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ]
+ },
+ {
+  "name": "zimbraPrefMailTrustedSenderList",
+  "group": "mail",
+  "type": "astring",
+  "multi": true,
+  "default": [],
+  "max": "256"
+ },
+ {
+  "name": "zimbraPrefMarkMsgRead",
+  "group": "mail",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "0"
+  ],
+  "min": "-1"
+ },
+ {
+  "name": "zimbraPrefReadingPaneLocation",
+  "group": "mail",
+  "type": "enum",
+  "multi": false,
+  "default": [
+   "right"
+  ],
+  "values": [
+   "bottom",
+   "right",
+   "off"
+  ]
+ },
+ {
+  "name": "zimbraPrefConvReadingPaneLocation",
+  "group": "mail",
+  "type": "enum",
+  "multi": false,
+  "default": [
+   "bottom"
+  ],
+  "values": [
+   "bottom",
+   "right",
+   "off"
+  ]
+ },
+ {
+  "name": "zimbraPrefShowFragments",
+  "group": "mail",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ]
+ },
+ {
+  "name": "zimbraPrefMailSelectAfterDelete",
+  "group": "mail",
+  "type": "enum",
+  "multi": false,
+  "default": [
+   "next"
+  ],
+  "values": [
+   "next",
+   "previous",
+   "adaptive"
+  ]
+ },
+ {
+  "name": "zimbraPrefOpenMailInNewWindow",
+  "group": "mail",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ]
+ },
+ {
+  "name": "zimbraFeatureOpenMailInNewWindowEnabled",
+  "group": "mail",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ]
+ },
+ {
+  "name": "zimbraPrefDisplayTimeInMailList",
+  "group": "mail",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ]
+ },
+ {
+  "name": "zimbraPrefMailDefaultCharset",
+  "group": "mail",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "max": "64"
+ },
+ {
+  "name": "zimbraPrefDedupeMessagesSentToSelf",
+  "group": "mail",
+  "type": "enum",
+  "multi": false,
+  "default": [
+   "dedupeNone"
+  ],
+  "values": [
+   "dedupeNone",
+   "secondCopyifOnToOrCC",
+   "dedupeAll"
+  ]
+ },
+ {
+  "name": "zimbraPrefMessageIdDedupingEnabled",
+  "group": "mail",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ]
+ },
+ {
+  "name": "zimbraPrefMailSendReadReceipts",
+  "group": "mail",
+  "type": "enum",
+  "multi": false,
+  "default": [
+   "prompt"
+  ],
+  "values": [
+   "always",
+   "never",
+   "prompt"
+  ]
+ },
+ {
+  "name": "zimbraFeatureReadReceiptsEnabled",
+  "group": "mail",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ]
+ },
+ {
+  "name": "zimbraFeaturePriorityInboxEnabled",
+  "group": "mail",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ]
+ },
+ {
+  "name": "zimbraFeatureFlaggingEnabled",
+  "group": "mail",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ]
+ },
+ {
+  "name": "zimbraFeatureTaggingEnabled",
+  "group": "mail",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ]
+ },
+ {
+  "name": "zimbraFeatureMailPriorityEnabled",
+  "group": "mail",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ]
+ },
+ {
+  "name": "zimbraFeatureAntispamEnabled",
+  "group": "mail",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ]
+ },
+ {
+  "name": "zimbraFeatureMarkMailForwardedAsRead",
+  "group": "mail",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ]
+ },
+ {
+  "name": "zimbraPrefShowChatsFolderInMail",
+  "group": "mail",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ]
+ },
+ {
+  "name": "zimbraPrefColorMessagesEnabled",
+  "group": "mail",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ]
+ },
+ {
+  "name": "zimbraPrefFolderColorEnabled",
+  "group": "mail",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ]
+ },
+ {
+  "name": "zimbraPrefComposeFormat",
+  "group": "compose",
+  "type": "enum",
+  "multi": false,
+  "default": [
+   "html"
+  ],
+  "values": [
+   "text",
+   "html"
+  ]
+ },
+ {
+  "name": "zimbraFeatureHtmlComposeEnabled",
+  "group": "compose",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ]
+ },
+ {
+  "name": "zimbraPrefComposeInNewWindow",
+  "group": "compose",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ]
+ },
+ {
+  "name": "zimbraFeatureComposeInNewWindowEnabled",
+  "group": "compose",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ]
+ },
+ {
+  "name": "zimbraPrefForwardReplyFormat",
+  "group": "compose",
+  "type": "enum",
+  "multi": false,
+  "default": [
+   "text"
+  ],
+  "values": [
+   "text",
+   "html",
+   "same"
+  ]
+ },
+ {
+  "name": "zimbraPrefForwardReplyInOriginalFormat",
+  "group": "compose",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ]
+ },
+ {
+  "name": "zimbraPrefReplyIncludeOriginalText",
+  "group": "compose",
+  "type": "enum",
+  "multi": false,
+  "default": [
+   "includeBody"
+  ],
+  "values": [
+   "includeAsAttachment",
+   "includeBody",
+   "includeBodyWithPrefix",
+   "includeNone",
+   "includeSmart",
+   "includeBodyAndHeadersWithPrefix",
+   "includeBodyAndHeaders",
+   "includeSmartWithPrefix",
+   "includeSmartAndHeaders",
+   "includeSmartAndHeadersWithPrefix",
+   "includeBodyOnly"
+  ]
+ },
+ {
+  "name": "zimbraPrefForwardIncludeOriginalText",
+  "group": "compose",
+  "type": "enum",
+  "multi": false,
+  "default": [
+   "includeBody"
+  ],
+  "values": [
+   "includeAsAttachment",
+   "includeBody",
+   "includeBodyWithPrefix",
+   "includeBodyAndHeadersWithPrefix",
+   "includeBodyAndHeaders",
+   "includeBodyOnly"
+  ]
+ },
+ {
+  "name": "zimbraPrefForwardReplyPrefixChar",
+  "group": "compose",
+  "type": "astring",
+  "multi": false,
+  "default": [
+   ">"
+  ],
+  "max": "1"
+ },
+ {
+  "name": "zimbraPrefSaveToSent",
+  "group": "compose",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ]
+ },
+ {
+  "name": "zimbraPrefSentMailFolder",
+  "group": "compose",
+  "type": "string",
+  "multi": false,
+  "default": [
+   "sent"
+  ],
+  "max": "256"
+ },
+ {
+  "name": "zimbraPrefAutoSaveDraftInterval",
+  "group": "compose",
+  "type": "duration",
+  "multi": false,
+  "default": [
+   "30s"
+  ]
+ },
+ {
+  "name": "zimbraPrefMailRequestReadReceipts",
+  "group": "compose",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ]
+ },
+ {
+  "name": "zimbraFeatureMailSendLaterEnabled",
+  "group": "compose",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ]
+ },
+ {
+  "name": "zimbraPrefMandatorySpellCheckEnabled",
+  "group": "compose",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ]
+ },
+ {
+  "name": "zimbraPrefSpellDictionary",
+  "group": "compose",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "max": "64"
+ },
+ {
+  "name": "zimbraPrefSpellIgnoreWord",
+  "group": "compose",
+  "type": "string",
+  "multi": true,
+  "default": [
+   "blog"
+  ],
+  "max": "256"
+ },
+ {
+  "name": "zimbraPrefSpellIgnoreAllCaps",
+  "group": "compose",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ]
+ },
+ {
+  "name": "zimbraPrefSpellIgnorePattern",
+  "group": "compose",
+  "type": "string",
+  "multi": false,
+  "default": []
+ },
+ {
+  "name": "zimbraPrefUseRfc2231",
+  "group": "compose",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ]
+ },
+ {
+  "name": "zimbraPrefComposeDirection",
+  "group": "compose",
+  "type": "enum",
+  "multi": false,
+  "default": [],
+  "values": [
+   "LTR",
+   "RTL"
+  ]
+ },
+ {
+  "name": "zimbraPrefShowComposeDirection",
+  "group": "compose",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ]
+ },
+ {
+  "name": "zimbraPrefHtmlEditorDefaultFontFamily",
+  "group": "compose",
+  "type": "string",
+  "multi": false,
+  "default": [
+   "arial, helvetica, sans-serif"
+  ],
+  "max": "64"
+ },
+ {
+  "name": "zimbraPrefHtmlEditorDefaultFontSize",
+  "group": "compose",
+  "type": "astring",
+  "multi": false,
+  "default": [
+   "12pt"
+  ],
+  "max": "32"
+ },
+ {
+  "name": "zimbraPrefHtmlEditorDefaultFontColor",
+  "group": "compose",
+  "type": "astring",
+  "multi": false,
+  "default": [
+   "#000000"
+  ],
+  "max": "32"
+ },
+ {
+  "name": "zimbraPrefTabInEditorEnabled",
+  "group": "compose",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ]
+ },
+ {
+  "name": "zimbraPrefUseSendMsgShortcut",
+  "group": "compose",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ]
+ },
+ {
+  "name": "zimbraFeatureSignaturesEnabled",
+  "group": "compose",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ]
+ },
+ {
+  "name": "zimbraPrefMailSignatureEnabled",
+  "group": "compose",
+  "type": "boolean",
+  "multi": false,
+  "default": []
+ },
+ {
+  "name": "zimbraPrefMailSignatureStyle",
+  "group": "compose",
+  "type": "enum",
+  "multi": false,
+  "default": [
+   "outlook"
+  ],
+  "values": [
+   "outlook",
+   "internet"
+  ]
+ },
+ {
+  "name": "zimbraFeatureIdentitiesEnabled",
+  "group": "identity",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ]
+ },
+ {
+  "name": "zimbraPrefFromDisplay",
+  "group": "identity",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "max": "256"
+ },
+ {
+  "name": "zimbraPrefFromAddress",
+  "group": "identity",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "max": "256"
+ },
+ {
+  "name": "zimbraPrefFromAddressType",
+  "group": "identity",
+  "type": "enum",
+  "multi": false,
+  "default": [],
+  "values": [
+   "sendAs",
+   "sendOnBehalfOf"
+  ]
+ },
+ {
+  "name": "zimbraFeatureFromDisplayEnabled",
+  "group": "identity",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ]
+ },
+ {
+  "name": "zimbraPrefReplyToEnabled",
+  "group": "identity",
+  "type": "boolean",
+  "multi": false,
+  "default": []
+ },
+ {
+  "name": "zimbraPrefReplyToAddress",
+  "group": "identity",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "max": "256"
+ },
+ {
+  "name": "zimbraPrefReplyToDisplay",
+  "group": "identity",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "max": "256"
+ },
+ {
+  "name": "zimbraPrefBccAddress",
+  "group": "identity",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "max": "2048"
+ },
+ {
+  "name": "zimbraPrefWhenSentToEnabled",
+  "group": "identity",
+  "type": "boolean",
+  "multi": false,
+  "default": []
+ },
+ {
+  "name": "zimbraPrefWhenSentToAddresses",
+  "group": "identity",
+  "type": "string",
+  "multi": true,
+  "default": [],
+  "max": "2048"
+ },
+ {
+  "name": "zimbraPrefAllowAddressForDelegatedSender",
+  "group": "identity",
+  "type": "email",
+  "multi": true,
+  "default": [],
+  "max": "256"
+ },
+ {
+  "name": "zimbraPrefDelegatedSendSaveTarget",
+  "group": "identity",
+  "type": "enum",
+  "multi": false,
+  "default": [
+   "owner"
+  ],
+  "values": [
+   "owner",
+   "sender",
+   "both",
+   "none"
+  ]
+ },
+ {
+  "name": "zimbraFeatureNewMailNotificationEnabled",
+  "group": "notify",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ]
+ },
+ {
+  "name": "zimbraPrefNewMailNotificationEnabled",
+  "group": "notify",
+  "type": "boolean",
+  "multi": false,
+  "default": []
+ },
+ {
+  "name": "zimbraPrefNewMailNotificationAddress",
+  "group": "notify",
+  "type": "email",
+  "multi": false,
+  "default": [],
+  "max": "256"
+ },
+ {
+  "name": "zimbraPrefShowAllNewMailNotifications",
+  "group": "notify",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ]
+ },
+ {
+  "name": "zimbraPrefMailSoundsEnabled",
+  "group": "notify",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ]
+ },
+ {
+  "name": "zimbraPrefMailFlashTitle",
+  "group": "notify",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ]
+ },
+ {
+  "name": "zimbraPrefMailFlashIcon",
+  "group": "notify",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ]
+ },
+ {
+  "name": "zimbraPrefMailToasterEnabled",
+  "group": "notify",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ]
+ },
+ {
+  "name": "zimbraPrefCalendarToasterEnabled",
+  "group": "notify",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ]
+ },
+ {
+  "name": "zimbraPrefOutOfOfficeStatusAlertOnLogin",
+  "group": "notify",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ]
+ },
+ {
+  "name": "zimbraPrefInboxUnreadLifetime",
+  "group": "cleanup",
+  "type": "duration",
+  "multi": false,
+  "default": [
+   "0"
+  ]
+ },
+ {
+  "name": "zimbraPrefInboxReadLifetime",
+  "group": "cleanup",
+  "type": "duration",
+  "multi": false,
+  "default": [
+   "0"
+  ]
+ },
+ {
+  "name": "zimbraPrefSentLifetime",
+  "group": "cleanup",
+  "type": "duration",
+  "multi": false,
+  "default": [
+   "0"
+  ]
+ },
+ {
+  "name": "zimbraPrefJunkLifetime",
+  "group": "cleanup",
+  "type": "duration",
+  "multi": false,
+  "default": [
+   "0"
+  ]
+ },
+ {
+  "name": "zimbraPrefTrashLifetime",
+  "group": "cleanup",
+  "type": "duration",
+  "multi": false,
+  "default": [
+   "0"
+  ]
+ },
+ {
+  "name": "zimbraFeatureFiltersEnabled",
+  "group": "filters",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ]
+ },
+ {
+  "name": "zimbraFeatureMailForwardingInFiltersEnabled",
+  "group": "filters",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ]
+ },
+ {
+  "name": "zimbraFeatureDiscardInFiltersEnabled",
+  "group": "filters",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ]
+ },
+ {
+  "name": "zimbraFeatureMailForwardingEnabled",
+  "group": "filters",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ]
+ },
+ {
+  "name": "zimbraFeatureOutOfOfficeReplyEnabled",
+  "group": "filters",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ]
+ },
+ {
+  "name": "zimbraFeatureSharingEnabled",
+  "group": "filters",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ]
+ },
+ {
+  "name": "zimbraFeatureDistributionListFolderEnabled",
+  "group": "filters",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ]
+ },
+ {
+  "name": "zimbraFeatureSavedSearchesEnabled",
+  "group": "filters",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ]
+ },
+ {
+  "name": "zimbraFeatureInitialSearchPreferenceEnabled",
+  "group": "filters",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ]
+ },
+ {
+  "name": "zimbraPrefMailInitialSearch",
+  "group": "filters",
+  "type": "string",
+  "multi": false,
+  "default": [
+   "in:inbox"
+  ],
+  "max": "512"
+ },
+ {
+  "name": "zimbraPrefIncludeSpamInSearch",
+  "group": "filters",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ]
+ },
+ {
+  "name": "zimbraPrefIncludeTrashInSearch",
+  "group": "filters",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ]
+ },
+ {
+  "name": "zimbraPrefIncludeSharedItemsInSearch",
+  "group": "filters",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ]
+ },
+ {
+  "name": "zimbraPrefShowSearchString",
+  "group": "filters",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ]
+ },
+ {
+  "name": "zimbraPrefImapSearchFoldersEnabled",
+  "group": "filters",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ]
+ },
+ {
+  "name": "zimbraPrefPop3DeleteOption",
+  "group": "filters",
+  "type": "enum",
+  "multi": false,
+  "default": [
+   "delete"
+  ],
+  "values": [
+   "keep",
+   "read",
+   "trash",
+   "delete"
+  ]
+ },
+ {
+  "name": "zimbraPrefPop3IncludeSpam",
+  "group": "filters",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ]
+ },
+ {
+  "name": "zimbraFeatureExternalFeedbackEnabled",
+  "group": "filters",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ]
+ },
+ {
+  "name": "zimbraFeatureGroupCalendarEnabled",
+  "group": "calendar",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ]
+ },
+ {
+  "name": "zimbraFeatureFreeBusyViewEnabled",
+  "group": "calendar",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ]
+ },
+ {
+  "name": "zimbraFeatureCalendarReminderDeviceEmailEnabled",
+  "group": "calendar",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ]
+ },
+ {
+  "name": "zimbraPrefCalendarInitialView",
+  "group": "calendar",
+  "type": "enum",
+  "multi": false,
+  "default": [
+   "workWeek"
+  ],
+  "values": [
+   "day",
+   "week",
+   "workWeek",
+   "month",
+   "list",
+   "year"
+  ]
+ },
+ {
+  "name": "zimbraPrefCalendarFirstDayOfWeek",
+  "group": "calendar",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "0"
+  ],
+  "min": "0",
+  "max": "6"
+ },
+ {
+  "name": "zimbraPrefCalendarDayHourStart",
+  "group": "calendar",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "8"
+  ],
+  "min": "0",
+  "max": "23"
+ },
+ {
+  "name": "zimbraPrefCalendarDayHourEnd",
+  "group": "calendar",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "18"
+  ],
+  "min": "0",
+  "max": "24"
+ },
+ {
+  "name": "zimbraPrefCalendarWorkingHours",
+  "group": "calendar",
+  "type": "string",
+  "multi": false,
+  "default": [
+   "1:N:0800:1700,2:Y:0800:1700,3:Y:0800:1700,4:Y:0800:1700,5:Y:0800:1700,6:Y:0800:1700,7:N:0800:1700"
+  ]
+ },
+ {
+  "name": "zimbraPrefCalendarDefaultApptDuration",
+  "group": "calendar",
+  "type": "duration",
+  "multi": false,
+  "default": [
+   "60m"
+  ]
+ },
+ {
+  "name": "zimbraPrefCalendarViewTimeInterval",
+  "group": "calendar",
+  "type": "duration",
+  "multi": false,
+  "default": [
+   "1h"
+  ]
+ },
+ {
+  "name": "zimbraPrefCalendarApptReminderWarningTime",
+  "group": "calendar",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "5"
+  ],
+  "min": "-1"
+ },
+ {
+  "name": "zimbraPrefCalendarReminderEmail",
+  "group": "calendar",
+  "type": "email",
+  "multi": false,
+  "default": [],
+  "max": "256"
+ },
+ {
+  "name": "zimbraPrefCalendarShowPastDueReminders",
+  "group": "calendar",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ]
+ },
+ {
+  "name": "zimbraPrefCalendarReminderSoundsEnabled",
+  "group": "calendar",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ]
+ },
+ {
+  "name": "zimbraPrefCalendarReminderFlashTitle",
+  "group": "calendar",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ]
+ },
+ {
+  "name": "zimbraPrefCalendarApptVisibility",
+  "group": "calendar",
+  "type": "enum",
+  "multi": false,
+  "default": [
+   "public"
+  ],
+  "values": [
+   "public",
+   "private"
+  ]
+ },
+ {
+  "name": "zimbraPrefCalendarAutoAddInvites",
+  "group": "calendar",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ]
+ },
+ {
+  "name": "zimbraPrefCalendarAllowForwardedInvite",
+  "group": "calendar",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ]
+ },
+ {
+  "name": "zimbraPrefCalendarAllowPublishMethodInvite",
+  "group": "calendar",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ]
+ },
+ {
+  "name": "zimbraPrefCalendarAllowCancelEmailToSelf",
+  "group": "calendar",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ]
+ },
+ {
+  "name": "zimbraPrefCalendarSendInviteDeniedAutoReply",
+  "group": "calendar",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ]
+ },
+ {
+  "name": "zimbraPrefCalendarAllowedTargetsForInviteDeniedAutoReply",
+  "group": "calendar",
+  "type": "enum",
+  "multi": false,
+  "default": [
+   "internal"
+  ],
+  "values": [
+   "internal",
+   "sameDomain",
+   "all"
+  ]
+ },
+ {
+  "name": "zimbraPrefCalendarForwardInvitesTo",
+  "group": "calendar",
+  "type": "string",
+  "multi": true,
+  "default": []
+ },
+ {
+  "name": "zimbraPrefCalendarNotifyDelegatedChanges",
+  "group": "calendar",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ]
+ },
+ {
+  "name": "zimbraPrefCalendarApptAllowAtendeeEdit",
+  "group": "calendar",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ]
+ },
+ {
+  "name": "zimbraPrefCalendarShowDeclinedMeetings",
+  "group": "calendar",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ]
+ },
+ {
+  "name": "zimbraPrefCalendarAlwaysShowMiniCal",
+  "group": "calendar",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ]
+ },
+ {
+  "name": "zimbraPrefCalendarUseQuickAdd",
+  "group": "calendar",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ]
+ },
+ {
+  "name": "zimbraPrefShowCalendarWeek",
+  "group": "calendar",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ]
+ },
+ {
+  "name": "zimbraPrefUseTimeZoneListInCalendar",
+  "group": "calendar",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ]
+ },
+ {
+  "name": "zimbraPrefDeleteInviteOnReply",
+  "group": "calendar",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ]
+ },
+ {
+  "name": "zimbraPrefConvShowCalendar",
+  "group": "calendar",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ]
+ },
+ {
+  "name": "zimbraPrefAppleIcalDelegationEnabled",
+  "group": "calendar",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ]
+ },
+ {
+  "name": "zimbraPrefOutOfOfficeFreeBusyStatus",
+  "group": "calendar",
+  "type": "enum",
+  "multi": false,
+  "default": [],
+  "values": [
+   "BUSY",
+   "OUTOFOFFICE"
+  ]
+ },
+ {
+  "name": "zimbraFeatureGalEnabled",
+  "group": "contacts",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ]
+ },
+ {
+  "name": "zimbraFeatureGalAutoCompleteEnabled",
+  "group": "contacts",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ]
+ },
+ {
+  "name": "zimbraPrefGalAutoCompleteEnabled",
+  "group": "contacts",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ]
+ },
+ {
+  "name": "zimbraPrefGalSearchEnabled",
+  "group": "contacts",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ]
+ },
+ {
+  "name": "zimbraFeatureGalSyncEnabled",
+  "group": "contacts",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ]
+ },
+ {
+  "name": "zimbraPrefSharedAddrBookAutoCompleteEnabled",
+  "group": "contacts",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ]
+ },
+ {
+  "name": "zimbraPrefAutoAddAddressEnabled",
+  "group": "contacts",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ]
+ },
+ {
+  "name": "zimbraPrefAutoCompleteQuickCompletionOnComma",
+  "group": "contacts",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ]
+ },
+ {
+  "name": "zimbraPrefContactsPerPage",
+  "group": "contacts",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "25"
+  ]
+ },
+ {
+  "name": "zimbraFeatureNewAddrBookEnabled",
+  "group": "contacts",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ]
+ },
+ {
+  "name": "zimbraFeatureContactsDetailedSearchEnabled",
+  "group": "contacts",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ]
+ },
+ {
+  "name": "zimbraFeatureDistributionListExpandMembersEnabled",
+  "group": "contacts",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ]
+ },
+ {
+  "name": "zimbraFeatureContactBackupEnabled",
+  "group": "contacts",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ]
+ },
+ {
+  "name": "zimbraPrefShortEmailAddress",
+  "group": "contacts",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ]
+ },
+ {
+  "name": "zimbraPrefExternalSendersType",
+  "group": "contacts",
+  "type": "enum",
+  "multi": false,
+  "default": [
+   "ALL"
+  ],
+  "values": [
+   "ALL",
+   "ALLNOTINAB",
+   "INAB",
+   "INSD"
+  ]
+ },
+ {
+  "name": "zimbraFeatureChangePasswordEnabled",
+  "group": "security",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ]
+ },
+ {
+  "name": "zimbraFeatureTwoFactorAuthAvailable",
+  "group": "security",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ]
+ },
+ {
+  "name": "zimbraFeatureTwoFactorAuthRequired",
+  "group": "security",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ]
+ },
+ {
+  "name": "carbonioFeatureOTPMgmtEnabled",
+  "group": "security",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ]
+ },
+ {
+  "name": "zimbraFeatureAppSpecificPasswordsEnabled",
+  "group": "security",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ]
+ },
+ {
+  "name": "zimbraFeatureTrustedDevicesEnabled",
+  "group": "security",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ]
+ },
+ {
+  "name": "zimbraPrefPasswordRecoveryAddress",
+  "group": "security",
+  "type": "cs_emailp",
+  "multi": false,
+  "default": []
+ },
+ {
+  "name": "zimbraFeatureResetPasswordSuspensionTime",
+  "group": "security",
+  "type": "duration",
+  "multi": false,
+  "default": [
+   "1d"
+  ]
+ },
+ {
+  "name": "zimbraFeatureAddressVerificationEnabled",
+  "group": "security",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ]
+ },
+ {
+  "name": "zimbraFeatureAddressVerificationExpiry",
+  "group": "security",
+  "type": "duration",
+  "multi": false,
+  "default": [
+   "1d"
+  ]
+ },
+ {
+  "name": "carbonioFeatureChatsEnabled",
+  "group": "chat",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ]
+ },
+ {
+  "name": "carbonioFeatureChatsAppEnabled",
+  "group": "chat",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ]
+ },
+ {
+  "name": "carbonioFeatureWscEnabled",
+  "group": "chat",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ]
+ },
+ {
+  "name": "carbonioFeatureMeetingEnabled",
+  "group": "chat",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ]
+ },
+ {
+  "name": "carbonioFeatureTeamEnabled",
+  "group": "chat",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ]
+ },
+ {
+  "name": "carbonioWscVideoCallEnabled",
+  "group": "chat",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ]
+ },
+ {
+  "name": "carbonioWscRecordingEnabled",
+  "group": "chat",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ]
+ },
+ {
+  "name": "carbonioVideoServerRecordingEnabled",
+  "group": "chat",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ]
+ },
+ {
+  "name": "carbonioWscVirtualBackgroundEnabled",
+  "group": "chat",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ]
+ },
+ {
+  "name": "carbonioWscVirtualBackgroundPath",
+  "group": "chat",
+  "type": "string",
+  "multi": false,
+  "default": []
+ },
+ {
+  "name": "carbonioWscShowMessageReads",
+  "group": "chat",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ]
+ },
+ {
+  "name": "carbonioWscShowUsersPresence",
+  "group": "chat",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ]
+ },
+ {
+  "name": "carbonioWscGroupChatCreation",
+  "group": "chat",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ]
+ },
+ {
+  "name": "carbonioWscPrivateChatCreation",
+  "group": "chat",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ]
+ },
+ {
+  "name": "carbonioWscAttachmentUpload",
+  "group": "chat",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ]
+ },
+ {
+  "name": "carbonioWscMaxAttachmentSize",
+  "group": "chat",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "128"
+  ]
+ },
+ {
+  "name": "carbonioWscMaxGroupMembers",
+  "group": "chat",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "32"
+  ]
+ },
+ {
+  "name": "carbonioWscMaxRoomPictureSize",
+  "group": "chat",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "2"
+  ]
+ },
+ {
+  "name": "carbonioWscMessageEditTimeLimit",
+  "group": "chat",
+  "type": "duration",
+  "multi": false,
+  "default": [
+   "10m"
+  ]
+ },
+ {
+  "name": "carbonioWscMessageDeleteTimeLimit",
+  "group": "chat",
+  "type": "duration",
+  "multi": false,
+  "default": [
+   "10m"
+  ]
+ },
+ {
+  "name": "zimbraPrefChatEnabled",
+  "group": "chat",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ]
+ },
+ {
+  "name": "zimbraPrefChatPlaySound",
+  "group": "chat",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ]
+ },
+ {
+  "name": "zimbraPrefIMToasterEnabled",
+  "group": "chat",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ]
+ },
+ {
+  "name": "zimbraPrefLocale",
+  "group": "look",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "max": "64"
+ },
+ {
+  "name": "zimbraPrefTimeZoneId",
+  "group": "look",
+  "type": "string",
+  "multi": true,
+  "default": [
+   "America/Los_Angeles"
+  ],
+  "max": "256"
+ },
+ {
+  "name": "carbonioPrefDarkMode",
+  "group": "look",
+  "type": "enum",
+  "multi": false,
+  "default": [
+   "auto"
+  ],
+  "values": [
+   "auto",
+   "enabled",
+   "disabled"
+  ]
+ },
+ {
+  "name": "carbonioPrefWebUiDarkMode",
+  "group": "look",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ]
+ },
+ {
+  "name": "carbonioPrefSendAnalytics",
+  "group": "look",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ]
+ },
+ {
+  "name": "zimbraFeatureSkinChangeEnabled",
+  "group": "look",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ]
+ },
+ {
+  "name": "zimbraPrefSkin",
+  "group": "look",
+  "type": "string",
+  "multi": false,
+  "default": [
+   "zextras"
+  ],
+  "max": "80"
+ },
+ {
+  "name": "zimbraPrefFont",
+  "group": "look",
+  "type": "string",
+  "multi": false,
+  "default": []
+ },
+ {
+  "name": "zimbraPrefFontSize",
+  "group": "look",
+  "type": "string",
+  "multi": false,
+  "default": [
+   "normal"
+  ]
+ },
+ {
+  "name": "zimbraPrefDefaultPrintFontSize",
+  "group": "look",
+  "type": "astring",
+  "multi": false,
+  "default": [
+   "12pt"
+  ],
+  "max": "32"
+ },
+ {
+  "name": "zimbraPrefClientType",
+  "group": "look",
+  "type": "enum",
+  "multi": false,
+  "default": [
+   "modern"
+  ],
+  "values": [
+   "standard",
+   "advanced",
+   "modern"
+  ]
+ },
+ {
+  "name": "zimbraPrefUseKeyboardShortcuts",
+  "group": "look",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ]
+ },
+ {
+  "name": "zimbraPrefWarnOnExit",
+  "group": "look",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ]
+ },
+ {
+  "name": "zimbraPrefShowSelectionCheckbox",
+  "group": "look",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ]
+ },
+ {
+  "name": "zimbraPrefItemsPerVirtualPage",
+  "group": "look",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "50"
+  ]
+ },
+ {
+  "name": "zimbraFeatureSocialFiltersEnabled",
+  "group": "classic",
+  "type": "enum",
+  "multi": true,
+  "default": [
+   "SocialCast",
+   "LinkedIn",
+   "Twitter",
+   "Facebook"
+  ],
+  "values": [
+   "SocialCast",
+   "LinkedIn",
+   "Twitter",
+   "Facebook"
+  ]
+ },
+ {
+  "name": "zimbraFeaturePortalEnabled",
+  "group": "classic",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ]
+ },
+ {
+  "name": "zimbraFeatureInstantNotify",
+  "group": "classic",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ]
+ },
+ {
+  "name": "zimbraFeatureConfirmationPageEnabled",
+  "group": "classic",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ]
+ },
+ {
+  "name": "zimbraFeatureManageZimlets",
+  "group": "classic",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ]
+ },
+ {
+  "name": "zimbraPrefZimlets",
+  "group": "classic",
+  "type": "string",
+  "multi": true,
+  "default": []
+ },
+ {
+  "name": "zimbraPrefDisabledZimlets",
+  "group": "classic",
+  "type": "string",
+  "multi": true,
+  "default": []
+ },
+ {
+  "name": "zimbraPrefStandardClientAccessibilityMode",
+  "group": "classic",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ]
+ },
+ {
+  "name": "zimbraPrefAdvancedClientEnforceMinDisplay",
+  "group": "classic",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ]
+ },
+ {
+  "name": "zimbraPrefGetMailAction",
+  "group": "classic",
+  "type": "enum",
+  "multi": false,
+  "default": [
+   "default"
+  ],
+  "values": [
+   "default",
+   "update"
+  ]
+ },
+ {
+  "name": "zimbraPrefTasksReadingPaneLocation",
+  "group": "classic",
+  "type": "enum",
+  "multi": false,
+  "default": [
+   "right"
+  ],
+  "values": [
+   "bottom",
+   "right",
+   "off"
+  ]
+ },
+ {
+  "name": "zimbraPrefTasksFilterBy",
+  "group": "classic",
+  "type": "enum",
+  "multi": false,
+  "default": [],
+  "values": [
+   "NOTSTARTED",
+   "COMPLETED",
+   "INPROGRESS",
+   "WAITING",
+   "DEFERRED",
+   "TODO"
+  ]
+ },
+ {
+  "name": "zimbraPrefAdminConsoleWarnOnExit",
+  "group": "classic",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ]
+ },
+ {
+  "name": "zimbraFeatureVoiceEnabled",
+  "group": "classic",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ]
+ },
+ {
+  "name": "zimbraFeatureVoiceChangePinEnabled",
+  "group": "classic",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ]
+ },
+ {
+  "name": "zimbraPrefVoiceItemsPerPage",
+  "group": "classic",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "25"
+  ]
+ },
+ {
+  "name": "zimbraFeatureMailUpsellEnabled",
+  "group": "classic",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ]
+ },
+ {
+  "name": "zimbraFeatureMailUpsellURL",
+  "group": "classic",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "max": "256"
+ },
+ {
+  "name": "zimbraFeatureContactsUpsellEnabled",
+  "group": "classic",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ]
+ },
+ {
+  "name": "zimbraFeatureContactsUpsellURL",
+  "group": "classic",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "max": "256"
+ },
+ {
+  "name": "zimbraFeatureCalendarUpsellEnabled",
+  "group": "classic",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ]
+ },
+ {
+  "name": "zimbraFeatureCalendarUpsellURL",
+  "group": "classic",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "max": "256"
+ },
+ {
+  "name": "zimbraFeatureVoiceUpsellEnabled",
+  "group": "classic",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ]
+ },
+ {
+  "name": "zimbraFeatureVoiceUpsellURL",
+  "group": "classic",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "max": "256"
+ },
+ {
+  "name": "zimbraFeatureCrocodocEnabled",
+  "group": "classic",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ]
+ },
+ {
+  "name": "zimbraFeatureSocialcastEnabled",
+  "group": "classic",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ]
+ },
+ {
+  "name": "zimbraFeatureSocialEnabled",
+  "group": "classic",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ]
+ },
+ {
+  "name": "zimbraFeatureSocialExternalEnabled",
+  "group": "classic",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ]
+ },
+ {
+  "name": "zimbraFeatureSocialExternalURL",
+  "group": "classic",
+  "type": "string",
+  "multi": false,
+  "default": []
+ },
+ {
+  "name": "zimbraFeatureSocialName",
+  "group": "classic",
+  "type": "string",
+  "multi": false,
+  "default": []
+ }
+]

@@ -7,6 +7,16 @@ uses [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- **Features and preferences of an account**: a new tab of the account card lists 260
+  features and preferences (services such as calendar, contacts, files and chat; mail,
+  writing, identities, notifications, cleanup, filters, calendar, contacts, security,
+  look) in 13 groups, one control each (check box, choice in words, number with its
+  limits, duration with unit, text), with where each value comes from (the account
+  itself or its class of service), a search box and "only those set on the account".
+  Right-click a row to go back to the class of service value. Only changed rows are
+  sent (ModifyAccount). Names, types, allowed values and limits come from the attribute
+  definitions in the public Carbonio mailbox source (`tools/attr_catalog.py` builds
+  `accounts/features.json`); not yet verified on a real server.
 - **Domains and classes of service can be changed**: the domain card's Settings tab is a
   form (description, status, default class of service, GAL mode, time zone, notes,
   account limit for the domain and per class of service, virtual host names, public

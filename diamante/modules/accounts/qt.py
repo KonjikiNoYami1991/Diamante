@@ -37,7 +37,8 @@ from PySide6.QtWidgets import (
 
 from diamante.core.errors import DiamanteError
 from diamante.core.i18n import t
-from diamante.modules.accounts import MODULE_ID, api, plans, shares, text
+from diamante.modules.accounts import MODULE_ID, api, features, plans, shares, text
+from diamante.modules.accounts.qt_features import FeaturesTab
 from diamante.modules.accounts.qt_mail import (
     AccessTab,
     ForwardingTab,
@@ -269,8 +270,14 @@ class AccountsPage(ModulePage):
         )
         self.general = self.general_tab.info  # the read-only rows
         self.card.add_tab(self.general_tab, t("account.tab.general"))
-        self.card.add_tab(self._aliases_tab(), t("account.aliases"))
-        self.card.add_tab(self._lists_tab(), t("account.tab.lists"))
+        self.features = FeaturesTab(
+            self.row(self.button("account.features.save", self.save_features))
+        )
+        self.features_index = self.card.add_tab(self.features, t("account.tab.features"))
+        self.features_of = ""  # whose features are shown (read when the tab is opened)
+        self.card.tabs.currentChanged.connect(self._tab_changed)
+        self.aliases_index = self.card.add_tab(self._aliases_tab(), t("account.aliases"))
+        self.lists_index = self.card.add_tab(self._lists_tab(), t("account.tab.lists"))
         self.ooo = OutOfOfficeTab(
             self.row(self.button("account.ooo.save", self.save_out_of_office))
         )
@@ -450,6 +457,8 @@ class AccountsPage(ModulePage):
         for tree in (self.alias_tree, self.list_tree):
             tree.clear()
         self.general_tab.clear()
+        self.features.show_values(None)
+        self.features_of = ""
         self.all_attrs.set_rows([])
         self.state.set_rows([])
         self.state_rows = []
@@ -474,6 +483,9 @@ class AccountsPage(ModulePage):
         ]
         self.card.set_header(a.name, " · ".join(x for x in sub if x), status_badges(a))
         self.general_tab.show_account(a, self.cos)
+        self.features_of = ""
+        if self.card.tabs.currentIndex() == self.features_index:
+            QTimer.singleShot(0, self.load_features)
         self.all_attrs.set_rows(text.all_rows(a))
         login = result[7] if len(result) > 7 else None
         self.state_rows = status_rows(a, login)
@@ -487,8 +499,8 @@ class AccountsPage(ModulePage):
         for m in self.lists:
             self.list_tree.addTopLevelItem(tree_item((m.name, m.via), m.name))
         fit_columns(self.list_tree)
-        self.card.tabs.setTabText(2, f"{t('account.tab.lists')} ({len(self.lists)})")
-        self.card.tabs.setTabText(1, f"{t('account.aliases')} ({len(a.aliases)})")
+        self.card.tabs.setTabText(self.lists_index, f"{t('account.tab.lists')} ({len(self.lists)})")
+        self.card.tabs.setTabText(self.aliases_index, f"{t('account.aliases')} ({len(a.aliases)})")
         self.ooo.show_account(a)
         self.forwarding.show_account(a)
         self.rights.show_grants(grants, error)
@@ -705,6 +717,41 @@ class AccountsPage(ModulePage):
         wanted = self.general_tab.collect()
         names = {c.id: c.name for c in self.cos}
         self.plan(lambda _c, a: plans.plan_modify(a, wanted, names))
+
+    def _tab_changed(self, index: int) -> None:
+        if index == self.features_index:
+            self.load_features()
+
+    def load_features(self) -> None:
+        """Features and preferences of the account, read when their tab is opened (the
+        value in effect and the account's own, two GetAccount)."""
+        account = self.account
+        if account is None or self.features_of == account.name or self.busy:
+            return
+        name = account.name
+
+        def work() -> features.Values:
+            try:
+                return features.read(self.client(), name)
+            except Exception:
+                self.drop_client()
+                raise
+
+        def done(values: features.Values) -> None:
+            if self.account is None or self.account.name != name:
+                return
+            self.features_of = name
+            self.features.show_values(values)
+
+        self.start(work, done, text=t("account.features.loading"), failed_key="queue.error")
+
+    def save_features(self) -> None:
+        if self.features_of == "":
+            self.status.set("info", t("account.features.not_loaded"))
+            return
+        wanted = self.features.changed()
+        own = self.features.own_account
+        self.plan(lambda _c, a: plans.plan_modify(own(a), wanted))
 
     def save_out_of_office(self) -> None:
         wanted = self.ooo.collect()

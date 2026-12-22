@@ -2136,3 +2136,54 @@ def test_domain_and_cos_forms_send_only_changes(qapp):
     trash.unit.setCurrentIndex(trash.unit.findData("h"))
     pol.pool.item(0).setCheckState(Qt.CheckState.Checked)
     assert pol.changed() == {"zimbraMailTrashLifetime": ["30h"], "zimbraMailHostPool": ["s1"]}
+
+
+def test_account_features_tab(window_for, admin_profile, monkeypatch):
+    from diamante.modules.accounts import api, features
+
+    window = window_for(admin_profile.model_copy(update={"enabled_modules": ["accounts"]}))
+    page = page_of(window, "accounts")
+    built = []
+    monkeypatch.setattr(page.runner, "build", lambda build, **kw: built.append(build(None)))
+    read = []
+    values = features.Values(
+        effective={
+            "zimbraFeatureCalendarEnabled": ["TRUE"],
+            "zimbraPrefLocale": ["it"],
+            "zimbraPrefGroupMailBy": ["conversation"],
+        },
+        own={"zimbraPrefLocale": ["it"]},
+    )
+
+    def start(work, done, **_kw):
+        read.append(work)
+        done(values)
+        return True
+
+    monkeypatch.setattr(page, "start", start)
+    page.loaded((api.Account("u@example.org", "id1", {}), [], []))
+    assert not read  # read only when the tab is opened
+    page.card.tabs.setCurrentIndex(page.features_index)
+    assert len(read) == 1 and page.features_of == "u@example.org"
+    tab = page.features
+    cal = tab.items["zimbraFeatureCalendarEnabled"]
+    assert cal.text(2) == t("account.features.from.cos")
+    assert tab.items["zimbraPrefLocale"].text(2) == t("account.features.from.account")
+    group = tab.editors["zimbraPrefGroupMailBy"].widget
+    assert group.currentText() == t("feat.v.conversation")  # values in words
+    assert tab.changed() == {}
+    page.save_features()
+    assert built[-1].steps == []  # nothing changed, nothing sent
+    tab.editors["zimbraFeatureCalendarEnabled"].widget.setChecked(False)
+    tab.set_inherit("zimbraPrefLocale")
+    assert tab.items["zimbraPrefLocale"].text(2) == t("account.features.from.will_inherit")
+    page.save_features()
+    attrs = built[-1].steps[0].change.details["attrs"]
+    assert attrs == {"zimbraFeatureCalendarEnabled": ["FALSE"], "zimbraPrefLocale": []}
+    lines = "\n".join(built[-1].steps[0].change.lines)
+    assert t("feat.zimbraFeatureCalendarEnabled") in lines
+    tab.filter.setText("calendar")  # finds by attribute name too
+    assert not cal.isHidden() and tab.items["zimbraPrefLocale"].isHidden()
+    tab.filter.clear()
+    tab.only_own.setChecked(True)
+    assert cal.isHidden() and not tab.items["zimbraPrefLocale"].isHidden()

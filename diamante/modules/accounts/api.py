@@ -142,11 +142,18 @@ class DistributionListRef:
     members: list[str] = field(default_factory=list)
 
 
+def _feature_names() -> frozenset[str]:
+    """Features and preferences of the catalogue (account card, Features tab)."""
+    from diamante.modules.accounts import features
+
+    return features.names()
+
+
 def attr_list(attrs: dict[str, AttrValue]) -> list[dict[str, str]]:
     """{name: value | [values]} -> ``a`` elements. An empty value removes the attribute."""
     out = []
     for name, value in attrs.items():
-        if name not in EDITABLE_ATTRS:
+        if name not in EDITABLE_ATTRS and name not in _feature_names():
             raise ValueError(f"Attribute not editable with Diamante: {name}")
         values = value if isinstance(value, list) else [value]
         for v in values or [""]:

@@ -104,7 +104,7 @@ def label_any(attr: str, kind: str = "account") -> str:
     attribute name itself when Diamante has no label for it (e.g. in bulk operations,
     which may copy any attribute)."""
     keys = {"dl": ("dl.prop.",), "cos": ("dom.pol.",)}.get(kind, ())
-    for prefix in (*keys, "account.attr."):
+    for prefix in (*keys, "account.attr.", "feat."):
         shown = t(f"{prefix}{attr}")
         if shown != f"{prefix}{attr}":
             return shown
@@ -114,4 +114,10 @@ def label_any(attr: str, kind: str = "account") -> str:
 def value_any(attr: str, value: str, kind: str = "account") -> str:
     """A value in words: account attributes by their meaning, TRUE/FALSE as Yes/No."""
     shown = value_text(attr, value) if kind == "account" else value
+    if shown == value and attr.startswith(("zimbraFeature", "zimbraPref", "carbonio")):
+        from diamante.modules.accounts import features  # catalogue: enum values in words
+
+        feature = next((f for f in features.catalog() if f.name == attr), None)
+        if feature is not None:
+            return features.value_words(feature, value)
     return boolean(shown) if shown == value else shown

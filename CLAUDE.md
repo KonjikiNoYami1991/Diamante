@@ -94,7 +94,9 @@ diamante/
     audit_reports/   # inactive accounts, delegations/grants, shares, DL membership → XLSX/PDF
     accounts/        # lifecycle: create, modify, aliases, COS, DLs, lock, offboarding wizard,
                      # automatic reply, forwarding, send rights, mailbox access
-                     # (shares.py; qt_mail.py: card tabs); also the person card
+                     # (shares.py; qt_mail.py: card tabs; features.py + features.json
+                     # from tools/attr_catalog.py: features and preferences tab);
+                     # also the person card
                      # (other side via reverse/, open mailbox, sessions on request)
     onboarding/      # new employee from a template (per-profile JSON store, one plan)
     logins/          # logins and lockouts: locked/expiring/inactive, sessions, unlock,

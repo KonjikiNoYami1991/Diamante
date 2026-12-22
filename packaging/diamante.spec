@@ -37,6 +37,7 @@ BUNDLE_ID = "local.diamante.Diamante"
 DATAS = [
     (str(ROOT / "diamante" / "locales"), "diamante/locales"),
     (str(ROOT / "diamante" / "assets"), "diamante/assets"),
+    (str(ROOT / "diamante" / "modules" / "accounts" / "features.json"), "diamante/modules/accounts"),
 ]
 # The GUI is Qt (PySide6-Essentials, M16); Tk is never shipped.
 NOT_SHIPPED = ["tkinter", "_tkinter"]
