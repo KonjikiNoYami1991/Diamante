@@ -1,7 +1,7 @@
 # Official sources
 
 What Diamante is built on, with a link for each piece, so that anybody can check it.
-Last full check: **2026-12-22**. A test (`tests/test_sources.py`) fails if a request used
+Last full check: **2026-12-22**; versions looked at again on **2026-12-24**: nothing new. A test (`tests/test_sources.py`) fails if a request used
 by the code is missing here, or if this page lists one that is no longer used.
 
 - [Versions checked](#versions-checked)

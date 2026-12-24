@@ -802,7 +802,7 @@ connects and works in general):
 
 Version 1.2.0 (no tag unless asked).
 
-## After 1.2.0 — fixes from the first real-server checks
+## After 1.2.0 — first real-server checks and the desktop console ✅ (v1.3.0)
 
 **Progress**:
 - ✅ Doctor DNS servers and split DNS (maintainer's choice 2026-12-15, "all three
@@ -856,6 +856,11 @@ Version 1.2.0 (no tag unless asked).
   queues (queue and filter names, sizes), Who has access and Reverse searches (grantee
   types, rights) in words; Health badge replaced at once. Seen and left as they are:
   the free/busy grid's hour header (two characters per hour, compact by design).
+
+- ✅ Release 1.3.0 (2026-12-24, asked by the maintainer): official sources looked at again
+  (reference 4.36.3, attribute table 5.5.0 with identical catalogues, quota API
+  1.0.0-BETA, latest changelog 26.9.0: nothing new); packages built with Python 3.14,
+  tests on 3.12 to 3.15, GitHub Actions updated.
 
 **Ideas, not planned** (maintainer 2026-12-15):
 - SSH to the server, beyond the terminal: left out for now. Reasons: hosted Carbonio

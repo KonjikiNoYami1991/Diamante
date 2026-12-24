@@ -12,7 +12,7 @@ reproduce with `example.org` placeholders.
 
 ## Supported versions
 
-Only the latest release receives security fixes while the project is below 1.0.
+Only the latest release receives security fixes.
 
 ## Security model
 

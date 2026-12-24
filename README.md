@@ -7,7 +7,7 @@
 <p align="center">
   <a href="https://github.com/KonjikiNoYami1991/Diamante/actions/workflows/ci.yml"><img src="https://github.com/KonjikiNoYami1991/Diamante/actions/workflows/ci.yml/badge.svg" alt="CI status"></a>
   <a href="https://github.com/KonjikiNoYami1991/Diamante/releases"><img src="https://img.shields.io/github/v/release/KonjikiNoYami1991/Diamante?include_prereleases&amp;label=release" alt="Latest release"></a>
-  <img src="https://img.shields.io/badge/python-3.12%20%7C%203.13-blue" alt="Python 3.12 and 3.13">
+  <img src="https://img.shields.io/badge/python-3.12%20to%203.15-blue" alt="Python 3.12 to 3.15">
   <img src="https://img.shields.io/badge/platform-Windows%20%7C%20Linux%20%7C%20macOS-lightgrey" alt="Windows, Linux, macOS">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green" alt="MIT license"></a>
 </p>
@@ -35,11 +35,10 @@ It works with any Carbonio installation: nothing about your environment is hardc
 everything comes from the connection profiles you create.
 
 > [!NOTE]
-> **Status.** The latest release is v1.2.0. This page describes the `main` branch, which
-> already has more: the new window (sections, "New" menu, a list beside every card),
-> forms to change accounts, domains, classes of service, servers and global configuration,
-> and the unified quota (read only). To use it before the next release, [run it from
-> source](#quick-start); what changed is in [CHANGELOG.md](CHANGELOG.md).
+> **Status.** This page describes v1.3.0, with the new window (sections, "New" menu, a list
+> beside every card), forms to change accounts, domains, classes of service, servers and
+> global configuration, and the unified quota (read only): [download it](#download). What
+> changed is in [CHANGELOG.md](CHANGELOG.md).
 >
 > Every request is written from the [official documentation](docs/SOURCES.md) and tested
 > against mocked responses. **Almost nothing has been tried on a real server yet**: read
@@ -161,7 +160,7 @@ the command line:
 | `diamante-cli-<version>-windows.exe` | Windows: the command line (single file), same commands as `diamante` below. |
 | `Diamante-<version>-windows-onedir.zip` | Windows: both, in one folder. Single-file executables unpack themselves to `%TEMP%` at every start; this one does not, so prefer it where an EDR/antivirus is strict. |
 | `Diamante-<version>-linux-x86_64.AppImage` | Linux: one file with both (glibc 2.35 or newer, e.g. Ubuntu 22.04+, Debian 12+). |
-| `Diamante-<version>-macos-arm64.zip` | macOS on Apple Silicon: `Diamante.app`, with the command line inside. |
+| `Diamante-<version>-macos-arm64.zip` | macOS 14 or later on Apple Silicon: `Diamante.app`, with the command line inside. |
 | `SHA256SUMS.txt` | Checksums of every file: `Get-FileHash <file>` (Windows), `sha256sum -c SHA256SUMS.txt --ignore-missing` (Linux), `shasum -a 256 <file>` (macOS). |
 
 Nothing is code-signed (a deliberate choice), so each system asks once:
@@ -471,7 +470,7 @@ Distribution lists, resources and mailbox access are managed from the graphical 
 
 | | |
 |---|---|
-| **Written for** | The SOAP API reference 4.36.3, the attribute table 5.5.0 and the changelogs of Carbonio 26.3, 26.6 and 26.9 (checked on 2026-12-22). |
+| **Written for** | The SOAP API reference 4.36.3, the attribute table 5.5.0 and the changelogs of Carbonio 26.3, 26.6 and 26.9 (checked on 2026-12-24). |
 | **Seen on a real server** | Carbonio 26.9, reading only: role of the account, visible domains and classes of service, `GetQuotaUsage`. |
 | **Not tried on a real server** | Everything else, **including every change**. Start with write mode off, use dry run, then try on a test account. The list of checks is in [docs/REAL_SERVER_CHECKS.md](docs/REAL_SERVER_CHECKS.md): results are welcome. |
 | **Older versions** | They may work, but none was tested, so no minimum version is promised. The unified quota needs 26.6 or later. |
@@ -533,12 +532,10 @@ Funziona con qualsiasi installazione di Carbonio: nulla del tuo ambiente è scri
 codice, tutto arriva dai profili di connessione che crei.
 
 > [!NOTE]
-> **Stato.** L'ultima release è la v1.2.0. Questa pagina descrive il ramo `main`, che ha
-> già di più: la nuova finestra (sezioni, menu "Nuovo", un elenco accanto a ogni scheda),
-> le maschere per modificare account, domini, classi di servizio, server e configurazione
-> globale, e la quota unificata (sola lettura). Per usarlo prima della prossima release,
-> [avvialo dai sorgenti](#primi-passi); le novità sono in [CHANGELOG.md](CHANGELOG.md)
-> (in inglese).
+> **Stato.** Questa pagina descrive la v1.3.0, con la nuova finestra (sezioni, menu "Nuovo",
+> un elenco accanto a ogni scheda), le maschere per modificare account, domini, classi di
+> servizio, server e configurazione globale, e la quota unificata (sola lettura):
+> [scaricala](#scaricare). Le novità sono in [CHANGELOG.md](CHANGELOG.md) (in inglese).
 >
 > Ogni richiesta è scritta dalla [documentazione ufficiale](docs/SOURCES.md) e provata con
 > risposte simulate. **Quasi nulla è stato ancora provato su un server reale**: leggi
@@ -650,7 +647,7 @@ di comando:
 | `diamante-cli-<versione>-windows.exe` | Windows: la riga di comando (file singolo), stessi comandi di `diamante`. |
 | `Diamante-<versione>-windows-onedir.zip` | Windows: entrambi in una cartella. Gli eseguibili a file singolo si estraggono in `%TEMP%` a ogni avvio; questa versione no, quindi preferiscila dove un EDR/antivirus è severo. |
 | `Diamante-<versione>-linux-x86_64.AppImage` | Linux: un solo file con entrambi (glibc 2.35 o più recente, es. Ubuntu 22.04+, Debian 12+). |
-| `Diamante-<versione>-macos-arm64.zip` | macOS su Apple Silicon: `Diamante.app`, con dentro la riga di comando. |
+| `Diamante-<versione>-macos-arm64.zip` | macOS 14 o successivo su Apple Silicon: `Diamante.app`, con dentro la riga di comando. |
 | `SHA256SUMS.txt` | Impronte di ogni file: `Get-FileHash <file>` (Windows), `sha256sum -c SHA256SUMS.txt --ignore-missing` (Linux), `shasum -a 256 <file>` (macOS). |
 
 Niente è firmato (scelta voluta), quindi ogni sistema chiede conferma una volta:
@@ -706,7 +703,7 @@ distribuzione, risorse e accesso alle caselle si gestiscono dall'interfaccia gra
 
 | | |
 |---|---|
-| **Scritto per** | La documentazione delle API SOAP 4.36.3, la tabella degli attributi 5.5.0 e i changelog di Carbonio 26.3, 26.6 e 26.9 (controllati il 22/12/2026). |
+| **Scritto per** | La documentazione delle API SOAP 4.36.3, la tabella degli attributi 5.5.0 e i changelog di Carbonio 26.3, 26.6 e 26.9 (controllati il 24/12/2026). |
 | **Visto su un server reale** | Carbonio 26.9, solo in lettura: ruolo dell'account, domini e classi di servizio visibili, `GetQuotaUsage`. |
 | **Mai provato su un server reale** | Tutto il resto, **comprese tutte le modifiche**. Comincia con la modalità scrittura spenta, usa la simulazione, poi prova su un account di test. L'elenco dei controlli è in [docs/REAL_SERVER_CHECKS.md](docs/REAL_SERVER_CHECKS.md) (in inglese): i risultati sono benvenuti. |
 | **Versioni precedenti** | Potrebbero funzionare, ma nessuna è stata provata, quindi non è promessa una versione minima. La quota unificata richiede la 26.6 o successiva. |

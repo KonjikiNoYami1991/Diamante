@@ -6,66 +6,21 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
-### Documentation
-- **Official sources** ([docs/SOURCES.md](docs/SOURCES.md)): versions checked and when,
-  a link for each SOAP request, the attribute table, the quota API, the sign-in guides,
-  the administration guide and the mail DNS standards; what is not documented and what
-  Diamante does about it; how to check again. A test keeps it equal to the code.
-- **README** brought up to date with the new interface, with the Carbonio versions
-  Diamante is written for and its known limits (2FA, unified quota read only, little
-  tried on a real server); new screenshots, made by `tools/screenshots.py`.
-- Health and `check quota` no longer say that the unified quota cannot be read: they
-  point to the cards that show it.
+## [1.3.0] - 2026-12-24 — a desktop console for every setting
 
-### Changed
-- **Aligned with the official attribute table 5.5.0** (docs.zextras.com/attr, checked
-  2026-12-22; before, an older attrs.xml of the mailbox source): `tools/attr_catalog.py`
-  now reads that table's data. New settings: Carbonio Storages, 12/24-hour time format,
-  OTP setup wizard and OTP grace period with its end date (account), free/busy visible
-  without signing in (domain and global configuration, 26.9), `carbonioMemcachedEndpoint`
-  (26.3). No longer offered because deprecated: the old chat settings (26.3: use *Chats
-  and video calls (WSC)*), Memcached address and port (26.3), domain quota settings and
-  `zimbraReverseProxySNIEnabled` (26.9); an old value still shows in *All attributes* of
-  an account. Not yet verified on a real server.
-- **A more modern, accessible look**: rounded controls with more room, the main action
-  of each page filled with the accent colour, tables with clear headers and row
-  hover, tabs with an accent underline, panels as cards, slim scroll bars and menus
-  in the same style. Borders, focus and accent now reach the WCAG non-text contrast
-  (3:1) in every theme, checked by a test (`theme.UI_PAIRS`), as the text already did
-  (4.5:1).
-- **One hierarchy for every dialog** (`qt/dialogs.py`): every dialog belongs to the
-  window it was opened from (a dialog opened from a dialog belongs to that dialog), is
-  modal to that window only, opens centred on it, cancels with Esc and gives the
-  keyboard focus back to the control it came from. Questions, messages and one-line
-  inputs use the same helpers: buttons in the interface language (they showed Qt's
-  English "Yes/No/Discard/OK" before) and, where work can be lost, the safe answer as
-  default and Esc. A test checks that every dialog class uses the shared base.
-- **Text size**: Ctrl + / Ctrl - / Ctrl 0 and three entries in the Menu make the text
-  of the whole window bigger or smaller, from 80 % to 200 % of the system size (WCAG
-  1.4.4), titles and sidebar included; kept in the settings. Changing it is instant
-  (the fixed sizes are set on the widgets, not through the stylesheet).
-- **Screen readers**: every table has a name (its columns until the page gives a
-  better one), and results and errors in the status line are announced (Qt 6.8+). A
-  test walks every page and checks that every control has a name and takes the
-  keyboard focus.
-- **Failures say what to do**: next to the technical detail, a line in words for an
-  unreachable server (network, VPN, host name), a timeout (try again or raise the
-  profile's timeout), a refused certificate, a refused sign-in, an expired session,
-  missing rights and two-step verification.
-- **Empty tables say what to do** ("Choose the sections and press Run the checks…")
-  instead of staying blank.
-- **Double click or Enter on a row opens it**: in tables with a right-click menu and
-  no action of their own (e.g. Logins and lockouts, Find), the first entry that only
-  reads runs, such as "Open account card"; entries that change something never run
-  this way.
-- **Unsaved changes are not lost silently**: opening another account, domain, class
-  of service, server or the global configuration while a form has changes asks first
-  (Discard / Cancel); reloading the same object after saving does not ask.
+### Before you use it
+The first release meant to replace the Carbonio web admin console: a new window, and forms
+for accounts, domains, classes of service, servers and the global configuration.
 
-### Fixed
-- **Two wrong labels** in Features and preferences: the maximum size of chat files and of
-  the group picture is in **MB**, not bytes, and the calendar reminder is off with **0**
-  (-1 means at the time of the event).
+- Every request follows the official documentation (SOAP API reference 4.36.3, attribute
+  table 5.5.0, Carbonio 26.3 to 26.9) and is tested against simulated answers. Only some
+  reads were tried on a real server (Carbonio 26.9); **no change was ever tried on one**.
+  Start with write mode off, use the dry run, then try on a test account.
+- An administrator with two-factor authentication **cannot sign in** on Carbonio 26.6 or
+  later: how to send the code is not documented.
+- The unified quota is **read only**; the address of its API and the unit of its numbers
+  are not confirmed.
+- The macOS package needs **macOS 14** or later.
 
 ### Added
 - **Unified quota (Carbonio 26.06+), read only**: a *Unified quota* tab on the account
@@ -136,7 +91,6 @@ uses [Semantic Versioning](https://semver.org/).
   link-local), the answers come from a company copy of the zone and the SPF, DMARC and
   DKIM results may not be what other mail servers see. Not yet verified on a real
   server.
-
 - **Seats by size** (maintainer's choice of name 2026-12-15): the per-class account
   limits of a domain (`zimbraDomainCOSMaxAccounts`), which providers often sell as
   licences per mailbox size, now show the mailbox size of the class of service (its
@@ -148,6 +102,49 @@ uses [Semantic Versioning](https://semver.org/).
   `over`). Status and perfdata unchanged.
 
 ### Changed
+- **Aligned with the official attribute table 5.5.0** (docs.zextras.com/attr, checked
+  2026-12-22; before, an older attrs.xml of the mailbox source): `tools/attr_catalog.py`
+  now reads that table's data. New settings: Carbonio Storages, 12/24-hour time format,
+  OTP setup wizard and OTP grace period with its end date (account), free/busy visible
+  without signing in (domain and global configuration, 26.9), `carbonioMemcachedEndpoint`
+  (26.3). No longer offered because deprecated: the old chat settings (26.3: use *Chats
+  and video calls (WSC)*), Memcached address and port (26.3), domain quota settings and
+  `zimbraReverseProxySNIEnabled` (26.9); an old value still shows in *All attributes* of
+  an account. Not yet verified on a real server.
+- **A more modern, accessible look**: rounded controls with more room, the main action
+  of each page filled with the accent colour, tables with clear headers and row
+  hover, tabs with an accent underline, panels as cards, slim scroll bars and menus
+  in the same style. Borders, focus and accent now reach the WCAG non-text contrast
+  (3:1) in every theme, checked by a test (`theme.UI_PAIRS`), as the text already did
+  (4.5:1).
+- **One hierarchy for every dialog** (`qt/dialogs.py`): every dialog belongs to the
+  window it was opened from (a dialog opened from a dialog belongs to that dialog), is
+  modal to that window only, opens centred on it, cancels with Esc and gives the
+  keyboard focus back to the control it came from. Questions, messages and one-line
+  inputs use the same helpers: buttons in the interface language (they showed Qt's
+  English "Yes/No/Discard/OK" before) and, where work can be lost, the safe answer as
+  default and Esc. A test checks that every dialog class uses the shared base.
+- **Text size**: Ctrl + / Ctrl - / Ctrl 0 and three entries in the Menu make the text
+  of the whole window bigger or smaller, from 80 % to 200 % of the system size (WCAG
+  1.4.4), titles and sidebar included; kept in the settings. Changing it is instant
+  (the fixed sizes are set on the widgets, not through the stylesheet).
+- **Screen readers**: every table has a name (its columns until the page gives a
+  better one), and results and errors in the status line are announced (Qt 6.8+). A
+  test walks every page and checks that every control has a name and takes the
+  keyboard focus.
+- **Failures say what to do**: next to the technical detail, a line in words for an
+  unreachable server (network, VPN, host name), a timeout (try again or raise the
+  profile's timeout), a refused certificate, a refused sign-in, an expired session,
+  missing rights and two-step verification.
+- **Empty tables say what to do** ("Choose the sections and press Run the checks…")
+  instead of staying blank.
+- **Double click or Enter on a row opens it**: in tables with a right-click menu and
+  no action of their own (e.g. Logins and lockouts, Find), the first entry that only
+  reads runs, such as "Open account card"; entries that change something never run
+  this way.
+- **Unsaved changes are not lost silently**: opening another account, domain, class
+  of service, server or the global configuration while a form has changes asks first
+  (Discard / Cancel); reloading the same object after saving does not ask.
 - **Window like a desktop admin console**: a coloured top bar (name, profile, status,
   search, a "New" menu to create an account, employee, list or resource), a primary bar
   on the left with one button per section (icon + words), a secondary bar with only the
@@ -191,15 +188,15 @@ uses [Semantic Versioning](https://semver.org/).
   sendAs`, also in `diamante access` and `diamante reverse`.
 - `check quota`: when no account read has a quota limit (`GetQuotaUsage` returns
   `limit` 0), the line says "no quota limit from GetQuotaUsage in N domain(s), M
-  account(s): unlimited, or the unified quota of Carbonio 26.9+ (not read yet)"
+  account(s): unlimited, or the unified quota of Carbonio 26.9+"
   instead of "max 0.0%"; `--json` adds `unlimited`. Status and perfdata unchanged
   (OK, `max_pct=0%`). Seen on a real server running Carbonio 26.9, where
   `GetQuotaUsage` returns `limit` 0 for every account although the class of service
   still carries a (deprecated) `zimbraMailQuota`: the unified quota is not readable
   with a documented request yet (ROADMAP open point 30).
 - Health page, mailbox quotas: the same case says the server reports no quota limit:
-  the mailboxes are unlimited, or the server uses the unified quota, which Diamante
-  cannot read yet; no empty "fullest mailboxes" list.
+  the mailboxes are unlimited, or the server uses the unified quota, shown
+  in the cards; no empty "fullest mailboxes" list.
 - When the server gives no quota limit (maintainer's choice 2026-12-15: show the space
   used, do not chase the unified quota), the Health page lists the **largest mailboxes
   by space used** (`GetQuotaUsage` `sortBy` `totalUsed`, mail only), and the domain
@@ -215,8 +212,18 @@ uses [Semantic Versioning](https://semver.org/).
   and domain type in words, and the mailbox servers of a class of service by name
   (`GetAllServers`, best effort: ids when it cannot be read). Deprecated quota
   attributes keep their mark. `--json` and the "all attributes" tab stay raw.
+- **Packages built with Python 3.14** instead of 3.12: for Windows and macOS the build
+  service has no 3.12 newer than 3.12.10 (April 2025), so the packages were missing the
+  security fixes published since. They also carry the current versions of the libraries
+  (PySide6 6.12.1, requests 2.34.2, pydantic 2.14.4, dnspython 2.9.2, reportlab 5.2.0…).
+  This Qt version needs macOS 14 or later.
+- **Python 3.14 and 3.15** supported and tested (from source: 3.12 to 3.15).
+- GitHub Actions updated: `checkout` 7, `setup-python` 7.
 
 ### Fixed
+- **Two wrong labels** in Features and preferences: the maximum size of chat files and of
+  the group picture is in **MB**, not bytes, and the calendar reminder is off with **0**
+  (-1 means at the time of the event).
 - Bulk: a failed step was not reported as failed after the results were translated
   (the check looked for the English word); it now uses the step results.
 - Health page: the status badge of a section is replaced at once on refresh (before, the
@@ -225,6 +232,17 @@ uses [Semantic Versioning](https://semver.org/).
   | findstr quota`) crashed with `UnicodeEncodeError` on symbols such as `≠`, missing
   from the console code page (cp850/cp1252). Such characters are now replaced with `?`
   (seen on a real computer, 2026-12-15).
+
+### Documentation
+- **Official sources** ([docs/SOURCES.md](docs/SOURCES.md)): versions checked and when,
+  a link for each SOAP request, the attribute table, the quota API, the sign-in guides,
+  the administration guide and the mail DNS standards; what is not documented and what
+  Diamante does about it; how to check again. A test keeps it equal to the code.
+- **README** brought up to date with the new interface, with the Carbonio versions
+  Diamante is written for and its known limits (2FA, unified quota read only, little
+  tried on a real server); new screenshots, made by `tools/screenshots.py`.
+- Health and `check quota` no longer say that the unified quota cannot be read: they
+  point to the cards that show it.
 
 ## [1.2.0] - 2026-12-15 — M19 roles, reverse searches and a clearer interface
 

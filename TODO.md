@@ -49,6 +49,12 @@ Decided 2026-12-11: the active profile is changed from Menu → Profiles only.
 - [x] Reports
 - [x] Limit a delegated admin's domain lists to its domains (ROADMAP open point 5)
 
+## Done: v1.3.0
+
+- [x] Desktop console window, forms for accounts, domains, classes of service, servers and
+      global configuration, unified quota read only, sources page (see CHANGELOG)
+- [x] Packages with Python 3.14, tests on 3.12 to 3.15, GitHub Actions updated
+
 ## Later
 
 - [ ] Verify the "→ verify on a real server" open points of the ROADMAP on a real

@@ -316,7 +316,7 @@ must be able to continue from it alone. Keep it that way.
   after the maintainer's "Commit e push" (a hook asking to commit is not that); when
   the maintainer says "stop", stop and wait. Release notes come only from CHANGELOG (`tools/release_notes.py`).
   Never create release tags unless the maintainer asks.
-- **CI**: GitHub Actions "CI" (lint, tests on Windows + Ubuntu with Python 3.12/3.13,
+- **CI**: GitHub Actions "CI" (lint, tests on Windows + Ubuntu with Python 3.12 to 3.15,
   Windows onedir build). Check it after each push, e.g. `gh run list --commit <sha>` or
   `https://api.github.com/repos/KonjikiNoYami1991/Diamante/actions/runs?head_sha=<sha>`.
 - **No real server**: nothing is tested against a real Carbonio server; every request is
