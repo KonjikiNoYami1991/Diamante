@@ -22,6 +22,11 @@ def test_every_request_used_is_linked():
     assert {page for _label, _service, page in links} == used
 
 
+def test_italian_page_has_the_same_requests():
+    italian = (ROOT / "docs" / "SOURCES.it.md").read_text(encoding="utf-8")
+    assert LINK.findall(italian) == LINK.findall(SOURCES)
+
+
 def test_catalogue_sizes():
     for name in ("accounts/features.json", "servers/config.json"):
         data = json.loads((ROOT / "diamante" / "modules" / name).read_text(encoding="utf-8"))

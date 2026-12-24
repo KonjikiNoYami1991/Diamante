@@ -96,8 +96,8 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v7
-      - name: Release notes from CHANGELOG.md
-        # Never GitHub generated notes: the notes are only the CHANGELOG section of this version,
+      - name: Release notes (Italian and English) from the changelogs
+        # Never GitHub generated notes: the notes are only this version's section of CHANGELOG.it.md and CHANGELOG.md,
         # and the script refuses text holding a link to a Claude session.
         run: python3 tools/release_notes.py "${GITHUB_REF_NAME}" > "$RUNNER_TEMP/notes.md"
       - uses: actions/download-artifact@v8

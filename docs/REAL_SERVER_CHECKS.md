@@ -1,5 +1,7 @@
 # Checks on a real Carbonio server
 
+**English** · [Italiano](REAL_SERVER_CHECKS.it.md)
+
 Every request in Diamante is written from the official API reference and tested against
 mocked responses only. This list checks, on a real server, the open points of
 [ROADMAP.md](ROADMAP.md) marked "→ verify on a real server" that can be checked by

@@ -535,9 +535,9 @@ codice, tutto arriva dai profili di connessione che crei.
 > **Stato.** Questa pagina descrive la v1.3.0, con la nuova finestra (sezioni, menu "Nuovo",
 > un elenco accanto a ogni scheda), le maschere per modificare account, domini, classi di
 > servizio, server e configurazione globale, e la quota unificata (sola lettura):
-> [scaricala](#scaricare). Le novità sono in [CHANGELOG.md](CHANGELOG.md) (in inglese).
+> [scaricala](#scaricare). Le novità sono in [CHANGELOG.it.md](CHANGELOG.it.md).
 >
-> Ogni richiesta è scritta dalla [documentazione ufficiale](docs/SOURCES.md) e provata con
+> Ogni richiesta è scritta dalla [documentazione ufficiale](docs/SOURCES.it.md) e provata con
 > risposte simulate. **Quasi nulla è stato ancora provato su un server reale**: leggi
 > [Versioni di Carbonio e limiti noti](#versioni-di-carbonio-e-limiti-noti) prima di usare
 > la modalità scrittura in produzione.
@@ -690,14 +690,269 @@ versione del server) e lo salva. La configurazione sta nella cartella utente
 
 ### Riga di comando
 
-I comandi sono gli stessi descritti nella [sezione inglese](#command-line), con esempi per
-ogni gruppo: `profile`, `check`, `report`, `queue`, `account`, `signature`, `mailbox`,
-`watch`, `compare`, `snapshot`, `access`, `find`, `doctor`, `history`, `bulk`, `calendar`.
-Le modifiche partono solo con la modalità scrittura attiva nel profilo (`--dry-run`
-funziona sempre e non invia nulla), chiedono conferma salvo `--yes` e vengono registrate
-in `audit.jsonl` nella cartella di configurazione. I report contengono dati personali:
-conservali secondo la vostra policy privacy e non metterli mai nel repository. Liste di
-distribuzione, risorse e accesso alle caselle si gestiscono dall'interfaccia grafica.
+Profili:
+
+```bash
+diamante profile add            # chiede nome, host, account, porte, password
+diamante profile list
+diamante profile test NAME      # accede, trova il ruolo, legge la versione del server
+diamante whoami --profile NAME  # ruolo (amministratore globale / delegato / utente) e diritti
+diamante profile export FILE    # condividi i profili senza password
+diamante profile import FILE
+diamante profile forget-password NAME  # non salvarla più: chiesta quando serve
+```
+
+Un profilo che non salva la password (interfaccia grafica: togli la spunta al salvataggio nel
+portachiavi; riga di comando: `profile add --no-password` o `profile forget-password`) la chiede
+una volta, in una finestra o nel terminale, e la tiene solo in memoria finché Diamante non si
+chiude; l'interfaccia grafica la dimentica quando diventa attivo un altro profilo.
+
+Le modifiche partono solo con la modalità scrittura attiva nel profilo (`--dry-run` funziona sempre
+e non invia nulla), chiedono conferma salvo `--yes` e vengono registrate in `audit.jsonl` nella
+cartella di configurazione. Fai clic su una sezione per aprirla.
+
+<details>
+<summary><b>Controlli di monitoraggio</b> (codici di uscita 0 / 1 / 2 / 3)</summary>
+
+Profilo amministratore; le soglie sono quelle del profilo, salvo `--warn/--crit`.
+
+```bash
+diamante check health   --profile NAME          # CheckHealth
+diamante check services --profile NAME          # servizi fermi (predefinito 1/1)
+diamante check queue    --profile NAME          # messaggi per MTA (predefinito 100/500)
+diamante check quota    --profile NAME --warn 80 --crit 90   # % della quota delle caselle
+diamante check quota    --profile NAME --json   # per le macchine
+diamante check lockouts --profile NAME          # account bloccati per accessi falliti (predefinito 1/10)
+diamante check domain-limits --profile NAME     # % usata del limite di account di un dominio (predefinito 85/95)
+```
+
+Esempio di output:
+
+```
+QUOTA WARNING - 2 account(s) >= 85% (max 91.3% user@example.org) | over_warn=2;; over_crit=0;; max_pct=91.3%;85;95
+```
+
+Qualsiasi errore (server irraggiungibile, password sbagliata, diritti mancanti, profilo assente) dà
+`UNKNOWN` e codice di uscita 3. Le password stanno nel portachiavi dell'utente di sistema che le ha
+salvate: esegui `diamante profile set-password NAME` con lo stesso utente del tuo agente di
+monitoraggio. Senza terminale una password non salvata non si può chiedere: il controllo è `UNKNOWN`.
+</details>
+
+<details>
+<summary><b>Report di audit</b></summary>
+
+I file vanno in `--output`, nella cartella dei report del profilo o in `Documents/Diamante reports`.
+
+```bash
+diamante report inactive --profile NAME --days 180            # nessun accesso da 180 giorni
+diamante report grants   --profile NAME --include-mailboxes   # lento: una richiesta per casella
+diamante report shares   --profile NAME --domain example.org
+diamante report dl       --profile NAME --format xlsx
+diamante report quota    --profile NAME --output ./reports
+```
+
+I report contengono dati personali (nomi, indirizzi, attività): conservali e condividili secondo la
+vostra policy sulla privacy, e non metterli mai nel repository.
+</details>
+
+<details>
+<summary><b>Code di posta</b></summary>
+
+```bash
+diamante queue list  --profile NAME                       # messaggi per coda e MTA
+diamante queue show  --profile NAME --server MTA --queue deferred --filter todomain=example.org
+diamante queue action hold --profile NAME --server MTA --queue deferred --id ID --dry-run
+diamante queue action delete --profile NAME --server MTA --queue deferred --id ID1 --id ID2
+diamante queue flush --profile NAME --server MTA          # postqueue -f
+```
+</details>
+
+<details>
+<summary><b>Account</b></summary>
+
+```bash
+diamante account show  user@example.org --profile NAME
+diamante account lock  user@example.org --profile NAME --dry-run
+diamante account alias user@example.org --profile NAME --add u2@example.org
+diamante account lists user@example.org --profile NAME --remove staff@example.org
+diamante account password user@example.org --profile NAME --generate
+diamante account offboard user@example.org --profile NAME --forward-to manager@example.org --auto-reply "I have left the company." --dry-run
+```
+</details>
+
+<details>
+<summary><b>Onboarding</b></summary>
+
+I modelli sono salvati per profilo; `example` stampa un modello da cui partire.
+
+```bash
+diamante onboard example > office.json
+diamante onboard import office.json --profile NAME
+diamante onboard list --profile NAME
+diamante onboard run "Office staff" --given Anna --surname Rossi --title Clerk --profile NAME --dry-run
+diamante onboard export shared.json --profile NAME
+```
+</details>
+
+<details>
+<summary><b>Accessi e blocchi</b></summary>
+
+`account unlock` riporta lo stato ad attivo e azzera gli accessi falliti; `end-sessions` usa l'accesso
+delegato registrato (non ancora verificato su un server reale).
+
+```bash
+diamante logins locked   --profile NAME [--domain example.org] [--json]
+diamante logins expiring --profile NAME --days 14
+diamante logins inactive --profile NAME --days 90
+diamante logins sessions --profile NAME --type soap --account user@example.org
+diamante account unlock user@example.org --profile NAME --dry-run
+diamante logins end-sessions user@example.org --profile NAME --dry-run
+```
+</details>
+
+<details>
+<summary><b>Domini e classi di servizio</b></summary>
+
+Sola lettura. Gli account sono contati con `CountAccount` (gli account di sistema e le risorse di
+calendario non sono contati, come per i limiti di account).
+
+```bash
+diamante domains list --profile NAME [--json]   # stato, account/limite, classe di servizio predefinita
+diamante domains show example.org --profile NAME
+diamante cos list --profile NAME                # account e domini per classe di servizio
+diamante cos show standard --profile NAME
+diamante cos usage standard --profile NAME --accounts   # chi la usa (più lento con --accounts)
+```
+</details>
+
+<details>
+<summary><b>Firme</b></summary>
+
+`push` apre l'accesso delegato a ogni casella, quindi richiede la modalità scrittura anche con
+`--dry-run`, che legge le caselle e mostra le differenze senza cambiare nulla.
+
+```bash
+diamante signature placeholders
+diamante signature preview --profile NAME --html sig.html --text sig.txt --domain example.org --out preview
+diamante signature push --profile NAME --name Institutional --html sig.html --domain example.org --set-default --dry-run
+```
+</details>
+
+<details>
+<summary><b>Casella e sorveglianza</b></summary>
+
+Profilo utente: la propria casella; profilo amministratore: `--account` con accesso delegato, modalità
+scrittura e conferma; ogni apertura ed esportazione finisce nel registro di audit. Ctrl+C ferma la
+sorveglianza.
+
+```bash
+diamante mailbox folders --profile NAME --account user@example.org
+diamante mailbox search  --profile NAME --account user@example.org --folder /Inbox --query "has:attachment"
+diamante mailbox export  --profile NAME --account user@example.org --folder /Inbox --query "from:pec@example.org" --out exports
+diamante watch rules
+diamante watch run    --profile NAME --account pec@example.org --folder /Inbox --rule pec --rule export --out watch-output
+diamante watch run    --profile NAME --account pec@example.org --rule log --out watch-output --once
+diamante watch status --profile NAME --account pec@example.org
+```
+</details>
+
+<details>
+<summary><b>Confronti e istantanee</b> (uscita 0 = identici, 1 = differenze)</summary>
+
+```bash
+diamante compare account alice@example.org bob@example.org --profile NAME
+diamante compare account alice@example.org bob@example.org --profile NAME --set-only --all
+diamante compare account alice@example.org --profile prod --other-profile test
+diamante compare cos default vip --profile NAME --json
+diamante compare dl staff@example.org team@example.org --profile NAME --export reports --format xlsx,pdf
+diamante compare calendar alice@example.org bob@example.org --profile NAME
+diamante compare events alice@example.org bob@example.org --profile NAME --from 2026-12-01 --to 2027-01-01
+diamante snapshot save account alice@example.org bob@example.org --profile NAME
+diamante snapshot list --profile NAME
+diamante snapshot diff account alice@example.org --profile NAME
+```
+</details>
+
+<details>
+<summary><b>Chi ha accesso, Ricerche inverse e Trova</b></summary>
+
+`find owner`, `conflicts` e `tree` escono con 1 quando trovano un problema.
+
+```bash
+diamante access account alice@example.org --profile NAME --expand
+diamante access dl staff@example.org --profile NAME --no-members
+diamante access folder alice@example.org /Calendar --profile NAME
+diamante reverse all alice@example.org --profile NAME            # cosa può aprire, inviare, ...
+diamante reverse access alice@example.org --profile NAME --all-domains
+diamante reverse forward alice@example.org --profile NAME --json
+diamante find text alice --profile NAME --kind account --kind alias
+diamante find owner info@example.org --profile NAME
+diamante find conflicts --profile NAME --domain example.org
+diamante find tree staff@example.org --profile NAME --recipients
+```
+</details>
+
+<details>
+<summary><b>Doctor</b> (uscita 1 con un avviso o un problema critico)</summary>
+
+```bash
+diamante doctor run --profile NAME --problems --explain
+diamante doctor run --profile NAME --section dns --domain example.org --dkim-selector sel1
+diamante doctor run --profile NAME --export reports --format xlsx,pdf
+diamante doctor selectors sel1 example.org:sel2 --profile NAME   # salvati nel profilo
+diamante doctor dns-servers 192.0.2.53 --profile NAME   # server DNS da interrogare (--clear: quelli di questo computer)
+diamante check dns --profile NAME --dns-server 192.0.2.53   # solo per questa esecuzione
+diamante check doctor --profile NAME
+diamante check cert   --profile NAME --warn 30 --crit 7          # giorni rimasti
+diamante check dns    --profile NAME --domain example.org
+```
+
+Le chiavi DKIM si trovano solo conoscendone il selettore (dal DNS non si può scoprire): indica quelli
+con cui firma il tuo server. Le richieste DNS vanno al resolver configurato su questo computer.
+</details>
+
+<details>
+<summary><b>Storico e previsioni</b></summary>
+
+Il server viene solo letto; le letture restano in un file locale per profilo.
+
+```bash
+diamante history record   --profile NAME          # da pianificare, es. ogni 30 minuti
+diamante history show     queue mta.example.org --profile NAME --days 7
+diamante history forecast --profile NAME --within 60
+diamante check forecast   --profile NAME --warn 30 --crit 7   # giorni prima che una casella sia piena
+```
+
+Su Windows, pianifica `diamante-cli.exe history record --profile NAME --quiet` con l'Utilità di
+pianificazione, con l'utente proprietario del profilo (la password viene letta dal suo portachiavi).
+</details>
+
+<details>
+<summary><b>Operazioni massive</b></summary>
+
+```bash
+diamante bulk align account model@example.org a@example.org b@example.org --profile NAME          # mostra le differenze
+diamante bulk align account model@example.org a@example.org --profile NAME --pick attrs:zimbraFeatureMailEnabled --pick memberships
+diamante bulk align cos staff guests --profile NAME --pick attrs:zimbraMailQuota --dry-run
+diamante bulk clone model@example.org new@example.org --profile NAME --set displayName="New Person" --generate-password
+diamante bulk template --attr description > changes.csv
+diamante bulk csv changes.csv --profile NAME --dry-run
+```
+
+`--pick` è `sezione[:chiave[=valore]]`: sezioni `attrs`, `aliases`, `memberships` (account), `members`,
+`owners` (liste), `shares` (calendari); senza chiave, ogni differenza della sezione. Nel CSV una cella
+vuota lascia il valore com'è e `(empty)` lo toglie.
+</details>
+
+<details>
+<summary><b>Agende</b> (uscita 0 = c'è un orario libero comune, 1 = nessuno)</summary>
+
+```bash
+diamante calendar freebusy alice@example.org bob@example.org --profile NAME --from 2026-12-07 --days 5 --start 09:00 --end 18:00 --min 60
+```
+</details>
+
+Liste di distribuzione, risorse e accesso alle caselle si gestiscono dall'interfaccia grafica.
 
 ### Versioni di Carbonio e limiti noti
 
@@ -705,7 +960,7 @@ distribuzione, risorse e accesso alle caselle si gestiscono dall'interfaccia gra
 |---|---|
 | **Scritto per** | La documentazione delle API SOAP 4.36.3, la tabella degli attributi 5.5.0 e i changelog di Carbonio 26.3, 26.6 e 26.9 (controllati il 24/12/2026). |
 | **Visto su un server reale** | Carbonio 26.9, solo in lettura: ruolo dell'account, domini e classi di servizio visibili, `GetQuotaUsage`. |
-| **Mai provato su un server reale** | Tutto il resto, **comprese tutte le modifiche**. Comincia con la modalità scrittura spenta, usa la simulazione, poi prova su un account di test. L'elenco dei controlli è in [docs/REAL_SERVER_CHECKS.md](docs/REAL_SERVER_CHECKS.md) (in inglese): i risultati sono benvenuti. |
+| **Mai provato su un server reale** | Tutto il resto, **comprese tutte le modifiche**. Comincia con la modalità scrittura spenta, usa la simulazione, poi prova su un account di test. L'elenco dei controlli è in [docs/REAL_SERVER_CHECKS.it.md](docs/REAL_SERVER_CHECKS.it.md): i risultati sono benvenuti. |
 | **Versioni precedenti** | Potrebbero funzionare, ma nessuna è stata provata, quindi non è promessa una versione minima. La quota unificata richiede la 26.6 o successiva. |
 
 Limiti noti:
@@ -724,7 +979,29 @@ Limiti noti:
   Diamante dice quali, ma non li riavvia.
 
 Ogni richiesta, attributo e standard usato, con il link alla pagina ufficiale:
-**[docs/SOURCES.md](docs/SOURCES.md)** (in inglese).
+**[docs/SOURCES.it.md](docs/SOURCES.it.md)**.
+
+### Sviluppo
+
+```bash
+ruff check .
+ruff format --check .
+pytest
+```
+
+Per costruire i pacchetti del sistema su cui sei (risultato in `dist/`; Windows: gli eseguibili, macOS:
+lo zip dell'app, Linux: l'AppImage, che richiede anche `--appimagetool PERCORSO
+--appimage-runtime PERCORSO`, vedi `.github/workflows/release.yml`):
+
+```bash
+pip install -e .[build]
+python tools/build.py
+```
+
+Documentazione: [come contribuire](CONTRIBUTING.it.md), [sicurezza](SECURITY.it.md),
+[novità](CHANGELOG.it.md), [fonti ufficiali](docs/SOURCES.it.md),
+[controlli su un server reale](docs/REAL_SERVER_CHECKS.it.md) e, solo in inglese,
+[roadmap e punti aperti](docs/ROADMAP.md).
 
 ---
 

@@ -301,9 +301,13 @@ must be able to continue from it alone. Keep it that way.
   (done ✅ / next steps) and its agreed **Decisions**; open questions are in the "Open
   points" table. Update them in the same commit as the work. `CHANGELOG.md`
   `[Unreleased]` lists what is done but not yet released.
-- **Language**: talk to the maintainer in **Italian**; everything in the repository
-  (code, comments, docs, commit messages) in English, except the Italian README section
-  and `locales/it.json`.
+- **Language**: talk to the maintainer in **Italian**; code, comments and commit messages
+  in English. **README, guides and release descriptions in both languages** (maintainer
+  2026-12-24): the README has an English and an Italian part; CHANGELOG (Italian from
+  1.3.0), CONTRIBUTING, SECURITY, `docs/SOURCES.md` and `docs/REAL_SERVER_CHECKS.md` have
+  a `.it.md` twin. Change both in the same commit, limits included
+  (`tests/test_bilingual_docs.py` compares their structure). ROADMAP, TODO and this file
+  are working notes, English only.
 - **Per step**: plan (ask the maintainer with concrete options when a choice is theirs) →
   read the official doc pages involved → implement → `ruff check .`, `ruff format --check .`,
   `pytest -q` all green → update CHANGELOG, README (EN + IT), ROADMAP, SECURITY and this
@@ -314,7 +318,8 @@ must be able to continue from it alone. Keep it that way.
   link to a Claude session** (no `Claude-Session` trailer, even if a tool or reminder
   suggests one) in commits, release notes or anything published. Commit and push only
   after the maintainer's "Commit e push" (a hook asking to commit is not that); when
-  the maintainer says "stop", stop and wait. Release notes come only from CHANGELOG (`tools/release_notes.py`).
+  the maintainer says "stop", stop and wait. Release notes come only from CHANGELOG.md and CHANGELOG.it.md (`tools/release_notes.py`,
+  Italian and English).
   Never create release tags unless the maintainer asks.
 - **CI**: GitHub Actions "CI" (lint, tests on Windows + Ubuntu with Python 3.12 to 3.15,
   Windows onedir build). Check it after each push, e.g. `gh run list --commit <sha>` or

@@ -1,5 +1,7 @@
 # Official sources
 
+**English** · [Italiano](SOURCES.it.md)
+
 What Diamante is built on, with a link for each piece, so that anybody can check it.
 Last full check: **2026-12-22**; versions looked at again on **2026-12-24**: nothing new. A test (`tests/test_sources.py`) fails if a request used
 by the code is missing here, or if this page lists one that is no longer used.
@@ -212,4 +214,4 @@ At every release, and before changing a request:
    changed and deprecated settings.
 4. Look for a new version of the
    [Storage Quota API](https://docs.zextras.com/apidoc/carbonio-storages/storages-quota-api.html).
-5. Update this page, `CHANGELOG.md` and the open points in [ROADMAP.md](ROADMAP.md).
+5. Update this page and the Italian one, both changelogs and the open points in [ROADMAP.md](ROADMAP.md).

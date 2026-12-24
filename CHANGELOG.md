@@ -1,10 +1,18 @@
 # Changelog
 
+**English** · [Italiano](CHANGELOG.it.md)
+
 All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project
 uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
+
+### Documentation
+- **Italian and English everywhere**: the security policy, contributing guide, official sources,
+  real-server checks and changelog now exist in Italian too; the Italian part of the README has
+  every command line example; release descriptions are in both languages. A test compares their
+  structure.
 
 ## [1.3.0] - 2026-12-24 — a desktop console for every setting
 
@@ -192,8 +200,7 @@ for accounts, domains, classes of service, servers and the global configuration.
   instead of "max 0.0%"; `--json` adds `unlimited`. Status and perfdata unchanged
   (OK, `max_pct=0%`). Seen on a real server running Carbonio 26.9, where
   `GetQuotaUsage` returns `limit` 0 for every account although the class of service
-  still carries a (deprecated) `zimbraMailQuota`: the unified quota is not readable
-  with a documented request yet (ROADMAP open point 30).
+  still carries a (deprecated) `zimbraMailQuota`.
 - Health page, mailbox quotas: the same case says the server reports no quota limit:
   the mailboxes are unlimited, or the server uses the unified quota, shown
   in the cards; no empty "fullest mailboxes" list.

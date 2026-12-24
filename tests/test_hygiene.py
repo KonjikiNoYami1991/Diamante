@@ -29,5 +29,7 @@ def test_fixtures_only_use_example_domains():
     host_re = re.compile(r"\b[a-z0-9-]+(?:\.[a-z0-9-]+)*\.(?:org|com|net|it|loc|local)\b", re.I)
     allowed = re.compile(r"(^|\.)example\.(org|com|net)$", re.I)
     for path in (ROOT / "tests").glob("*.py"):
-        for host in host_re.findall(path.read_text(encoding="utf-8")):
+        # "NAME.it.md" is an Italian document of the repository, not a host
+        text = re.sub(r"\.it\.md\b", ".md", path.read_text(encoding="utf-8"))
+        for host in host_re.findall(text):
             assert allowed.search(host), f"{path.name}: {host}"

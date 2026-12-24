@@ -1,5 +1,7 @@
 # Security policy
 
+**English** · [Italiano](SECURITY.it.md)
+
 ## Reporting a vulnerability
 
 Please **do not open a public issue** for security problems. Use GitHub's
@@ -99,9 +101,11 @@ Only the latest release receives security fixes.
   the two lockout attributes, inside a confirmed, audited step. Ending a user's web
   sessions opens delegated access to that mailbox only to send `EndSession`, inside the
   confirmed, audited step.
-- Domains and classes of service only reads (domains, classes of service, account counts,
-  the members of a class of service on request, the fullest mailboxes): no request that
-  changes Carbonio, nothing stored on disk except what the operator exports.
+- Domains and classes of service, and Servers and configuration, change only the settings
+  edited in a form (`ModifyDomain`, `ModifyCos`, `ModifyServer`, `ModifyConfig`), inside a
+  confirmed, audited step; the rest is only read. Secrets, keys and certificates of servers
+  and global configuration are left out. Nothing is stored on disk except the audit log and
+  what the operator exports.
 - The Qt interface keeps, per profile, the names of recently used objects and of
   favourites in `<config>/recents/<profile id>.json` (e.g. account addresses): no
   attribute, secret or mail content; the list can be cleared from the command palette.

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import ast
 import os
+import re
 from pathlib import Path
 
 import pytest
@@ -176,8 +177,12 @@ def test_release_notes_from_the_changelog():
     from tools import release_notes
 
     text = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
-    out = release_notes.notes(__version__, text)
-    assert out.startswith("### ") and "Not affiliated with or endorsed by Zextras" in out
+    italian = (ROOT / "CHANGELOG.it.md").read_text(encoding="utf-8")
+    out = release_notes.notes(__version__, text, italian)
+    assert 0 < out.index("# 🇮🇹 Italiano") < out.index("# 🇬🇧 English")
+    assert "Not affiliated with or endorsed by Zextras" in out
+    assert "Non affiliato a Zextras" in out
+    assert not re.search(r"\]\((?!https://|#)", out)  # relative links lead nowhere there
     assert "## [" not in out  # only this version's section
     sample = "## [Unreleased]\n\n## [2.0.0] - x\n\n### Added\n- A.\n\n## [1.0.0]\n- old\n"
     assert release_notes.section(sample, "2.0.0") == "### Added\n- A."
@@ -187,13 +192,22 @@ def test_release_notes_from_the_changelog():
         release_notes.section(sample, "Unreleased")  # empty
     leaked = sample.replace("- A.", "- A. https://claude.ai/code/session_x")
     with pytest.raises(ValueError):
-        release_notes.notes("2.0.0", leaked)
+        release_notes.notes("2.0.0", leaked, sample)
+    with pytest.raises(ValueError):  # an item missing in one language
+        release_notes.notes("2.0.0", sample.replace("- A.", "- A.\n- B."), sample)
 
 
 def test_nothing_published_holds_a_claude_session_link():
     text = (ROOT / ".github" / "workflows" / "release.yml").read_text(encoding="utf-8")
     assert "--generate-notes" not in text and "tools/release_notes.py" in text
-    for path in ("CHANGELOG.md", "README.md", "SECURITY.md", "CONTRIBUTING.md", "CLAUDE.md"):
+    for path in (
+        "CHANGELOG.md",
+        "README.md",
+        "SECURITY.md",
+        "CONTRIBUTING.md",
+        "CLAUDE.md",
+        "CHANGELOG.it.md",
+    ):
         content = (ROOT / path).read_text(encoding="utf-8")
         assert "claude.ai/code/session" not in content, path
 
@@ -211,6 +225,10 @@ def test_release_notes_print_utf8_whatever_the_console(tmp_path):
         env=env,
         check=True,
     ).stdout.decode("utf-8")
-    expected = release_notes.notes(__version__, (ROOT / "CHANGELOG.md").read_text("utf-8"))
+    expected = release_notes.notes(
+        __version__,
+        (ROOT / "CHANGELOG.md").read_text("utf-8"),
+        (ROOT / "CHANGELOG.it.md").read_text("utf-8"),
+    )
     assert any(ord(c) > 255 for c in expected)  # something cp1252 alone could not print
     assert out.strip() == expected.strip()
