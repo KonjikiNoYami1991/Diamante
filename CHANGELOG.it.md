@@ -34,6 +34,8 @@ sono solo nel [changelog inglese](CHANGELOG.md). Il progetto usa il
 - Pagina **Amministratori**: ogni amministratore globale e delegato con stato e ultimo accesso;
   dai o togli l'amministrazione globale (mai all'account con cui Diamante è collegato, mai
   all'ultimo amministratore globale).
+- **Liste di distribuzione dinamiche**: creazione con la regola dei membri (una ricerca
+  LDAP) e modifica della regola dalla scheda della lista.
 - Menu **Casella** nella scheda dell'account: dimensione della casella, ricalcolo di spazio e
   conteggi delle cartelle, ricostruzione dell'indice di ricerca (avvio, stato, arresto).
 - **Rinomina** di una lista di distribuzione o di una risorsa di calendario dalla sua scheda.

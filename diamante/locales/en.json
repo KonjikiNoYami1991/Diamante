@@ -1225,7 +1225,7 @@
   "dl.save_properties": "Save properties…",
   "dl.owners_note": "Owners are shown only: the API reference documents no administrator request to change them.",
   "dl.f.name": "List address",
-  "dl.f.static_note": "A static list is created: members are added afterwards, in its card.",
+  "dl.f.static_note": "Without a rule a static list is created: members are added afterwards, in its card.",
   "find.open_list": "Open list card",
   "account.tab.ooo": "Automatic reply",
   "account.tab.forwarding": "Forwarding",
@@ -3169,5 +3169,18 @@
   "maintp.cancel.title": "Stopping the index rebuild of {name}",
   "maintp.cancel": "stop the rebuild of the search index of {name}",
   "maintp.cancel.line": "The index stays incomplete until you rebuild it again.",
-  "maintp.cancel.undo": "Rebuild the search index"
+  "maintp.cancel.undo": "Rebuild the search index",
+  "dl.err.url": "Type the rule of the dynamic list: an LDAP query, on one line.",
+  "dl.f.dynamic": "Dynamic list: a rule finds its members",
+  "dl.f.url": "Members rule (LDAP query)",
+  "dl.f.url_hint": "the ldap:/// prefix is added by itself",
+  "dl.rule": "Members rule…",
+  "dl.dynamic_rule": "Dynamic list, its members follow the rule: {url}",
+  "dlp.dynamic": "create the dynamic list {name}",
+  "dlp.dynamic.rule": "Members rule: {url}",
+  "dlp.dynamic.note": "Carbonio does not check the rule when you save it: a wrong rule gives a list with no members, or with unexpected ones. Afterwards open the list and look at who is in it.",
+  "dlp.rule.title": "Members rule of {name}",
+  "dlp.rule": "change the members rule of the dynamic list {name}",
+  "dlp.rule.undo": "put back the rule {url}",
+  "dlp.err.static": "{name} is a static list: it has no members rule."
 }

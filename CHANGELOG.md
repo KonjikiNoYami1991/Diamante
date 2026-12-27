@@ -34,6 +34,8 @@ uses [Semantic Versioning](https://semver.org/).
 - **Administrators** page: every global and delegated administrator with status and last
   sign-in; give or take away global administration (never from the account Diamante is signed
   in with, never from the last global administrator).
+- **Dynamic distribution lists**: create one with its members rule (an LDAP query) and
+  change the rule from the list card.
 - **Mailbox** menu on the account card: size of the mailbox, recalculate space and folder
   counts, rebuild the search index (start, state, stop).
 - **Rename** a distribution list or a calendar resource from its card.

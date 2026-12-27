@@ -249,3 +249,41 @@ def test_rename_plan(admin_profile, mocked, tmp_path):
         "newName": "new.name@example.org",
     }
     assert [e["action"] for e in audit.entries()] == ["dl.rename"]
+
+
+# ------------------------------------------------------------- dynamic lists
+def test_dynamic_list_create_and_rule(admin_profile, mocked, tmp_path):
+    rule = "ldap:///??sub?(&(objectClass=zimbraAccount)(ou=Sales))"
+    assert api.validate_member_url("??sub?(&(objectClass=zimbraAccount)(ou=Sales))") == rule
+    assert api.validate_member_url(f" {rule} ") == rule
+    for bad in ("", "  ", "ldap:///", "a\nb"):
+        with pytest.raises(ValueError):
+            api.validate_member_url(bad)
+
+    writable = admin_profile.model_copy(update={"write_mode_enabled": True})
+    mocked.on(
+        "CreateDistributionListRequest",
+        {"Body": {"CreateDistributionListResponse": {
+            "dl": [{"name": "sales@example.org", "id": "d9", "dynamic": True}]}}},
+    )  # fmt: skip
+    mocked.on("ModifyDistributionListRequest", {"Body": {"ModifyDistributionListResponse": {}}})
+    audit = AuditLog(tmp_path / "a.jsonl")
+    client = SoapClient(writable, lambda: PASSWORD, retry_backoff_s=0)
+    plan = plans.plan_create_dynamic("sales@example.org", rule, {"displayName": "Sales"})
+    assert rule in "\n".join(plan.steps[0].change.lines)
+    assert plan_succeeded(run_plan(client, writable, plan, dry_run=False, audit=audit))
+    body = mocked.bodies("CreateDistributionListRequest")[0]
+    assert body["_jsns"] == NS_ADMIN and body["dynamic"] == 1
+    assert {"n": "memberURL", "_content": rule} in body["a"]
+    assert {"n": "zimbraIsACLGroup", "_content": "FALSE"} in body["a"]
+
+    dl = api.DistList("sales@example.org", "d9", dynamic=True, attrs={"memberURL": [rule]})
+    assert not plans.plan_member_url(dl, rule).steps  # nothing changes
+    new = "ldap:///??sub?(ou=Marketing)"
+    change = plans.plan_member_url(dl, "??sub?(ou=Marketing)")
+    assert plan_succeeded(run_plan(client, writable, change, dry_run=False, audit=audit))
+    assert mocked.bodies("ModifyDistributionListRequest")[0] == {
+        "_jsns": NS_ADMIN, "id": "d9", "a": [{"n": "memberURL", "_content": new}],
+    }  # fmt: skip
+    with pytest.raises(ValueError):
+        plans.plan_member_url(api.DistList("staff@example.org", "d1"), new)

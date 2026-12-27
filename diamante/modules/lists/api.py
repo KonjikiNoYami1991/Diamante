@@ -15,6 +15,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from diamante.core.auth import NS_ADMIN, scalar
+from diamante.core.i18n import t
 from diamante.core.soap import SoapClient
 from diamante.core.values import as_bool, as_list, attrs_dict, first
 from diamante.modules.accounts.api import AttrValue, validate_email
@@ -166,6 +167,56 @@ def create_list(client: SoapClient, name: str, attrs: dict[str, AttrValue]) -> D
         body["a"] = attr_elements(attrs)
     resp = client.call("CreateDistributionListRequest", NS_ADMIN, body, idempotent=False)
     return _info(_dl_node(resp), name)
+
+
+MEMBER_URL = "memberURL"
+ACL_GROUP = "zimbraIsACLGroup"
+URL_PREFIX = "ldap:///"
+
+
+def validate_member_url(value: str) -> str:
+    """The rule of a dynamic list: "an LDAP query that automatically populates the
+    members" (admin guide, Distribution List, Dynamic Mode). The guide's form adds the
+    ``ldap:///`` prefix by itself; so does this."""
+    url = value.strip()
+    if "\n" in url or "\r" in url:
+        raise ValueError(t("dl.err.url"))
+    if not url.lower().startswith(URL_PREFIX):
+        url = URL_PREFIX + url.lstrip("/")
+    if len(url) <= len(URL_PREFIX):
+        raise ValueError(t("dl.err.url"))
+    return url
+
+
+def member_url(dl: DistList) -> str:
+    return next(iter(dl.attrs.get(MEMBER_URL, [])), "")
+
+
+def create_dynamic_list(
+    client: SoapClient, name: str, url: str, attrs: dict[str, AttrValue]
+) -> DistList:
+    """CreateDistributionList with ``dynamic`` ("global admins only") and its
+    ``memberURL``. ``zimbraIsACLGroup`` (attribute table: required in a dynamic group,
+    immutable) is sent as FALSE: a list with its own rule is not used as a grantee."""
+    elements = attr_elements(attrs) if attrs else []
+    elements.append({"n": MEMBER_URL, "_content": validate_member_url(url)})
+    elements.append({"n": ACL_GROUP, "_content": "FALSE"})
+    resp = client.call(
+        "CreateDistributionListRequest",
+        NS_ADMIN,
+        {"name": validate_email(name, "list"), "dynamic": 1, "a": elements},
+        idempotent=False,
+    )
+    return _info(_dl_node(resp), name)
+
+
+def set_member_url(client: SoapClient, dl_id: str, url: str) -> None:
+    client.call(
+        "ModifyDistributionListRequest",
+        NS_ADMIN,
+        {"id": dl_id, "a": [{"n": MEMBER_URL, "_content": validate_member_url(url)}]},
+        idempotent=False,
+    )
 
 
 def rename_list(client: SoapClient, dl_id: str, new_name: str) -> None:

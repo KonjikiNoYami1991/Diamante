@@ -90,6 +90,9 @@ class ListsPage(ModulePage):
         )
         self.card = ObjectCard(t("dl.press_load"), on_close=self.close_card, start=self.start_panel)
         self.card.add_action(self.button("dl.rename", self.rename))
+        self.rule_btn = self.button("dl.rule", self.change_rule)
+        self.rule_btn.setVisible(False)
+        self.card.add_action(self.rule_btn)
         self.card.add_action(self.danger(self.button("dl.delete", self.delete)))
         self.card.end_actions()
         self.card.add_tab(self._members_tab(), t("dl.tab.members"))
@@ -287,6 +290,11 @@ class ListsPage(ModulePage):
         for widget in (self.paste, self.add_members_btn, self.remove_members_btn):
             widget.setEnabled(editable)
         self.dynamic_note.setVisible(not editable)
+        self.rule_btn.setVisible(dl.dynamic)
+        rule = api.member_url(dl)
+        self.dynamic_note.setText(
+            t("dl.dynamic_rule", url=rule) if dl.dynamic and rule else t("dl.dynamic_note")
+        )
         tabs = self.card.tabs
         tabs.setTabText(0, f"{t('dl.tab.members')} ({len(dl.members)})")
         tabs.setTabText(1, f"{t('account.aliases')} ({len(dl.aliases)})")
@@ -416,6 +424,20 @@ class ListsPage(ModulePage):
             after=lambda: self.load(new),
         )
 
+    def change_rule(self) -> None:
+        current = self.dl
+        if current is None or not current.dynamic:
+            return
+        typed = ask_line(self, t("dl.rule"), t("dl.f.url"), api.member_url(current))
+        if typed is None or not typed.strip():
+            return
+        try:
+            url = api.validate_member_url(typed)
+        except ValueError as exc:
+            self.status.set("warning", str(exc))
+            return
+        self.plan(lambda _c, found: plans.plan_member_url(found, url))
+
     def delete(self) -> None:
         self.plan(lambda _c, dl: plans.plan_delete(dl), after=self.clear, reload=None)
 
@@ -426,11 +448,17 @@ class ListsPage(ModulePage):
         if dialog.exec() != QDialog.DialogCode.Accepted or dialog.values is None:
             return
         name, attrs = dialog.values
-        self.runner.build(lambda _c: plans.plan_create(name, attrs), reload=self.load)
+        url = dialog.member_url
+        if url:
+            make = lambda _c: plans.plan_create_dynamic(name, url, attrs)  # noqa: E731
+        else:
+            make = lambda _c: plans.plan_create(name, attrs)  # noqa: E731
+        self.runner.build(make, reload=self.load)
 
 
 class NewListDialog(Dialog):
-    """``values`` = (name, attrs), or None if cancelled. Creates a static list."""
+    """``values`` = (name, attrs), or None if cancelled; ``member_url`` is the rule of
+    a dynamic list, empty for a static one."""
 
     FIELDS = (
         ("name", "dl.f.name"),
@@ -442,6 +470,7 @@ class NewListDialog(Dialog):
         super().__init__(parent)
         self.setWindowTitle(t("dl.new"))
         self.values: tuple[str, dict[str, str]] | None = None
+        self.member_url = ""
         form = QFormLayout(self)
         self.entries: dict[str, QLineEdit] = {}
         for key, label in self.FIELDS:
@@ -449,6 +478,13 @@ class NewListDialog(Dialog):
             add_row(form, t(label), entry)
             self.entries[key] = entry
         self.entries["name"].setPlaceholderText("list@example.org")
+        self.dynamic = QCheckBox(t("dl.f.dynamic"))
+        self.url = QLineEdit()
+        self.url.setPlaceholderText(t("dl.f.url_hint"))
+        self.url.setEnabled(False)
+        self.dynamic.toggled.connect(self.url.setEnabled)
+        form.addRow(self.dynamic)
+        add_row(form, t("dl.f.url"), self.url)
         form.addRow(muted(t("dl.f.static_note")))
         self.error = StatusLabel()
         form.addRow(self.error)
@@ -464,5 +500,13 @@ class NewListDialog(Dialog):
             self.error.set("danger", str(exc))
             self.entries["name"].setFocus()
             return
+        self.member_url = ""
+        if self.dynamic.isChecked():
+            try:
+                self.member_url = api.validate_member_url(self.url.text())
+            except ValueError as exc:
+                self.error.set("danger", str(exc))
+                self.url.setFocus()
+                return
         self.values = (name, {k: get[k] for k in ("displayName", "description") if get[k]})
         self.accept()

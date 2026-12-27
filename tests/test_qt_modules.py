@@ -1289,6 +1289,15 @@ def test_lists_page_dynamic_and_new_list(window_for, admin_profile):
     dialog.entries["displayName"].setText("New")
     dialog.collect()
     assert dialog.values == ("new@example.org", {"displayName": "New"})
+    assert dialog.member_url == "" and not dialog.url.isEnabled()
+    dialog.values = None
+    dialog.dynamic.setChecked(True)
+    dialog.collect()  # a dynamic list needs its rule
+    assert dialog.values is None and dialog.error.kind == "danger"
+    dialog.url.setText("??sub?(ou=Sales)")
+    dialog.collect()
+    assert dialog.member_url == "ldap:///??sub?(ou=Sales)" and dialog.values is not None
+    assert page.rule_btn.isVisibleTo(page)
 
 
 def test_lists_fall_back_to_find(window_for, admin_profile):

@@ -1225,7 +1225,7 @@
   "dl.save_properties": "Salva le proprietà…",
   "dl.owners_note": "I proprietari sono solo mostrati: la documentazione delle API non prevede una richiesta da amministratore per cambiarli.",
   "dl.f.name": "Indirizzo della lista",
-  "dl.f.static_note": "Viene creata una lista statica: i membri si aggiungono dopo, nella sua scheda.",
+  "dl.f.static_note": "Senza regola viene creata una lista statica: i membri si aggiungono dopo, nella sua scheda.",
   "find.open_list": "Apri la scheda della lista",
   "account.tab.ooo": "Risposta automatica",
   "account.tab.forwarding": "Inoltro",
@@ -3169,5 +3169,18 @@
   "maintp.cancel.title": "Arresto della ricostruzione dell'indice di {name}",
   "maintp.cancel": "fermare la ricostruzione dell'indice di ricerca di {name}",
   "maintp.cancel.line": "L'indice resta incompleto finché non lo ricostruisci di nuovo.",
-  "maintp.cancel.undo": "Ricostruisci l'indice di ricerca"
+  "maintp.cancel.undo": "Ricostruisci l'indice di ricerca",
+  "dl.err.url": "Scrivi la regola della lista dinamica: una ricerca LDAP, su una sola riga.",
+  "dl.f.dynamic": "Lista dinamica: i membri li trova una regola",
+  "dl.f.url": "Regola dei membri (ricerca LDAP)",
+  "dl.f.url_hint": "il prefisso ldap:/// viene aggiunto da solo",
+  "dl.rule": "Regola dei membri…",
+  "dl.dynamic_rule": "Lista dinamica, i membri seguono la regola: {url}",
+  "dlp.dynamic": "creare la lista dinamica {name}",
+  "dlp.dynamic.rule": "Regola dei membri: {url}",
+  "dlp.dynamic.note": "Carbonio non controlla la regola quando la salvi: una regola sbagliata dà una lista senza membri, o con membri inattesi. Dopo, apri la lista e guarda chi contiene.",
+  "dlp.rule.title": "Regola dei membri di {name}",
+  "dlp.rule": "cambiare la regola dei membri della lista dinamica {name}",
+  "dlp.rule.undo": "rimettere la regola {url}",
+  "dlp.err.static": "{name} è una lista statica: non ha una regola dei membri."
 }

@@ -935,8 +935,10 @@ policies and service credentials (`carbonio auth ...`), white-label logos upload
   RenameCalendarResource) and mailbox maintenance on the account card
   (`accounts/maintenance.py`: GetMailbox, RecalculateMailboxCounts, ReIndex start /
   status / cancel; the words of ReIndex `status` are not listed on its page, unknown
-  ones are shown as the server gives them). Still to do: dynamic lists, system
-  retention policies, FlushCache; 7 (SAML: its page does not say how to authenticate
+  ones are shown as the server gives them). Dynamic lists (`CreateDistributionList` with `dynamic`,
+  `memberURL`; `zimbraIsACLGroup` sent as FALSE because the attribute table marks it
+  required and immutable in a dynamic group: an assumption to check on a real server).
+  Still to do: system retention policies, FlushCache; 7 (SAML: its page does not say how to authenticate
   the calls, ask the maintainer).
 
 **Decisions**:

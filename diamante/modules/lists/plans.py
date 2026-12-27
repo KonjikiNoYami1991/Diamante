@@ -56,6 +56,58 @@ def plan_create(name: str, attrs: dict[str, accounts_api.AttrValue]) -> Plan:
     return plan
 
 
+def plan_create_dynamic(name: str, url: str, attrs: dict[str, accounts_api.AttrValue]) -> Plan:
+    """A dynamic list: its members are whoever its rule (an LDAP query) finds."""
+    name = accounts_api.validate_email(name, "list")
+    url = api.validate_member_url(url)
+    api.attr_elements(attrs)
+    plan = Plan(title=t("dlp.create.title", name=name), account=name)
+    lines = [t("dlp.dynamic.rule", url=url)]
+    lines += [f"{_prop(k)}: {_value(k, str(v))}" for k, v in attrs.items()]
+    plan.steps.append(
+        Step(
+            PlannedChange(
+                "dl.create_dynamic",
+                name,
+                t("dlp.dynamic", name=name),
+                tuple(lines),
+                {"attrs": dict(attrs), "memberURL": url},
+            ),
+            run=lambda c: api.create_dynamic_list(c, name, url, attrs),
+            rollback=t("dlp.create.undo", name=name),
+        )
+    )
+    plan.notes.append(t("dlp.dynamic.note"))
+    return plan
+
+
+def plan_member_url(dl: DistList, url: str) -> Plan:
+    """A new rule for a dynamic list (ModifyDistributionList, ``memberURL``)."""
+    if not dl.dynamic:
+        raise ValueError(t("dlp.err.static", name=dl.name))
+    url = api.validate_member_url(url)
+    old = api.member_url(dl)
+    plan = Plan(title=t("dlp.rule.title", name=dl.name), account=dl.name)
+    if url == old:
+        plan.notes.append(t("plan.already_set"))
+        return plan
+    plan.steps.append(
+        Step(
+            PlannedChange(
+                "dl.member_url",
+                dl.name,
+                t("dlp.rule", name=dl.name),
+                (f"{old or t('plan.empty')} → {url}",),
+                {"dl_id": dl.id, "old": old, "new": url},
+            ),
+            run=lambda c: api.set_member_url(c, dl.id, url),
+            rollback=t("dlp.rule.undo", url=old or t("plan.empty")),
+        )
+    )
+    plan.notes.append(t("dlp.dynamic.note"))
+    return plan
+
+
 def plan_rename(dl: DistList, new_name: str) -> Plan:
     """A new address (RenameDistributionList); the old one is not kept as an alias."""
     new_name = accounts_api.validate_email(new_name.strip().lower(), "list")

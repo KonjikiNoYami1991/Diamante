@@ -73,7 +73,9 @@ panel guide in docs/ROADMAP.md ("After 1.3.0 — console parity").
 - [x] Rename of lists and resources
 - [x] Mailbox maintenance on the account card (GetMailbox, RecalculateMailboxCounts,
       ReIndex)
-- [ ] Dynamic lists, system retention policies, FlushCache
+- [x] Dynamic lists: create with the members rule, change the rule
+- [ ] System retention policies (the admin guide names them only for classes of
+      service and Backup; `lifetime` format not stated: ask before building), FlushCache
 - [ ] SAML configuration (official REST API)
 - [ ] Bind passwords of external LDAP (write-only field, never shown)
 
