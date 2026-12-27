@@ -932,8 +932,12 @@ policies and service credentials (`carbonio auth ...`), white-label logos upload
   away is refused from the signed-in account and from the last global administrator.
   Delegated roles are not changed (documented for the CLI only).
 - ✅ 6 (part). Rename of lists and resources (RenameDistributionList,
-  RenameCalendarResource). Still to do: dynamic lists, system retention policies,
-  mailbox maintenance; 7 (SAML).
+  RenameCalendarResource) and mailbox maintenance on the account card
+  (`accounts/maintenance.py`: GetMailbox, RecalculateMailboxCounts, ReIndex start /
+  status / cancel; the words of ReIndex `status` are not listed on its page, unknown
+  ones are shown as the server gives them). Still to do: dynamic lists, system
+  retention policies, FlushCache; 7 (SAML: its page does not say how to authenticate
+  the calls, ask the maintainer).
 
 **Decisions**:
 - The checks send only the attributes their reference pages list, with the values

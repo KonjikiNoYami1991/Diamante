@@ -71,8 +71,9 @@ panel guide in docs/ROADMAP.md ("After 1.3.0 — console parity").
 - [x] Administrators page (list; give / take away global administration). Delegated
       roles: no documented API (CLI only)
 - [x] Rename of lists and resources
-- [ ] Dynamic lists, system retention policies, mailbox maintenance (ReIndex,
-      RecalculateMailboxCounts, FlushCache)
+- [x] Mailbox maintenance on the account card (GetMailbox, RecalculateMailboxCounts,
+      ReIndex)
+- [ ] Dynamic lists, system retention policies, FlushCache
 - [ ] SAML configuration (official REST API)
 - [ ] Bind passwords of external LDAP (write-only field, never shown)
 

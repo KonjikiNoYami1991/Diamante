@@ -569,3 +569,49 @@ def test_read_features_in_effect_and_own(admin_profile, mocked):
     sent = mocked.bodies("GetAccountRequest")
     assert [b["applyCos"] for b in sent] == [1, 0]
     assert "zimbraFeatureCalendarEnabled" in sent[0]["attrs"].split(",")
+
+
+# ------------------------------------------------------------- maintenance
+def test_mailbox_maintenance(admin_profile, mocked, tmp_path):
+    from diamante.core.audit import AuditLog
+    from diamante.core.i18n import t
+    from diamante.modules.accounts import maintenance
+
+    c = client(admin_profile)
+    mocked.on("GetMailboxRequest", env("GetMailboxResponse", {"mbox": [{"mbxid": 7, "s": 2048}]}))
+    assert maintenance.mailbox_size(c, UID) == (7, 2048)
+    assert mocked.bodies("GetMailboxRequest")[0] == {"_jsns": NS_ADMIN, "mbox": {"id": UID}}
+    assert "2 KB" in maintenance.size_words(2048)
+    running = {
+        "status": "running",
+        "progress": [{"numSucceeded": 10, "numFailed": 1, "numRemaining": 5}],
+    }
+    mocked.on("ReIndexRequest", env("ReIndexResponse", running))
+    state = maintenance.reindex(c, UID, "status")
+    assert state.remaining == 5 and t("maint.index.running") in state.words()
+    assert "5" in state.words()
+    assert maintenance.IndexState("odd").words() == t("maint.index.other", status="odd")
+    with pytest.raises(ValueError):
+        maintenance.reindex(c, UID, "delete")
+
+    account = api.Account("user@example.org", UID, {})
+    writable = admin_profile.model_copy(update={"write_mode_enabled": True})
+    mocked.on(
+        "RecalculateMailboxCountsRequest",
+        env("RecalculateMailboxCountsResponse", {"mbox": [{"id": UID, "used": 4096}]}),
+    )
+    mocked.on("ReIndexRequest", env("ReIndexResponse", {"status": "started"}))
+    mocked.on("ReIndexRequest", env("ReIndexResponse", {"status": "cancelled"}))
+    audit = AuditLog(tmp_path / "a.jsonl")
+    w = client(writable)
+    for plan in (
+        maintenance.plan_recalculate(account),
+        maintenance.plan_reindex(account),
+        maintenance.plan_cancel_reindex(account),
+    ):
+        assert plans.plan_succeeded(plans.run_plan(w, writable, plan, dry_run=False, audit=audit))
+    assert [b["action"] for b in mocked.bodies("ReIndexRequest")] == ["status", "start", "cancel"]
+    assert mocked.bodies("ReIndexRequest")[1]["mbox"] == {"id": UID}
+    assert [e["action"] for e in audit.entries()] == [
+        "mailbox.recalculate", "mailbox.reindex", "mailbox.reindex_cancel",
+    ]  # fmt: skip

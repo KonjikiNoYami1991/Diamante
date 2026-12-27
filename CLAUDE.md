@@ -239,13 +239,14 @@ Requests currently used (re-check each page when it changes or before touching i
   GetAllCos, GetAllDistributionLists, GetAllDomains, GetAllEffectiveRights,
   GetAllServers, GetAllVolumes, GetCalendarResource, GetCos, GetDataSources,
   GetDistributionList, GetDomain, GetDomainCert, GetGrants, GetMailQueue,
-  GetMailQueueInfo, GetQuotaUsage, GetServer, GetServerStats, GetServiceStatus,
-  GetSessions, GetShareInfo, GetVersionInfo, GrantRight, MailQueueAction,
-  MailQueueFlush, ModifyAccount, ModifyCalendarResource, ModifyConfig, ModifyCos,
-  ModifyDistributionList, ModifyDomain, ModifyServer, ModifyVolume, RemoveAccountAlias,
-  RemoveDistributionListAlias, RemoveDistributionListMember, RenameAccount,
-  RenameCalendarResource, RenameCos, RenameDistributionList, RevokeRight,
-  SearchDirectory, SetCurrentVolume, SetPassword, SyncGalAccount.
+  GetMailQueueInfo, GetMailbox, GetQuotaUsage, GetServer, GetServerStats,
+  GetServiceStatus, GetSessions, GetShareInfo, GetVersionInfo, GrantRight,
+  MailQueueAction, MailQueueFlush, ModifyAccount, ModifyCalendarResource, ModifyConfig,
+  ModifyCos, ModifyDistributionList, ModifyDomain, ModifyServer, ModifyVolume, ReIndex,
+  RecalculateMailboxCounts, RemoveAccountAlias, RemoveDistributionListAlias,
+  RemoveDistributionListMember, RenameAccount, RenameCalendarResource, RenameCos,
+  RenameDistributionList, RevokeRight, SearchDirectory, SetCurrentVolume, SetPassword,
+  SyncGalAccount.
 - `urn:zimbraAccount`: Auth, CreateSignature, EndSession, GetInfo, GetPrefs,
   GetSignatures, GetVersionInfo, ModifyPrefs, ModifySignature.
 - `urn:zimbraMail`: CreateWaitSet, DestroyWaitSet, FolderAction (grant / !grant only),

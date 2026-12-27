@@ -34,6 +34,8 @@ sono solo nel [changelog inglese](CHANGELOG.md). Il progetto usa il
 - Pagina **Amministratori**: ogni amministratore globale e delegato con stato e ultimo accesso;
   dai o togli l'amministrazione globale (mai all'account con cui Diamante è collegato, mai
   all'ultimo amministratore globale).
+- Menu **Casella** nella scheda dell'account: dimensione della casella, ricalcolo di spazio e
+  conteggi delle cartelle, ricostruzione dell'indice di ricerca (avvio, stato, arresto).
 - **Rinomina** di una lista di distribuzione o di una risorsa di calendario dalla sua scheda.
 - Le impostazioni con più valori, gli script e i testi dei messaggi si aprono in una finestra (il
   pulsante *…*), un valore per riga.

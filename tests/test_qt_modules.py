@@ -2777,3 +2777,26 @@ def test_servers_page_volumes_tab(window_for, admin_profile, monkeypatch):
     dialog.path.setText("/opt/zextras/store-old")
     dialog.collect()
     assert dialog.values == ("old", "/opt/zextras/store-old", 1, True, 4096)
+
+
+def test_account_mailbox_menu(window_for, admin_profile, confirmations, monkeypatch):
+    """Mailbox maintenance: reads go to the status line, writes ask first."""
+    from diamante.modules.accounts import api, maintenance
+
+    window = window_for(admin_profile.model_copy(update={"enabled_modules": ["accounts"]}))
+    page = page_of(window, "accounts")
+    page.account = api.Account("user@example.org", "acc-1", {})
+    monkeypatch.setattr(page, "client", lambda: object())
+    monkeypatch.setattr(maintenance, "mailbox_size", lambda _c, _i: (7, 2048))
+    page.start = lambda work, done, **_k: done(work())
+    page.mailbox_size()
+    assert "user@example.org" in page.status.text() and "2 KB" in page.status.text()
+    monkeypatch.setattr(
+        maintenance, "reindex", lambda _c, _i, action: maintenance.IndexState("idle")
+    )
+    page.index_status()
+    assert t("maint.index.idle") in page.status.text()
+    built = []
+    monkeypatch.setattr(page.runner, "build", lambda make, **_k: built.append(make(None)))
+    page.maintain(maintenance.plan_reindex)
+    assert built[0].steps[0].change.action == "mailbox.reindex"

@@ -34,6 +34,8 @@ uses [Semantic Versioning](https://semver.org/).
 - **Administrators** page: every global and delegated administrator with status and last
   sign-in; give or take away global administration (never from the account Diamante is signed
   in with, never from the last global administrator).
+- **Mailbox** menu on the account card: size of the mailbox, recalculate space and folder
+  counts, rebuild the search index (start, state, stop).
 - **Rename** a distribution list or a calendar resource from its card.
 - Settings with many values, scripts and message texts open in a window (the *…* button), one
   value per line.

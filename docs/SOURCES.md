@@ -109,6 +109,7 @@ the audit log.
 | [GetGrants](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/GetGrants.html) | read | Accounts, Reports |
 | [GetMailQueueInfo](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/GetMailQueueInfo.html) | read | Health |
 | [GetMailQueue](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/GetMailQueue.html) | read | Mail queue |
+| [GetMailbox](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/GetMailbox.html) | read | Accounts |
 | [GetQuotaUsage](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/GetQuotaUsage.html) | read | Health |
 | [GetServerStats](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/GetServerStats.html) | read | Health |
 | [GetServer](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/GetServer.html) | read | Servers and configuration |
@@ -127,6 +128,8 @@ the audit log.
 | [ModifyDomain](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/ModifyDomain.html) | write | Domains and classes of service |
 | [ModifyServer](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/ModifyServer.html) | write | Servers and configuration |
 | [ModifyVolume](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/ModifyVolume.html) | write | Servers and configuration |
+| [ReIndex](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/ReIndex.html) | write | Accounts |
+| [RecalculateMailboxCounts](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/RecalculateMailboxCounts.html) | write | Accounts |
 | [RemoveAccountAlias](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/RemoveAccountAlias.html) | write | Accounts |
 | [RemoveDistributionListAlias](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/RemoveDistributionListAlias.html) | write | Distribution lists |
 | [RemoveDistributionListMember](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/RemoveDistributionListMember.html) | write | Accounts |

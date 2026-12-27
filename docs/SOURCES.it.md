@@ -109,6 +109,7 @@ annotate nel registro di audit.
 | [GetGrants](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/GetGrants.html) | lettura | Account, Report |
 | [GetMailQueueInfo](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/GetMailQueueInfo.html) | lettura | Salute |
 | [GetMailQueue](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/GetMailQueue.html) | lettura | Code di posta |
+| [GetMailbox](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/GetMailbox.html) | lettura | Account |
 | [GetQuotaUsage](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/GetQuotaUsage.html) | lettura | Salute |
 | [GetServerStats](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/GetServerStats.html) | lettura | Salute |
 | [GetServer](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/GetServer.html) | lettura | Server e configurazione |
@@ -127,6 +128,8 @@ annotate nel registro di audit.
 | [ModifyDomain](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/ModifyDomain.html) | scrittura | Domini e classi di servizio |
 | [ModifyServer](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/ModifyServer.html) | scrittura | Server e configurazione |
 | [ModifyVolume](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/ModifyVolume.html) | scrittura | Server e configurazione |
+| [ReIndex](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/ReIndex.html) | scrittura | Account |
+| [RecalculateMailboxCounts](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/RecalculateMailboxCounts.html) | scrittura | Account |
 | [RemoveAccountAlias](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/RemoveAccountAlias.html) | scrittura | Account |
 | [RemoveDistributionListAlias](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/RemoveDistributionListAlias.html) | scrittura | Liste di distribuzione |
 | [RemoveDistributionListMember](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/RemoveDistributionListMember.html) | scrittura | Account |

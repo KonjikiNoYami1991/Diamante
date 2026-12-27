@@ -36,7 +36,16 @@ from PySide6.QtWidgets import (
 
 from diamante.core.errors import DiamanteError
 from diamante.core.i18n import t
-from diamante.modules.accounts import MODULE_ID, api, features, plans, quota, shares, text
+from diamante.modules.accounts import (
+    MODULE_ID,
+    api,
+    features,
+    maintenance,
+    plans,
+    quota,
+    shares,
+    text,
+)
 from diamante.modules.accounts.qt_features import FeaturesTab
 from diamante.modules.accounts.qt_mail import (
     AccessTab,
@@ -260,6 +269,16 @@ class AccountsPage(ModulePage):
             [
                 (t("account.rename"), self.rename),
                 (t("account.delete"), self.delete),
+            ],
+        )
+        self.card.add_menu_action(
+            t("maint.menu"),
+            [
+                (t("maint.size_action"), self.mailbox_size),
+                (t("maint.recalc"), lambda: self.maintain(maintenance.plan_recalculate)),
+                (t("maint.reindex"), lambda: self.maintain(maintenance.plan_reindex)),
+                (t("maint.index_status"), self.index_status),
+                (t("maint.cancel"), lambda: self.maintain(maintenance.plan_cancel_reindex)),
             ],
         )
         self.card.add_action(self.button("account.open_mailbox", self.open_mailbox))
@@ -722,6 +741,41 @@ class AccountsPage(ModulePage):
             self.status.set("warning", t("account.delete_mismatch"))
             return
         self.runner.build(lambda _c: plans.plan_delete(account), reload=None, after=self.forget)
+
+    # -- mailbox maintenance -----------------------------------------------------
+    def _ask_server(self, work: Any, words: Any) -> None:
+        """A read on the open account: the answer goes to the status line."""
+        account = self._need_account()
+        if account is None or self.busy:
+            return
+
+        def safe() -> Any:
+            try:
+                return work(self.client(), account.id)
+            except Exception:
+                self.drop_client()
+                raise
+
+        self.start(
+            safe,
+            lambda found: self.status.set("ok", f"{account.name}: {words(found)}"),
+            text=t("qt.working"),
+            failed_key="queue.error",
+        )
+
+    def mailbox_size(self) -> None:
+        self._ask_server(maintenance.mailbox_size, lambda r: maintenance.size_words(r[1]))
+
+    def index_status(self) -> None:
+        self._ask_server(
+            lambda c, account_id: maintenance.reindex(c, account_id, "status"),
+            lambda state: state.words(),
+        )
+
+    def maintain(self, build: Any) -> None:
+        account = self._need_account()
+        if account is not None:
+            self.runner.build(lambda _c: build(account), reload=None)
 
     def forget(self) -> None:
         """The account no longer exists: empty the card."""
