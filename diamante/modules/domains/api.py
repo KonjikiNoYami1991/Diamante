@@ -24,8 +24,11 @@ from __future__ import annotations
 
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
+from functools import cache
+from pathlib import Path
 from typing import Any
 
+from diamante.core.attrcat import Attr, Values, load
 from diamante.core.auth import NS_ADMIN
 from diamante.core.errors import DiamanteError
 from diamante.core.redact import redact
@@ -68,10 +71,36 @@ COS_SETTINGS = (
     "zimbraMailHostPool",
     "zimbraNotes",
 )
-# What Diamante changes on a domain / class of service (the settings and policies shown
-# on the cards, nothing else): ModifyDomain / ModifyCos refuse anything outside these.
+# What the Settings / Policies forms of the cards change. ModifyDomain / ModifyCos
+# accept these and the attributes of the catalogues below, nothing else.
 DOMAIN_EDITABLE = frozenset(a for a in DOMAIN_SETTINGS if a != "zimbraDomainType")
 COS_EDITABLE = frozenset(COS_SETTINGS)
+DOMAIN_CATALOG = Path(__file__).with_name("domain.json")
+
+
+def domain_catalog() -> tuple[Attr, ...]:
+    """Every other setting of a domain ("All settings" tab), built by
+    ``tools/attr_catalog.py`` from the official attribute table."""
+    return load(DOMAIN_CATALOG, "dmn")
+
+
+def cos_catalog() -> tuple[Attr, ...]:
+    """Every other setting of a class of service (same catalogue as the accounts)."""
+    from diamante.modules.accounts import features
+
+    return features.catalog(features.COS)
+
+
+@cache
+def domain_allowed() -> frozenset[str]:
+    return DOMAIN_EDITABLE | {a.name for a in domain_catalog()}
+
+
+@cache
+def cos_allowed() -> frozenset[str]:
+    return COS_EDITABLE | {a.name for a in cos_catalog()}
+
+
 # Attributes deprecated since 26.9.0 (unified quota): marked when shown.
 DEPRECATED = frozenset(
     {
@@ -285,6 +314,19 @@ def get_domain(client: SoapClient, name: str) -> Domain:
     return _domain(nodes[0])
 
 
+def domain_values(client: SoapClient, name: str, own: Domain | None = None) -> Values:
+    """A domain's values for the "All settings" tab: GetDomain with ``applyConfig`` 1
+    gives the values in effect (unset ones come from the global configuration), with
+    0 only what is set on the domain."""
+    own = own or get_domain(client, name)
+    resp = client.call(
+        "GetDomainRequest", NS_ADMIN, {"applyConfig": 1, "domain": {"by": "name", "_content": name}}
+    )
+    nodes = _nodes(resp, "domain")
+    effective = _domain(nodes[0]).attrs if nodes else dict(own.attrs)
+    return Values(effective=dict(effective), own=dict(own.attrs))
+
+
 def all_cos(client: SoapClient) -> list[Cos]:
     resp = client.call("GetAllCosRequest", NS_ADMIN)
     return sorted((_cos(c) for c in _nodes(resp, "cos")), key=lambda c: c.name)
@@ -444,7 +486,7 @@ def modify_domain(client: SoapClient, domain_id: str, attrs: dict[str, list[str]
     client.call(
         "ModifyDomainRequest",
         NS_ADMIN,
-        {"id": domain_id, "a": _elements(attrs, DOMAIN_EDITABLE)},
+        {"id": domain_id, "a": _elements(attrs, domain_allowed())},
         idempotent=False,
     )
 
@@ -456,6 +498,6 @@ def modify_cos(client: SoapClient, cos_id: str, attrs: dict[str, list[str]]) -> 
     client.call(
         "ModifyCosRequest",
         NS_ADMIN,
-        {"id": {"_content": cos_id}, "a": _elements(attrs, COS_EDITABLE)},
+        {"id": {"_content": cos_id}, "a": _elements(attrs, cos_allowed())},
         idempotent=False,
     )

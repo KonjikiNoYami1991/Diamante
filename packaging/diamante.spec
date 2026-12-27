@@ -39,6 +39,7 @@ DATAS = [
     (str(ROOT / "diamante" / "assets"), "diamante/assets"),
     (str(ROOT / "diamante" / "modules" / "accounts" / "features.json"), "diamante/modules/accounts"),
     (str(ROOT / "diamante" / "modules" / "servers" / "config.json"), "diamante/modules/servers"),
+    (str(ROOT / "diamante" / "modules" / "domains" / "domain.json"), "diamante/modules/domains"),
 ]
 # The GUI is Qt (PySide6-Essentials, M16); Tk is never shipped.
 NOT_SHIPPED = ["tkinter", "_tkinter"]

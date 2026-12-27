@@ -2519,3 +2519,88 @@ def test_every_dialog_follows_the_same_hierarchy(window_for, admin_profile, monk
     assert set(seen["buttons"]) == {"Elimina", t("dialog.cancel")}
     assert seen["default"] == seen["escape"] == t("dialog.cancel")  # the safe answer
     assert seen["parent"] is window
+
+
+def test_domain_and_cos_all_settings_tabs(window_for, admin_profile, monkeypatch):
+    from diamante.core.attrcat import Values
+    from diamante.modules.domains import api, plans
+
+    profile = admin_profile.model_copy(update={"enabled_modules": ["domains"]})
+    page = page_of(window_for(profile), "domains")
+    cos = api.Cos("standard", "c-std", attrs={"zimbraPasswordMinUpperCaseChars": ["1"]})
+    org = api.Domain("example.org", "d1", {"zimbraAuthMech": ["ldap"]})
+    view = api.Overview([org], [cos], {"example.org": api.DomainCounts("example.org")})
+    values = Values(
+        effective={"zimbraAuthMech": ["ldap"], "zimbraPublicSharingEnabled": ["TRUE"]},
+        own=dict(org.attrs),
+    )
+    page.loaded(view)
+    page.domain_loaded((org, view, [], values))
+    tree = page.domain_all
+    assert tree.items["zimbraAuthMech"].text(0) == t("dmn.zimbraAuthMech")
+    assert tree.items["zimbraAuthMech"].text(2) == t("dom.all.domain.own")
+    assert tree.items["zimbraPublicSharingEnabled"].text(2) == t("dom.all.domain.global")
+    assert tree.changed() == {}
+    tree.editors["zimbraPublicSharingEnabled"].put(["FALSE"])
+    tree.set_inherit("zimbraAuthMech")
+    built = []
+    monkeypatch.setattr(page.runner, "build", lambda make, **_k: built.append(make(None)))
+    page.save_domain_all()
+    lines = "\n".join(built[0].steps[0].change.lines)
+    assert t("dmn.zimbraPublicSharingEnabled") in lines and t("dmn.zimbraAuthMech") in lines
+
+    page.cos_loaded((cos, view, {}))
+    spin = page.cos_all.editors["zimbraPasswordMinUpperCaseChars"]
+    assert spin.get() == ["1"] and page.cos_all.changed() == {}
+    spin.put(["2"])
+    page.save_cos_all()
+    assert isinstance(built[1], plans.Plan) and len(built[1].steps) == 1
+    page.close_cos()
+    assert page.cos_all.changed() == {}
+
+
+def test_settings_tree_many_values_and_long_text(qapp, monkeypatch):
+    from diamante.core.attrcat import Attr
+    from diamante.qt import attrtree
+
+    many = attrtree.editor_for(Attr("zimbraAutoProvAttrMap", "g", "string", "dmn", multi=True))
+    field = many.widget
+    many.put(["sn=sn", "cn=displayName"])
+    assert not field.line.isReadOnly() and many.get() == ["sn=sn", "cn=displayName"]
+    field.line.setText("a=b, c=d")
+    assert many.get() == ["a=b", "c=d"]
+    # a value with a comma cannot be typed in the line: the window edits it
+    many.put(["ou=people,dc=example,dc=org", "x"])
+    assert field.line.isReadOnly() and many.get() == ["ou=people,dc=example,dc=org", "x"]
+    asked = []
+
+    def answer(_parent, title, label, value):
+        asked.append(value)
+        return value + "\n\n uid=%u,ou=staff \n"
+
+    monkeypatch.setattr(attrtree, "ask_text", answer)
+    field.edit()
+    assert asked == ["ou=people,dc=example,dc=org\nx"]
+    assert many.get() == ["ou=people,dc=example,dc=org", "x", "uid=%u,ou=staff"]
+    monkeypatch.setattr(attrtree, "ask_text", lambda *_a: None)  # cancelled
+    field.edit()
+    assert len(many.get()) == 3
+
+    script = Attr("zimbraAdminSieveScriptBefore", "g", "string", "dmn")
+    assert attrtree.is_long(script)
+    assert not attrtree.is_long(Attr("zimbraAuthMech", "g", "string", "dmn", max=512))
+    long = attrtree.editor_for(script)
+    long.put(['require "fileinto";\nkeep;'])
+    assert long.widget.line.isReadOnly() and long.get() == ['require "fileinto";\nkeep;']
+    monkeypatch.setattr(attrtree, "ask_text", lambda *_a: "keep;")
+    long.widget.edit()
+    assert long.get() == ["keep;"] and not long.widget.line.isReadOnly()
+
+
+def test_text_dialog_belongs_to_its_window(qapp):
+    from diamante.qt.dialogs import TextDialog
+
+    owner = QWidget()
+    dialog = TextDialog(owner, "Title", "One value per line", "a\nb")
+    assert dialog.parentWidget() is owner.window()
+    assert dialog.text.toPlainText() == "a\nb" and dialog.text.accessibleName() == "Title"

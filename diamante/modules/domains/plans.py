@@ -6,6 +6,7 @@ from __future__ import annotations
 
 from collections.abc import Callable, Mapping
 
+from diamante.core.attrcat import Attr
 from diamante.core.i18n import t
 from diamante.core.writes import PlannedChange
 from diamante.modules.accounts.plans import Plan, Step
@@ -104,5 +105,70 @@ def plan_cos(cos: api.Cos, wanted: Wanted, servers: Mapping[str, str]) -> Plan:
         wanted=wanted,
         label=label,
         show=show,
+        run=lambda c, attrs: api.modify_cos(c, cos.id, attrs),  # type: ignore[arg-type]
+    )
+
+
+def _catalog_plan(
+    catalog: tuple[Attr, ...],
+    *,
+    title: str,
+    target: str,
+    action: str,
+    summary: str,
+    before: Mapping[str, list[str]],
+    wanted: Wanted,
+    run: Callable[[object, dict[str, list[str]]], None],
+) -> Plan:
+    """A plan for attributes of a catalogue: labels and values in words."""
+    attrs = {a.name: a for a in catalog}
+
+    def show(name: str, values: list[str]) -> str:
+        if not values:
+            return t("plan.empty")
+        attr = attrs.get(name)
+        return ", ".join(attr.words(v) if attr is not None else v for v in values)
+
+    def label(name: str) -> str:
+        attr = attrs.get(name)
+        return attr.label if attr is not None else name
+
+    return _plan(
+        title=title,
+        target=target,
+        action=action,
+        summary=summary,
+        before=before,
+        wanted=wanted,
+        label=label,
+        show=show,
+        run=run,
+    )
+
+
+def plan_domain_settings(domain: api.Domain, wanted: Wanted) -> Plan:
+    """ "All settings" tab of a domain; removing a value goes back to the global one."""
+    return _catalog_plan(
+        api.domain_catalog(),
+        title=t("dmp.title", name=domain.name),
+        target=domain.name,
+        action="domain.modify",
+        summary=t("dmp.modify", name=domain.name),
+        before=domain.attrs,
+        wanted=wanted,
+        run=lambda c, attrs: api.modify_domain(c, domain.id, attrs),  # type: ignore[arg-type]
+    )
+
+
+def plan_cos_settings(cos: api.Cos, wanted: Wanted) -> Plan:
+    """ "All settings" tab of a class of service."""
+    return _catalog_plan(
+        api.cos_catalog(),
+        title=t("cpp.title", name=cos.name),
+        target=cos.name,
+        action="cos.modify",
+        summary=t("cpp.modify", name=cos.name),
+        before=cos.attrs,
+        wanted=wanted,
         run=lambda c, attrs: api.modify_cos(c, cos.id, attrs),  # type: ignore[arg-type]
     )

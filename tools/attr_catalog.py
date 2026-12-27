@@ -6,8 +6,15 @@ from attrs.js, the data behind the official table of Carbonio directory attribut
 
 Usage: python tools/attr_catalog.py PATH/TO/attrs.js
 
-- diamante/modules/accounts/features.json: the features and preferences of an account
-  listed in tools/feature_labels.py (locale keys ``feat.*``).
+- diamante/modules/accounts/features.json: every setting an administrator can give an
+  account or a class of service (``scope``: account, cos): features and preferences
+  (tools/feature_labels.py) and profile data, delivery, password, session, retention,
+  mobile and other policies (tools/policy_labels.py) in words (locale keys ``feat.*``),
+  the others in the "advanced" group under their own name. What another form of the
+  card already edits is left out of that scope.
+- diamante/modules/domains/domain.json: every setting an administrator can give a
+  domain (``dmn.*``): tools/domain_labels.py, the labels tools/config_labels.py has
+  for the same attribute, the others in "advanced".
 - diamante/modules/servers/config.json: every setting an administrator can give the
   global configuration or a server, except secrets, keys, certificates and values the
   server keeps for itself; those in tools/config_labels.py in words (``cfg.*``), the
@@ -24,13 +31,15 @@ import json
 import re
 import sys
 from pathlib import Path
-from types import ModuleType
+from types import ModuleType, SimpleNamespace
 from typing import Any
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import config_labels  # noqa: E402
+import domain_labels  # noqa: E402
 import feature_labels  # noqa: E402
+import policy_labels  # noqa: E402
 
 LOCALES = ROOT / "diamante" / "locales"
 TYPES = {
@@ -47,6 +56,8 @@ TYPES = {
     "email",
     "cs_emailp",
 }
+# also shown as plain text in the account, class of service and domain catalogues
+WIDE = TYPES | {"regex", "phone", "id"}
 NO_LIMIT = {"duration": ("0", "9223372036854775807")}
 # never shown: secrets, keys, certificates, licences, access lists and internal values
 SECRET = {
@@ -99,24 +110,6 @@ def _entry(node: dict[str, Any], group: str, default_key: str) -> dict[str, obje
     return entry
 
 
-def features(defs: dict[str, dict[str, Any]]) -> list[dict[str, object]]:
-    out = []
-    for name, (group, _it, _en) in feature_labels.LABELS.items():
-        node = defs.get(name)
-        if node is None:
-            raise SystemExit(f"{name}: not in the table")
-        if "account" not in node["optionalIn"]:
-            raise SystemExit(f"{name}: not an account attribute")
-        if node["deprecated"]:
-            raise SystemExit(f"{name}: deprecated since {node['deprecatedSince']}")
-        if node["type"] not in TYPES:
-            raise SystemExit(f"{name}: type {node['type']} not handled")
-        out.append(_entry(node, group, "defaultCosValues"))
-    order = list(feature_labels.GROUPS)
-    out.sort(key=lambda e: order.index(str(e["group"])))
-    return out
-
-
 def config(defs: dict[str, dict[str, Any]]) -> list[dict[str, object]]:
     labelled = config_labels.LABELS
     for name in labelled:
@@ -156,7 +149,139 @@ def config(defs: dict[str, dict[str, Any]]) -> list[dict[str, object]]:
     return out
 
 
-def write_locales(prefix: str, labels: ModuleType, entries: list[dict[str, object]]) -> None:
+def _hidden(name: str, vetted: bool = False) -> bool:
+    """``vetted``: labelled by hand, so a name that only looks like a secret is fine."""
+    return (
+        name in SECRET
+        or name in INTERNAL
+        or (_secret_like(name) and not vetted)
+        or name.endswith("ExtraObjectClass")
+        or name == "zimbraPreAuthKey"
+    )
+
+
+def _merged(*modules: ModuleType) -> SimpleNamespace:
+    """Label sets as one (groups in order, "advanced" last)."""
+    groups: dict[str, tuple[str, str]] = {}
+    labels: dict[str, tuple[str, str, str]] = {}
+    values: dict[str, tuple[str, str]] = {}
+    for module in modules:
+        for key, words in module.GROUPS.items():
+            groups.setdefault(key, words)
+        for name, words in module.LABELS.items():
+            if name in labels:
+                raise SystemExit(f"{name}: labelled twice")
+            labels[name] = words
+        for value, words in module.VALUES.items():
+            values.setdefault(value, words)
+    if "advanced" in groups:
+        groups["advanced"] = groups.pop("advanced")
+    return SimpleNamespace(GROUPS=groups, LABELS=labels, VALUES=values)
+
+
+ACCOUNT_LABELS = _merged(feature_labels, policy_labels)
+
+
+def _sorted(entries: list[dict[str, object]], labels: Any) -> list[dict[str, object]]:
+    order = list(labels.GROUPS)
+    names = list(labels.LABELS)
+    entries.sort(
+        key=lambda e: (
+            order.index(str(e["group"])),
+            names.index(str(e["name"])) if e["name"] in labels.LABELS else 0,
+            str(e["name"]).lower(),
+        )
+    )
+    return entries
+
+
+def _check_values(entries: list[dict[str, object]], labels: Any) -> None:
+    for e in entries:
+        if e["name"] in labels.LABELS:
+            for value in e.get("values", []):  # type: ignore[attr-defined]
+                if value not in labels.VALUES:
+                    raise SystemExit(f"{e['name']}: no words for the value {value}")
+
+
+def accounts(defs: dict[str, dict[str, Any]]) -> list[dict[str, object]]:
+    """Accounts and classes of service: one catalogue, ``scope`` says where."""
+    labelled = ACCOUNT_LABELS.LABELS
+    for name in labelled:
+        node = defs.get(name)
+        if node is None:
+            raise SystemExit(f"{name}: not in the table")
+        if node["deprecated"]:
+            raise SystemExit(f"{name}: deprecated since {node['deprecatedSince']}")
+        if node["type"] not in WIDE:
+            raise SystemExit(f"{name}: type {node['type']} not handled")
+    out = []
+    for name, node in defs.items():
+        classes = set(node["optionalIn"]) | set(node["requiredIn"])
+        scope = []
+        if classes & {"account", "mailRecipient"} and name not in policy_labels.ACCOUNT_ELSEWHERE:
+            scope.append("account")
+        if "cos" in classes and name not in policy_labels.COS_ELSEWHERE:
+            scope.append("cos")
+        hidden = (
+            node["deprecated"]
+            or node["immutable"]
+            or node["type"] not in WIDE
+            or _hidden(name, name in labelled)
+            or name in policy_labels.ACCOUNT_INTERNAL
+            or "ephemeral" in node["flags"]
+        )
+        if not scope or hidden:
+            if name in labelled and (hidden or not classes & {"account", "mailRecipient", "cos"}):
+                raise SystemExit(f"{name}: labelled but excluded")
+            continue
+        entry = _entry(
+            node, labelled[name][0] if name in labelled else "advanced", "defaultCosValues"
+        )
+        entry["scope"] = scope
+        out.append(entry)
+    _check_values(out, ACCOUNT_LABELS)
+    return _sorted(out, ACCOUNT_LABELS)
+
+
+def _domain_labels(defs: dict[str, dict[str, Any]]) -> SimpleNamespace:
+    """tools/domain_labels.py plus the labels of the global configuration for the
+    attributes a domain may set too."""
+    labels = dict(domain_labels.LABELS)
+    for name, (group, it, en) in config_labels.LABELS.items():
+        if name not in labels and "domain" in defs[name]["optionalIn"]:
+            labels[name] = (domain_labels.CONFIG_GROUP.get(group, "advanced"), it, en)
+    values = dict(config_labels.VALUES) | dict(feature_labels.VALUES) | dict(domain_labels.VALUES)
+    return SimpleNamespace(GROUPS=domain_labels.GROUPS, LABELS=labels, VALUES=values)
+
+
+def domain(defs: dict[str, dict[str, Any]]) -> list[dict[str, object]]:
+    labels = _domain_labels(defs)
+    for name in domain_labels.LABELS:
+        if name not in defs or "domain" not in defs[name]["optionalIn"]:
+            raise SystemExit(f"{name}: not a domain attribute")
+    out = []
+    for name, node in defs.items():
+        if "domain" not in set(node["optionalIn"]) | set(node["requiredIn"]):
+            continue
+        hidden = (
+            node["deprecated"]
+            or node["immutable"]
+            or node["type"] not in WIDE
+            or _hidden(name, name in domain_labels.LABELS)
+            or name in domain_labels.ELSEWHERE
+            or name in domain_labels.INTERNAL
+        )
+        if hidden:
+            if name in domain_labels.LABELS:
+                raise SystemExit(f"{name}: labelled but excluded")
+            continue
+        group = labels.LABELS[name][0] if name in labels.LABELS else "advanced"
+        out.append(_entry(node, group, "globalConfigValues"))
+    labels.LABELS = {n: w for n, w in labels.LABELS.items() if any(e["name"] == n for e in out)}
+    return _sorted(out, labels)
+
+
+def write_locales(prefix: str, labels: Any, entries: list[dict[str, object]]) -> None:
     used = {v for e in entries for v in e.get("values", []) if e["name"] in labels.LABELS}  # type: ignore[union-attr]
     for lang, i in (("it", 0), ("en", 1)):
         path = LOCALES / f"{lang}.json"
@@ -175,10 +300,15 @@ def write_locales(prefix: str, labels: ModuleType, entries: list[dict[str, objec
 def main() -> None:
     defs = read_table(Path(sys.argv[1]))
     for prefix, labels, build, out in (
-        ("feat", feature_labels, features, ROOT / "diamante/modules/accounts/features.json"),
+        ("feat", ACCOUNT_LABELS, accounts, ROOT / "diamante/modules/accounts/features.json"),
         ("cfg", config_labels, config, ROOT / "diamante/modules/servers/config.json"),
+        ("dmn", _domain_labels(defs), domain, ROOT / "diamante/modules/domains/domain.json"),
     ):
         entries = build(defs)
+        if prefix == "dmn":
+            labels.LABELS = {
+                n: w for n, w in labels.LABELS.items() if any(e["name"] == n for e in entries)
+            }
         out.parent.mkdir(exist_ok=True)
         out.write_text(json.dumps(entries, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
         write_locales(prefix, labels, entries)

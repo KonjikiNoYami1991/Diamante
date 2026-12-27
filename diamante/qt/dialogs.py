@@ -10,7 +10,8 @@
 - when it closes, the keyboard focus goes back to the control it came from.
 
 Use :class:`Dialog` as the base of a dialog and :func:`ask`, :func:`message`,
-:func:`ask_line` instead of the static helpers of ``QMessageBox`` / ``QInputDialog``.
+:func:`ask_line`, :func:`ask_text` instead of the static helpers of ``QMessageBox`` /
+``QInputDialog``.
 """
 
 from __future__ import annotations
@@ -21,9 +22,13 @@ from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
     QApplication,
     QDialog,
+    QDialogButtonBox,
     QInputDialog,
+    QLabel,
     QLineEdit,
     QMessageBox,
+    QPlainTextEdit,
+    QVBoxLayout,
     QWidget,
 )
 from shiboken6 import isValid
@@ -147,5 +152,42 @@ def ask_line(
     dialog.setAccessibleName(title)
     accepted = _run(dialog) == QDialog.DialogCode.Accepted
     text = dialog.textValue()
+    dialog.deleteLater()
+    return text if accepted else None
+
+
+class TextDialog(Dialog):
+    """Several lines typed by the administrator (a long text, or one value per line)."""
+
+    def __init__(self, parent: QWidget | None, title: str, label: str, value: str) -> None:
+        super().__init__(parent)
+        self.setWindowTitle(title)
+        self.setAccessibleName(title)
+        box = QVBoxLayout(self)
+        hint = QLabel(label)
+        hint.setWordWrap(True)
+        box.addWidget(hint)
+        self.text = QPlainTextEdit()
+        self.text.setPlainText(value)
+        self.text.setAccessibleName(title)
+        self.text.setTabChangesFocus(True)
+        hint.setBuddy(self.text)
+        box.addWidget(self.text, 1)
+        buttons = QDialogButtonBox(
+            QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel
+        )
+        buttons.button(QDialogButtonBox.StandardButton.Ok).setText(t("dialog.ok"))
+        buttons.button(QDialogButtonBox.StandardButton.Cancel).setText(t("dialog.cancel"))
+        buttons.accepted.connect(self.accept)
+        buttons.rejected.connect(self.reject)
+        box.addWidget(buttons)
+        self.resize(560, 360)
+
+
+def ask_text(parent: QWidget | None, title: str, label: str, value: str = "") -> str | None:
+    """Several lines typed by the administrator; None when cancelled."""
+    dialog = TextDialog(parent, title, label, value)
+    accepted = dialog.exec() == QDialog.DialogCode.Accepted
+    text = dialog.text.toPlainText()
     dialog.deleteLater()
     return text if accepted else None

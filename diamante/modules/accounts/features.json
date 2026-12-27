@@ -6,6 +6,10 @@
   "multi": false,
   "default": [
    "TRUE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -15,6 +19,10 @@
   "multi": false,
   "default": [
    "FALSE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -24,6 +32,10 @@
   "multi": false,
   "default": [
    "FALSE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -33,6 +45,10 @@
   "multi": false,
   "default": [
    "FALSE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -42,6 +58,10 @@
   "multi": false,
   "default": [
    "TRUE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -51,6 +71,10 @@
   "multi": false,
   "default": [
    "TRUE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -60,6 +84,10 @@
   "multi": false,
   "default": [
    "TRUE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -69,6 +97,10 @@
   "multi": false,
   "default": [
    "TRUE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -78,6 +110,10 @@
   "multi": false,
   "default": [
    "TRUE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -87,6 +123,10 @@
   "multi": false,
   "default": [
    "TRUE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -96,6 +136,10 @@
   "multi": false,
   "default": [
    "TRUE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -105,6 +149,10 @@
   "multi": false,
   "default": [
    "TRUE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -114,6 +162,9 @@
   "multi": false,
   "default": [
    "FALSE"
+  ],
+  "scope": [
+   "account"
   ]
  },
  {
@@ -123,6 +174,10 @@
   "multi": false,
   "default": [
    "TRUE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -132,6 +187,10 @@
   "multi": false,
   "default": [
    "FALSE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -141,6 +200,10 @@
   "multi": false,
   "default": [
    "TRUE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -150,6 +213,10 @@
   "multi": false,
   "default": [
    "TRUE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -159,6 +226,10 @@
   "multi": false,
   "default": [
    "TRUE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -168,6 +239,10 @@
   "multi": false,
   "default": [
    "TRUE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -177,6 +252,10 @@
   "multi": false,
   "default": [
    "TRUE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -186,6 +265,10 @@
   "multi": false,
   "default": [
    "FALSE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -195,6 +278,10 @@
   "multi": false,
   "default": [
    "TRUE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -204,6 +291,10 @@
   "multi": false,
   "default": [
    "TRUE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -213,6 +304,10 @@
   "multi": false,
   "default": [
    "TRUE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -222,6 +317,10 @@
   "multi": false,
   "default": [
    "TRUE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -231,6 +330,10 @@
   "multi": false,
   "default": [
    "FALSE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -240,6 +343,10 @@
   "multi": false,
   "default": [
    "TRUE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -249,6 +356,10 @@
   "multi": false,
   "default": [
    "TRUE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -262,6 +373,10 @@
   "values": [
    "conversation",
    "message"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -275,6 +390,10 @@
   "values": [
    "dateDesc",
    "dateAsc"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -284,6 +403,10 @@
   "multi": false,
   "default": [
    "25"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -293,6 +416,10 @@
   "multi": false,
   "default": [
    "5m"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -302,6 +429,10 @@
   "multi": false,
   "default": [
    "TRUE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -311,6 +442,10 @@
   "multi": false,
   "default": [
    "FALSE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -320,6 +455,10 @@
   "multi": false,
   "default": [
    "FALSE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -328,7 +467,11 @@
   "type": "astring",
   "multi": true,
   "default": [],
-  "max": "256"
+  "max": "256",
+  "scope": [
+   "account",
+   "cos"
+  ]
  },
  {
   "name": "zimbraPrefMarkMsgRead",
@@ -338,7 +481,11 @@
   "default": [
    "0"
   ],
-  "min": "-1"
+  "min": "-1",
+  "scope": [
+   "account",
+   "cos"
+  ]
  },
  {
   "name": "zimbraPrefReadingPaneLocation",
@@ -352,6 +499,10 @@
    "bottom",
    "right",
    "off"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -366,6 +517,10 @@
    "bottom",
    "right",
    "off"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -375,6 +530,10 @@
   "multi": false,
   "default": [
    "TRUE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -389,6 +548,10 @@
    "next",
    "previous",
    "adaptive"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -398,6 +561,10 @@
   "multi": false,
   "default": [
    "FALSE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -407,6 +574,10 @@
   "multi": false,
   "default": [
    "TRUE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -416,6 +587,10 @@
   "multi": false,
   "default": [
    "FALSE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -424,7 +599,11 @@
   "type": "string",
   "multi": false,
   "default": [],
-  "max": "64"
+  "max": "64",
+  "scope": [
+   "account",
+   "cos"
+  ]
  },
  {
   "name": "zimbraPrefDedupeMessagesSentToSelf",
@@ -438,6 +617,10 @@
    "dedupeNone",
    "secondCopyifOnToOrCC",
    "dedupeAll"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -447,6 +630,10 @@
   "multi": false,
   "default": [
    "TRUE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -461,6 +648,10 @@
    "always",
    "never",
    "prompt"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -470,6 +661,10 @@
   "multi": false,
   "default": [
    "TRUE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -479,6 +674,10 @@
   "multi": false,
   "default": [
    "TRUE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -488,6 +687,10 @@
   "multi": false,
   "default": [
    "TRUE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -497,6 +700,10 @@
   "multi": false,
   "default": [
    "TRUE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -506,6 +713,10 @@
   "multi": false,
   "default": [
    "TRUE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -515,6 +726,10 @@
   "multi": false,
   "default": [
    "TRUE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -524,6 +739,10 @@
   "multi": false,
   "default": [
    "FALSE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -533,6 +752,10 @@
   "multi": false,
   "default": [
    "FALSE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -542,6 +765,10 @@
   "multi": false,
   "default": [
    "FALSE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -551,6 +778,10 @@
   "multi": false,
   "default": [
    "TRUE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -564,6 +795,10 @@
   "values": [
    "text",
    "html"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -573,6 +808,10 @@
   "multi": false,
   "default": [
    "TRUE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -582,6 +821,10 @@
   "multi": false,
   "default": [
    "FALSE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -591,6 +834,10 @@
   "multi": false,
   "default": [
    "TRUE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -605,6 +852,10 @@
    "text",
    "html",
    "same"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -614,6 +865,10 @@
   "multi": false,
   "default": [
    "TRUE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -636,6 +891,10 @@
    "includeSmartAndHeaders",
    "includeSmartAndHeadersWithPrefix",
    "includeBodyOnly"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -653,6 +912,10 @@
    "includeBodyAndHeadersWithPrefix",
    "includeBodyAndHeaders",
    "includeBodyOnly"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -663,7 +926,11 @@
   "default": [
    ">"
   ],
-  "max": "1"
+  "max": "1",
+  "scope": [
+   "account",
+   "cos"
+  ]
  },
  {
   "name": "zimbraPrefSaveToSent",
@@ -672,6 +939,10 @@
   "multi": false,
   "default": [
    "TRUE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -682,7 +953,11 @@
   "default": [
    "sent"
   ],
-  "max": "256"
+  "max": "256",
+  "scope": [
+   "account",
+   "cos"
+  ]
  },
  {
   "name": "zimbraPrefAutoSaveDraftInterval",
@@ -691,6 +966,10 @@
   "multi": false,
   "default": [
    "30s"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -700,6 +979,10 @@
   "multi": false,
   "default": [
    "FALSE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -709,6 +992,10 @@
   "multi": false,
   "default": [
    "FALSE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -718,6 +1005,10 @@
   "multi": false,
   "default": [
    "FALSE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -726,7 +1017,11 @@
   "type": "string",
   "multi": false,
   "default": [],
-  "max": "64"
+  "max": "64",
+  "scope": [
+   "account",
+   "cos"
+  ]
  },
  {
   "name": "zimbraPrefSpellIgnoreWord",
@@ -736,7 +1031,11 @@
   "default": [
    "blog"
   ],
-  "max": "256"
+  "max": "256",
+  "scope": [
+   "account",
+   "cos"
+  ]
  },
  {
   "name": "zimbraPrefSpellIgnoreAllCaps",
@@ -745,6 +1044,10 @@
   "multi": false,
   "default": [
    "TRUE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -752,7 +1055,11 @@
   "group": "compose",
   "type": "string",
   "multi": false,
-  "default": []
+  "default": [],
+  "scope": [
+   "account",
+   "cos"
+  ]
  },
  {
   "name": "zimbraPrefUseRfc2231",
@@ -761,6 +1068,10 @@
   "multi": false,
   "default": [
    "FALSE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -772,6 +1083,10 @@
   "values": [
    "LTR",
    "RTL"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -781,6 +1096,10 @@
   "multi": false,
   "default": [
    "FALSE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -791,7 +1110,11 @@
   "default": [
    "arial, helvetica, sans-serif"
   ],
-  "max": "64"
+  "max": "64",
+  "scope": [
+   "account",
+   "cos"
+  ]
  },
  {
   "name": "zimbraPrefHtmlEditorDefaultFontSize",
@@ -801,7 +1124,11 @@
   "default": [
    "12pt"
   ],
-  "max": "32"
+  "max": "32",
+  "scope": [
+   "account",
+   "cos"
+  ]
  },
  {
   "name": "zimbraPrefHtmlEditorDefaultFontColor",
@@ -811,7 +1138,11 @@
   "default": [
    "#000000"
   ],
-  "max": "32"
+  "max": "32",
+  "scope": [
+   "account",
+   "cos"
+  ]
  },
  {
   "name": "zimbraPrefTabInEditorEnabled",
@@ -820,6 +1151,10 @@
   "multi": false,
   "default": [
    "FALSE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -829,6 +1164,10 @@
   "multi": false,
   "default": [
    "TRUE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -838,6 +1177,10 @@
   "multi": false,
   "default": [
    "TRUE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -845,7 +1188,10 @@
   "group": "compose",
   "type": "boolean",
   "multi": false,
-  "default": []
+  "default": [],
+  "scope": [
+   "account"
+  ]
  },
  {
   "name": "zimbraPrefMailSignatureStyle",
@@ -858,6 +1204,10 @@
   "values": [
    "outlook",
    "internet"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -867,6 +1217,10 @@
   "multi": false,
   "default": [
    "TRUE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -875,7 +1229,10 @@
   "type": "string",
   "multi": false,
   "default": [],
-  "max": "256"
+  "max": "256",
+  "scope": [
+   "account"
+  ]
  },
  {
   "name": "zimbraPrefFromAddress",
@@ -883,7 +1240,10 @@
   "type": "string",
   "multi": false,
   "default": [],
-  "max": "256"
+  "max": "256",
+  "scope": [
+   "account"
+  ]
  },
  {
   "name": "zimbraPrefFromAddressType",
@@ -894,6 +1254,9 @@
   "values": [
    "sendAs",
    "sendOnBehalfOf"
+  ],
+  "scope": [
+   "account"
   ]
  },
  {
@@ -903,6 +1266,10 @@
   "multi": false,
   "default": [
    "TRUE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -910,7 +1277,10 @@
   "group": "identity",
   "type": "boolean",
   "multi": false,
-  "default": []
+  "default": [],
+  "scope": [
+   "account"
+  ]
  },
  {
   "name": "zimbraPrefReplyToAddress",
@@ -918,7 +1288,10 @@
   "type": "string",
   "multi": false,
   "default": [],
-  "max": "256"
+  "max": "256",
+  "scope": [
+   "account"
+  ]
  },
  {
   "name": "zimbraPrefReplyToDisplay",
@@ -926,7 +1299,10 @@
   "type": "string",
   "multi": false,
   "default": [],
-  "max": "256"
+  "max": "256",
+  "scope": [
+   "account"
+  ]
  },
  {
   "name": "zimbraPrefBccAddress",
@@ -934,14 +1310,20 @@
   "type": "string",
   "multi": false,
   "default": [],
-  "max": "2048"
+  "max": "2048",
+  "scope": [
+   "account"
+  ]
  },
  {
   "name": "zimbraPrefWhenSentToEnabled",
   "group": "identity",
   "type": "boolean",
   "multi": false,
-  "default": []
+  "default": [],
+  "scope": [
+   "account"
+  ]
  },
  {
   "name": "zimbraPrefWhenSentToAddresses",
@@ -949,7 +1331,10 @@
   "type": "string",
   "multi": true,
   "default": [],
-  "max": "2048"
+  "max": "2048",
+  "scope": [
+   "account"
+  ]
  },
  {
   "name": "zimbraPrefAllowAddressForDelegatedSender",
@@ -957,7 +1342,10 @@
   "type": "email",
   "multi": true,
   "default": [],
-  "max": "256"
+  "max": "256",
+  "scope": [
+   "account"
+  ]
  },
  {
   "name": "zimbraPrefDelegatedSendSaveTarget",
@@ -972,6 +1360,10 @@
    "sender",
    "both",
    "none"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -981,6 +1373,10 @@
   "multi": false,
   "default": [
    "TRUE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -988,7 +1384,10 @@
   "group": "notify",
   "type": "boolean",
   "multi": false,
-  "default": []
+  "default": [],
+  "scope": [
+   "account"
+  ]
  },
  {
   "name": "zimbraPrefNewMailNotificationAddress",
@@ -996,7 +1395,10 @@
   "type": "email",
   "multi": false,
   "default": [],
-  "max": "256"
+  "max": "256",
+  "scope": [
+   "account"
+  ]
  },
  {
   "name": "zimbraPrefShowAllNewMailNotifications",
@@ -1005,6 +1407,10 @@
   "multi": false,
   "default": [
    "FALSE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -1014,6 +1420,10 @@
   "multi": false,
   "default": [
    "FALSE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -1023,6 +1433,10 @@
   "multi": false,
   "default": [
    "FALSE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -1032,6 +1446,10 @@
   "multi": false,
   "default": [
    "FALSE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -1041,6 +1459,10 @@
   "multi": false,
   "default": [
    "FALSE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -1050,6 +1472,10 @@
   "multi": false,
   "default": [
    "FALSE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -1059,6 +1485,10 @@
   "multi": false,
   "default": [
    "TRUE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -1068,6 +1498,10 @@
   "multi": false,
   "default": [
    "0"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -1077,6 +1511,10 @@
   "multi": false,
   "default": [
    "0"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -1086,6 +1524,10 @@
   "multi": false,
   "default": [
    "0"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -1095,6 +1537,10 @@
   "multi": false,
   "default": [
    "0"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -1104,6 +1550,10 @@
   "multi": false,
   "default": [
    "0"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -1113,6 +1563,10 @@
   "multi": false,
   "default": [
    "TRUE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -1122,6 +1576,10 @@
   "multi": false,
   "default": [
    "TRUE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -1131,6 +1589,10 @@
   "multi": false,
   "default": [
    "TRUE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -1140,6 +1602,10 @@
   "multi": false,
   "default": [
    "TRUE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -1149,6 +1615,10 @@
   "multi": false,
   "default": [
    "TRUE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -1158,6 +1628,10 @@
   "multi": false,
   "default": [
    "TRUE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -1167,6 +1641,10 @@
   "multi": false,
   "default": [
    "TRUE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -1176,6 +1654,10 @@
   "multi": false,
   "default": [
    "TRUE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -1185,6 +1667,10 @@
   "multi": false,
   "default": [
    "TRUE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -1195,7 +1681,11 @@
   "default": [
    "in:inbox"
   ],
-  "max": "512"
+  "max": "512",
+  "scope": [
+   "account",
+   "cos"
+  ]
  },
  {
   "name": "zimbraPrefIncludeSpamInSearch",
@@ -1204,6 +1694,10 @@
   "multi": false,
   "default": [
    "TRUE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -1213,6 +1707,10 @@
   "multi": false,
   "default": [
    "TRUE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -1222,6 +1720,10 @@
   "multi": false,
   "default": [
    "TRUE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -1231,6 +1733,10 @@
   "multi": false,
   "default": [
    "FALSE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -1240,6 +1746,10 @@
   "multi": false,
   "default": [
    "TRUE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -1255,6 +1765,10 @@
    "read",
    "trash",
    "delete"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -1264,6 +1778,10 @@
   "multi": false,
   "default": [
    "FALSE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -1273,6 +1791,10 @@
   "multi": false,
   "default": [
    "FALSE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -1282,6 +1804,10 @@
   "multi": false,
   "default": [
    "TRUE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -1291,6 +1817,10 @@
   "multi": false,
   "default": [
    "FALSE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -1300,6 +1830,10 @@
   "multi": false,
   "default": [
    "FALSE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -1317,6 +1851,10 @@
    "month",
    "list",
    "year"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -1328,7 +1866,11 @@
    "0"
   ],
   "min": "0",
-  "max": "6"
+  "max": "6",
+  "scope": [
+   "account",
+   "cos"
+  ]
  },
  {
   "name": "zimbraPrefCalendarDayHourStart",
@@ -1339,7 +1881,11 @@
    "8"
   ],
   "min": "0",
-  "max": "23"
+  "max": "23",
+  "scope": [
+   "account",
+   "cos"
+  ]
  },
  {
   "name": "zimbraPrefCalendarDayHourEnd",
@@ -1350,7 +1896,11 @@
    "18"
   ],
   "min": "0",
-  "max": "24"
+  "max": "24",
+  "scope": [
+   "account",
+   "cos"
+  ]
  },
  {
   "name": "zimbraPrefCalendarWorkingHours",
@@ -1359,6 +1909,10 @@
   "multi": false,
   "default": [
    "1:N:0800:1700,2:Y:0800:1700,3:Y:0800:1700,4:Y:0800:1700,5:Y:0800:1700,6:Y:0800:1700,7:N:0800:1700"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -1368,6 +1922,10 @@
   "multi": false,
   "default": [
    "60m"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -1377,6 +1935,10 @@
   "multi": false,
   "default": [
    "1h"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -1387,7 +1949,11 @@
   "default": [
    "5"
   ],
-  "min": "-1"
+  "min": "-1",
+  "scope": [
+   "account",
+   "cos"
+  ]
  },
  {
   "name": "zimbraPrefCalendarReminderEmail",
@@ -1395,7 +1961,10 @@
   "type": "email",
   "multi": false,
   "default": [],
-  "max": "256"
+  "max": "256",
+  "scope": [
+   "account"
+  ]
  },
  {
   "name": "zimbraPrefCalendarShowPastDueReminders",
@@ -1404,6 +1973,10 @@
   "multi": false,
   "default": [
    "TRUE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -1413,6 +1986,10 @@
   "multi": false,
   "default": [
    "TRUE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -1422,6 +1999,10 @@
   "multi": false,
   "default": [
    "TRUE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -1435,6 +2016,10 @@
   "values": [
    "public",
    "private"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -1444,6 +2029,10 @@
   "multi": false,
   "default": [
    "TRUE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -1453,6 +2042,10 @@
   "multi": false,
   "default": [
    "TRUE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -1462,6 +2055,10 @@
   "multi": false,
   "default": [
    "FALSE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -1471,6 +2068,10 @@
   "multi": false,
   "default": [
    "FALSE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -1480,6 +2081,10 @@
   "multi": false,
   "default": [
    "FALSE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -1494,6 +2099,10 @@
    "internal",
    "sameDomain",
    "all"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -1501,7 +2110,10 @@
   "group": "calendar",
   "type": "string",
   "multi": true,
-  "default": []
+  "default": [],
+  "scope": [
+   "account"
+  ]
  },
  {
   "name": "zimbraPrefCalendarNotifyDelegatedChanges",
@@ -1510,6 +2122,10 @@
   "multi": false,
   "default": [
    "FALSE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -1519,6 +2135,10 @@
   "multi": false,
   "default": [
    "TRUE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -1528,6 +2148,10 @@
   "multi": false,
   "default": [
    "TRUE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -1537,6 +2161,10 @@
   "multi": false,
   "default": [
    "TRUE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -1546,6 +2174,10 @@
   "multi": false,
   "default": [
    "TRUE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -1555,6 +2187,10 @@
   "multi": false,
   "default": [
    "FALSE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -1564,6 +2200,10 @@
   "multi": false,
   "default": [
    "FALSE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -1573,6 +2213,10 @@
   "multi": false,
   "default": [
    "TRUE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -1582,6 +2226,10 @@
   "multi": false,
   "default": [
    "FALSE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -1591,6 +2239,10 @@
   "multi": false,
   "default": [
    "FALSE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -1602,6 +2254,9 @@
   "values": [
    "BUSY",
    "OUTOFOFFICE"
+  ],
+  "scope": [
+   "account"
   ]
  },
  {
@@ -1611,6 +2266,10 @@
   "multi": false,
   "default": [
    "TRUE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -1620,6 +2279,10 @@
   "multi": false,
   "default": [
    "TRUE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -1629,6 +2292,10 @@
   "multi": false,
   "default": [
    "TRUE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -1638,6 +2305,10 @@
   "multi": false,
   "default": [
    "TRUE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -1647,6 +2318,10 @@
   "multi": false,
   "default": [
    "TRUE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -1656,6 +2331,10 @@
   "multi": false,
   "default": [
    "FALSE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -1665,6 +2344,10 @@
   "multi": false,
   "default": [
    "TRUE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -1674,6 +2357,10 @@
   "multi": false,
   "default": [
    "TRUE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -1683,6 +2370,10 @@
   "multi": false,
   "default": [
    "25"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -1692,6 +2383,10 @@
   "multi": false,
   "default": [
    "TRUE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -1701,6 +2396,10 @@
   "multi": false,
   "default": [
    "FALSE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -1710,6 +2409,10 @@
   "multi": false,
   "default": [
    "TRUE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -1719,6 +2422,10 @@
   "multi": false,
   "default": [
    "FALSE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -1728,6 +2435,10 @@
   "multi": false,
   "default": [
    "FALSE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -1743,6 +2454,10 @@
    "ALLNOTINAB",
    "INAB",
    "INSD"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -1752,6 +2467,10 @@
   "multi": false,
   "default": [
    "TRUE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -1761,6 +2480,10 @@
   "multi": false,
   "default": [
    "FALSE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -1770,6 +2493,10 @@
   "multi": false,
   "default": [
    "FALSE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -1779,6 +2506,10 @@
   "multi": false,
   "default": [
    "TRUE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -1788,6 +2519,10 @@
   "multi": false,
   "default": [
    "FALSE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -1797,6 +2532,10 @@
   "multi": false,
   "default": [
    "FALSE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -1804,7 +2543,11 @@
   "group": "security",
   "type": "gentime",
   "multi": false,
-  "default": []
+  "default": [],
+  "scope": [
+   "account",
+   "cos"
+  ]
  },
  {
   "name": "zimbraFeatureAppSpecificPasswordsEnabled",
@@ -1813,6 +2556,10 @@
   "multi": false,
   "default": [
    "TRUE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -1822,6 +2569,10 @@
   "multi": false,
   "default": [
    "TRUE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -1829,7 +2580,10 @@
   "group": "security",
   "type": "cs_emailp",
   "multi": false,
-  "default": []
+  "default": [],
+  "scope": [
+   "account"
+  ]
  },
  {
   "name": "zimbraFeatureResetPasswordSuspensionTime",
@@ -1838,6 +2592,10 @@
   "multi": false,
   "default": [
    "1d"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -1847,6 +2605,10 @@
   "multi": false,
   "default": [
    "FALSE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -1856,6 +2618,10 @@
   "multi": false,
   "default": [
    "1d"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -1865,6 +2631,10 @@
   "multi": false,
   "default": [
    "FALSE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -1874,6 +2644,10 @@
   "multi": false,
   "default": [
    "TRUE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -1883,6 +2657,10 @@
   "multi": false,
   "default": [
    "FALSE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -1892,6 +2670,10 @@
   "multi": false,
   "default": [
    "FALSE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -1901,6 +2683,10 @@
   "multi": false,
   "default": [
    "FALSE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -1908,7 +2694,11 @@
   "group": "chat",
   "type": "string",
   "multi": false,
-  "default": []
+  "default": [],
+  "scope": [
+   "account",
+   "cos"
+  ]
  },
  {
   "name": "carbonioWscShowMessageReads",
@@ -1917,6 +2707,10 @@
   "multi": false,
   "default": [
    "TRUE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -1926,6 +2720,10 @@
   "multi": false,
   "default": [
    "TRUE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -1935,6 +2733,10 @@
   "multi": false,
   "default": [
    "TRUE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -1944,6 +2746,10 @@
   "multi": false,
   "default": [
    "TRUE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -1953,6 +2759,10 @@
   "multi": false,
   "default": [
    "TRUE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -1962,6 +2772,10 @@
   "multi": false,
   "default": [
    "128"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -1971,6 +2785,10 @@
   "multi": false,
   "default": [
    "32"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -1980,6 +2798,10 @@
   "multi": false,
   "default": [
    "2"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -1989,6 +2811,10 @@
   "multi": false,
   "default": [
    "10m"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -1998,6 +2824,10 @@
   "multi": false,
   "default": [
    "10m"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -2007,6 +2837,10 @@
   "multi": false,
   "default": [
    "FALSE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -2016,6 +2850,10 @@
   "multi": false,
   "default": [
    "FALSE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -2024,7 +2862,11 @@
   "type": "string",
   "multi": false,
   "default": [],
-  "max": "64"
+  "max": "64",
+  "scope": [
+   "account",
+   "cos"
+  ]
  },
  {
   "name": "zimbraPrefTimeZoneId",
@@ -2034,7 +2876,11 @@
   "default": [
    "America/Los_Angeles"
   ],
-  "max": "256"
+  "max": "256",
+  "scope": [
+   "account",
+   "cos"
+  ]
  },
  {
   "name": "carbonioPrefDarkMode",
@@ -2048,6 +2894,10 @@
    "auto",
    "enabled",
    "disabled"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -2057,6 +2907,10 @@
   "multi": false,
   "default": [
    "FALSE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -2070,6 +2924,10 @@
   "values": [
    "12h",
    "24h"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -2079,6 +2937,10 @@
   "multi": false,
   "default": [
    "FALSE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -2088,6 +2950,10 @@
   "multi": false,
   "default": [
    "TRUE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -2098,14 +2964,22 @@
   "default": [
    "zextras"
   ],
-  "max": "80"
+  "max": "80",
+  "scope": [
+   "account",
+   "cos"
+  ]
  },
  {
   "name": "zimbraPrefFont",
   "group": "look",
   "type": "string",
   "multi": false,
-  "default": []
+  "default": [],
+  "scope": [
+   "account",
+   "cos"
+  ]
  },
  {
   "name": "zimbraPrefFontSize",
@@ -2114,6 +2988,10 @@
   "multi": false,
   "default": [
    "normal"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -2124,7 +3002,11 @@
   "default": [
    "12pt"
   ],
-  "max": "32"
+  "max": "32",
+  "scope": [
+   "account",
+   "cos"
+  ]
  },
  {
   "name": "zimbraPrefClientType",
@@ -2138,6 +3020,10 @@
    "standard",
    "advanced",
    "modern"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -2147,6 +3033,10 @@
   "multi": false,
   "default": [
    "TRUE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -2156,6 +3046,10 @@
   "multi": false,
   "default": [
    "TRUE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -2165,6 +3059,10 @@
   "multi": false,
   "default": [
    "FALSE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -2174,6 +3072,10 @@
   "multi": false,
   "default": [
    "50"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -2192,6 +3094,10 @@
    "LinkedIn",
    "Twitter",
    "Facebook"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -2201,6 +3107,10 @@
   "multi": false,
   "default": [
    "FALSE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -2210,6 +3120,10 @@
   "multi": false,
   "default": [
    "TRUE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -2219,6 +3133,10 @@
   "multi": false,
   "default": [
    "FALSE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -2228,6 +3146,10 @@
   "multi": false,
   "default": [
    "TRUE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -2235,14 +3157,22 @@
   "group": "classic",
   "type": "string",
   "multi": true,
-  "default": []
+  "default": [],
+  "scope": [
+   "account",
+   "cos"
+  ]
  },
  {
   "name": "zimbraPrefDisabledZimlets",
   "group": "classic",
   "type": "string",
   "multi": true,
-  "default": []
+  "default": [],
+  "scope": [
+   "account",
+   "cos"
+  ]
  },
  {
   "name": "zimbraPrefStandardClientAccessibilityMode",
@@ -2251,6 +3181,10 @@
   "multi": false,
   "default": [
    "FALSE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -2260,6 +3194,10 @@
   "multi": false,
   "default": [
    "TRUE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -2273,6 +3211,10 @@
   "values": [
    "default",
    "update"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -2287,6 +3229,10 @@
    "bottom",
    "right",
    "off"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -2302,6 +3248,10 @@
    "WAITING",
    "DEFERRED",
    "TODO"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -2311,6 +3261,10 @@
   "multi": false,
   "default": [
    "TRUE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -2320,6 +3274,10 @@
   "multi": false,
   "default": [
    "FALSE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -2329,6 +3287,10 @@
   "multi": false,
   "default": [
    "TRUE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -2338,6 +3300,10 @@
   "multi": false,
   "default": [
    "25"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -2347,6 +3313,10 @@
   "multi": false,
   "default": [
    "FALSE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -2355,7 +3325,11 @@
   "type": "string",
   "multi": false,
   "default": [],
-  "max": "256"
+  "max": "256",
+  "scope": [
+   "account",
+   "cos"
+  ]
  },
  {
   "name": "zimbraFeatureContactsUpsellEnabled",
@@ -2364,6 +3338,10 @@
   "multi": false,
   "default": [
    "FALSE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -2372,7 +3350,11 @@
   "type": "string",
   "multi": false,
   "default": [],
-  "max": "256"
+  "max": "256",
+  "scope": [
+   "account",
+   "cos"
+  ]
  },
  {
   "name": "zimbraFeatureCalendarUpsellEnabled",
@@ -2381,6 +3363,10 @@
   "multi": false,
   "default": [
    "FALSE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -2389,7 +3375,11 @@
   "type": "string",
   "multi": false,
   "default": [],
-  "max": "256"
+  "max": "256",
+  "scope": [
+   "account",
+   "cos"
+  ]
  },
  {
   "name": "zimbraFeatureVoiceUpsellEnabled",
@@ -2398,6 +3388,10 @@
   "multi": false,
   "default": [
    "FALSE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -2406,7 +3400,11 @@
   "type": "string",
   "multi": false,
   "default": [],
-  "max": "256"
+  "max": "256",
+  "scope": [
+   "account",
+   "cos"
+  ]
  },
  {
   "name": "zimbraFeatureCrocodocEnabled",
@@ -2415,6 +3413,10 @@
   "multi": false,
   "default": [
    "FALSE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -2424,6 +3426,10 @@
   "multi": false,
   "default": [
    "FALSE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -2433,6 +3439,10 @@
   "multi": false,
   "default": [
    "FALSE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -2442,6 +3452,10 @@
   "multi": false,
   "default": [
    "FALSE"
+  ],
+  "scope": [
+   "account",
+   "cos"
   ]
  },
  {
@@ -2449,13 +3463,4044 @@
   "group": "classic",
   "type": "string",
   "multi": false,
-  "default": []
+  "default": [],
+  "scope": [
+   "account",
+   "cos"
+  ]
  },
  {
   "name": "zimbraFeatureSocialName",
   "group": "classic",
   "type": "string",
   "multi": false,
-  "default": []
+  "default": [],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "title",
+  "group": "profile",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "scope": [
+   "account"
+  ]
+ },
+ {
+  "name": "company",
+  "group": "profile",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "scope": [
+   "account"
+  ]
+ },
+ {
+  "name": "ou",
+  "group": "profile",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "scope": [
+   "account"
+  ]
+ },
+ {
+  "name": "physicalDeliveryOfficeName",
+  "group": "profile",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "scope": [
+   "account"
+  ]
+ },
+ {
+  "name": "telephoneNumber",
+  "group": "profile",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "scope": [
+   "account"
+  ]
+ },
+ {
+  "name": "mobile",
+  "group": "profile",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "scope": [
+   "account"
+  ]
+ },
+ {
+  "name": "homePhone",
+  "group": "profile",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "scope": [
+   "account"
+  ]
+ },
+ {
+  "name": "pager",
+  "group": "profile",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "scope": [
+   "account"
+  ]
+ },
+ {
+  "name": "facsimileTelephoneNumber",
+  "group": "profile",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "scope": [
+   "account"
+  ]
+ },
+ {
+  "name": "street",
+  "group": "profile",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "scope": [
+   "account"
+  ]
+ },
+ {
+  "name": "l",
+  "group": "profile",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "scope": [
+   "account"
+  ]
+ },
+ {
+  "name": "st",
+  "group": "profile",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "scope": [
+   "account"
+  ]
+ },
+ {
+  "name": "postalCode",
+  "group": "profile",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "scope": [
+   "account"
+  ]
+ },
+ {
+  "name": "co",
+  "group": "profile",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "scope": [
+   "account"
+  ]
+ },
+ {
+  "name": "c",
+  "group": "profile",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "scope": [
+   "account"
+  ]
+ },
+ {
+  "name": "postOfficeBox",
+  "group": "profile",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "scope": [
+   "account"
+  ]
+ },
+ {
+  "name": "initials",
+  "group": "profile",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "scope": [
+   "account"
+  ]
+ },
+ {
+  "name": "zimbraLocale",
+  "group": "profile",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "max": "64",
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraMailStatus",
+  "group": "delivery",
+  "type": "enum",
+  "multi": false,
+  "default": [],
+  "values": [
+   "enabled",
+   "disabled"
+  ],
+  "scope": [
+   "account"
+  ]
+ },
+ {
+  "name": "zimbraMailCanonicalAddress",
+  "group": "delivery",
+  "type": "email",
+  "multi": false,
+  "default": [],
+  "max": "256",
+  "scope": [
+   "account"
+  ]
+ },
+ {
+  "name": "zimbraMailTransport",
+  "group": "delivery",
+  "type": "astring",
+  "multi": false,
+  "default": [],
+  "max": "320",
+  "scope": [
+   "account"
+  ]
+ },
+ {
+  "name": "zimbraMailCatchAllAddress",
+  "group": "delivery",
+  "type": "regex",
+  "multi": true,
+  "default": [],
+  "max": "256",
+  "scope": [
+   "account"
+  ]
+ },
+ {
+  "name": "zimbraMailCatchAllForwardingAddress",
+  "group": "delivery",
+  "type": "regex",
+  "multi": false,
+  "default": [],
+  "max": "256",
+  "scope": [
+   "account"
+  ]
+ },
+ {
+  "name": "zimbraMailCatchAllCanonicalAddress",
+  "group": "delivery",
+  "type": "regex",
+  "multi": false,
+  "default": [],
+  "max": "256",
+  "scope": [
+   "account"
+  ]
+ },
+ {
+  "name": "zimbraPrefOutOfOfficeCacheDuration",
+  "group": "delivery",
+  "type": "duration",
+  "multi": false,
+  "default": [
+   "2d"
+  ],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraPrefOutOfOfficeSuppressExternalReply",
+  "group": "delivery",
+  "type": "boolean",
+  "multi": false,
+  "default": [],
+  "scope": [
+   "account"
+  ]
+ },
+ {
+  "name": "zimbraPrefOutOfOfficeSpecificDomains",
+  "group": "delivery",
+  "type": "string",
+  "multi": true,
+  "default": [],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraInternalSendersDomain",
+  "group": "delivery",
+  "type": "string",
+  "multi": true,
+  "default": [],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraSpamApplyUserFilters",
+  "group": "delivery",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraImapEnabled",
+  "group": "protocols",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraPop3Enabled",
+  "group": "protocols",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraAllowAnyFromAddress",
+  "group": "protocols",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraAllowFromAddress",
+  "group": "protocols",
+  "type": "email",
+  "multi": true,
+  "default": [],
+  "max": "256",
+  "scope": [
+   "account"
+  ]
+ },
+ {
+  "name": "zimbraSmtpRestrictEnvelopeFrom",
+  "group": "protocols",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraAttachmentsBlocked",
+  "group": "protocols",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraAttachmentsViewInHtmlOnly",
+  "group": "protocols",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraAttachmentsIndexingEnabled",
+  "group": "protocols",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraJunkMessagesIndexingEnabled",
+  "group": "protocols",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraFileUploadMaxSizePerFile",
+  "group": "protocols",
+  "type": "long",
+  "multi": false,
+  "default": [
+   "2147483648"
+  ],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraMailThreadingAlgorithm",
+  "group": "protocols",
+  "type": "enum",
+  "multi": false,
+  "default": [
+   "references"
+  ],
+  "values": [
+   "subject",
+   "subjrefs",
+   "references",
+   "strict",
+   "none"
+  ],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraPasswordMinLength",
+  "group": "password",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "6"
+  ],
+  "min": "0",
+  "scope": [
+   "account"
+  ]
+ },
+ {
+  "name": "zimbraPasswordMaxLength",
+  "group": "password",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "64"
+  ],
+  "min": "0",
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraPasswordMinUpperCaseChars",
+  "group": "password",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "0"
+  ],
+  "min": "0",
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraPasswordMinLowerCaseChars",
+  "group": "password",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "0"
+  ],
+  "min": "0",
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraPasswordMinNumericChars",
+  "group": "password",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "0"
+  ],
+  "min": "0",
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraPasswordMinPunctuationChars",
+  "group": "password",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "0"
+  ],
+  "min": "0",
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraPasswordMinAlphaChars",
+  "group": "password",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "0"
+  ],
+  "min": "0",
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraPasswordMinDigitsOrPuncs",
+  "group": "password",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "0"
+  ],
+  "min": "0",
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraPasswordMinAge",
+  "group": "password",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "0"
+  ],
+  "min": "0",
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraPasswordMaxAge",
+  "group": "password",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "0"
+  ],
+  "min": "0",
+  "scope": [
+   "account"
+  ]
+ },
+ {
+  "name": "zimbraPasswordEnforceHistory",
+  "group": "password",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "0"
+  ],
+  "min": "0",
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraPasswordLocked",
+  "group": "password",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraPasswordBlockCommonEnabled",
+  "group": "password",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraPasswordAllowedChars",
+  "group": "password",
+  "type": "cstring",
+  "multi": false,
+  "default": [],
+  "max": "1024",
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraPasswordAllowedPunctuationChars",
+  "group": "password",
+  "type": "cstring",
+  "multi": false,
+  "default": [],
+  "max": "64",
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraFeatureResetPasswordStatus",
+  "group": "password",
+  "type": "enum",
+  "multi": false,
+  "default": [
+   "disabled"
+  ],
+  "values": [
+   "enabled",
+   "suspended",
+   "disabled"
+  ],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraPasswordRecoveryMaxAttempts",
+  "group": "password",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "10"
+  ],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraResetPasswordRecoveryCodeExpiry",
+  "group": "password",
+  "type": "duration",
+  "multi": false,
+  "default": [
+   "10m"
+  ],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraRecoveryAccountCodeValidity",
+  "group": "password",
+  "type": "duration",
+  "multi": false,
+  "default": [
+   "1d"
+  ],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraAuthLdapExternalDn",
+  "group": "password",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "max": "256",
+  "scope": [
+   "account"
+  ]
+ },
+ {
+  "name": "zimbraPasswordLockoutEnabled",
+  "group": "lockout",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ],
+  "scope": [
+   "account"
+  ]
+ },
+ {
+  "name": "zimbraPasswordLockoutMaxFailures",
+  "group": "lockout",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "10"
+  ],
+  "scope": [
+   "account"
+  ]
+ },
+ {
+  "name": "zimbraPasswordLockoutDuration",
+  "group": "lockout",
+  "type": "duration",
+  "multi": false,
+  "default": [
+   "1h"
+  ],
+  "scope": [
+   "account"
+  ]
+ },
+ {
+  "name": "zimbraPasswordLockoutFailureLifetime",
+  "group": "lockout",
+  "type": "duration",
+  "multi": false,
+  "default": [
+   "1h"
+  ],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraPasswordLockoutSuppressionEnabled",
+  "group": "lockout",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraPasswordLockoutSuppressionProtocols",
+  "group": "lockout",
+  "type": "enum",
+  "multi": true,
+  "default": [
+   "zsync"
+  ],
+  "values": [
+   "zsync",
+   "imap",
+   "pop3",
+   "http_basic",
+   "http_dav",
+   "soap"
+  ],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraPasswordLockoutSuppressionCacheSize",
+  "group": "lockout",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "1"
+  ],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraTwoFactorAuthLockoutMaxFailures",
+  "group": "lockout",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "10"
+  ],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraAuthTokenLifetime",
+  "group": "sessions",
+  "type": "duration",
+  "multi": false,
+  "default": [
+   "2d"
+  ],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraAdminAuthTokenLifetime",
+  "group": "sessions",
+  "type": "duration",
+  "multi": false,
+  "default": [
+   "12h"
+  ],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraMailIdleSessionTimeout",
+  "group": "sessions",
+  "type": "duration",
+  "multi": false,
+  "default": [
+   "1d"
+  ],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraLogOutFromAllServers",
+  "group": "sessions",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraForceClearCookies",
+  "group": "sessions",
+  "type": "boolean",
+  "multi": false,
+  "default": [],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraTwoFactorAuthTokenLifetime",
+  "group": "sessions",
+  "type": "duration",
+  "multi": false,
+  "default": [
+   "1h"
+  ],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraTwoFactorAuthEnablementTokenLifetime",
+  "group": "sessions",
+  "type": "duration",
+  "multi": false,
+  "default": [
+   "1h"
+  ],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraTwoFactorAuthTrustedDeviceTokenLifetime",
+  "group": "sessions",
+  "type": "duration",
+  "multi": false,
+  "default": [
+   "30d"
+  ],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraTwoFactorAuthNumScratchCodes",
+  "group": "sessions",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "10"
+  ],
+  "min": "1",
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraMaxAppSpecificPasswords",
+  "group": "sessions",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "25"
+  ],
+  "min": "1",
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraAppSpecificPasswordDuration",
+  "group": "sessions",
+  "type": "duration",
+  "multi": false,
+  "default": [
+   "0"
+  ],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraRevokeAppSpecificPasswordsOnPasswordChange",
+  "group": "sessions",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraMailMessageLifetime",
+  "group": "retention",
+  "type": "duration",
+  "multi": false,
+  "default": [
+   "0"
+  ],
+  "scope": [
+   "account"
+  ]
+ },
+ {
+  "name": "zimbraMailTrashLifetime",
+  "group": "retention",
+  "type": "duration",
+  "multi": false,
+  "default": [
+   "30d"
+  ],
+  "scope": [
+   "account"
+  ]
+ },
+ {
+  "name": "zimbraMailSpamLifetime",
+  "group": "retention",
+  "type": "duration",
+  "multi": false,
+  "default": [
+   "30d"
+  ],
+  "scope": [
+   "account"
+  ]
+ },
+ {
+  "name": "zimbraMailPurgeUseChangeDateForTrash",
+  "group": "retention",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraMailPurgeUseChangeDateForSpam",
+  "group": "retention",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraDumpsterEnabled",
+  "group": "retention",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraDumpsterUserVisibleAge",
+  "group": "retention",
+  "type": "duration",
+  "multi": false,
+  "default": [
+   "30d"
+  ],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraMailDumpsterLifetime",
+  "group": "retention",
+  "type": "duration",
+  "multi": false,
+  "default": [
+   "30d"
+  ],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraDumpsterPurgeEnabled",
+  "group": "retention",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraQuotaWarnPercent",
+  "group": "quotawarn",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "90"
+  ],
+  "min": "0",
+  "max": "100",
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraQuotaWarnInterval",
+  "group": "quotawarn",
+  "type": "duration",
+  "multi": false,
+  "default": [
+   "1d"
+  ],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraQuotaWarnMessage",
+  "group": "quotawarn",
+  "type": "string",
+  "multi": false,
+  "default": [
+   "From: Postmaster <postmaster@${RECIPIENT_DOMAIN}>${NEWLINE}To: ${RECIPIENT_NAME} <${RECIPIENT_ADDRESS}>${NEWLINE}Subject: Quota warning${NEWLINE}Date: ${DATE}${NEWLINE}Content-Type: text/plain${NEWLINE}${NEWLINE}Your mailbox size has reached ${MBOX_SIZE_MB}MB, which is over ${WARN_PERCENT}% of your ${QUOTA_MB}MB quota.${NEWLINE}Please delete some messages to avoid exceeding your quota.${NEWLINE}"
+  ],
+  "max": "10000",
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraMailAllowReceiveButNotSendWhenOverQuota",
+  "group": "quotawarn",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraContactMaxNumEntries",
+  "group": "limits",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "10000"
+  ],
+  "min": "0",
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraIdentityMaxNumEntries",
+  "group": "limits",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "20"
+  ],
+  "min": "0",
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraSignatureMaxNumEntries",
+  "group": "limits",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "20"
+  ],
+  "min": "0",
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraSignatureMinNumEntries",
+  "group": "limits",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "1"
+  ],
+  "min": "0",
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraMailSignatureMaxLength",
+  "group": "limits",
+  "type": "long",
+  "multi": false,
+  "default": [
+   "10240"
+  ],
+  "min": "0",
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraMailForwardingAddressMaxNumAddrs",
+  "group": "limits",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "100"
+  ],
+  "min": "0",
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraMailForwardingAddressMaxLength",
+  "group": "limits",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "4096"
+  ],
+  "min": "0",
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraMailWhitelistMaxNumEntries",
+  "group": "limits",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "100"
+  ],
+  "min": "0",
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraMailBlacklistMaxNumEntries",
+  "group": "limits",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "100"
+  ],
+  "min": "0",
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraMailTrustedSenderListMaxNumEntries",
+  "group": "limits",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "500"
+  ],
+  "min": "0",
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraDataSourceMaxNumEntries",
+  "group": "limits",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "20"
+  ],
+  "min": "0",
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraMaxMailItemsPerPage",
+  "group": "limits",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "100"
+  ],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraMaxContactsPerPage",
+  "group": "limits",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "100"
+  ],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraContactAutoCompleteMaxResults",
+  "group": "limits",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "20"
+  ],
+  "min": "0",
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraMailMinPollingInterval",
+  "group": "limits",
+  "type": "duration",
+  "multi": false,
+  "default": [
+   "2m"
+  ],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraCalendarMaxRevisions",
+  "group": "limits",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "1"
+  ],
+  "min": "0",
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraExportMaxDays",
+  "group": "limits",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "0"
+  ],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraExternalSharingEnabled",
+  "group": "sharing",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraPublicSharingEnabled",
+  "group": "sharing",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraExternalShareDomainWhitelistEnabled",
+  "group": "sharing",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraExternalShareWhitelistDomain",
+  "group": "sharing",
+  "type": "string",
+  "multi": true,
+  "default": [],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraShareLifetime",
+  "group": "sharing",
+  "type": "duration",
+  "multi": false,
+  "default": [
+   "0"
+  ],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraExternalShareLifetime",
+  "group": "sharing",
+  "type": "duration",
+  "multi": false,
+  "default": [
+   "0"
+  ],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraPublicShareLifetime",
+  "group": "sharing",
+  "type": "duration",
+  "multi": false,
+  "default": [
+   "0"
+  ],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraExternalAccountLifetimeAfterDisabled",
+  "group": "sharing",
+  "type": "duration",
+  "multi": false,
+  "default": [
+   "30d"
+  ],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraMobileOutlookSyncEnabled",
+  "group": "mobile",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraMobileShareContactEnabled",
+  "group": "mobile",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraMobileNotificationEnabled",
+  "group": "mobile",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraMobileNotificationAdminAddress",
+  "group": "mobile",
+  "type": "email",
+  "multi": false,
+  "default": [],
+  "max": "256",
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraMobileForceProtocol25",
+  "group": "mobile",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraMobileTombstoneEnabled",
+  "group": "mobile",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraSyncWindowSize",
+  "group": "mobile",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "0"
+  ],
+  "min": "0",
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraMobilePolicyDevicePasswordEnabled",
+  "group": "mobilepolicy",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraMobilePolicyMinDevicePasswordLength",
+  "group": "mobilepolicy",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "4"
+  ],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraMobilePolicyAlphanumericDevicePasswordRequired",
+  "group": "mobilepolicy",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraMobilePolicyAllowSimpleDevicePassword",
+  "group": "mobilepolicy",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraMobilePolicyMinDevicePasswordComplexCharacters",
+  "group": "mobilepolicy",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "0"
+  ],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraMobilePolicyDevicePasswordExpiration",
+  "group": "mobilepolicy",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "0"
+  ],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraMobilePolicyDevicePasswordHistory",
+  "group": "mobilepolicy",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "8"
+  ],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraMobilePolicyMaxDevicePasswordFailedAttempts",
+  "group": "mobilepolicy",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "4"
+  ],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraMobilePolicyMaxInactivityTimeDeviceLock",
+  "group": "mobilepolicy",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "15"
+  ],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraMobilePolicyPasswordRecoveryEnabled",
+  "group": "mobilepolicy",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraMobilePolicyRequireStorageCardEncryption",
+  "group": "mobilepolicy",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraMobilePolicyAllowNonProvisionableDevices",
+  "group": "mobilepolicy",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraMobilePolicyAllowPartialProvisioning",
+  "group": "mobilepolicy",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraMobilePolicyRefreshInterval",
+  "group": "mobilepolicy",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "1440"
+  ],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraMobilePolicyRequireDeviceEncryption",
+  "group": "mobilepolicy",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "0"
+  ],
+  "min": "-1",
+  "max": "1",
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraMobilePolicyRequireManualSyncWhenRoaming",
+  "group": "mobilepolicy",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "0"
+  ],
+  "min": "-1",
+  "max": "1",
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraMobilePolicyAllowCamera",
+  "group": "mobilepolicy",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "1"
+  ],
+  "min": "-1",
+  "max": "1",
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraMobilePolicyAllowWiFi",
+  "group": "mobilepolicy",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "1"
+  ],
+  "min": "-1",
+  "max": "1",
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraMobilePolicyAllowBluetooth",
+  "group": "mobilepolicy",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "2"
+  ],
+  "min": "-1",
+  "max": "2",
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraMobilePolicyAllowBrowser",
+  "group": "mobilepolicy",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "1"
+  ],
+  "min": "-1",
+  "max": "1",
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraMobilePolicyAllowStorageCard",
+  "group": "mobilepolicy",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "1"
+  ],
+  "min": "-1",
+  "max": "1",
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraMobilePolicyAllowTextMessaging",
+  "group": "mobilepolicy",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "1"
+  ],
+  "min": "-1",
+  "max": "1",
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraMobilePolicyAllowHTMLEmail",
+  "group": "mobilepolicy",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "1"
+  ],
+  "min": "-1",
+  "max": "1",
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraMobilePolicyAllowPOPIMAPEmail",
+  "group": "mobilepolicy",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "1"
+  ],
+  "min": "-1",
+  "max": "1",
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraMobilePolicyAllowConsumerEmail",
+  "group": "mobilepolicy",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "1"
+  ],
+  "min": "-1",
+  "max": "1",
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraMobilePolicyAllowDesktopSync",
+  "group": "mobilepolicy",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "1"
+  ],
+  "min": "-1",
+  "max": "1",
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraMobilePolicyAllowInternetSharing",
+  "group": "mobilepolicy",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "1"
+  ],
+  "min": "-1",
+  "max": "1",
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraMobilePolicyAllowIrDA",
+  "group": "mobilepolicy",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "1"
+  ],
+  "min": "-1",
+  "max": "1",
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraMobilePolicyAllowRemoteDesktop",
+  "group": "mobilepolicy",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "1"
+  ],
+  "min": "-1",
+  "max": "1",
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraMobilePolicyAllowUnsignedApplications",
+  "group": "mobilepolicy",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "1"
+  ],
+  "min": "-1",
+  "max": "1",
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraMobilePolicyAllowUnsignedInstallationPackages",
+  "group": "mobilepolicy",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "1"
+  ],
+  "min": "-1",
+  "max": "1",
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraMobilePolicyMaxEmailBodyTruncationSize",
+  "group": "mobilepolicy",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "-1"
+  ],
+  "min": "-1",
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraMobilePolicyMaxEmailHTMLBodyTruncationSize",
+  "group": "mobilepolicy",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "-1"
+  ],
+  "min": "-1",
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraNewMailNotificationFrom",
+  "group": "templates",
+  "type": "string",
+  "multi": false,
+  "default": [
+   "Postmaster <postmaster@${RECIPIENT_DOMAIN}>"
+  ],
+  "max": "1000",
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraNewMailNotificationSubject",
+  "group": "templates",
+  "type": "string",
+  "multi": false,
+  "default": [
+   "New message received at ${RECIPIENT_ADDRESS}"
+  ],
+  "max": "1000",
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraNewMailNotificationBody",
+  "group": "templates",
+  "type": "string",
+  "multi": false,
+  "default": [
+   "New message received at ${RECIPIENT_ADDRESS}.${NEWLINE}Sender: ${SENDER_ADDRESS}${NEWLINE}Subject: ${SUBJECT}"
+  ],
+  "max": "10000",
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraNewMailNotificationMessage",
+  "group": "templates",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "max": "10000",
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraArchiveEnabled",
+  "group": "archive",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraArchiveAccountNameTemplate",
+  "group": "archive",
+  "type": "string",
+  "multi": false,
+  "default": [
+   "${USER}-${DATE}@${DOMAIN}.archive"
+  ],
+  "max": "256",
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraArchiveAccountDateTemplate",
+  "group": "archive",
+  "type": "string",
+  "multi": false,
+  "default": [
+   "yyyyMMdd"
+  ],
+  "max": "256",
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraInterceptAddress",
+  "group": "archive",
+  "type": "string",
+  "multi": true,
+  "default": [],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraInterceptSendHeadersOnly",
+  "group": "archive",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraInterceptFrom",
+  "group": "archive",
+  "type": "string",
+  "multi": false,
+  "default": [
+   "Postmaster <postmaster@${ACCOUNT_DOMAIN}>"
+  ],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraInterceptSubject",
+  "group": "archive",
+  "type": "string",
+  "multi": false,
+  "default": [
+   "Intercepted message for ${ACCOUNT_ADDRESS}: ${MESSAGE_SUBJECT}"
+  ],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraInterceptBody",
+  "group": "archive",
+  "type": "string",
+  "multi": false,
+  "default": [
+   "Intercepted message for ${ACCOUNT_ADDRESS}.${NEWLINE}Operation=${OPERATION}, folder=${FOLDER_NAME}, folder ID=${FOLDER_ID}."
+  ],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraAdminSieveScriptBefore",
+  "group": "sieve",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraAdminSieveScriptAfter",
+  "group": "sieve",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraAdminOutgoingSieveScriptBefore",
+  "group": "sieve",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraAdminOutgoingSieveScriptAfter",
+  "group": "sieve",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraSieveRejectMailEnabled",
+  "group": "sieve",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraSieveEditHeaderEnabled",
+  "group": "sieve",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraSieveImmutableHeaders",
+  "group": "sieve",
+  "type": "string",
+  "multi": false,
+  "default": [
+   "Received,DKIM-Signature,Authentication-Results,Received-SPF,Message-ID,Content-Type,Content-Disposition,Content-Transfer-Encoding,MIME-Version,Auto-Submitted"
+  ],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "destinationIndicator",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "scope": [
+   "account"
+  ]
+ },
+ {
+  "name": "internationaliSDNNumber",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "scope": [
+   "account"
+  ]
+ },
+ {
+  "name": "o",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "scope": [
+   "account"
+  ]
+ },
+ {
+  "name": "postalAddress",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "scope": [
+   "account"
+  ]
+ },
+ {
+  "name": "preferredDeliveryMethod",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "scope": [
+   "account"
+  ]
+ },
+ {
+  "name": "registeredAddress",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "scope": [
+   "account"
+  ]
+ },
+ {
+  "name": "streetAddress",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "scope": [
+   "account"
+  ]
+ },
+ {
+  "name": "teletexTerminalIdentifier",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "scope": [
+   "account"
+  ]
+ },
+ {
+  "name": "telexNumber",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "scope": [
+   "account"
+  ]
+ },
+ {
+  "name": "x121Address",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "scope": [
+   "account"
+  ]
+ },
+ {
+  "name": "zimbraAvailabilityServiceProvider",
+  "group": "advanced",
+  "type": "boolean",
+  "multi": false,
+  "default": [],
+  "scope": [
+   "account"
+  ]
+ },
+ {
+  "name": "zimbraAvailableLocale",
+  "group": "advanced",
+  "type": "string",
+  "multi": true,
+  "default": [],
+  "max": "80",
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraAvailableSkin",
+  "group": "advanced",
+  "type": "string",
+  "multi": true,
+  "default": [],
+  "max": "80",
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraBatchedIndexingSize",
+  "group": "advanced",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "20"
+  ],
+  "min": "0",
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraCalendarCalDavSharedFolderCacheDuration",
+  "group": "advanced",
+  "type": "duration",
+  "multi": false,
+  "default": [
+   "1m"
+  ],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraCalendarCalDavSyncEnd",
+  "group": "advanced",
+  "type": "duration",
+  "multi": false,
+  "default": [],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraCalendarCalDavSyncStart",
+  "group": "advanced",
+  "type": "duration",
+  "multi": false,
+  "default": [],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraCalendarKeepExceptionsOnSeriesTimeChange",
+  "group": "advanced",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraCalendarLocationDisabledFields",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraCalendarReminderDeviceEmail",
+  "group": "advanced",
+  "type": "email",
+  "multi": false,
+  "default": [],
+  "max": "256",
+  "scope": [
+   "account"
+  ]
+ },
+ {
+  "name": "zimbraCalendarResourceDoubleBookingAllowed",
+  "group": "advanced",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraCalendarShowResourceTabs",
+  "group": "advanced",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraCommunityBaseURL",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraCommunityHomeURL",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraCommunityID",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "scope": [
+   "account"
+  ]
+ },
+ {
+  "name": "zimbraCommunityUsernameMapping",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraContactEmailFields",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [
+   "email,email2,email3,email4,email5,email6,email7,email8,email9,email10,workEmail1,workEmail2,workEmail3"
+  ],
+  "max": "4096",
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraContactRankingTableSize",
+  "group": "advanced",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "200"
+  ],
+  "min": "0",
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraConverterHints",
+  "group": "advanced",
+  "type": "cstring",
+  "multi": true,
+  "default": [],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraCustomerCareTier",
+  "group": "advanced",
+  "type": "integer",
+  "multi": false,
+  "default": [],
+  "max": "3",
+  "scope": [
+   "account"
+  ]
+ },
+ {
+  "name": "zimbraDataSourceCaldavPollingInterval",
+  "group": "advanced",
+  "type": "duration",
+  "multi": false,
+  "default": [],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraDataSourceCalendarPollingInterval",
+  "group": "advanced",
+  "type": "duration",
+  "multi": false,
+  "default": [
+   "12h"
+  ],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraDataSourceGalPollingInterval",
+  "group": "advanced",
+  "type": "duration",
+  "multi": false,
+  "default": [],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraDataSourceImapPollingInterval",
+  "group": "advanced",
+  "type": "duration",
+  "multi": false,
+  "default": [],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraDataSourceImportOnLogin",
+  "group": "advanced",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraDataSourceLivePollingInterval",
+  "group": "advanced",
+  "type": "duration",
+  "multi": false,
+  "default": [],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraDataSourceMinPollingInterval",
+  "group": "advanced",
+  "type": "duration",
+  "multi": false,
+  "default": [
+   "1m"
+  ],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraDataSourcePollingInterval",
+  "group": "advanced",
+  "type": "duration",
+  "multi": false,
+  "default": [],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraDataSourcePop3PollingInterval",
+  "group": "advanced",
+  "type": "duration",
+  "multi": false,
+  "default": [],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraDataSourceQuota",
+  "group": "advanced",
+  "type": "long",
+  "multi": false,
+  "default": [
+   "0"
+  ],
+  "min": "0",
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraDataSourceRssPollingInterval",
+  "group": "advanced",
+  "type": "duration",
+  "multi": false,
+  "default": [
+   "12h"
+  ],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraDataSourceTotalQuota",
+  "group": "advanced",
+  "type": "long",
+  "multi": false,
+  "default": [
+   "0"
+  ],
+  "min": "0",
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraDataSourceYabPollingInterval",
+  "group": "advanced",
+  "type": "duration",
+  "multi": false,
+  "default": [],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraDefaultFolderFlags",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "min": "0",
+  "max": "32",
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraDeviceAllowedPasscodeLockoutDuration",
+  "group": "advanced",
+  "type": "duration",
+  "multi": true,
+  "default": [
+   "1m",
+   "2m",
+   "5m",
+   "10m",
+   "30m"
+  ],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraDeviceCalendarSoftDeleteExcludePattern",
+  "group": "advanced",
+  "type": "cstring",
+  "multi": false,
+  "default": [],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraDeviceFileOpenWithEnabled",
+  "group": "advanced",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraDeviceLockWhenInactive",
+  "group": "advanced",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraDeviceOfflineCacheEnabled",
+  "group": "advanced",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraDevicePasscodeEnabled",
+  "group": "advanced",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraDevicePasscodeLockoutDuration",
+  "group": "advanced",
+  "type": "duration",
+  "multi": false,
+  "default": [],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraDisableCrossAccountConversationThreading",
+  "group": "advanced",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraExcludeFromCMBSearch",
+  "group": "advanced",
+  "type": "boolean",
+  "multi": false,
+  "default": [],
+  "scope": [
+   "account"
+  ]
+ },
+ {
+  "name": "zimbraExternalImapHostname",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "max": "256",
+  "scope": [
+   "account"
+  ]
+ },
+ {
+  "name": "zimbraExternalImapPort",
+  "group": "advanced",
+  "type": "port",
+  "multi": false,
+  "default": [],
+  "scope": [
+   "account"
+  ]
+ },
+ {
+  "name": "zimbraExternalImapSSLHostname",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "max": "256",
+  "scope": [
+   "account"
+  ]
+ },
+ {
+  "name": "zimbraExternalImapSSLPort",
+  "group": "advanced",
+  "type": "port",
+  "multi": false,
+  "default": [],
+  "scope": [
+   "account"
+  ]
+ },
+ {
+  "name": "zimbraExternalPop3Hostname",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "max": "256",
+  "scope": [
+   "account"
+  ]
+ },
+ {
+  "name": "zimbraExternalPop3Port",
+  "group": "advanced",
+  "type": "port",
+  "multi": false,
+  "default": [],
+  "scope": [
+   "account"
+  ]
+ },
+ {
+  "name": "zimbraExternalPop3SSLHostname",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "max": "256",
+  "scope": [
+   "account"
+  ]
+ },
+ {
+  "name": "zimbraExternalPop3SSLPort",
+  "group": "advanced",
+  "type": "port",
+  "multi": false,
+  "default": [],
+  "scope": [
+   "account"
+  ]
+ },
+ {
+  "name": "zimbraExternalUserMailAddress",
+  "group": "advanced",
+  "type": "email",
+  "multi": false,
+  "default": [],
+  "scope": [
+   "account"
+  ]
+ },
+ {
+  "name": "zimbraFeatureZimbraAssistantEnabled",
+  "group": "advanced",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraFileAndroidCrashReportingEnabled",
+  "group": "advanced",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraFileDeletionNotificationBody",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraFileDeletionNotificationSubject",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraFileExpirationWarningBody",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraFileExpirationWarningSubject",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraFileExpirationWarningThreshold",
+  "group": "advanced",
+  "type": "duration",
+  "multi": false,
+  "default": [],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraFileExternalShareLifetime",
+  "group": "advanced",
+  "type": "duration",
+  "multi": false,
+  "default": [
+   "0"
+  ],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraFileIOSCrashReportingEnabled",
+  "group": "advanced",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraFileLifetime",
+  "group": "advanced",
+  "type": "duration",
+  "multi": false,
+  "default": [],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraFilePreviewMaxSize",
+  "group": "advanced",
+  "type": "long",
+  "multi": false,
+  "default": [
+   "20971520"
+  ],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraFilePublicShareLifetime",
+  "group": "advanced",
+  "type": "duration",
+  "multi": false,
+  "default": [
+   "0"
+  ],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraFileShareLifetime",
+  "group": "advanced",
+  "type": "duration",
+  "multi": false,
+  "default": [
+   "0"
+  ],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraFileVersioningEnabled",
+  "group": "advanced",
+  "type": "boolean",
+  "multi": false,
+  "default": [],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraFileVersionLifetime",
+  "group": "advanced",
+  "type": "duration",
+  "multi": false,
+  "default": [],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraFilterBatchSize",
+  "group": "advanced",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "10000"
+  ],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraFilterSleepInterval",
+  "group": "advanced",
+  "type": "duration",
+  "multi": false,
+  "default": [
+   "1ms"
+  ],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraForeignPrincipal",
+  "group": "advanced",
+  "type": "string",
+  "multi": true,
+  "default": [],
+  "max": "256",
+  "scope": [
+   "account"
+  ]
+ },
+ {
+  "name": "zimbraFreebusyExchangeAuthScheme",
+  "group": "advanced",
+  "type": "enum",
+  "multi": false,
+  "default": [],
+  "values": [
+   "basic",
+   "form"
+  ],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraFreebusyExchangeAuthUsername",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "max": "256",
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraFreebusyExchangeCachedInterval",
+  "group": "advanced",
+  "type": "duration",
+  "multi": false,
+  "default": [],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraFreebusyExchangeCachedIntervalStart",
+  "group": "advanced",
+  "type": "duration",
+  "multi": false,
+  "default": [],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraFreebusyExchangeURL",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "max": "256",
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraFreebusyExchangeUserOrg",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "max": "256",
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraFreebusyLocalMailboxNotActive",
+  "group": "advanced",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraGalSyncAccountBasedAutoCompleteEnabled",
+  "group": "advanced",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraMailHighlightObjectsMaxSize",
+  "group": "advanced",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "70"
+  ],
+  "min": "0",
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraMaxVoiceItemsPerPage",
+  "group": "advanced",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "100"
+  ],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraMobileAttachSkippedItemEnabled",
+  "group": "advanced",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraMobileForceSamsungProtocol25",
+  "group": "advanced",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraMobileItemsToTrackPerFolderMaxSize",
+  "group": "advanced",
+  "type": "string",
+  "multi": true,
+  "default": [],
+  "max": "30",
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraMobileMetadataMaxSizeEnabled",
+  "group": "advanced",
+  "type": "boolean",
+  "multi": false,
+  "default": [],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraMobilePolicyApprovedApplication",
+  "group": "advanced",
+  "type": "string",
+  "multi": true,
+  "default": [],
+  "max": "256",
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraMobilePolicyApprovedApplicationList",
+  "group": "advanced",
+  "type": "string",
+  "multi": true,
+  "default": [],
+  "max": "256",
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraMobilePolicyMaxCalendarAgeFilter",
+  "group": "advanced",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "5"
+  ],
+  "min": "-1",
+  "max": "7",
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraMobilePolicyMaxEmailAgeFilter",
+  "group": "advanced",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "5"
+  ],
+  "min": "-1",
+  "max": "5",
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraMobilePolicySuppressDeviceEncryption",
+  "group": "advanced",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraMobilePolicyUnapprovedInROMApplication",
+  "group": "advanced",
+  "type": "string",
+  "multi": true,
+  "default": [],
+  "max": "512",
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraMobileSearchMimeSupportEnabled",
+  "group": "advanced",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraMobileSmartForwardRFC822Enabled",
+  "group": "advanced",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraMobileSyncRedoMaxAttempts",
+  "group": "advanced",
+  "type": "string",
+  "multi": true,
+  "default": [
+   "windows:2",
+   "default:1"
+  ],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraPhoneticCompany",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "max": "256",
+  "scope": [
+   "account"
+  ]
+ },
+ {
+  "name": "zimbraPhoneticFirstName",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "max": "256",
+  "scope": [
+   "account"
+  ]
+ },
+ {
+  "name": "zimbraPhoneticLastName",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "max": "256",
+  "scope": [
+   "account"
+  ]
+ },
+ {
+  "name": "zimbraPortalName",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [
+   "example"
+  ],
+  "max": "256",
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraPrefAccountTreeOpen",
+  "group": "advanced",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraPrefCalendarAcceptSignatureId",
+  "group": "advanced",
+  "type": "id",
+  "multi": false,
+  "default": [],
+  "scope": [
+   "account"
+  ]
+ },
+ {
+  "name": "zimbraPrefCalendarAutoAcceptSignatureId",
+  "group": "advanced",
+  "type": "id",
+  "multi": false,
+  "default": [],
+  "scope": [
+   "account"
+  ]
+ },
+ {
+  "name": "zimbraPrefCalendarAutoDeclineSignatureId",
+  "group": "advanced",
+  "type": "id",
+  "multi": false,
+  "default": [],
+  "scope": [
+   "account"
+  ]
+ },
+ {
+  "name": "zimbraPrefCalendarAutoDenySignatureId",
+  "group": "advanced",
+  "type": "id",
+  "multi": false,
+  "default": [],
+  "scope": [
+   "account"
+  ]
+ },
+ {
+  "name": "zimbraPrefCalendarDeclineSignatureId",
+  "group": "advanced",
+  "type": "id",
+  "multi": false,
+  "default": [],
+  "scope": [
+   "account"
+  ]
+ },
+ {
+  "name": "zimbraPrefCalendarInitialCheckedCalendars",
+  "group": "advanced",
+  "type": "astring",
+  "multi": false,
+  "default": [],
+  "max": "512",
+  "scope": [
+   "account"
+  ]
+ },
+ {
+  "name": "zimbraPrefCalendarReminderDeviceInfo",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "max": "128",
+  "scope": [
+   "account"
+  ]
+ },
+ {
+  "name": "zimbraPrefCalendarTentativeSignatureId",
+  "group": "advanced",
+  "type": "id",
+  "multi": false,
+  "default": [],
+  "scope": [
+   "account"
+  ]
+ },
+ {
+  "name": "zimbraPrefDefaultCalendarId",
+  "group": "advanced",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "10"
+  ],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraPrefFolderTreeOpen",
+  "group": "advanced",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraPrefForwardReplySignatureId",
+  "group": "advanced",
+  "type": "id",
+  "multi": false,
+  "default": [],
+  "scope": [
+   "account"
+  ]
+ },
+ {
+  "name": "zimbraPrefLabel",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "max": "256",
+  "scope": [
+   "account"
+  ]
+ },
+ {
+  "name": "zimbraPrefListViewColumns",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraPrefMailFoldersCheckedForNewMsgIndicator",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "max": "1024",
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraPrefOutOfOfficeDirectAddress",
+  "group": "advanced",
+  "type": "email",
+  "multi": true,
+  "default": [],
+  "scope": [
+   "account"
+  ]
+ },
+ {
+  "name": "zimbraPrefPop3DownloadSince",
+  "group": "advanced",
+  "type": "gentime",
+  "multi": false,
+  "default": [],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraPrefSearchTreeOpen",
+  "group": "advanced",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraPrefShortcuts",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "max": "2048",
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraPrefSortOrder",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraPrefTagTreeOpen",
+  "group": "advanced",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraPrefZimletTreeOpen",
+  "group": "advanced",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraProxyAllowedDomains",
+  "group": "advanced",
+  "type": "string",
+  "multi": true,
+  "default": [],
+  "max": "256",
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraReverseProxyUseExternalRoute",
+  "group": "advanced",
+  "type": "boolean",
+  "multi": false,
+  "default": [],
+  "scope": [
+   "account"
+  ]
+ },
+ {
+  "name": "zimbraShowClientTOS",
+  "group": "advanced",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraSieveNotifyActionRFCCompliant",
+  "group": "advanced",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraSieveRequireControlEnabled",
+  "group": "advanced",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraSmtpEnableTrace",
+  "group": "advanced",
+  "type": "boolean",
+  "multi": false,
+  "default": [],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraSocialcastURL",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "max": "256",
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraStandardClientCustomPrefTab",
+  "group": "advanced",
+  "type": "string",
+  "multi": true,
+  "default": [],
+  "max": "256",
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraStandardClientCustomPrefTabsEnabled",
+  "group": "advanced",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraTextAnalyzer",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraTouchJSErrorTrackingEnabled",
+  "group": "advanced",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraWebClientOfflineSyncMaxDays",
+  "group": "advanced",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "30"
+  ],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraWebClientShowOfflineLink",
+  "group": "advanced",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "TRUE"
+  ],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraYahooId",
+  "group": "advanced",
+  "type": "string",
+  "multi": false,
+  "default": [],
+  "max": "256",
+  "scope": [
+   "account"
+  ]
+ },
+ {
+  "name": "zimbraZimletAvailableZimlets",
+  "group": "advanced",
+  "type": "string",
+  "multi": true,
+  "default": [],
+  "max": "256",
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraZimletLoadSynchronously",
+  "group": "advanced",
+  "type": "boolean",
+  "multi": false,
+  "default": [
+   "FALSE"
+  ],
+  "scope": [
+   "account",
+   "cos"
+  ]
+ },
+ {
+  "name": "zimbraZimletUserPropertiesMaxNumEntries",
+  "group": "advanced",
+  "type": "integer",
+  "multi": false,
+  "default": [
+   "150"
+  ],
+  "min": "0",
+  "scope": [
+   "account",
+   "cos"
+  ]
  }
 ]

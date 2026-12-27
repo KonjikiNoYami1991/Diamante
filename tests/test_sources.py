@@ -28,7 +28,7 @@ def test_italian_page_has_the_same_requests():
 
 
 def test_catalogue_sizes():
-    for name in ("accounts/features.json", "servers/config.json"):
+    for name in ("accounts/features.json", "servers/config.json", "domains/domain.json"):
         data = json.loads((ROOT / "diamante" / "modules" / name).read_text(encoding="utf-8"))
         row = re.search(rf"`diamante/modules/{re.escape(name)}` \| (\d+) \|", SOURCES)
         assert row and int(row[1]) == len(data)

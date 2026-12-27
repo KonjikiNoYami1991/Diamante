@@ -1,6 +1,10 @@
-"""Account features and preferences (``zimbraFeature*``, ``zimbraPref*``, ``carbonio*``):
-the catalogue in ``features.json`` (built by ``tools/attr_catalog.py`` from the
-official table of directory attributes) with labels and values in words.
+"""Every setting of an account or of a class of service: features and preferences
+(``zimbraFeature*``, ``zimbraPref*``, ``carbonio*``), profile data, delivery, password,
+session, retention, mobile and other policies. The catalogue is ``features.json``
+(built by ``tools/attr_catalog.py`` from the official table of directory attributes)
+with labels and values in words; ``scope`` says whether an attribute may be set on an
+account, on a class of service or on both. What another form of the card edits is not
+in that scope.
 
 An account either sets a value itself or inherits it from its class of service
 (GetAccount with ``applyCos`` 1 gives the value in effect, with 0 only the account's
@@ -9,6 +13,7 @@ class of service."""
 
 from __future__ import annotations
 
+from functools import cache
 from pathlib import Path
 
 from diamante.core.attrcat import Attr, Values, load
@@ -18,15 +23,32 @@ from diamante.modules.accounts import api
 CATALOG = Path(__file__).with_name("features.json")
 Feature = Attr
 
-__all__ = ["CATALOG", "Feature", "Values", "catalog", "groups", "names", "read", "value_words"]
+ACCOUNT = "account"
+COS = "cos"
+
+__all__ = [
+    "ACCOUNT",
+    "CATALOG",
+    "COS",
+    "Feature",
+    "Values",
+    "catalog",
+    "groups",
+    "names",
+    "read",
+    "value_words",
+]
 
 
-def catalog() -> tuple[Attr, ...]:
-    return load(CATALOG, "feat")
+@cache
+def catalog(scope: str = ACCOUNT) -> tuple[Attr, ...]:
+    """The settings of an account (default) or of a class of service."""
+    return tuple(a for a in load(CATALOG, "feat") if scope in a.scope)
 
 
-def names() -> frozenset[str]:
-    return frozenset(f.name for f in catalog())
+@cache
+def names(scope: str = ACCOUNT) -> frozenset[str]:
+    return frozenset(f.name for f in catalog(scope))
 
 
 def groups() -> list[str]:

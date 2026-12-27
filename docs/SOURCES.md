@@ -166,19 +166,22 @@ not listed (Onboarding, Doctor, Who has access, History…) work through the one
 
 ## Settings and attributes
 
-The settings of accounts, servers and global configuration come from the
+The settings of accounts, classes of service, domains, servers and global configuration come from the
 [attribute table](https://docs.zextras.com/attr/index.html) (also introduced in the
 [administration guide](https://docs.zextras.com/carbonio/html/attrs/toc.html)). `tools/attr_catalog.py` turns its
-[data](https://docs.zextras.com/attr/attrs.js) into two catalogues:
+[data](https://docs.zextras.com/attr/attrs.js) into three catalogues:
 
 | Catalogue | Settings | Page |
 |---|---|---|
-| `diamante/modules/accounts/features.json` | 260 | Accounts, *Features and preferences* |
+| `diamante/modules/accounts/features.json` | 583 | Accounts, *Settings and policies*; classes of service, *All settings* |
+| `diamante/modules/domains/domain.json` | 223 | Domains, *All settings* |
 | `diamante/modules/servers/config.json` | 730 | Servers and configuration |
 
 Deprecated settings are left out; an old value still shows in *All attributes* of an
-account. Labels are written by the project (`tools/feature_labels.py`,
-`tools/config_labels.py`).
+account. Secrets (bind passwords, keys) and values the server writes for itself are
+left out too. Labels are written by the project (`tools/feature_labels.py`,
+`tools/policy_labels.py`, `tools/domain_labels.py`, `tools/config_labels.py`); a
+setting without a label is shown under its own name in the *Advanced* group.
 
 ## Concepts from the administration guide
 

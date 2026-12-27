@@ -165,18 +165,22 @@ non elencate (Onboarding, Doctor, Chi ha accesso, Storico…) funzionano tramite
 
 ## Impostazioni e attributi
 
-Le impostazioni di account, server e configurazione globale vengono dalla
+Le impostazioni di account, classi di servizio, domini, server e configurazione globale vengono dalla
 [tabella degli attributi](https://docs.zextras.com/attr/index.html) (presentata anche nella
 [guida di amministrazione](https://docs.zextras.com/carbonio/html/attrs/toc.html)). `tools/attr_catalog.py` ne trasforma i
-[dati](https://docs.zextras.com/attr/attrs.js) in due cataloghi:
+[dati](https://docs.zextras.com/attr/attrs.js) in tre cataloghi:
 
 | Catalogo | Impostazioni | Pagina |
 |---|---|---|
-| `diamante/modules/accounts/features.json` | 260 | Account, *Funzioni e preferenze* |
+| `diamante/modules/accounts/features.json` | 583 | Account, *Impostazioni e criteri*; classi di servizio, *Tutte le impostazioni* |
+| `diamante/modules/domains/domain.json` | 223 | Domini, *Tutte le impostazioni* |
 | `diamante/modules/servers/config.json` | 730 | Server e configurazione |
 
 Le impostazioni deprecate sono escluse; un vecchio valore si vede ancora in *Tutti gli attributi* di un
-account. Le etichette sono scritte dal progetto (`tools/feature_labels.py`, `tools/config_labels.py`).
+account. Sono esclusi anche i segreti (password di collegamento, chiavi) e i valori che il server
+scrive da solo. Le etichette sono scritte dal progetto (`tools/feature_labels.py`,
+`tools/policy_labels.py`, `tools/domain_labels.py`, `tools/config_labels.py`); un'impostazione
+senza etichetta è mostrata con il suo nome nel gruppo *Avanzate*.
 
 ## Concetti della guida di amministrazione
 

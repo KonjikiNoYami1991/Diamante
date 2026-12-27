@@ -498,12 +498,27 @@ def test_feature_catalogue_has_words_for_everything():
     from diamante.modules.accounts import features
 
     cat = features.catalog()
-    assert len(cat) > 200 and len({f.name for f in cat}) == len(cat)
+    assert len(cat) > 500 and len({f.name for f in cat}) == len(cat)
     for f in cat:
-        assert t(f"feat.{f.name}") != f"feat.{f.name}", f.name
         assert t(f"feat.group.{f.group}") != f"feat.group.{f.group}"
+        if f.group == "advanced":  # shown under its own name
+            assert not f.labelled, f.name
+            continue
+        assert f.labelled, f.name
         for value in f.values:
             assert t(f"feat.v.{value}") != f"feat.v.{value}", (f.name, value)
+    assert sum(f.group != "advanced" for f in cat) > 400
+    # what another form of the card edits, secrets and server-written values stay out
+    names = features.names()
+    assert not names & api.EDITABLE_ATTRS
+    for out in ("userPassword", "zimbraAuthTokens", "zimbraPasswordLockoutLockedTime"):
+        assert out not in names
+    assert not [n for n in names if n.endswith(("Secret", "PrivateKey", "TokenKey"))]
+    # profile data, policies and limits are there, where they may be set
+    assert {"telephoneNumber", "company", "zimbraPasswordMinLength"} <= names
+    cos = features.names(features.COS)
+    assert "zimbraPasswordMinUpperCaseChars" in cos and "telephoneNumber" not in cos
+    assert "zimbraPasswordMinLength" not in cos  # on the Policies form of the card
     calendar = next(f for f in cat if f.name == "zimbraFeatureCalendarEnabled")
     assert calendar.type == "boolean" and calendar.default == ("TRUE",)
     # the catalogue's attributes may be changed with ModifyAccount, other ones not

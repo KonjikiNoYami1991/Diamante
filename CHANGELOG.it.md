@@ -8,6 +8,24 @@ sono solo nel [changelog inglese](CHANGELOG.md). Il progetto usa il
 
 ## [Unreleased]
 
+### Aggiunto
+- **Ogni impostazione di un dominio**: la scheda del dominio ha la scheda *Tutte le impostazioni*
+  con 223 impostazioni in gruppi (autenticazione con LDAP o Active Directory, pagine di accesso,
+  rubrica globale e sua sincronizzazione, creazione automatica degli account, disclaimer,
+  condivisione, aspetto delle interfacce web, filtri dell'amministratore…), ognuna con il suo
+  controllo e da dove viene il valore (il dominio o la configurazione globale).
+- **Ogni impostazione di una classe di servizio**: la stessa scheda nella scheda della classe, con
+  le funzioni, le preferenze e i criteri che una classe dà ai suoi account (regole delle password,
+  sessioni, conservazione, limiti, dispositivi mobili…).
+- **Account**: la scheda *Funzioni e preferenze* diventa *Impostazioni e criteri*, 583
+  impostazioni invece di 260: recapiti e dati aziendali, consegna, IMAP e POP3, regole di
+  password e blocco, sessioni, conservazione, limiti, condivisione, criteri dei dispositivi mobili.
+- Le impostazioni con più valori, gli script e i testi dei messaggi si aprono in una finestra (il
+  pulsante *…*), un valore per riga.
+- Le password e le chiavi conservate nella directory (per esempio la password con cui Carbonio
+  raggiunge un LDAP esterno) non sono mai mostrate e non si cambiano da queste schede. Nessuna di
+  queste modifiche è stata provata su un server reale.
+
 ### Documentazione
 - **Italiano e inglese ovunque**: guida alla sicurezza, come contribuire, fonti ufficiali, controlli
   su un server reale e novità ora esistono anche in italiano; la parte italiana del README ha tutti

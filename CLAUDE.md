@@ -88,7 +88,7 @@ diamante/
     audit.py         # append-only JSONL audit log of write actions
     role.py          # who is signed in: global / delegated admin / user, effective rights
     i18n.py
-    attrcat.py       # attribute catalogues (features.json, config.json): labels, values
+    attrcat.py       # attribute catalogues (features.json, domain.json, config.json): labels, values
     tables.py        # export a table as shown to XLSX/CSV (cells always text, never formulas)
   modules/           # one package per feature, each exposes: info, required rights, GUI tab, CLI cmds
     health/          # CheckHealth, GetServiceStatus, GetServerStats, GetMailQueueInfo, GetQuotaUsage
@@ -96,7 +96,8 @@ diamante/
     accounts/        # lifecycle: create, modify, aliases, COS, DLs, lock, offboarding wizard,
                      # automatic reply, forwarding, send rights, mailbox access
                      # (shares.py; qt_mail.py: card tabs; features.py + features.json
-                     # from tools/attr_catalog.py: features and preferences tab);
+                     # from tools/attr_catalog.py: settings and policies tab, scope
+                     # account / cos; tools/policy_labels.py);
                      # also the person card
                      # (other side via reverse/, open mailbox, sessions on request)
     onboarding/      # new employee from a template (per-profile JSON store, one plan)

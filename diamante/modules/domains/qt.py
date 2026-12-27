@@ -8,6 +8,10 @@ service**: every class of service with how many accounts use it; the card shows 
 policies, the accounts per domain and, on request, the accounts themselves (each opens
 in its account card). Problems are marked in words, never colour alone. Domains and
 classes of service opened from the search box or from recent items open here.
+
+Both cards have an **All settings** tab: every other setting the official attribute
+table lets an administrator give a domain or a class of service, one control each
+(``qt/attrtree.py``), with where the value comes from.
 """
 
 from __future__ import annotations
@@ -24,6 +28,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from diamante.core.attrcat import Values
 from diamante.core.errors import DiamanteError
 from diamante.core.i18n import t
 from diamante.core.redact import redact
@@ -39,6 +44,7 @@ from diamante.modules.domains.text import (
     size_text,
     status_text,
 )
+from diamante.qt.attrtree import AttrTree, Words
 from diamante.qt.card import AttributeTable, CardStart, ObjectCard
 from diamante.qt.page import (
     MenuEntry,
@@ -70,6 +76,19 @@ def limit_state(limit: api.Limit, warn: float, crit: float) -> tuple[str, str | 
 
 def all_rows(name: str, obj_id: str, attrs: dict[str, list[str]]) -> list[tuple[str, str]]:
     return [("ID", obj_id)] + [(k, ", ".join(v)) for k, v in sorted(attrs.items())]
+
+
+def tree_words(kind: str) -> Words:
+    """What the "All settings" tree says on a domain or class of service card."""
+    return Words(
+        own=t(f"dom.all.{kind}.own"),
+        inherited=t("dom.all.domain.global"),
+        unset=t("srv.from.unset"),
+        will_inherit=t(f"dom.all.{kind}.will_remove"),
+        inherit_menu=t(f"dom.all.{kind}.remove"),
+        only_own=t(f"dom.all.{kind}.only_own"),
+        note=t(f"dom.all.{kind}.note"),
+    )
 
 
 class DomainsPage(ModulePage):
@@ -134,6 +153,13 @@ class DomainsPage(ModulePage):
             self.row(self.primary(self.button("dom.form.save_domain", self.save_domain)))
         )
         card.add_tab(self.domain_form, t("dom.card.settings"))
+        self.domain_all = AttrTree(
+            api.domain_catalog(),
+            self.row(self.primary(self.button("dom.all.save", self.save_domain_all))),
+            tree_words("domain"),
+            t("dom.card.all"),
+        )
+        card.add_tab(self.domain_all, t("dom.card.all"))
         self.domain_settings = AttributeTable()
         card.add_tab(self.domain_settings, t("dom.card.summary"))
         self.by_cos = make_tree(
@@ -194,6 +220,13 @@ class DomainsPage(ModulePage):
             self.row(self.primary(self.button("dom.form.save_cos", self.save_cos)))
         )
         card.add_tab(self.cos_form, t("dom.card.policies"))
+        self.cos_all = AttrTree(
+            api.cos_catalog(),
+            self.row(self.primary(self.button("dom.all.save", self.save_cos_all))),
+            tree_words("cos"),
+            t("dom.card.all"),
+        )
+        card.add_tab(self.cos_all, t("dom.card.all"))
         self.policies = AttributeTable()
         card.add_tab(self.policies, t("dom.card.summary"))
         usage = QWidget()
@@ -242,6 +275,7 @@ class DomainsPage(ModulePage):
         self.policies.set_rows([])
         self.cos_general.set_rows([])
         self.cos_uquota.show_object("")
+        self.cos_all.show_values(None)
         self.cos_card.reset()
         self.status.set("info", t("qt.card_closed", name=name))
 
@@ -360,11 +394,14 @@ class DomainsPage(ModulePage):
         if self.busy or self.profile is None or not name:
             return
         current = self.domain.name if self.domain is not None else None
-        if not self.leave_ok(current, name, bool(self.domain_form.changed())):
+        unsaved = bool(self.domain_form.changed()) or (
+            self.domain is not None and bool(self.domain_all.changed())
+        )
+        if not self.leave_ok(current, name, unsaved):
             return
         cached = self.view
 
-        def work() -> tuple[api.Domain, api.Overview, list[Any] | str]:
+        def work() -> tuple[api.Domain, api.Overview, list[Any] | str, Values]:
             try:
                 client = self.client()
                 domain = api.get_domain(client, name)
@@ -375,7 +412,11 @@ class DomainsPage(ModulePage):
                     full = [] if domain.alias_of is not None else api.fullest(client, domain.name)
                 except Exception as exc:  # unified quota: see the module docstring
                     full = str(redact(str(exc)))
-                return domain, api.Overview([domain], cos, counts), full
+                try:  # the values in effect, for the "All settings" tab
+                    values = api.domain_values(client, domain.name, domain)
+                except DiamanteError:
+                    values = Values(effective=dict(domain.attrs), own=dict(domain.attrs))
+                return domain, api.Overview([domain], cos, counts), full, values
             except ValueError:
                 raise
             except Exception:
@@ -384,8 +425,11 @@ class DomainsPage(ModulePage):
 
         self.start(work, self.domain_loaded, text=t("dom.loading"), failed_key="dom.error")
 
-    def domain_loaded(self, result: tuple[api.Domain, api.Overview, list[Any] | str]) -> None:
-        domain, view, full = result
+    def domain_loaded(self, result: tuple[Any, ...]) -> None:
+        """(domain, overview, fullest mailboxes or why not[, values in effect])."""
+        domain, view, full, *more = result
+        own = Values(effective=dict(domain.attrs), own=dict(domain.attrs))
+        values: Values = more[0] if more else own
         self.domain = domain
         self.tabs.setCurrentIndex(0)
         warn, crit = self.thresholds()
@@ -407,6 +451,7 @@ class DomainsPage(ModulePage):
         self.domain_card.set_header(domain.name, " · ".join(sub), badges)
         self.domain_settings.set_rows(setting_rows(domain, view))
         self.domain_form.show_domain(domain, view.cos)
+        self.domain_all.show_values(values)
         self.domain_general.set_rows(all_rows(domain.name, domain.id, domain.attrs))
         self.domain_uquota.show_object(domain.id)
 
@@ -475,6 +520,7 @@ class DomainsPage(ModulePage):
         self.domain_settings.set_rows([])
         self.domain_general.set_rows([])
         self.domain_uquota.show_object("")
+        self.domain_all.show_values(None)
         self.domain_card.reset()
         self.status.set("info", t("qt.card_closed", name=name))
 
@@ -484,7 +530,10 @@ class DomainsPage(ModulePage):
         if self.busy or self.profile is None or not name:
             return
         current = self.cos.name if self.cos is not None else None
-        if not self.leave_ok(current, name, bool(self.cos_form.changed())):
+        unsaved = bool(self.cos_form.changed()) or (
+            self.cos is not None and bool(self.cos_all.changed())
+        )
+        if not self.leave_ok(current, name, unsaved):
             return
         cached = self.view
 
@@ -525,6 +574,7 @@ class DomainsPage(ModulePage):
         self.servers = servers
         self.policies.set_rows(policy_rows(cos, servers))
         self.cos_form.show_cos(cos, servers)
+        self.cos_all.show_values(Values(effective=dict(cos.attrs), own=dict(cos.attrs)))
         self.cos_general.set_rows(all_rows(cos.name, cos.id, cos.attrs))
         self.cos_uquota.show_object(cos.id)
         self.usage.clear()
@@ -609,6 +659,30 @@ class DomainsPage(ModulePage):
         wanted, servers = self.cos_form.changed(), dict(self.servers)
         self.runner.build(
             lambda _c: plans.plan_cos(cos, wanted, servers),
+            reload=None,
+            after=lambda: self.open_cos(cos.name),
+        )
+
+    def save_domain_all(self) -> None:
+        domain = self.domain
+        if domain is None:
+            self.status.set("warning", t("dom.form.open_first"))
+            return
+        wanted = self.domain_all.changed()
+        self.runner.build(
+            lambda _c: plans.plan_domain_settings(domain, wanted),
+            reload=None,
+            after=lambda: self.open_domain(domain.name),
+        )
+
+    def save_cos_all(self) -> None:
+        cos = self.cos
+        if cos is None:
+            self.status.set("warning", t("dom.form.open_first"))
+            return
+        wanted = self.cos_all.changed()
+        self.runner.build(
+            lambda _c: plans.plan_cos_settings(cos, wanted),
             reload=None,
             after=lambda: self.open_cos(cos.name),
         )

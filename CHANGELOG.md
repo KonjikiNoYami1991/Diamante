@@ -8,6 +8,24 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- **Every setting of a domain**: the domain card has an *All settings* tab with 223 settings
+  in groups (authentication with LDAP or Active Directory, sign-in pages, global address list
+  and its synchronisation, automatic account creation, disclaimer, sharing, look of the web
+  interfaces, administrator filters…), each with its own control and where its value comes
+  from (the domain or the global configuration).
+- **Every setting of a class of service**: the same tab on the class of service card, with
+  the features, preferences and policies a class gives its accounts (password rules, sessions,
+  retention, limits, mobile devices…).
+- **Accounts**: the *Features and preferences* tab is now *Settings and policies*, 583
+  settings instead of 260: contact and company data, delivery, IMAP and POP3, password and
+  lockout rules, sessions, retention, limits, sharing, mobile device policies.
+- Settings with many values, scripts and message texts open in a window (the *…* button), one
+  value per line.
+- Passwords and keys kept in the directory (for example the password Carbonio uses to reach an
+  external LDAP) are never shown and cannot be changed from these tabs. None of these changes
+  was tried on a real server.
+
 ### Documentation
 - **Italian and English everywhere**: the security policy, contributing guide, official sources,
   real-server checks and changelog now exist in Italian too; the Italian part of the README has

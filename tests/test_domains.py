@@ -490,3 +490,83 @@ def test_modify_domain_and_cos_plans(admin_profile, mocked, tmp_path):
         and {"n": "zimbraPasswordMinLength", "_content": "10"} in body["a"]
     )
     assert [e["action"] for e in audit.entries()] == ["domain.modify", "cos.modify"]
+
+
+# ----------------------------------------------------------------- all settings
+def test_domain_catalogue():
+    from diamante.core.i18n import t
+
+    cat = {a.name: a for a in api.domain_catalog()}
+    assert len(cat) > 200
+    for a in cat.values():
+        assert t(f"dmn.group.{a.group}") != f"dmn.group.{a.group}"
+        assert a.labelled == (a.group != "advanced"), a.name
+    assert sum(a.group != "advanced" for a in cat.values()) > 150
+    assert cat["zimbraAuthMech"].group == "auth" and cat["zimbraAutoProvMode"].multi
+    # on the Settings form, written by the server, or secret: not here
+    assert not set(cat) & api.DOMAIN_EDITABLE
+    for out in ("zimbraDomainType", "zimbraAuthLdapSearchBindPassword", "zimbraPreAuthKey"):
+        assert out not in cat and out not in api.domain_allowed()
+    assert not [n for n in cat if n.endswith("Password")]
+    # classes of service: the catalogue of the accounts, where a class may set it
+    cos = {a.name for a in api.cos_catalog()}
+    assert "zimbraFeatureCalendarEnabled" in cos and not cos & api.COS_EDITABLE
+
+
+def test_domain_values_and_all_settings_plans(admin_profile, mocked, tmp_path):
+    from diamante.core.audit import AuditLog
+    from diamante.core.i18n import t
+    from diamante.modules.accounts import plans as account_plans
+    from diamante.modules.domains import plans
+
+    own = obj("example.org", "d1", zimbraAuthMech="ldap", zimbraAutoProvMode=["LAZY"])
+    effective = obj(
+        "example.org", "d1", zimbraAuthMech="ldap", zimbraAutoProvMode=["LAZY"],
+        zimbraPublicSharingEnabled="TRUE",
+    )  # fmt: skip
+    mocked.on("GetDomainRequest", env("GetDomainResponse", {"domain": [own]}))
+    mocked.on("GetDomainRequest", env("GetDomainResponse", {"domain": [effective]}))
+    values = api.domain_values(client(admin_profile), "example.org")
+    assert [b["applyConfig"] for b in mocked.bodies("GetDomainRequest")] == [0, 1]
+    assert "zimbraPublicSharingEnabled" not in values.own
+    assert values.effective["zimbraPublicSharingEnabled"] == ["TRUE"]
+
+    domain = api.Domain("example.org", "d1", values.own)
+    assert plans.plan_domain_settings(domain, {"zimbraAuthMech": ["ldap"]}).steps == []
+    plan = plans.plan_domain_settings(
+        domain,
+        {
+            "zimbraAuthMech": [],
+            "zimbraAutoProvMode": ["LAZY", "EAGER"],
+            "zimbraPublicSharingEnabled": ["FALSE"],
+        },
+    )
+    lines = "\n".join(plan.steps[0].change.lines)
+    assert t("dmn.zimbraPublicSharingEnabled") in lines and t("report.no") in lines
+    assert t("dmn.v.EAGER") in lines and t("plan.empty") in lines
+    cos = api.Cos("default", "c1", attrs={"zimbraPasswordMinUpperCaseChars": ["0"]})
+    cos_plan = plans.plan_cos_settings(cos, {"zimbraPasswordMinUpperCaseChars": ["1"]})
+    assert t("feat.zimbraPasswordMinUpperCaseChars") in cos_plan.steps[0].change.lines[0]
+
+    writable = admin_profile.model_copy(update={"write_mode_enabled": True})
+    mocked.on("ModifyDomainRequest", env("ModifyDomainResponse", {}))
+    mocked.on("ModifyCosRequest", env("ModifyCosResponse", {}))
+    audit = AuditLog(tmp_path / "a.jsonl")
+    c = client(writable)
+    for p in (plan, cos_plan):
+        assert account_plans.plan_succeeded(
+            account_plans.run_plan(c, writable, p, dry_run=False, audit=audit)
+        )
+    assert mocked.bodies("ModifyDomainRequest")[0]["a"] == [
+        {"n": "zimbraAuthMech", "_content": ""},  # removed: back to the global value
+        {"n": "zimbraAutoProvMode", "_content": "LAZY"},
+        {"n": "zimbraAutoProvMode", "_content": "EAGER"},
+        {"n": "zimbraPublicSharingEnabled", "_content": "FALSE"},
+    ]
+    assert mocked.bodies("ModifyCosRequest")[0]["a"] == [
+        {"n": "zimbraPasswordMinUpperCaseChars", "_content": "1"}
+    ]
+    with pytest.raises(ValueError):
+        api.modify_domain(c, "d1", {"zimbraAuthLdapSearchBindPassword": ["x"]})
+    with pytest.raises(ValueError):
+        api.modify_cos(c, "c1", {"zimbraIsAdminAccount": ["TRUE"]})

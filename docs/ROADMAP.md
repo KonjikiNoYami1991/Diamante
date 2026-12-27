@@ -871,3 +871,50 @@ Version 1.2.0 (no tag unless asked).
   product version, reading an attribute), host-key verification, the key in the OS
   keyring, confirmation and audit log. Ask the maintainer before starting.
 
+## After 1.3.0 — console parity (in progress)
+
+Maintainer 2026-12-27: "carry on, complete the project" (goal of 2026-12-22: the
+alternative to the web admin console, every field with its own place). The official
+admin panel guide (https://docs.zextras.com/carbonio/html/adminpanel/toc.html) was
+compared with Diamante; the SOAP reference is still 4.36.3, the attribute table 5.5.0.
+
+**Gap list** (functions of the admin panel with a documented API, in order of use):
+1. Every setting of domains, classes of service and accounts (the forms covered about
+   11 of 223 domain settings and 12 class of service policies).
+2. Create and delete domains (CreateDomain, DeleteDomain); create, copy, rename, delete
+   classes of service (CreateCos, CopyCos, RenameCos, DeleteCos).
+3. Domain: test of the LDAP/AD authentication (CheckAuthConfig), GAL sync account
+   (CreateGalSyncAccount, DeleteGalSyncAccount, SyncGalAccount, CheckGalConfig),
+   certificates of virtual hosts (GetDomainCert, VerifyCertKey, UploadDomCert).
+4. Storage volumes of a server (GetAllVolumes, CreateVolume, ModifyVolume, DeleteVolume,
+   SetCurrentVolume).
+5. Administrators: list (GetAllAdminAccounts), global administrator flag, delegated
+   roles (groups of the domain; domain initialisation is documented for the CLI only).
+6. Dynamic lists (CreateDistributionList `dynamic`), rename of lists and resources,
+   system retention policies, mailbox maintenance (ReIndex, RecalculateMailboxCounts,
+   GetMailbox, FlushCache).
+7. SAML configuration (official REST API, authentication of the calls not stated).
+
+**Not possible from documented APIs** (admin panel functions documented only for the
+CLI or not at all): Operations, Notifications, Subscriptions, Backup administration and
+account restore, Legal hold, HSM policies and S3 buckets, ActiveSync DoS filter, 2FA
+policies and service credentials (`carbonio auth ...`), white-label logos upload.
+
+**Progress**:
+- ✅ 1. Every setting (2026-12-27): `tools/attr_catalog.py` now builds three catalogues.
+  `accounts/features.json` (583; `scope` account / cos; labels in
+  `tools/feature_labels.py` and `tools/policy_labels.py`, the rest in "advanced" by
+  name), `domains/domain.json` (223; `tools/domain_labels.py` plus the labels of
+  `tools/config_labels.py` for shared attributes). "All settings" tab (AttrTree) on
+  the domain card (GetDomain `applyConfig` 1 = in effect, 0 = set on the domain) and on
+  the class of service card; the account tab is "Settings and policies". Many values
+  and long texts are edited in a window (`qt/dialogs.ask_text`). Not yet verified on a
+  real server.
+
+**Decisions**:
+- Secrets kept in the directory (`*Password`, `zimbraPreAuthKey`, keys) are in no
+  catalogue: never read into the GUI, never written. A write-only field for the bind
+  passwords of an external LDAP is a later step (TODO).
+- What a form of the card already edits is not repeated in the tree
+  (`ACCOUNT_ELSEWHERE`, `COS_ELSEWHERE`, `domain_labels.ELSEWHERE`); the administrator
+  flags of an account stay out until the Administrators page (step 5).

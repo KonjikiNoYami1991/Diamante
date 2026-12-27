@@ -1,7 +1,8 @@
 """A settings tree: every attribute of a catalogue (``core/attrcat.py``) in its group,
 one control each, with where its value comes from, a search box and "only those set
-here". Used by the Features and preferences tab of the account card and by the
-Servers and configuration page. Only what changes is returned by ``changed()``."""
+here". Used by the settings tab of the account card, by the "All settings" tabs of the
+domain and class of service cards and by the Servers and configuration page. Only
+what changes is returned by ``changed()``."""
 
 from __future__ import annotations
 
@@ -19,6 +20,7 @@ from PySide6.QtWidgets import (
     QLayout,
     QLineEdit,
     QSpinBox,
+    QToolButton,
     QTreeWidget,
     QTreeWidgetItem,
     QVBoxLayout,
@@ -31,11 +33,14 @@ from diamante.core.values import parse_gentime
 from diamante.modules.accounts.plans import to_gentime
 from diamante.modules.accounts.qt_mail import DateField
 from diamante.modules.domains.forms import DurationField
+from diamante.qt.dialogs import ask_text
 from diamante.qt.page import MenuEntry, set_tree_menu
 from diamante.qt.widgets import muted
 
 ROLE_NAME = Qt.ItemDataRole.UserRole
 _SPLIT = re.compile(r"[,\n]+")
+_LONG = re.compile(r"(Body|Text|HTML|Script|Reply|Template|Before|After|Subject)$")
+LONG_FROM = 1024  # a text that may be longer than this gets the "…" window
 INT_MAX = 2_147_483_647
 
 
@@ -59,6 +64,82 @@ class Editor:
         self, widget: QWidget, get: Callable[[], list[str]], put: Callable[[list[str]], None]
     ) -> None:
         self.widget, self.get, self.put = widget, get, put
+
+
+def is_long(attr: Attr) -> bool:
+    """A single text value that may take several lines (a script, a message body)."""
+    textual = attr.type not in ("integer", "long", "port", "boolean", "enum", "duration")
+    big = attr.max is None or attr.max > LONG_FROM
+    return textual and big and bool(_LONG.search(attr.name))
+
+
+class ValuesField(QWidget):
+    """Many values, or one long text: a line to type short values in, and a "…"
+    button that opens a window with one value per line (or the whole text). A value
+    that cannot be typed in the line (it holds a comma or a line break) is shown
+    there read-only and edited in the window."""
+
+    def __init__(self, attr: Attr) -> None:
+        super().__init__()
+        self.attr = attr
+        self.values: list[str] = []
+        row = QHBoxLayout(self)
+        row.setContentsMargins(0, 0, 0, 0)
+        row.setSpacing(2)
+        self.line = QLineEdit()
+        if attr.multi:
+            self.line.setPlaceholderText(t("attrtree.many"))
+        self.more = QToolButton()
+        self.more.setText("…")
+        tip = t("attrtree.edit_many" if attr.multi else "attrtree.edit_text")
+        self.more.setToolTip(tip)
+        self.more.setAccessibleName(f"{attr.label}: {tip}")
+        self.more.clicked.connect(self.edit)
+        row.addWidget(self.line, 1)
+        row.addWidget(self.more)
+        self.setFocusProxy(self.line)
+
+    def setAccessibleName(self, name: str) -> None:
+        super().setAccessibleName(name)
+        self.line.setAccessibleName(name)
+
+    def _typed(self) -> list[str]:
+        text = self.line.text()
+        if self.attr.multi:
+            return [x.strip() for x in _SPLIT.split(text) if x.strip()]
+        return [text.strip()] if text.strip() else []
+
+    def get(self) -> list[str]:
+        return list(self.values) if self.line.isReadOnly() else self._typed()
+
+    def put(self, values: list[str]) -> None:
+        self.values = [v for v in values if v != ""]
+        marks = ",\n" if self.attr.multi else "\n"
+        locked = any(m in v for v in self.values for m in marks)
+        self.line.setReadOnly(locked)
+        if not locked:
+            self.line.setText(", ".join(self.values))
+        elif self.attr.multi:
+            self.line.setText(" · ".join(v.replace("\n", " ") for v in self.values))
+        else:
+            first, _sep, rest = self.values[0].partition("\n")
+            self.line.setText(first + (" …" if rest.strip() else ""))
+        self.line.setCursorPosition(0)
+        self.line.setToolTip(t("attrtree.locked") if locked else "")
+
+    def edit(self) -> None:
+        current = self.get()
+        if self.attr.multi:
+            if any("\n" in v for v in current):  # one per line cannot show these
+                self.line.setToolTip(t("attrtree.multiline_many"))
+                return
+            text = ask_text(self, self.attr.label, t("attrtree.one_per_line"), "\n".join(current))
+            if text is not None:
+                self.put([x.strip() for x in text.split("\n") if x.strip()])
+        else:
+            text = ask_text(self, self.attr.label, self.attr.name, current[0] if current else "")
+            if text is not None:
+                self.put([text.strip("\n")] if text.strip() else [])
 
 
 def editor_for(attr: Attr) -> Editor:
@@ -121,18 +202,14 @@ def editor_for(attr: Attr) -> Editor:
             return [to_gentime(when)] if when is not None else []
 
         return Editor(date, get_date, lambda v: date.set_value(parse_gentime(v[0] if v else None)))
+    if attr.multi or is_long(attr):
+        many = ValuesField(attr)
+        return Editor(many, many.get, many.put)
     line = QLineEdit()
     if attr.type == "long" and not attr.multi:
         line.setValidator(QRegularExpressionValidator(QRegularExpression(r"-?\d{0,19}")))
     elif attr.max is not None and attr.type not in ("integer", "long", "port"):
         line.setMaxLength(attr.max)
-    if attr.multi:
-        line.setPlaceholderText(t("attrtree.many"))
-        return Editor(
-            line,
-            lambda: [x.strip() for x in _SPLIT.split(line.text()) if x.strip()],
-            lambda v: line.setText(", ".join(v)),
-        )
     return Editor(
         line,
         lambda: [line.text().strip()] if line.text().strip() else [],
@@ -194,7 +271,7 @@ class AttrTree(QWidget):
                 self.heads[attr.group] = head
             item = QTreeWidgetItem([attr.label, "", ""])
             item.setData(0, ROLE_NAME, attr.name)
-            item.setToolTip(0, attr.name)
+            item.setToolTip(0, f"{attr.label}\n{attr.name}" if attr.labelled else attr.name)
             if attr.restart:
                 item.setText(3, ", ".join(attr.restart))
             head.addChild(item)
