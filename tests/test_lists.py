@@ -225,3 +225,27 @@ def test_module_registered():
     load_builtin_modules()
     info = {m.id: m for m in all_modules()}["lists"]
     assert info.writes and info.requires_admin and info.qt_factory is not None
+
+
+def test_rename_plan(admin_profile, mocked, tmp_path):
+    from diamante.core.audit import AuditLog
+    from diamante.modules.accounts import plans as account_plans
+    from diamante.modules.lists import plans as own_plans
+    from diamante.modules.lists.api import DistList
+
+    found = DistList("staff@example.org", "dl-1")
+    assert own_plans.plan_rename(found, found.name.upper()).steps == []  # the same address
+    with pytest.raises(ValueError):
+        own_plans.plan_rename(found, "not an address")
+    plan = own_plans.plan_rename(found, " New.Name@example.org ")
+    writable = admin_profile.model_copy(update={"write_mode_enabled": True})
+    mocked.on("RenameDistributionListRequest", env("RenameDistributionListResponse", {}))
+    audit = AuditLog(tmp_path / "a.jsonl")
+    results = account_plans.run_plan(client(writable), writable, plan, dry_run=False, audit=audit)
+    assert account_plans.plan_succeeded(results)
+    assert mocked.bodies("RenameDistributionListRequest")[0] == {
+        "_jsns": NS_ADMIN,
+        "id": found.id,
+        "newName": "new.name@example.org",
+    }
+    assert [e["action"] for e in audit.entries()] == ["dl.rename"]

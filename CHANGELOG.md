@@ -29,6 +29,7 @@ uses [Semantic Versioning](https://semver.org/).
   authentication with a user name and password, try the external address book with a search,
   read the domain's certificate, and create, synchronise again or delete the address book (GAL)
   synchronisation accounts.
+- **Rename** a distribution list or a calendar resource from its card.
 - Settings with many values, scripts and message texts open in a window (the *…* button), one
   value per line.
 - Passwords and keys kept in the directory (for example the password Carbonio uses to reach an

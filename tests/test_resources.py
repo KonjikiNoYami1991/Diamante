@@ -271,3 +271,27 @@ def test_plan_shares_runs_through_delegated_access(writable, mocked):
     assert mocked.bodies("GetFolderRequest")[0]["folder"] == {"path": "/Inbox"}
     delegated = mocked.bodies("DelegateAuthRequest")
     assert delegated and delegated[0]["account"]["_content"] == OFFICE.name
+
+
+def test_rename_plan(admin_profile, mocked, tmp_path):
+    from diamante.core.audit import AuditLog
+    from diamante.modules.accounts import plans as account_plans
+    from diamante.modules.resources import plans as own_plans
+    from diamante.modules.resources.api import Resource
+
+    found = Resource("room@example.org", "res-1", {})
+    assert own_plans.plan_rename(found, found.name.upper()).steps == []  # the same address
+    with pytest.raises(ValueError):
+        own_plans.plan_rename(found, "not an address")
+    plan = own_plans.plan_rename(found, " New.Name@example.org ")
+    writable = admin_profile.model_copy(update={"write_mode_enabled": True})
+    mocked.on("RenameCalendarResourceRequest", env("RenameCalendarResourceResponse", {}))
+    audit = AuditLog(tmp_path / "a.jsonl")
+    results = account_plans.run_plan(client(writable), writable, plan, dry_run=False, audit=audit)
+    assert account_plans.plan_succeeded(results)
+    assert mocked.bodies("RenameCalendarResourceRequest")[0] == {
+        "_jsns": NS_ADMIN,
+        "id": found.id,
+        "newName": "new.name@example.org",
+    }
+    assert [e["action"] for e in audit.entries()] == ["resource.rename"]

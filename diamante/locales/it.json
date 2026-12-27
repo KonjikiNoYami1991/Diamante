@@ -3062,5 +3062,8 @@
   "galp.delete.title": "Eliminazione dell'account di sincronizzazione {name}",
   "galp.delete": "eliminare l'account di sincronizzazione della rubrica {name}",
   "galp.delete.line": "L'account e i contatti che ha raccolto vengono eliminati; il dominio non lo indica più.",
-  "galp.delete.undo": "creare un nuovo account di sincronizzazione e sincronizzare"
+  "galp.delete.undo": "creare un nuovo account di sincronizzazione e sincronizzare",
+  "dl.rename": "Rinomina…",
+  "res.rename": "Rinomina…",
+  "obj.rename_label": "Nuovo indirizzo:"
 }

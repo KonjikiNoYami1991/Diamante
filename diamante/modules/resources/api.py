@@ -165,5 +165,15 @@ def modify_resource(client: SoapClient, resource_id: str, attrs: dict[str, AttrV
     )
 
 
+def rename_resource(client: SoapClient, resource_id: str, new_name: str) -> None:
+    """RenameCalendarResource: ``id`` and ``newName`` attributes."""
+    client.call(
+        "RenameCalendarResourceRequest",
+        NS_ADMIN,
+        {"id": resource_id, "newName": validate_email(new_name, "resource")},
+        idempotent=False,
+    )
+
+
 def delete_resource(client: SoapClient, resource_id: str) -> None:
     client.call("DeleteCalendarResourceRequest", NS_ADMIN, {"id": resource_id}, idempotent=False)

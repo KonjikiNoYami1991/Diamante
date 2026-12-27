@@ -168,6 +168,16 @@ def create_list(client: SoapClient, name: str, attrs: dict[str, AttrValue]) -> D
     return _info(_dl_node(resp), name)
 
 
+def rename_list(client: SoapClient, dl_id: str, new_name: str) -> None:
+    """RenameDistributionList: ``id`` and ``newName`` attributes."""
+    client.call(
+        "RenameDistributionListRequest",
+        NS_ADMIN,
+        {"id": dl_id, "newName": validate_email(new_name, "list")},
+        idempotent=False,
+    )
+
+
 def delete_list(client: SoapClient, dl_id: str) -> None:
     """``cascadeDelete`` is not sent (it is about hab-groups, not used by Diamante)."""
     client.call("DeleteDistributionListRequest", NS_ADMIN, {"id": dl_id}, idempotent=False)

@@ -3062,5 +3062,8 @@
   "galp.delete.title": "Deleting the synchronisation account {name}",
   "galp.delete": "delete the address book synchronisation account {name}",
   "galp.delete.line": "The account and the contacts it gathered are deleted; the domain no longer names it.",
-  "galp.delete.undo": "create a new synchronisation account and synchronise"
+  "galp.delete.undo": "create a new synchronisation account and synchronise",
+  "dl.rename": "Rename…",
+  "res.rename": "Rename…",
+  "obj.rename_label": "New address:"
 }

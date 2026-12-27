@@ -126,7 +126,9 @@ annotate nel registro di audit.
 | [RemoveDistributionListAlias](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/RemoveDistributionListAlias.html) | scrittura | Liste di distribuzione |
 | [RemoveDistributionListMember](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/RemoveDistributionListMember.html) | scrittura | Account |
 | [RenameAccount](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/RenameAccount.html) | scrittura | Account |
+| [RenameCalendarResource](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/RenameCalendarResource.html) | scrittura | Risorse |
 | [RenameCos](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/RenameCos.html) | scrittura | Domini e classi di servizio |
+| [RenameDistributionList](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/RenameDistributionList.html) | scrittura | Liste di distribuzione |
 | [RevokeRight](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/RevokeRight.html) | scrittura | Account |
 | [SearchDirectory](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/SearchDirectory.html) | lettura | Trova, Report, Ricerche inverse |
 | [SetPassword](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/SetPassword.html) | scrittura | Account |

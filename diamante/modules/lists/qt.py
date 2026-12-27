@@ -29,7 +29,7 @@ from diamante.modules.lists import MODULE_ID, api, plans
 from diamante.modules.lists.api import DistList
 from diamante.qt.browser import ObjectBrowser
 from diamante.qt.card import AttributeTable, CardStart, ObjectCard
-from diamante.qt.dialogs import Dialog
+from diamante.qt.dialogs import Dialog, ask_line
 from diamante.qt.page import (
     MenuEntry,
     ModulePage,
@@ -89,6 +89,7 @@ class ListsPage(ModulePage):
             t("dl.press_load"), lambda name: self.load(name), app=app, kind=KIND
         )
         self.card = ObjectCard(t("dl.press_load"), on_close=self.close_card, start=self.start_panel)
+        self.card.add_action(self.button("dl.rename", self.rename))
         self.card.add_action(self.danger(self.button("dl.delete", self.delete)))
         self.card.end_actions()
         self.card.add_tab(self._members_tab(), t("dl.tab.members"))
@@ -399,6 +400,21 @@ class ListsPage(ModulePage):
     def save_properties(self) -> None:
         wanted = self.wanted_properties()
         self.plan(lambda _c, dl: plans.plan_properties(dl, wanted))
+
+    def rename(self) -> None:
+        current = self.dl
+        if current is None:
+            self.status.set("warning", t("dl.press_load"))
+            return
+        typed = ask_line(self, t("dl.rename"), t("obj.rename_label"), current.name)
+        new = (typed or "").strip().lower()
+        if not new or new == current.name.lower():
+            return
+        self.plan(
+            lambda _c, found: plans.plan_rename(found, new),
+            reload=None,
+            after=lambda: self.load(new),
+        )
 
     def delete(self) -> None:
         self.plan(lambda _c, dl: plans.plan_delete(dl), after=self.clear, reload=None)

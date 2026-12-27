@@ -28,7 +28,7 @@ from diamante.modules.accounts.qt import _buttons
 from diamante.modules.resources import MODULE_ID, api, plans
 from diamante.modules.resources.api import Resource
 from diamante.qt.card import AttributeTable, CardStart, ObjectCard
-from diamante.qt.dialogs import Dialog
+from diamante.qt.dialogs import Dialog, ask_line
 from diamante.qt.page import (
     MenuEntry,
     ModulePage,
@@ -107,6 +107,7 @@ class ResourcesPage(ModulePage):
         self.card = ObjectCard(
             t("res.press_load"), on_close=self.close_card, start=self.start_panel
         )
+        self.card.add_action(self.button("res.rename", self.rename))
         self.card.add_action(self.danger(self.button("res.delete", self.delete)))
         self.card.end_actions()
         self.props: dict[str, QLineEdit | QCheckBox] = {}
@@ -295,6 +296,21 @@ class ResourcesPage(ModulePage):
             self.status.set("warning", str(exc))
             return
         self.plan(lambda _c, r: plans.plan_properties(r, wanted))
+
+    def rename(self) -> None:
+        current = self.resource
+        if current is None:
+            self.status.set("warning", t("res.press_load"))
+            return
+        typed = ask_line(self, t("res.rename"), t("obj.rename_label"), current.name)
+        new = (typed or "").strip().lower()
+        if not new or new == current.name.lower():
+            return
+        self.plan(
+            lambda _c, found: plans.plan_rename(found, new),
+            reload=None,
+            after=lambda: self.load(new),
+        )
 
     def delete(self) -> None:
         self.plan(lambda _c, r: plans.plan_delete(r), after=self.clear, reload=None)

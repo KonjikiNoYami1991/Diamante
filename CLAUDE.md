@@ -239,8 +239,9 @@ Requests currently used (re-check each page when it changes or before touching i
   GetServiceStatus, GetSessions, GetShareInfo, GetVersionInfo, GrantRight,
   MailQueueAction, MailQueueFlush, ModifyAccount, ModifyCalendarResource, ModifyConfig,
   ModifyCos, ModifyDistributionList, ModifyDomain, ModifyServer, RemoveAccountAlias,
-  RemoveDistributionListAlias, RemoveDistributionListMember, RenameAccount, RenameCos,
-  RevokeRight, SearchDirectory, SetPassword, SyncGalAccount.
+  RemoveDistributionListAlias, RemoveDistributionListMember, RenameAccount,
+  RenameCalendarResource, RenameCos, RenameDistributionList, RevokeRight,
+  SearchDirectory, SetPassword, SyncGalAccount.
 - `urn:zimbraAccount`: Auth, CreateSignature, EndSession, GetInfo, GetPrefs,
   GetSignatures, GetVersionInfo, ModifyPrefs, ModifySignature.
 - `urn:zimbraMail`: CreateWaitSet, DestroyWaitSet, FolderAction (grant / !grant only),

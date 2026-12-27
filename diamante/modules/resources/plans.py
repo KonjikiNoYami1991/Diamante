@@ -102,6 +102,30 @@ def plan_properties(resource: Resource, wanted: dict[str, str]) -> Plan:
     return plan
 
 
+def plan_rename(resource: Resource, new_name: str) -> Plan:
+    """A new address (RenameCalendarResource); the old one is not kept as an alias."""
+    new_name = validate_email(new_name.strip().lower(), "resource")
+    plan = Plan(title=t("plan.rename.title", name=resource.name), account=new_name)
+    if new_name == resource.name.lower():
+        plan.notes.append(t("plan.already_set"))
+        return plan
+    plan.steps.append(
+        Step(
+            PlannedChange(
+                "resource.rename",
+                resource.name,
+                t("plan.rename", name=resource.name, new=new_name),
+                (t("plan.rename.line", old=resource.name, new=new_name),),
+                {"id": resource.id, "old": resource.name, "new": new_name},
+            ),
+            run=lambda c: api.rename_resource(c, resource.id, new_name),
+            rollback=t("plan.rename.undo", new=new_name, old=resource.name),
+        )
+    )
+    plan.notes.append(t("plan.rename.note", old=resource.name))
+    return plan
+
+
 def plan_delete(resource: Resource) -> Plan:
     plan = Plan(title=t("rsp.delete.title", name=resource.name), account=resource.name)
     kept = {

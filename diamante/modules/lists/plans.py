@@ -56,6 +56,30 @@ def plan_create(name: str, attrs: dict[str, accounts_api.AttrValue]) -> Plan:
     return plan
 
 
+def plan_rename(dl: DistList, new_name: str) -> Plan:
+    """A new address (RenameDistributionList); the old one is not kept as an alias."""
+    new_name = accounts_api.validate_email(new_name.strip().lower(), "list")
+    plan = Plan(title=t("plan.rename.title", name=dl.name), account=new_name)
+    if new_name == dl.name.lower():
+        plan.notes.append(t("plan.already_set"))
+        return plan
+    plan.steps.append(
+        Step(
+            PlannedChange(
+                "dl.rename",
+                dl.name,
+                t("plan.rename", name=dl.name, new=new_name),
+                (t("plan.rename.line", old=dl.name, new=new_name),),
+                {"id": dl.id, "old": dl.name, "new": new_name},
+            ),
+            run=lambda c: api.rename_list(c, dl.id, new_name),
+            rollback=t("plan.rename.undo", new=new_name, old=dl.name),
+        )
+    )
+    plan.notes.append(t("plan.rename.note", old=dl.name))
+    return plan
+
+
 def plan_delete(dl: DistList) -> Plan:
     plan = Plan(title=t("dlp.delete.title", name=dl.name), account=dl.name)
     lines = [t("dlp.delete.count", members=len(dl.members), aliases=len(dl.aliases))]
