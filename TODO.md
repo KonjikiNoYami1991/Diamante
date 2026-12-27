@@ -67,7 +67,7 @@ panel guide in docs/ROADMAP.md ("After 1.3.0 — console parity").
       accounts, certificate read (GetDomainCert)
 - [ ] Domain certificate upload (VerifyCertKey, UploadDomCert): needs a private key in
       the GUI and an upload the reference does not describe; ask the maintainer first
-- [ ] Servers: storage volumes
+- [x] Servers: storage volumes (of the server the profile connects to)
 - [x] Administrators page (list; give / take away global administration). Delegated
       roles: no documented API (CLI only)
 - [x] Rename of lists and resources

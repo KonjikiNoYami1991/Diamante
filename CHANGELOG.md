@@ -29,6 +29,8 @@ uses [Semantic Versioning](https://semver.org/).
   authentication with a user name and password, try the external address book with a search,
   read the domain's certificate, and create, synchronise again or delete the address book (GAL)
   synchronisation accounts.
+- **Storage volumes** tab on the Servers and configuration page: the volumes of the mailbox
+  server Diamante is connected to; create, modify, make current, delete.
 - **Administrators** page: every global and delegated administrator with status and last
   sign-in; give or take away global administration (never from the account Diamante is signed
   in with, never from the last global administrator).

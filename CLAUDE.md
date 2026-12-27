@@ -110,7 +110,8 @@ diamante/
                      # create / delete; directory.py + qt_directory.py: checks of
                      # external authentication and GAL, certificate, GAL sync accounts
     servers/         # global configuration and servers: settings tree from config.json
-                     # (tools/attr_catalog.py), ModifyConfig / ModifyServer plans
+                     # (tools/attr_catalog.py), ModifyConfig / ModifyServer plans;
+                     # volumes.py + qt_volumes.py: storage volumes of the connected server
     admins/          # administrators: GetAllAdminAccounts, give / take away global
                      # administration (the only place that sends zimbraIsAdminAccount)
     reverse/         # reverse searches from a person: can open (grants, shares received by
@@ -231,19 +232,20 @@ Requests currently used (re-check each page when it changes or before touching i
 - `urn:zimbraAdmin`: AddAccountAlias, AddDistributionListAlias,
   AddDistributionListMember, Auth, CheckAuthConfig, CheckGalConfig, CheckHealth,
   CopyCos, CountAccount, CreateAccount, CreateCalendarResource, CreateCos,
-  CreateDistributionList, CreateDomain, CreateGalSyncAccount, DelegateAuth,
-  DeleteAccount, DeleteCalendarResource, DeleteCos, DeleteDistributionList,
-  DeleteDomain, DeleteGalSyncAccount, GetAccount, GetAccountMembership,
-  GetAllAdminAccounts, GetAllCalendarResources, GetAllConfig, GetAllCos,
-  GetAllDistributionLists, GetAllDomains, GetAllEffectiveRights, GetAllServers,
-  GetCalendarResource, GetCos, GetDataSources, GetDistributionList, GetDomain,
-  GetDomainCert, GetGrants, GetMailQueue, GetMailQueueInfo, GetQuotaUsage, GetServer,
-  GetServerStats, GetServiceStatus, GetSessions, GetShareInfo, GetVersionInfo,
-  GrantRight, MailQueueAction, MailQueueFlush, ModifyAccount, ModifyCalendarResource,
-  ModifyConfig, ModifyCos, ModifyDistributionList, ModifyDomain, ModifyServer,
-  RemoveAccountAlias, RemoveDistributionListAlias, RemoveDistributionListMember,
-  RenameAccount, RenameCalendarResource, RenameCos, RenameDistributionList, RevokeRight,
-  SearchDirectory, SetPassword, SyncGalAccount.
+  CreateDistributionList, CreateDomain, CreateGalSyncAccount, CreateVolume,
+  DelegateAuth, DeleteAccount, DeleteCalendarResource, DeleteCos,
+  DeleteDistributionList, DeleteDomain, DeleteGalSyncAccount, DeleteVolume, GetAccount,
+  GetAccountMembership, GetAllAdminAccounts, GetAllCalendarResources, GetAllConfig,
+  GetAllCos, GetAllDistributionLists, GetAllDomains, GetAllEffectiveRights,
+  GetAllServers, GetAllVolumes, GetCalendarResource, GetCos, GetDataSources,
+  GetDistributionList, GetDomain, GetDomainCert, GetGrants, GetMailQueue,
+  GetMailQueueInfo, GetQuotaUsage, GetServer, GetServerStats, GetServiceStatus,
+  GetSessions, GetShareInfo, GetVersionInfo, GrantRight, MailQueueAction,
+  MailQueueFlush, ModifyAccount, ModifyCalendarResource, ModifyConfig, ModifyCos,
+  ModifyDistributionList, ModifyDomain, ModifyServer, ModifyVolume, RemoveAccountAlias,
+  RemoveDistributionListAlias, RemoveDistributionListMember, RenameAccount,
+  RenameCalendarResource, RenameCos, RenameDistributionList, RevokeRight,
+  SearchDirectory, SetCurrentVolume, SetPassword, SyncGalAccount.
 - `urn:zimbraAccount`: Auth, CreateSignature, EndSession, GetInfo, GetPrefs,
   GetSignatures, GetVersionInfo, ModifyPrefs, ModifySignature.
 - `urn:zimbraMail`: CreateWaitSet, DestroyWaitSet, FolderAction (grant / !grant only),

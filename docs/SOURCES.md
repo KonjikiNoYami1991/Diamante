@@ -80,6 +80,7 @@ the audit log.
 | [CreateDistributionList](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/CreateDistributionList.html) | write | Distribution lists |
 | [CreateDomain](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/CreateDomain.html) | write | Domains and classes of service |
 | [CreateGalSyncAccount](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/CreateGalSyncAccount.html) | write | Domains and classes of service |
+| [CreateVolume](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/CreateVolume.html) | write | Servers and configuration |
 | [DelegateAuth](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/DelegateAuth.html) | sign-in | Sign-in |
 | [DeleteAccount](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/DeleteAccount.html) | write | Accounts |
 | [DeleteCalendarResource](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/DeleteCalendarResource.html) | write | Resources |
@@ -87,6 +88,7 @@ the audit log.
 | [DeleteDistributionList](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/DeleteDistributionList.html) | write | Distribution lists |
 | [DeleteDomain](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/DeleteDomain.html) | write | Domains and classes of service |
 | [DeleteGalSyncAccount](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/DeleteGalSyncAccount.html) | write | Domains and classes of service |
+| [DeleteVolume](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/DeleteVolume.html) | write | Servers and configuration |
 | [GetAccountMembership](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/GetAccountMembership.html) | read | Accounts |
 | [GetAccount](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/GetAccount.html) | read | Accounts, Bulk, Compare, Logins and lockouts, Who is signed in |
 | [GetAllAdminAccounts](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/GetAllAdminAccounts.html) | read | Administrators |
@@ -97,6 +99,7 @@ the audit log.
 | [GetAllDomains](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/GetAllDomains.html) | read | Domains and classes of service, Health |
 | [GetAllEffectiveRights](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/GetAllEffectiveRights.html) | read | Who is signed in |
 | [GetAllServers](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/GetAllServers.html) | read | Domains and classes of service, Health, Servers and configuration |
+| [GetAllVolumes](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/GetAllVolumes.html) | read | Servers and configuration |
 | [GetCalendarResource](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/GetCalendarResource.html) | read | Resources |
 | [GetCos](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/GetCos.html) | read | Bulk, Compare, Domains and classes of service |
 | [GetDataSources](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/GetDataSources.html) | read | Domains and classes of service |
@@ -123,6 +126,7 @@ the audit log.
 | [ModifyDistributionList](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/ModifyDistributionList.html) | write | Bulk, Distribution lists |
 | [ModifyDomain](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/ModifyDomain.html) | write | Domains and classes of service |
 | [ModifyServer](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/ModifyServer.html) | write | Servers and configuration |
+| [ModifyVolume](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/ModifyVolume.html) | write | Servers and configuration |
 | [RemoveAccountAlias](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/RemoveAccountAlias.html) | write | Accounts |
 | [RemoveDistributionListAlias](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/RemoveDistributionListAlias.html) | write | Distribution lists |
 | [RemoveDistributionListMember](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/RemoveDistributionListMember.html) | write | Accounts |
@@ -132,6 +136,7 @@ the audit log.
 | [RenameDistributionList](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/RenameDistributionList.html) | write | Distribution lists |
 | [RevokeRight](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/RevokeRight.html) | write | Accounts |
 | [SearchDirectory](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/SearchDirectory.html) | read | Find, Reports, Reverse searches |
+| [SetCurrentVolume](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/SetCurrentVolume.html) | write | Servers and configuration |
 | [SetPassword](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/SetPassword.html) | write | Accounts |
 | [SyncGalAccount](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/SyncGalAccount.html) | write | Domains and classes of service |
 

@@ -10,7 +10,7 @@ from typing import Any
 
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QFont
-from PySide6.QtWidgets import QLabel, QSplitter, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QLabel, QSplitter, QTabWidget, QVBoxLayout, QWidget
 
 from diamante.core.attrcat import Values
 from diamante.core.i18n import t
@@ -73,8 +73,14 @@ class ServersPage(ModulePage):
         split.addWidget(self.list)
         split.addWidget(right)
         split.setSizes([200, 1040])
+        from diamante.modules.servers.qt_volumes import VolumesTab
+
+        self.volumes = VolumesTab(self)
+        self.tabs = QTabWidget()
+        self.tabs.addTab(split, t("srv.tab.settings"))
+        self.tabs.addTab(self.volumes, t("vol.tab"))
         outer = QSplitter(Qt.Orientation.Vertical)
-        outer.addWidget(split)
+        outer.addWidget(self.tabs)
         self.results_group, self.results = self.results_box()
         outer.addWidget(self.results_group)
         outer.setSizes([620, 120])

@@ -2739,3 +2739,41 @@ def test_admins_page(window_for, admin_profile, monkeypatch):
     monkeypatch.setattr(admins_qt, "ask_line", lambda *_a, **_k: "not an address")
     page.grant()
     assert built == [] and page.status.kind == "warning"
+
+
+def test_servers_page_volumes_tab(window_for, admin_profile, monkeypatch):
+    from diamante.modules.servers import qt_volumes, volumes
+
+    window = window_for(admin_profile.model_copy(update={"enabled_modules": ["servers"]}))
+    page = page_of(window, "servers")
+    tab = page.volumes
+    assert page.tabs.tabText(1) == t("vol.tab")
+    current = volumes.Volume(1, "message1", "/opt/zextras/store", 1, current=True)
+    old = volumes.Volume(3, "old", "/opt/zextras/store-old", 1, True, 4096)
+    tab.listed([current, old])
+    first = tab.tree.topLevelItem(0)
+    assert first.text(1) == t("vol.type.1") and first.text(5) == t("vol.current")
+    assert tab.tree.topLevelItem(1).text(3) == t("report.yes")
+
+    built = []
+    monkeypatch.setattr(page.runner, "build", lambda make, **_k: built.append(make(None)))
+    tab.make_current()  # nothing chosen
+    assert built == [] and t("vol.choose") in page.status.text()
+    tab.tree.topLevelItem(1).setSelected(True)
+    tab.make_current()
+    assert built.pop().steps[0].change.action == "volume.current"
+    monkeypatch.setattr(qt_volumes, "ask_line", lambda *_a, **_k: "OLD")  # not the exact name
+    tab.delete()
+    assert built == [] and t("dom.delete_mismatch") in page.status.text()
+    monkeypatch.setattr(qt_volumes, "ask_line", lambda *_a, **_k: "old")
+    tab.delete()
+    assert built.pop().steps[0].change.action == "volume.delete"
+
+    dialog = qt_volumes.VolumeDialog(tab, old)
+    assert not dialog.kind.isEnabled() and dialog.threshold.value() == 4
+    dialog.path.setText("store-old")
+    dialog.collect()
+    assert dialog.values is None and dialog.error.kind == "danger"
+    dialog.path.setText("/opt/zextras/store-old")
+    dialog.collect()
+    assert dialog.values == ("old", "/opt/zextras/store-old", 1, True, 4096)

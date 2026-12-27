@@ -157,3 +157,65 @@ def test_plans(admin_profile, mocked):
     assert mocked.bodies("ModifyConfigRequest")[0]["a"] == [
         {"n": "zimbraSpamKillPercent", "_content": "80"}
     ]
+
+
+# ------------------------------------------------------------------- volumes
+def test_storage_volumes(admin_profile, mocked, tmp_path):
+    from diamante.core.audit import AuditLog
+    from diamante.core.i18n import t
+    from diamante.modules.accounts import plans as account_plans
+    from diamante.modules.servers import volumes
+
+    nodes = [
+        {"id": 2, "name": "index1", "rootpath": "/opt/zextras/index", "type": 10, "isCurrent": 1},
+        {"id": 1, "name": "message1", "rootpath": "/opt/zextras/store", "type": 1,
+         "compressBlobs": 0, "compressionThreshold": 4096, "isCurrent": 1},
+        {"id": 3, "name": "old", "rootpath": "/opt/zextras/store-old", "type": 1},
+    ]  # fmt: skip
+    mocked.on("GetAllVolumesRequest", env("GetAllVolumesResponse", {"volume": nodes}))
+    found = volumes.list_volumes(client(admin_profile))
+    assert [v.name for v in found] == ["message1", "old", "index1"]
+    message, old, index = found
+    assert message.current and message.threshold == 4096 and not old.current
+    assert index.type_text == t("vol.type.10")
+
+    for bad in ("relative/path", "/opt/../etc"):
+        with pytest.raises(ValueError):
+            volumes.plan_create("new", bad, 1, False, 0, found)
+    with pytest.raises(ValueError):
+        volumes.plan_create("old", "/opt/zextras/store3", 1, False, 0, found)  # name taken
+    assert volumes.plan_delete(message).steps == []  # the current volume
+    assert volumes.plan_current(message).steps == []
+    assert volumes.plan_modify(old, "old", "/opt/zextras/store-old", False, 0).steps == []
+    todo = [
+        volumes.plan_create("store2", "/opt/zextras/store2", 1, True, 8192, found),
+        volumes.plan_modify(old, "archive", "/opt/zextras/store-old", True, 0),
+        volumes.plan_current(old),
+        volumes.plan_delete(old),
+    ]
+    writable = admin_profile.model_copy(update={"write_mode_enabled": True})
+    for name in ("CreateVolume", "ModifyVolume", "SetCurrentVolume", "DeleteVolume"):
+        mocked.on(f"{name}Request", env(f"{name}Response", {}))
+    audit = AuditLog(tmp_path / "a.jsonl")
+    c = client(writable)
+    for p in todo:
+        assert account_plans.plan_succeeded(
+            account_plans.run_plan(c, writable, p, dry_run=False, audit=audit)
+        )
+    assert mocked.bodies("CreateVolumeRequest")[0]["volume"] == {
+        "name": "store2",
+        "rootpath": "/opt/zextras/store2",
+        "type": 1,
+        "compressBlobs": 1,
+        "compressionThreshold": 8192,
+    }
+    assert mocked.bodies("ModifyVolumeRequest")[0] == {
+        "_jsns": NS_ADMIN,
+        "id": 3,
+        "volume": {"name": "archive", "compressBlobs": 1},
+    }
+    assert mocked.bodies("SetCurrentVolumeRequest")[0] == {"_jsns": NS_ADMIN, "id": 3, "type": 1}
+    assert mocked.bodies("DeleteVolumeRequest")[0] == {"_jsns": NS_ADMIN, "id": 3}
+    assert [e["action"] for e in audit.entries()] == [
+        "volume.create", "volume.modify", "volume.current", "volume.delete",
+    ]  # fmt: skip

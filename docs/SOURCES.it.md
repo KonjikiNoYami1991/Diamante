@@ -80,6 +80,7 @@ annotate nel registro di audit.
 | [CreateDistributionList](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/CreateDistributionList.html) | scrittura | Liste di distribuzione |
 | [CreateDomain](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/CreateDomain.html) | scrittura | Domini e classi di servizio |
 | [CreateGalSyncAccount](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/CreateGalSyncAccount.html) | scrittura | Domini e classi di servizio |
+| [CreateVolume](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/CreateVolume.html) | scrittura | Server e configurazione |
 | [DelegateAuth](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/DelegateAuth.html) | accesso | Accesso |
 | [DeleteAccount](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/DeleteAccount.html) | scrittura | Account |
 | [DeleteCalendarResource](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/DeleteCalendarResource.html) | scrittura | Risorse |
@@ -87,6 +88,7 @@ annotate nel registro di audit.
 | [DeleteDistributionList](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/DeleteDistributionList.html) | scrittura | Liste di distribuzione |
 | [DeleteDomain](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/DeleteDomain.html) | scrittura | Domini e classi di servizio |
 | [DeleteGalSyncAccount](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/DeleteGalSyncAccount.html) | scrittura | Domini e classi di servizio |
+| [DeleteVolume](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/DeleteVolume.html) | scrittura | Server e configurazione |
 | [GetAccountMembership](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/GetAccountMembership.html) | lettura | Account |
 | [GetAccount](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/GetAccount.html) | lettura | Account, Operazioni massive, Confronta, Accessi e blocchi, Chi ha fatto l'accesso |
 | [GetAllAdminAccounts](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/GetAllAdminAccounts.html) | lettura | Amministratori |
@@ -97,6 +99,7 @@ annotate nel registro di audit.
 | [GetAllDomains](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/GetAllDomains.html) | lettura | Domini e classi di servizio, Salute |
 | [GetAllEffectiveRights](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/GetAllEffectiveRights.html) | lettura | Chi ha fatto l'accesso |
 | [GetAllServers](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/GetAllServers.html) | lettura | Domini e classi di servizio, Salute, Server e configurazione |
+| [GetAllVolumes](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/GetAllVolumes.html) | lettura | Server e configurazione |
 | [GetCalendarResource](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/GetCalendarResource.html) | lettura | Risorse |
 | [GetCos](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/GetCos.html) | lettura | Operazioni massive, Confronta, Domini e classi di servizio |
 | [GetDataSources](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/GetDataSources.html) | lettura | Domini e classi di servizio |
@@ -123,6 +126,7 @@ annotate nel registro di audit.
 | [ModifyDistributionList](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/ModifyDistributionList.html) | scrittura | Operazioni massive, Liste di distribuzione |
 | [ModifyDomain](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/ModifyDomain.html) | scrittura | Domini e classi di servizio |
 | [ModifyServer](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/ModifyServer.html) | scrittura | Server e configurazione |
+| [ModifyVolume](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/ModifyVolume.html) | scrittura | Server e configurazione |
 | [RemoveAccountAlias](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/RemoveAccountAlias.html) | scrittura | Account |
 | [RemoveDistributionListAlias](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/RemoveDistributionListAlias.html) | scrittura | Liste di distribuzione |
 | [RemoveDistributionListMember](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/RemoveDistributionListMember.html) | scrittura | Account |
@@ -132,6 +136,7 @@ annotate nel registro di audit.
 | [RenameDistributionList](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/RenameDistributionList.html) | scrittura | Liste di distribuzione |
 | [RevokeRight](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/RevokeRight.html) | scrittura | Account |
 | [SearchDirectory](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/SearchDirectory.html) | lettura | Trova, Report, Ricerche inverse |
+| [SetCurrentVolume](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/SetCurrentVolume.html) | scrittura | Server e configurazione |
 | [SetPassword](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/SetPassword.html) | scrittura | Account |
 | [SyncGalAccount](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/SyncGalAccount.html) | scrittura | Domini e classi di servizio |
 

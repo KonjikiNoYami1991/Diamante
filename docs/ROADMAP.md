@@ -922,13 +922,18 @@ policies and service credentials (`carbonio auth ...`), white-label logos upload
   Not done: VerifyCertKey / UploadDomCert (a private key in the GUI, and the upload
   that gives the `aid` is not in the reference): maintainer's decision.
   Not yet verified on a real server.
+- ✅ 4. Storage volumes (2026-12-27): `servers/volumes.py`, `qt_volumes.py` (tab of the
+  Servers page): GetAllVolumes, CreateVolume, ModifyVolume, SetCurrentVolume,
+  DeleteVolume. Only for the mailbox server the profile connects to (the reference
+  does not say how to address another one). Types 1 / 2 / 10 as on the reference
+  page; the current volume is never deleted. Not yet verified on a real server.
 - ✅ 5. Administrators (2026-12-27): module `admins` (GetAllAdminAccounts; ModifyAccount
   `zimbraIsAdminAccount` only from `admins/api.py`). Taking global administration
   away is refused from the signed-in account and from the last global administrator.
   Delegated roles are not changed (documented for the CLI only).
 - ✅ 6 (part). Rename of lists and resources (RenameDistributionList,
   RenameCalendarResource). Still to do: dynamic lists, system retention policies,
-  mailbox maintenance; 4 (storage volumes) and 7 (SAML).
+  mailbox maintenance; 7 (SAML).
 
 **Decisions**:
 - The checks send only the attributes their reference pages list, with the values
