@@ -223,20 +223,19 @@ if a change breaks an existing feature, stop and ask before adapting it.
 
 Requests currently used (re-check each page when it changes or before touching its code):
 
-- `urn:zimbraAdmin`: AddAccountAlias, AddDistributionListAlias, AddDistributionListMember,
-  Auth, CheckHealth, CountAccount, CreateAccount, CreateCalendarResource,
-  CreateDistributionList, DelegateAuth, DeleteAccount, DeleteCalendarResource,
-  DeleteDistributionList,
-  GetAccount, GetAccountMembership, GetAllCalendarResources, GetAllCos,
-  GetAllConfig, GetAllDistributionLists, GetAllDomains, GetAllEffectiveRights, GetAllServers,
-  GetCalendarResource, GetCos, GetDistributionList, GetDomain, GetGrants, GetMailQueue,
-  GetMailQueueInfo, GetQuotaUsage, GetServer, GetServerStats, GetServiceStatus, GetSessions, GetShareInfo,
-  GetVersionInfo, GrantRight, MailQueueAction, MailQueueFlush, ModifyAccount,
-  ModifyCalendarResource, ModifyConfig, ModifyCos, ModifyDistributionList, ModifyDomain,
-  ModifyServer, RemoveAccountAlias,
-  RemoveDistributionListAlias, RemoveDistributionListMember, RenameAccount, RevokeRight,
-  SearchDirectory,
-  SetPassword.
+- `urn:zimbraAdmin`: AddAccountAlias, AddDistributionListAlias,
+  AddDistributionListMember, Auth, CheckHealth, CopyCos, CountAccount, CreateAccount,
+  CreateCalendarResource, CreateCos, CreateDistributionList, CreateDomain, DelegateAuth,
+  DeleteAccount, DeleteCalendarResource, DeleteCos, DeleteDistributionList,
+  DeleteDomain, GetAccount, GetAccountMembership, GetAllCalendarResources, GetAllConfig,
+  GetAllCos, GetAllDistributionLists, GetAllDomains, GetAllEffectiveRights,
+  GetAllServers, GetCalendarResource, GetCos, GetDistributionList, GetDomain, GetGrants,
+  GetMailQueue, GetMailQueueInfo, GetQuotaUsage, GetServer, GetServerStats,
+  GetServiceStatus, GetSessions, GetShareInfo, GetVersionInfo, GrantRight,
+  MailQueueAction, MailQueueFlush, ModifyAccount, ModifyCalendarResource, ModifyConfig,
+  ModifyCos, ModifyDistributionList, ModifyDomain, ModifyServer, RemoveAccountAlias,
+  RemoveDistributionListAlias, RemoveDistributionListMember, RenameAccount, RenameCos,
+  RevokeRight, SearchDirectory, SetPassword.
 - `urn:zimbraAccount`: Auth, CreateSignature, EndSession, GetInfo, GetPrefs,
   GetSignatures, GetVersionInfo, ModifyPrefs, ModifySignature.
 - `urn:zimbraMail`: CreateWaitSet, DestroyWaitSet, FolderAction (grant / !grant only),

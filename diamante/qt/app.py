@@ -86,6 +86,8 @@ NEW_ACTIONS = (
     ("onboarding", "focus_person"),
     ("lists", "new_list"),
     ("resources", "new_resource"),
+    ("domains", "new_domain"),
+    ("domains", "new_cos"),
 )
 PAGE = "page"  # recents kind of a module page
 ROLE_ID = Qt.ItemDataRole.UserRole
@@ -378,7 +380,9 @@ class MainWindow(QMainWindow):
                 self.show_page(p)
                 s()
 
-            self.new_menu.addAction(t(f"qt.new.{page_id}"), run)
+            key = f"qt.new.{page_id}.{method}"  # a page with more than one entry
+            label = t(key) if t(key) != key else t(f"qt.new.{page_id}")
+            self.new_menu.addAction(label, run)
         self.new_btn.setEnabled(not self.new_menu.isEmpty())
 
     def is_delegated(self) -> bool:

@@ -20,6 +20,11 @@ uses [Semantic Versioning](https://semver.org/).
 - **Accounts**: the *Features and preferences* tab is now *Settings and policies*, 583
   settings instead of 260: contact and company data, delivery, IMAP and POP3, password and
   lockout rules, sessions, retention, limits, sharing, mobile device policies.
+- **Create and delete domains; create, copy, rename and delete classes of service**, from the
+  Domains and classes of service page and from the *New* menu. A deletion asks to type the name,
+  and Diamante refuses it before asking the server while the domain still has accounts or the
+  class is still used by accounts or domains; the classes of service every server has are never
+  renamed or deleted.
 - Settings with many values, scripts and message texts open in a window (the *…* button), one
   value per line.
 - Passwords and keys kept in the directory (for example the password Carbonio uses to reach an

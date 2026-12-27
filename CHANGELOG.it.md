@@ -20,6 +20,11 @@ sono solo nel [changelog inglese](CHANGELOG.md). Il progetto usa il
 - **Account**: la scheda *Funzioni e preferenze* diventa *Impostazioni e criteri*, 583
   impostazioni invece di 260: recapiti e dati aziendali, consegna, IMAP e POP3, regole di
   password e blocco, sessioni, conservazione, limiti, condivisione, criteri dei dispositivi mobili.
+- **Crea ed elimina domini; crea, copia, rinomina ed elimina classi di servizio**, dalla pagina
+  Domini e classi di servizio e dal menu *Nuovo*. L'eliminazione chiede di scrivere il nome, e
+  Diamante la rifiuta prima di chiedere al server se il dominio ha ancora account o se la classe è
+  ancora usata da account o domini; le classi di servizio che ogni server ha non si rinominano né
+  si eliminano mai.
 - Le impostazioni con più valori, gli script e i testi dei messaggi si aprono in una finestra (il
   pulsante *…*), un valore per riga.
 - Le password e le chiavi conservate nella directory (per esempio la password con cui Carbonio

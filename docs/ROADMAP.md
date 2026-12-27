@@ -910,8 +910,19 @@ policies and service credentials (`carbonio auth ...`), white-label logos upload
   the class of service card; the account tab is "Settings and policies". Many values
   and long texts are edited in a window (`qt/dialogs.ask_text`). Not yet verified on a
   real server.
+- ✅ 2. Domains and classes of service (2026-12-27): CreateDomain, DeleteDomain,
+  CreateCos, CopyCos, RenameCos, DeleteCos (`domains/api.py`, `plans.py`); buttons on
+  the page and the cards, entries in the "New" menu; typed name before a deletion.
+  Not yet verified on a real server.
 
 **Decisions**:
+- Deletions are refused before any request while the object is in use (a domain with
+  accounts or not counted; a class of service used by accounts, named as default or in
+  the account limits of a domain, or when a domain could not be counted). `default`
+  and `defaultExternal` are never renamed or deleted. The reference does not say what
+  the server itself refuses: Diamante's rule is the careful one.
+- Names of new classes of service: letters, digits, dot, dash, underscore (Diamante's
+  own rule; the reference gives none).
 - Secrets kept in the directory (`*Password`, `zimbraPreAuthKey`, keys) are in no
   catalogue: never read into the GUI, never written. A write-only field for the bind
   passwords of an external LDAP is a later step (TODO).

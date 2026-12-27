@@ -1,4 +1,6 @@
-"""Domains and classes of service (urn:zimbraAdmin), read-only (M17h).
+"""Domains and classes of service (urn:zimbraAdmin).
+
+Reads (M17h):
 
 - ``GetAllDomainsRequest`` / ``GetDomainRequest``: the domains with their attributes
   (status, default class of service, account limits, virtual host names, GAL mode).
@@ -14,6 +16,12 @@
   whether GetQuotaUsage still answers there is not verified, so its errors are shown,
   never fatal.
 
+Writes (API reference 4.36.3): ``ModifyDomain`` / ``ModifyCos`` (an empty value removes
+the attribute), ``CreateDomain`` (``name`` attribute), ``DeleteDomain`` (``id``
+attribute), ``CreateCos`` (``name`` element), ``CopyCos`` (``name`` element and the
+source in ``cos by="id"``), ``RenameCos`` (``id`` and ``newName`` elements),
+``DeleteCos`` (``id`` element). Not yet verified on a real server.
+
 Account limits: ``zimbraDomainMaxAccounts`` (accounts in the domain) and
 ``zimbraDomainCOSMaxAccounts`` (``cosId:max`` values, accounts of a class of service in
 the domain). Only positive limits are counted; an unset or non-positive value is shown
@@ -22,6 +30,7 @@ as "no limit" (the meaning of 0 is not documented).
 
 from __future__ import annotations
 
+import re
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
 from functools import cache
@@ -114,6 +123,11 @@ DEPRECATED = frozenset(
         "zimbraDomainAdminMaxMailQuota",
     }
 )
+# The classes of service every server has: never renamed or deleted from Diamante.
+BUILT_IN_COS = ("default", "defaultExternal")
+_LABEL = r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?"
+_DOMAIN_NAME = re.compile(rf"^(?:{_LABEL}\.)+{_LABEL}$")
+_COS_NAME = re.compile(r"^[A-Za-z0-9](?:[A-Za-z0-9._-]{0,253}[A-Za-z0-9])?$")
 MEMBER_ATTRS = ("displayName", "zimbraCOSId", "zimbraAccountStatus")
 QUOTA_TOP = 20
 NO_SYSTEM = "(!(zimbraIsSystemResource=TRUE))"
@@ -501,3 +515,62 @@ def modify_cos(client: SoapClient, cos_id: str, attrs: dict[str, list[str]]) -> 
         {"id": {"_content": cos_id}, "a": _elements(attrs, cos_allowed())},
         idempotent=False,
     )
+
+
+def validate_domain_name(name: str) -> str:
+    """A domain name in lower case (an internationalised one in its ``xn--`` form)."""
+    name = name.strip().lower().rstrip(".")
+    if len(name) > 253 or not _DOMAIN_NAME.match(name):
+        raise ValueError(f"Invalid domain name: {name!r}")
+    return name
+
+
+def validate_cos_name(name: str) -> str:
+    """Letters, digits, dot, dash and underscore (Diamante's own, careful rule)."""
+    name = name.strip()
+    if not _COS_NAME.match(name):
+        raise ValueError(f"Invalid class of service name: {name!r}")
+    return name
+
+
+def create_domain(client: SoapClient, name: str, attrs: dict[str, list[str]]) -> Domain:
+    body: dict[str, Any] = {"name": validate_domain_name(name)}
+    if attrs:
+        body["a"] = _elements(attrs, domain_allowed())
+    resp = client.call("CreateDomainRequest", NS_ADMIN, body, idempotent=False)
+    nodes = _nodes(resp, "domain")
+    return _domain(nodes[0]) if nodes else Domain(body["name"], "")
+
+
+def delete_domain(client: SoapClient, domain_id: str) -> None:
+    client.call("DeleteDomainRequest", NS_ADMIN, {"id": domain_id}, idempotent=False)
+
+
+def _cos_reply(resp: dict[str, Any], name: str) -> Cos:
+    nodes = _nodes(resp, "cos")
+    return _cos(nodes[0]) if nodes else Cos(name, "")
+
+
+def create_cos(client: SoapClient, name: str, attrs: dict[str, list[str]]) -> Cos:
+    body: dict[str, Any] = {"name": {"_content": validate_cos_name(name)}}
+    if attrs:
+        body["a"] = _elements(attrs, cos_allowed())
+    return _cos_reply(client.call("CreateCosRequest", NS_ADMIN, body, idempotent=False), name)
+
+
+def copy_cos(client: SoapClient, source_id: str, name: str) -> Cos:
+    """A new class of service with every value of ``source_id``."""
+    body = {
+        "name": {"_content": validate_cos_name(name)},
+        "cos": {"by": "id", "_content": source_id},
+    }
+    return _cos_reply(client.call("CopyCosRequest", NS_ADMIN, body, idempotent=False), name)
+
+
+def rename_cos(client: SoapClient, cos_id: str, name: str) -> Cos:
+    body = {"id": {"_content": cos_id}, "newName": {"_content": validate_cos_name(name)}}
+    return _cos_reply(client.call("RenameCosRequest", NS_ADMIN, body, idempotent=False), name)
+
+
+def delete_cos(client: SoapClient, cos_id: str) -> None:
+    client.call("DeleteCosRequest", NS_ADMIN, {"id": {"_content": cos_id}}, idempotent=False)

@@ -570,3 +570,135 @@ def test_domain_values_and_all_settings_plans(admin_profile, mocked, tmp_path):
         api.modify_domain(c, "d1", {"zimbraAuthLdapSearchBindPassword": ["x"]})
     with pytest.raises(ValueError):
         api.modify_cos(c, "c1", {"zimbraIsAdminAccount": ["TRUE"]})
+
+
+# ------------------------------------------- create, copy, rename, delete
+def test_names_of_new_domains_and_classes():
+    assert api.validate_domain_name(" Sub.Example.ORG. ") == "sub.example.org"
+    for bad in ("", "example", "-a.example.org", "example..org", "user@example.org", "a b"):
+        with pytest.raises(ValueError):
+            api.validate_domain_name(bad)
+    assert api.validate_cos_name(" mail-25gb ") == "mail-25gb"
+    for bad in ("", "a b", "-x", "x/", "x" * 300):
+        with pytest.raises(ValueError):
+            api.validate_cos_name(bad)
+
+
+def test_create_and_delete_domain_plans(admin_profile, mocked, tmp_path):
+    from diamante.core.audit import AuditLog
+    from diamante.core.i18n import t
+    from diamante.modules.accounts import plans as account_plans
+    from diamante.modules.domains import plans
+
+    names = {"c-std": "standard"}
+    with pytest.raises(ValueError):
+        plans.plan_create_domain("Example.org", {}, ["example.org"], names)
+    create = plans.plan_create_domain(
+        "new.example.org",
+        {"description": ["Branch"], "zimbraDomainDefaultCOSId": ["c-std"], "zimbraNotes": [""]},
+        ["example.org"],
+        names,
+    )
+    assert "standard" in "\n".join(create.steps[0].change.lines)  # the name, not the id
+
+    full = api.Domain("example.org", "d1", {})
+    counted = api.DomainCounts("example.org", [api.CosCount("c-std", "standard", 3)])
+    refused = plans.plan_delete_domain(full, counted)
+    assert refused.steps == [] and "3" in refused.notes[0]
+    unknown = plans.plan_delete_domain(full, api.DomainCounts("example.org", error="denied"))
+    assert unknown.steps == [] and unknown.notes == [t("ddel.not_counted", name="example.org")]
+    empty = api.Domain("old.example.org", "d9", {"description": ["Old"]})
+    delete = plans.plan_delete_domain(empty, api.DomainCounts("old.example.org"))
+    assert delete.steps[0].change.details["attrs"] == {"description": ["Old"]}
+    alias = api.Domain("alias.example.org", "d3", {"zimbraDomainType": ["alias"]})
+    assert plans.plan_delete_domain(alias, None).steps  # an alias domain has no accounts
+
+    writable = admin_profile.model_copy(update={"write_mode_enabled": True})
+    new = obj("new.example.org", "d5", description="Branch")
+    mocked.on("CreateDomainRequest", env("CreateDomainResponse", {"domain": [new]}))
+    mocked.on("DeleteDomainRequest", env("DeleteDomainResponse", {}))
+    audit = AuditLog(tmp_path / "a.jsonl")
+    c = client(writable)
+    for p in (create, delete):
+        assert account_plans.plan_succeeded(
+            account_plans.run_plan(c, writable, p, dry_run=False, audit=audit)
+        )
+    assert mocked.bodies("CreateDomainRequest")[0] == {
+        "_jsns": NS_ADMIN,
+        "name": "new.example.org",
+        "a": [
+            {"n": "description", "_content": "Branch"},
+            {"n": "zimbraDomainDefaultCOSId", "_content": "c-std"},
+        ],
+    }
+    assert mocked.bodies("DeleteDomainRequest")[0] == {"_jsns": NS_ADMIN, "id": "d9"}
+    assert [e["action"] for e in audit.entries()] == ["domain.create", "domain.delete"]
+    # read-only profile: nothing is sent
+    from diamante.core.writes import WriteModeDisabled
+
+    with pytest.raises(WriteModeDisabled):
+        account_plans.run_plan(client(admin_profile), admin_profile, delete, dry_run=False)
+    assert len(mocked.bodies("DeleteDomainRequest")) == 1
+
+
+def test_class_of_service_create_copy_rename_delete(admin_profile, mocked, tmp_path):
+    from diamante.core.audit import AuditLog
+    from diamante.modules.accounts import plans as account_plans
+    from diamante.modules.domains import plans
+
+    default = api.Cos("default", "c-def", default=True)
+    std = api.Cos("standard", "c-std")
+    pro = api.Cos("pro", "c-pro")
+    spare = api.Cos("spare", "c-sp")
+    org = api.Domain("example.org", "d1", {"zimbraDomainCOSMaxAccounts": ["c-pro:10"]})
+    counts = {"example.org": api.DomainCounts("example.org", [api.CosCount("c-std", "s", 4)])}
+    view = api.Overview([org], [default, std, pro, spare], counts)
+    existing = [c.name for c in view.cos]
+
+    with pytest.raises(ValueError):
+        plans.plan_create_cos("Standard", existing)  # names differ by more than case
+    with pytest.raises(ValueError):
+        plans.plan_rename_cos(default, "base", existing)
+    with pytest.raises(ValueError):
+        plans.plan_copy_cos(std, "pro", existing)
+    assert plans.plan_delete_cos(default, view).steps == []  # the server's own
+    assert plans.plan_delete_cos(std, view).steps == []  # 4 accounts use it
+    assert plans.plan_delete_cos(pro, view).steps == []  # has an account limit in a domain
+    broken = api.Overview([org], view.cos, {"example.org": api.DomainCounts("x", error="no")})
+    assert plans.plan_delete_cos(spare, broken).steps == []  # nobody counted: not deleted
+
+    todo = [
+        plans.plan_create_cos("mail-50gb", existing, " Large "),
+        plans.plan_copy_cos(std, "standard-2", existing),
+        plans.plan_rename_cos(spare, "reserve", existing),
+        plans.plan_delete_cos(spare, view),
+    ]
+    writable = admin_profile.model_copy(update={"write_mode_enabled": True})
+    for name in ("CreateCos", "CopyCos", "RenameCos"):
+        mocked.on(f"{name}Request", env(f"{name}Response", {"cos": [obj("x", "c-new")]}))
+    mocked.on("DeleteCosRequest", env("DeleteCosResponse", {}))
+    audit = AuditLog(tmp_path / "a.jsonl")
+    c = client(writable)
+    for p in todo:
+        assert account_plans.plan_succeeded(
+            account_plans.run_plan(c, writable, p, dry_run=False, audit=audit)
+        )
+    assert mocked.bodies("CreateCosRequest")[0] == {
+        "_jsns": NS_ADMIN,
+        "name": {"_content": "mail-50gb"},
+        "a": [{"n": "description", "_content": "Large"}],
+    }
+    assert mocked.bodies("CopyCosRequest")[0] == {
+        "_jsns": NS_ADMIN,
+        "name": {"_content": "standard-2"},
+        "cos": {"by": "id", "_content": "c-std"},
+    }
+    assert mocked.bodies("RenameCosRequest")[0] == {
+        "_jsns": NS_ADMIN,
+        "id": {"_content": "c-sp"},
+        "newName": {"_content": "reserve"},
+    }
+    assert mocked.bodies("DeleteCosRequest")[0] == {"_jsns": NS_ADMIN, "id": {"_content": "c-sp"}}
+    assert [e["action"] for e in audit.entries()] == [
+        "cos.create", "cos.copy", "cos.rename", "cos.delete",
+    ]  # fmt: skip

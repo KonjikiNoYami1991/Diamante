@@ -20,6 +20,9 @@ from typing import Any
 
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
+    QComboBox,
+    QDialog,
+    QFormLayout,
     QLabel,
     QLineEdit,
     QSplitter,
@@ -46,6 +49,7 @@ from diamante.modules.domains.text import (
 )
 from diamante.qt.attrtree import AttrTree, Words
 from diamante.qt.card import AttributeTable, CardStart, ObjectCard
+from diamante.qt.dialogs import Dialog, ask_line
 from diamante.qt.page import (
     MenuEntry,
     ModulePage,
@@ -57,7 +61,7 @@ from diamante.qt.page import (
     tree_item,
 )
 from diamante.qt.plans import PlanRunner
-from diamante.qt.widgets import muted
+from diamante.qt.widgets import StatusLabel, add_row, muted
 
 KIND_DOMAIN = "domain"
 KIND_COS = "cos"
@@ -105,7 +109,15 @@ class DomainsPage(ModulePage):
         self.filter.textChanged.connect(lambda _s: self.render())
         filter_label = QLabel(t("cmp.filter"))
         filter_label.setBuddy(self.filter)
-        self.root.addLayout(self.row(self.load_btn, filter_label, self.filter))
+        self.root.addLayout(
+            self.row(
+                self.load_btn,
+                filter_label,
+                self.filter,
+                self.button("dom.new_domain", self.new_domain),
+                self.button("dom.new_cos", self.new_cos),
+            )
+        )
         note = muted(t("dom.note"))
         note.setWordWrap(True)
         self.root.addWidget(note)
@@ -149,6 +161,8 @@ class DomainsPage(ModulePage):
         )
         card = ObjectCard(t("dom.press_load"), on_close=self.close_domain, start=self.domain_start)
         self.domain_card = card
+        card.add_action(self.danger(self.button("dom.delete_domain", self.delete_domain)))
+        card.end_actions()
         self.domain_form = DomainForm(
             self.row(self.primary(self.button("dom.form.save_domain", self.save_domain)))
         )
@@ -215,6 +229,9 @@ class DomainsPage(ModulePage):
         self.cos_card = card
         self.members_btn = self.button("dom.list_members", self.list_members)
         card.add_action(self.members_btn)
+        card.add_action(self.button("dom.copy_cos", self.copy_cos))
+        card.add_action(self.button("dom.rename_cos", self.rename_cos))
+        card.add_action(self.danger(self.button("dom.delete_cos", self.delete_cos)))
         card.end_actions()
         self.cos_form = CosForm(
             self.row(self.primary(self.button("dom.form.save_cos", self.save_cos)))
@@ -687,5 +704,183 @@ class DomainsPage(ModulePage):
             after=lambda: self.open_cos(cos.name),
         )
 
+    # -- create, copy, rename, delete ------------------------------------------------
+    def _loaded_view(self) -> api.Overview | None:
+        """The loaded lists (names are checked against them), or a hint to load."""
+        if self.busy or self.profile is None:
+            return None
+        if self.view is None:
+            self.status.set("warning", t("dom.new.load_first"))
+        return self.view
+
+    def _typed(self, label: str, value: str = "") -> str | None:
+        typed = ask_line(self, t("dom.cos_name_title"), label, value)
+        return typed.strip() if typed is not None and typed.strip() else None
+
+    def _confirm_name(self, name: str) -> bool:
+        """A second, typed confirmation before the plan of a deletion."""
+        typed = ask_line(self, t("dom.delete_title"), t("dom.delete_label", name=name))
+        if typed is None:
+            return False
+        if typed.strip().lower() != name.lower():
+            self.status.set("warning", t("dom.delete_mismatch"))
+            return False
+        return True
+
+    def _after_change(self, then: Any = None) -> Any:
+        """Read the lists again once a plan has run, then ``then``."""
+
+        def run() -> None:
+            if then is not None:
+                then()
+            self.load()
+
+        return run
+
+    def new_domain(self) -> None:
+        view = self._loaded_view()
+        if view is None:
+            return
+        dialog = NewDomainDialog(self, view.cos)
+        if dialog.exec() != QDialog.DialogCode.Accepted or dialog.values is None:
+            return
+        name, attrs = dialog.values
+        existing = [d.name for d in view.domains]
+        names = {c.id: c.name for c in view.cos}
+        self.tabs.setCurrentIndex(0)
+        self.runner.build(
+            lambda _c: plans.plan_create_domain(name, attrs, existing, names),
+            reload=None,
+            after=self._after_change(),
+        )
+
+    def delete_domain(self) -> None:
+        domain, view = self.domain, self._loaded_view()
+        if domain is None or view is None or not self._confirm_name(domain.name):
+            return
+
+        def build(client: Any) -> Any:  # counted again now, not from the loaded list
+            return plans.plan_delete_domain(domain, api.domain_counts(client, domain.name))
+
+        def gone() -> None:
+            self.domain = None
+            self.domain_all.show_values(None)
+            self.domain_card.reset()
+
+        self.runner.build(build, reload=None, after=self._after_change(gone))
+
+    def new_cos(self) -> None:
+        view = self._loaded_view()
+        if view is None:
+            return
+        name = self._typed(t("dom.cos_new_label"))
+        if name is None:
+            return
+        existing = [c.name for c in view.cos]
+        self.tabs.setCurrentIndex(1)
+        self.runner.build(
+            lambda _c: plans.plan_create_cos(name, existing),
+            reload=None,
+            after=self._after_change(),
+        )
+
+    def copy_cos(self) -> None:
+        cos, view = self.cos, self._loaded_view()
+        if cos is None or view is None:
+            return
+        name = self._typed(t("dom.cos_copy_label", name=cos.name), f"{cos.name}-copy")
+        if name is None:
+            return
+        existing = [c.name for c in view.cos]
+        self.runner.build(
+            lambda _c: plans.plan_copy_cos(cos, name, existing),
+            reload=None,
+            after=self._after_change(),
+        )
+
+    def rename_cos(self) -> None:
+        cos, view = self.cos, self._loaded_view()
+        if cos is None or view is None:
+            return
+        name = self._typed(t("dom.cos_rename_label", name=cos.name), cos.name)
+        if name is None or name == cos.name:
+            return
+        existing = [c.name for c in view.cos]
+
+        def renamed() -> None:
+            self.cos = None  # the card shows the old name: open it again by the new one
+            self.cos_card.reset()
+
+        self.runner.build(
+            lambda _c: plans.plan_rename_cos(cos, name, existing),
+            reload=None,
+            after=self._after_change(renamed),
+        )
+
+    def delete_cos(self) -> None:
+        cos, view = self.cos, self._loaded_view()
+        if cos is None or view is None or not self._confirm_name(cos.name):
+            return
+
+        def build(client: Any) -> Any:  # who uses it is counted again now
+            return plans.plan_delete_cos(cos, api.overview(client))
+
+        def gone() -> None:
+            self.cos = None
+            self.cos_all.show_values(None)
+            self.cos_card.reset()
+
+        self.runner.build(build, reload=None, after=self._after_change(gone))
+
     def quick_actions(self) -> list[tuple[str, Any]]:
-        return [(t("qt.quick.domains"), self.load)]
+        return [
+            (t("qt.quick.domains"), self.load),
+            (t("dom.new_domain"), self.new_domain),
+            (t("dom.new_cos"), self.new_cos),
+        ]
+
+
+class NewDomainDialog(Dialog):
+    """``values`` = (name, attrs), or None if cancelled."""
+
+    def __init__(self, parent: QWidget | None, cos: list[api.Cos]) -> None:
+        super().__init__(parent)
+        self.setWindowTitle(t("dom.new_domain").rstrip("…"))
+        self.values: tuple[str, dict[str, list[str]]] | None = None
+        form = QFormLayout(self)
+        self.name = QLineEdit()
+        self.name.setPlaceholderText("example.org")
+        add_row(form, t("dom.new.name"), self.name)
+        self.description = QLineEdit()
+        add_row(form, t("dom.set.description"), self.description)
+        self.default_cos = QComboBox()
+        self.default_cos.addItem(t("dom.new.server_default"), "")
+        for c in cos:
+            self.default_cos.addItem(c.name, c.id)
+        add_row(form, t("dom.new.default_cos"), self.default_cos)
+        note = muted(t("dom.new.note"))
+        note.setWordWrap(True)
+        form.addRow(note)
+        self.error = StatusLabel()
+        form.addRow(self.error)
+        from diamante.modules.accounts.qt import _buttons
+
+        buttons = _buttons(self, "account.f.build")
+        buttons.accepted.connect(self.collect)
+        form.addRow(buttons)
+        self.setMinimumWidth(460)
+
+    def collect(self) -> None:
+        try:
+            name = api.validate_domain_name(self.name.text())
+        except ValueError as exc:
+            self.error.set("danger", str(exc))
+            self.name.setFocus()
+            return
+        attrs: dict[str, list[str]] = {}
+        if self.description.text().strip():
+            attrs["description"] = [self.description.text().strip()]
+        if self.default_cos.currentData():
+            attrs["zimbraDomainDefaultCOSId"] = [str(self.default_cos.currentData())]
+        self.values = (name, attrs)
+        self.accept()

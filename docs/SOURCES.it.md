@@ -70,14 +70,19 @@ annotate nel registro di audit.
 | [AddDistributionListMember](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/AddDistributionListMember.html) | scrittura | Account |
 | [Auth](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/Auth.html) | accesso | Accesso |
 | [CheckHealth](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/CheckHealth.html) | lettura | Salute |
+| [CopyCos](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/CopyCos.html) | scrittura | Domini e classi di servizio |
 | [CountAccount](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/CountAccount.html) | lettura | Domini e classi di servizio |
 | [CreateAccount](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/CreateAccount.html) | scrittura | Account, Operazioni massive |
 | [CreateCalendarResource](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/CreateCalendarResource.html) | scrittura | Risorse |
+| [CreateCos](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/CreateCos.html) | scrittura | Domini e classi di servizio |
 | [CreateDistributionList](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/CreateDistributionList.html) | scrittura | Liste di distribuzione |
+| [CreateDomain](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/CreateDomain.html) | scrittura | Domini e classi di servizio |
 | [DelegateAuth](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/DelegateAuth.html) | accesso | Accesso |
 | [DeleteAccount](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/DeleteAccount.html) | scrittura | Account |
 | [DeleteCalendarResource](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/DeleteCalendarResource.html) | scrittura | Risorse |
+| [DeleteCos](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/DeleteCos.html) | scrittura | Domini e classi di servizio |
 | [DeleteDistributionList](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/DeleteDistributionList.html) | scrittura | Liste di distribuzione |
+| [DeleteDomain](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/DeleteDomain.html) | scrittura | Domini e classi di servizio |
 | [GetAccountMembership](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/GetAccountMembership.html) | lettura | Account |
 | [GetAccount](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/GetAccount.html) | lettura | Account, Operazioni massive, Confronta, Accessi e blocchi, Chi ha fatto l'accesso |
 | [GetAllCalendarResources](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/GetAllCalendarResources.html) | lettura | Risorse |
@@ -115,6 +120,7 @@ annotate nel registro di audit.
 | [RemoveDistributionListAlias](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/RemoveDistributionListAlias.html) | scrittura | Liste di distribuzione |
 | [RemoveDistributionListMember](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/RemoveDistributionListMember.html) | scrittura | Account |
 | [RenameAccount](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/RenameAccount.html) | scrittura | Account |
+| [RenameCos](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/RenameCos.html) | scrittura | Domini e classi di servizio |
 | [RevokeRight](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/RevokeRight.html) | scrittura | Account |
 | [SearchDirectory](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/SearchDirectory.html) | lettura | Trova, Report, Ricerche inverse |
 | [SetPassword](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/SetPassword.html) | scrittura | Account |

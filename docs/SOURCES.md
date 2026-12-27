@@ -70,14 +70,19 @@ the audit log.
 | [AddDistributionListMember](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/AddDistributionListMember.html) | write | Accounts |
 | [Auth](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/Auth.html) | sign-in | Sign-in |
 | [CheckHealth](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/CheckHealth.html) | read | Health |
+| [CopyCos](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/CopyCos.html) | write | Domains and classes of service |
 | [CountAccount](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/CountAccount.html) | read | Domains and classes of service |
 | [CreateAccount](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/CreateAccount.html) | write | Accounts, Bulk |
 | [CreateCalendarResource](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/CreateCalendarResource.html) | write | Resources |
+| [CreateCos](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/CreateCos.html) | write | Domains and classes of service |
 | [CreateDistributionList](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/CreateDistributionList.html) | write | Distribution lists |
+| [CreateDomain](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/CreateDomain.html) | write | Domains and classes of service |
 | [DelegateAuth](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/DelegateAuth.html) | sign-in | Sign-in |
 | [DeleteAccount](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/DeleteAccount.html) | write | Accounts |
 | [DeleteCalendarResource](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/DeleteCalendarResource.html) | write | Resources |
+| [DeleteCos](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/DeleteCos.html) | write | Domains and classes of service |
 | [DeleteDistributionList](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/DeleteDistributionList.html) | write | Distribution lists |
+| [DeleteDomain](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/DeleteDomain.html) | write | Domains and classes of service |
 | [GetAccountMembership](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/GetAccountMembership.html) | read | Accounts |
 | [GetAccount](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/GetAccount.html) | read | Accounts, Bulk, Compare, Logins and lockouts, Who is signed in |
 | [GetAllCalendarResources](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/GetAllCalendarResources.html) | read | Resources |
@@ -115,6 +120,7 @@ the audit log.
 | [RemoveDistributionListAlias](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/RemoveDistributionListAlias.html) | write | Distribution lists |
 | [RemoveDistributionListMember](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/RemoveDistributionListMember.html) | write | Accounts |
 | [RenameAccount](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/RenameAccount.html) | write | Accounts |
+| [RenameCos](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/RenameCos.html) | write | Domains and classes of service |
 | [RevokeRight](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/RevokeRight.html) | write | Accounts |
 | [SearchDirectory](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/SearchDirectory.html) | read | Find, Reports, Reverse searches |
 | [SetPassword](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/SetPassword.html) | write | Accounts |

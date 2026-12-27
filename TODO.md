@@ -62,7 +62,7 @@ panel guide in docs/ROADMAP.md ("After 1.3.0 — console parity").
 
 - [x] Every setting of domains (All settings tab, `domains/domain.json`), classes of service
       and accounts (wider `accounts/features.json`); window for many values and long texts
-- [ ] Create, copy, rename, delete domains and classes of service
+- [x] Create, copy, rename, delete domains and classes of service
 - [ ] Domain: test LDAP/AD authentication (CheckAuthConfig), GAL sync account and
       CheckGalConfig, certificates (GetDomainCert, VerifyCertKey, UploadDomCert)
 - [ ] Servers: storage volumes

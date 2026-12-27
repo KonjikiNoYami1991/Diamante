@@ -1,10 +1,16 @@
 """Plans that change a domain's settings or a class of service's policies (ModifyDomain,
 ModifyCos): only the values that really change, shown in words, with the old values
-as the way back. Same confirmation, dry run and audit as every other plan."""
+as the way back; and plans that create or delete a domain, create, copy, rename or
+delete a class of service. Same confirmation, dry run and audit as every other plan.
+
+Deleting is refused here, before any request, while the object is in use: a domain
+that still has accounts, a class of service that accounts or domains still use, and
+the classes of service every server has. The server has the last word on what else
+blocks a deletion (lists, resources, aliases of a domain)."""
 
 from __future__ import annotations
 
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Collection, Mapping
 
 from diamante.core.attrcat import Attr
 from diamante.core.i18n import t
@@ -171,4 +177,164 @@ def plan_cos_settings(cos: api.Cos, wanted: Wanted) -> Plan:
         before=cos.attrs,
         wanted=wanted,
         run=lambda c, attrs: api.modify_cos(c, cos.id, attrs),  # type: ignore[arg-type]
+    )
+
+
+def _one(
+    title: str,
+    target: str,
+    action: str,
+    summary: str,
+    lines: tuple[str, ...],
+    details: dict[str, object],
+    run: Callable[[object], object],
+    rollback: str,
+) -> Plan:
+    plan = Plan(title=title, account=target)
+    plan.steps.append(
+        Step(
+            change=PlannedChange(
+                action=action, target=target, summary=summary, lines=lines, details=details
+            ),
+            run=run,  # type: ignore[arg-type]
+            rollback=rollback,
+        )
+    )
+    return plan
+
+
+def plan_create_domain(
+    name: str, attrs: Wanted, existing: Collection[str], cos_names: Mapping[str, str]
+) -> Plan:
+    name = api.validate_domain_name(name)
+    if name in {e.lower() for e in existing}:
+        raise ValueError(t("dnew.err.exists", name=name))
+    wanted = {k: [v for v in values if v != ""] for k, values in attrs.items()}
+    wanted = {k: v for k, v in wanted.items() if v}
+    lines = []
+    for attr, values in wanted.items():
+        shown = (
+            ", ".join(cos_names.get(v, v) for v in values)
+            if attr == "zimbraDomainDefaultCOSId"
+            else ", ".join(value_text(attr, v) for v in values)
+        )
+        lines.append(f"{t(f'dom.set.{attr}')}: {shown}")
+    return _one(
+        t("dnew.title", name=name),
+        name,
+        "domain.create",
+        t("dnew.create", name=name),
+        tuple(lines),
+        {"attrs": wanted},
+        lambda c: api.create_domain(c, name, wanted),  # type: ignore[arg-type]
+        t("dnew.undo", name=name),
+    )
+
+
+def plan_delete_domain(domain: api.Domain, counts: api.DomainCounts | None) -> Plan:
+    """Delete an empty domain. Cannot be undone."""
+    plan = Plan(title=t("ddel.title", name=domain.name), account=domain.name)
+    if domain.alias_of is None:
+        if counts is None or counts.error:
+            plan.notes.append(t("ddel.not_counted", name=domain.name))
+            return plan
+        if counts.total:
+            plan.notes.append(t("ddel.has_accounts", name=domain.name, count=counts.total))
+            return plan
+    done = _one(
+        plan.title,
+        domain.name,
+        "domain.delete",
+        t("ddel.delete", name=domain.name),
+        (t("ddel.line"),),
+        {"domain_id": domain.id, "attrs": dict(domain.attrs)},
+        lambda c: api.delete_domain(c, domain.id),  # type: ignore[arg-type]
+        t("ddel.undo"),
+    )
+    done.notes.append(t("ddel.note"))
+    return done
+
+
+def _new_cos_name(name: str, existing: Collection[str]) -> str:
+    name = api.validate_cos_name(name)
+    if name.lower() in {e.lower() for e in existing}:
+        raise ValueError(t("cnew.err.exists", name=name))
+    return name
+
+
+def plan_create_cos(name: str, existing: Collection[str], description: str = "") -> Plan:
+    name = _new_cos_name(name, existing)
+    attrs = {"description": [description.strip()]} if description.strip() else {}
+    return _one(
+        t("cnew.title", name=name),
+        name,
+        "cos.create",
+        t("cnew.create", name=name),
+        tuple(f"{t('dom.pol.description')}: {v}" for v in attrs.get("description", [])),
+        {"attrs": attrs},
+        lambda c: api.create_cos(c, name, attrs),  # type: ignore[arg-type]
+        t("cnew.undo", name=name),
+    )
+
+
+def plan_copy_cos(cos: api.Cos, name: str, existing: Collection[str]) -> Plan:
+    name = _new_cos_name(name, existing)
+    return _one(
+        t("cnew.title", name=name),
+        name,
+        "cos.copy",
+        t("cnew.copy", name=name, source=cos.name),
+        (t("cnew.copy.line", source=cos.name),),
+        {"source_id": cos.id, "source": cos.name},
+        lambda c: api.copy_cos(c, cos.id, name),  # type: ignore[arg-type]
+        t("cnew.undo", name=name),
+    )
+
+
+def plan_rename_cos(cos: api.Cos, name: str, existing: Collection[str]) -> Plan:
+    if cos.name in api.BUILT_IN_COS or cos.default:
+        raise ValueError(t("cren.err.built_in", name=cos.name))
+    name = _new_cos_name(name, existing)
+    return _one(
+        t("cren.title", name=cos.name),
+        cos.name,
+        "cos.rename",
+        t("cren.rename", old=cos.name, new=name),
+        (t("cren.line"),),
+        {"cos_id": cos.id, "old": cos.name, "new": name},
+        lambda c: api.rename_cos(c, cos.id, name),  # type: ignore[arg-type]
+        t("cren.undo", old=cos.name),
+    )
+
+
+def plan_delete_cos(cos: api.Cos, view: api.Overview) -> Plan:
+    """Delete a class of service nothing uses. Cannot be undone."""
+    plan = Plan(title=t("cdel.title", name=cos.name), account=cos.name)
+    if cos.name in api.BUILT_IN_COS or cos.default:
+        plan.notes.append(t("cdel.built_in", name=cos.name))
+        return plan
+    not_counted = sorted(c.domain for c in view.counts.values() if c.error)
+    if not_counted:
+        plan.notes.append(t("cdel.not_counted", names=", ".join(not_counted)))
+        return plan
+    usage = view.usage(cos.id)
+    if usage:
+        total = sum(n for _d, n in usage)
+        plan.notes.append(t("cdel.in_use", name=cos.name, count=total, domains=len(usage)))
+        return plan
+    named = sorted(
+        d.name for d in view.domains if d.default_cos_id == cos.id or cos.id in d.cos_max
+    )
+    if named:
+        plan.notes.append(t("cdel.named", name=cos.name, domains=", ".join(named)))
+        return plan
+    return _one(
+        plan.title,
+        cos.name,
+        "cos.delete",
+        t("cdel.delete", name=cos.name),
+        (t("cdel.line"),),
+        {"cos_id": cos.id, "attrs": dict(cos.attrs)},
+        lambda c: api.delete_cos(c, cos.id),  # type: ignore[arg-type]
+        t("cdel.undo"),
     )

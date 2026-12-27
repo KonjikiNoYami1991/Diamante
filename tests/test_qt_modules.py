@@ -2604,3 +2604,55 @@ def test_text_dialog_belongs_to_its_window(qapp):
     dialog = TextDialog(owner, "Title", "One value per line", "a\nb")
     assert dialog.parentWidget() is owner.window()
     assert dialog.text.toPlainText() == "a\nb" and dialog.text.accessibleName() == "Title"
+
+
+def test_domains_page_creates_and_deletes(window_for, admin_profile, monkeypatch):
+    from diamante.modules.domains import api, plans
+    from diamante.modules.domains import qt as domains_qt
+
+    profile = admin_profile.model_copy(update={"enabled_modules": ["domains"]})
+    window = window_for(profile)
+    page = page_of(window, "domains")
+    labels = [a.text() for a in window.new_menu.actions()]
+    assert t("qt.new.domains") in labels and t("qt.new.domains.new_cos") in labels
+
+    built = []
+    monkeypatch.setattr(page.runner, "build", lambda make, **_k: built.append(make))
+    page.new_cos()  # nothing loaded yet: names cannot be checked
+    assert built == [] and t("dom.new.load_first") in page.status.text()
+
+    spare = api.Cos("spare", "c-sp")
+    old = api.Domain("old.example.org", "d9", {})
+    counts = {"old.example.org": api.DomainCounts("old.example.org")}
+    view = api.Overview([old], [api.Cos("default", "c-def", default=True), spare], counts)
+    page.loaded(view)
+    answers = iter(["mail-50gb", "spare-2", "reserve", "wrong", "spare"])
+    monkeypatch.setattr(domains_qt, "ask_line", lambda *_a, **_k: next(answers))
+    page.new_cos()
+    assert built.pop()(None).steps[0].change.action == "cos.create"
+    page.cos_loaded((spare, view, {}))
+    page.copy_cos()
+    assert built.pop()(None).steps[0].change.action == "cos.copy"
+    page.rename_cos()
+    assert built.pop()(None).steps[0].change.details["new"] == "reserve"
+    page.delete_cos()  # the typed name does not match
+    assert built == [] and t("dom.delete_mismatch") in page.status.text()
+    page.delete_cos()
+    monkeypatch.setattr(api, "overview", lambda _c: view)
+    assert built.pop()(None).steps[0].change.action == "cos.delete"
+
+    page.domain_loaded((old, view, []))
+    monkeypatch.setattr(domains_qt, "ask_line", lambda *_a, **_k: "OLD.example.org")
+    monkeypatch.setattr(api, "domain_counts", lambda _c, name: api.DomainCounts(name))
+    page.delete_domain()
+    plan = built.pop()(None)
+    assert isinstance(plan, plans.Plan) and plan.steps[0].change.action == "domain.delete"
+
+    dialog = domains_qt.NewDomainDialog(page, view.cos)
+    dialog.name.setText("not a domain")
+    dialog.collect()
+    assert dialog.values is None and dialog.error.text()
+    dialog.name.setText("New.Example.org")
+    dialog.default_cos.setCurrentIndex(dialog.default_cos.findData("c-sp"))
+    dialog.collect()
+    assert dialog.values == ("new.example.org", {"zimbraDomainDefaultCOSId": ["c-sp"]})
