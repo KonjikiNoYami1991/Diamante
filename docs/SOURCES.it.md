@@ -89,6 +89,7 @@ annotate nel registro di audit.
 | [DeleteGalSyncAccount](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/DeleteGalSyncAccount.html) | scrittura | Domini e classi di servizio |
 | [GetAccountMembership](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/GetAccountMembership.html) | lettura | Account |
 | [GetAccount](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/GetAccount.html) | lettura | Account, Operazioni massive, Confronta, Accessi e blocchi, Chi ha fatto l'accesso |
+| [GetAllAdminAccounts](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/GetAllAdminAccounts.html) | lettura | Amministratori |
 | [GetAllCalendarResources](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/GetAllCalendarResources.html) | lettura | Risorse |
 | [GetAllConfig](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/GetAllConfig.html) | lettura | Server e configurazione |
 | [GetAllCos](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/GetAllCos.html) | lettura | Account, Domini e classi di servizio |
@@ -115,7 +116,7 @@ annotate nel registro di audit.
 | [GrantRight](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/GrantRight.html) | scrittura | Account |
 | [MailQueueAction](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/MailQueueAction.html) | scrittura | Code di posta |
 | [MailQueueFlush](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/MailQueueFlush.html) | scrittura | Code di posta |
-| [ModifyAccount](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/ModifyAccount.html) | scrittura | Account, Operazioni massive |
+| [ModifyAccount](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/ModifyAccount.html) | scrittura | Account, Amministratori, Operazioni massive |
 | [ModifyCalendarResource](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/ModifyCalendarResource.html) | scrittura | Risorse |
 | [ModifyConfig](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/ModifyConfig.html) | scrittura | Server e configurazione |
 | [ModifyCos](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/ModifyCos.html) | scrittura | Operazioni massive, Domini e classi di servizio |

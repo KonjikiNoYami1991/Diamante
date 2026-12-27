@@ -89,6 +89,7 @@ the audit log.
 | [DeleteGalSyncAccount](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/DeleteGalSyncAccount.html) | write | Domains and classes of service |
 | [GetAccountMembership](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/GetAccountMembership.html) | read | Accounts |
 | [GetAccount](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/GetAccount.html) | read | Accounts, Bulk, Compare, Logins and lockouts, Who is signed in |
+| [GetAllAdminAccounts](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/GetAllAdminAccounts.html) | read | Administrators |
 | [GetAllCalendarResources](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/GetAllCalendarResources.html) | read | Resources |
 | [GetAllConfig](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/GetAllConfig.html) | read | Servers and configuration |
 | [GetAllCos](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/GetAllCos.html) | read | Accounts, Domains and classes of service |
@@ -115,7 +116,7 @@ the audit log.
 | [GrantRight](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/GrantRight.html) | write | Accounts |
 | [MailQueueAction](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/MailQueueAction.html) | write | Mail queue |
 | [MailQueueFlush](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/MailQueueFlush.html) | write | Mail queue |
-| [ModifyAccount](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/ModifyAccount.html) | write | Accounts, Bulk |
+| [ModifyAccount](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/ModifyAccount.html) | write | Accounts, Administrators, Bulk |
 | [ModifyCalendarResource](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/ModifyCalendarResource.html) | write | Resources |
 | [ModifyConfig](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/ModifyConfig.html) | write | Servers and configuration |
 | [ModifyCos](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/ModifyCos.html) | write | Bulk, Domains and classes of service |

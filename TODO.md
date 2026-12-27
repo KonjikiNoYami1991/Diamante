@@ -68,9 +68,11 @@ panel guide in docs/ROADMAP.md ("After 1.3.0 — console parity").
 - [ ] Domain certificate upload (VerifyCertKey, UploadDomCert): needs a private key in
       the GUI and an upload the reference does not describe; ask the maintainer first
 - [ ] Servers: storage volumes
-- [ ] Administrators page (global and delegated)
-- [ ] Dynamic lists, rename of lists and resources, system retention policies, mailbox
-      maintenance (ReIndex, RecalculateMailboxCounts, FlushCache)
+- [x] Administrators page (list; give / take away global administration). Delegated
+      roles: no documented API (CLI only)
+- [x] Rename of lists and resources
+- [ ] Dynamic lists, system retention policies, mailbox maintenance (ReIndex,
+      RecalculateMailboxCounts, FlushCache)
 - [ ] SAML configuration (official REST API)
 - [ ] Bind passwords of external LDAP (write-only field, never shown)
 

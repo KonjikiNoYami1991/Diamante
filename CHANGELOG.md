@@ -29,6 +29,9 @@ uses [Semantic Versioning](https://semver.org/).
   authentication with a user name and password, try the external address book with a search,
   read the domain's certificate, and create, synchronise again or delete the address book (GAL)
   synchronisation accounts.
+- **Administrators** page: every global and delegated administrator with status and last
+  sign-in; give or take away global administration (never from the account Diamante is signed
+  in with, never from the last global administrator).
 - **Rename** a distribution list or a calendar resource from its card.
 - Settings with many values, scripts and message texts open in a window (the *…* button), one
   value per line.

@@ -922,6 +922,13 @@ policies and service credentials (`carbonio auth ...`), white-label logos upload
   Not done: VerifyCertKey / UploadDomCert (a private key in the GUI, and the upload
   that gives the `aid` is not in the reference): maintainer's decision.
   Not yet verified on a real server.
+- ✅ 5. Administrators (2026-12-27): module `admins` (GetAllAdminAccounts; ModifyAccount
+  `zimbraIsAdminAccount` only from `admins/api.py`). Taking global administration
+  away is refused from the signed-in account and from the last global administrator.
+  Delegated roles are not changed (documented for the CLI only).
+- ✅ 6 (part). Rename of lists and resources (RenameDistributionList,
+  RenameCalendarResource). Still to do: dynamic lists, system retention policies,
+  mailbox maintenance; 4 (storage volumes) and 7 (SAML).
 
 **Decisions**:
 - The checks send only the attributes their reference pages list, with the values

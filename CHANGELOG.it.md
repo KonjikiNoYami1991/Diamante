@@ -29,6 +29,9 @@ sono solo nel [changelog inglese](CHANGELOG.md). Il progetto usa il
   Directory con un nome utente e una password, prova la rubrica esterna con una ricerca, leggi il
   certificato del dominio, e crea, sincronizza di nuovo o elimina gli account di sincronizzazione
   della rubrica (GAL).
+- Pagina **Amministratori**: ogni amministratore globale e delegato con stato e ultimo accesso;
+  dai o togli l'amministrazione globale (mai all'account con cui Diamante è collegato, mai
+  all'ultimo amministratore globale).
 - **Rinomina** di una lista di distribuzione o di una risorsa di calendario dalla sua scheda.
 - Le impostazioni con più valori, gli script e i testi dei messaggi si aprono in una finestra (il
   pulsante *…*), un valore per riga.

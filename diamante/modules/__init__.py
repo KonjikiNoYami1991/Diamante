@@ -58,6 +58,7 @@ def load_builtin_modules() -> list[ModuleInfo]:
     """Register the modules shipped with Diamante (idempotent)."""
     from diamante.modules import (
         accounts,
+        admins,
         audit_reports,
         bulk,
         calendar,
@@ -97,6 +98,7 @@ def load_builtin_modules() -> list[ModuleInfo]:
         compare,
         domains,
         servers,
+        admins,
         whohas,
         reverse,
         finder,

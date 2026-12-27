@@ -2711,3 +2711,31 @@ def test_domain_checks_and_address_book_tab(window_for, admin_profile, monkeypat
     new.collect()
     assert new.values and new.values["type"] == "zimbra"
     assert new.values["server"] == "mail.example.org"
+
+
+def test_admins_page(window_for, admin_profile, monkeypatch):
+    from diamante.modules.admins import api
+    from diamante.modules.admins import qt as admins_qt
+
+    profile = admin_profile.model_copy(update={"enabled_modules": ["admins"]})
+    page = page_of(window_for(profile), "admins")
+    assert page.quick_actions()
+    root = api.Admin("root@example.org", "a1", "Root", is_global=True, status="active")
+    second = api.Admin("second@example.org", "a2", is_global=True, status="active")
+    helpdesk = api.Admin("helpdesk@example.org", "a3", is_delegated=True, status="locked")
+    page.listed([root, second, helpdesk])
+    rows = [page.tree.topLevelItem(i) for i in range(3)]
+    assert rows[0].text(2) == t("adm.kind.global") and rows[2].text(2) == t("adm.kind.delegated")
+    assert rows[2].text(3) == t("account.state.locked") and rows[0].text(4) == t("adm.never")
+
+    built = []
+    monkeypatch.setattr(page.runner, "build", lambda make, **_k: built.append(make(None)))
+    page.revoke()  # nothing chosen
+    assert built == [] and t("adm.choose") in page.status.text()
+    monkeypatch.setattr(api, "list_admins", lambda _c: [root, second, helpdesk])
+    rows[1].setSelected(True)
+    page.revoke()
+    assert built.pop().steps[0].change.action == "admin.revoke"
+    monkeypatch.setattr(admins_qt, "ask_line", lambda *_a, **_k: "not an address")
+    page.grant()
+    assert built == [] and page.status.kind == "warning"
