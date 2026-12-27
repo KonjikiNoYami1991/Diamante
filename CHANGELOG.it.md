@@ -25,6 +25,10 @@ sono solo nel [changelog inglese](CHANGELOG.md). Il progetto usa il
   Diamante la rifiuta prima di chiedere al server se il dominio ha ancora account o se la classe è
   ancora usata da account o domini; le classi di servizio che ogni server ha non si rinominano né
   si eliminano mai.
+- Scheda **Verifiche e rubrica** nella scheda del dominio: prova l'autenticazione LDAP o Active
+  Directory con un nome utente e una password, prova la rubrica esterna con una ricerca, leggi il
+  certificato del dominio, e crea, sincronizza di nuovo o elimina gli account di sincronizzazione
+  della rubrica (GAL).
 - Le impostazioni con più valori, gli script e i testi dei messaggi si aprono in una finestra (il
   pulsante *…*), un valore per riga.
 - Le password e le chiavi conservate nella directory (per esempio la password con cui Carbonio
@@ -36,6 +40,10 @@ sono solo nel [changelog inglese](CHANGELOG.md). Il progetto usa il
   su un server reale e novità ora esistono anche in italiano; la parte italiana del README ha tutti
   gli esempi della riga di comando; la descrizione delle release è nelle due lingue. Un test ne
   confronta la struttura.
+
+### Sicurezza
+- La password di collegamento a un LDAP esterno e gli altri segreti conservati nella directory
+  sono mascherati nelle schede *Tutti gli attributi* e nei log di debug.
 
 ## [1.3.0] - 2026-12-24 — una console desktop per ogni impostazione
 

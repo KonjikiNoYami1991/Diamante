@@ -28,6 +28,20 @@ SENSITIVE_KEYS = frozenset(
     }
 )
 
+# Directory attributes that hold a secret (the bind password of an external LDAP, a
+# pre-authentication key…): masked wherever attributes are logged or listed raw.
+_SECRET_ATTR = re.compile(r"(Password|Secret|PrivateKey|TokenKey|PreAuthKey|Credentials)$")
+
+
+def is_secret_attr(name: object) -> bool:
+    return isinstance(name, str) and bool(_SECRET_ATTR.search(name))
+
+
+def shown_attr(name: str, values: list[str]) -> str:
+    """The values of an attribute for a raw "all attributes" view."""
+    return MASK if is_secret_attr(name) and any(values) else ", ".join(values)
+
+
 # Patterns for secrets embedded in free text (serialized JSON, headers, cookies).
 _TEXT_PATTERNS = [
     # "authToken": [{"_content": "x"}]  /  "password": {"_content": "x"}  (before the plain form)
@@ -41,6 +55,11 @@ _TEXT_PATTERNS = [
         r"""(?P<k>["']?(?:authToken|password|csrfToken|jwtToken|recoveryCode)["']?\s*[:=]\s*)"""
         r"""(?P<q>["']?)(?P<v>[^"',}\s\[{][^"',}\s]*)(?P=q)""",
         re.IGNORECASE,
+    ),
+    # {"n": "zimbraAuthLdapSearchBindPassword", "_content": "x"} (an attribute element)
+    re.compile(
+        r"""(?P<k>["']n["']\s*:\s*["']\w*(?:Password|Secret|PrivateKey|TokenKey|PreAuthKey"""
+        r"""|Credentials)["']\s*,\s*["']_content["']\s*:\s*)(?P<q>["'])(?P<v>[^"']*)(?P=q)"""
     ),
     # Authorization: Bearer x
     re.compile(r"(?P<k>Authorization\s*:\s*)(?P<q>)(?P<v>[^\r\n]+)", re.IGNORECASE),
@@ -64,6 +83,8 @@ def redact(value: Any) -> Any:
     are walked recursively. Other values are returned unchanged.
     """
     if isinstance(value, dict):
+        if "_content" in value and is_secret_attr(value.get("n")):  # an ``a`` element
+            return {k: (MASK if k == "_content" else redact(v)) for k, v in value.items()}
         return {
             k: (MASK if isinstance(k, str) and k.lower() in SENSITIVE_KEYS else redact(v))
             for k, v in value.items()

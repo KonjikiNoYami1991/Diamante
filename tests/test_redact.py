@@ -52,3 +52,20 @@ def test_logging_filter_redacts_args():
     )
     RedactingFilter().filter(record)
     assert SECRET not in record.getMessage()
+
+
+def test_secret_directory_attributes_are_masked():
+    from diamante.core.redact import is_secret_attr, shown_attr
+
+    element = {"n": "zimbraAuthLdapSearchBindPassword", "_content": "s3cret"}
+    body = {"a": [element, {"n": "zimbraAuthMech", "_content": "ldap"}]}
+    assert redact(body) == {
+        "a": [
+            {"n": "zimbraAuthLdapSearchBindPassword", "_content": MASK},
+            {"n": "zimbraAuthMech", "_content": "ldap"},
+        ]
+    }
+    assert "s3cret" not in redact(str(body)) and "ldap" in redact(str(body))
+    assert is_secret_attr("zimbraPreAuthKey") and not is_secret_attr("zimbraPasswordMinLength")
+    assert shown_attr("zimbraGalLdapBindPassword", ["x"]) == MASK
+    assert shown_attr("zimbraAuthMech", ["ldap", "ad"]) == "ldap, ad"

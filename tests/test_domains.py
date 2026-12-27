@@ -702,3 +702,167 @@ def test_class_of_service_create_copy_rename_delete(admin_profile, mocked, tmp_p
     assert [e["action"] for e in audit.entries()] == [
         "cos.create", "cos.copy", "cos.rename", "cos.delete",
     ]  # fmt: skip
+
+
+# ------------------------------------------------- checks and address book
+def test_check_auth_and_gal_config(admin_profile, mocked, caplog):
+    import logging
+
+    from diamante.modules.domains import directory
+
+    plain = api.Domain("example.org", "d1", {"zimbraAuthMech": ["zimbra"]})
+    assert directory.auth_problem(plain) == "dir.auth.need_mech"
+    with pytest.raises(directory.NotConfigured):
+        directory.check_auth(client(admin_profile), plain, "u", "p")
+    domain = api.Domain(
+        "example.org",
+        "d1",
+        {
+            "zimbraAuthMech": ["ad"],
+            "zimbraAuthLdapURL": ["ldaps://dc1.example.org", "ldaps://dc2.example.org"],
+            "zimbraAuthLdapSearchFilter": ["(sAMAccountName=%u)"],
+            "zimbraAuthLdapSearchBindDn": ["cn=reader,dc=example,dc=org"],
+            "zimbraAuthLdapSearchBindPassword": ["bind-s3cret"],
+            "zimbraGalLdapURL": ["ldap://dc1.example.org"],
+            "zimbraGalLdapFilter": ["ad"],
+            "zimbraGalMode": ["both"],
+        },
+    )
+    assert directory.auth_problem(domain) is None and directory.gal_problem(domain) is None
+    assert directory.gal_problem(plain) == "dir.gal.need_url"
+    mocked.on(
+        "CheckAuthConfigRequest",
+        env(
+            "CheckAuthConfigResponse",
+            {
+                "code": [{"_content": "check.OK"}],
+                "message": [{"_content": ""}],
+                "bindDn": [{"_content": "cn=jane,dc=example,dc=org"}],
+            },
+        ),
+    )
+    mocked.on(
+        "CheckGalConfigRequest",
+        env(
+            "CheckGalConfigResponse",
+            {
+                "code": [{"_content": "check.AUTH_FAILED"}],
+                "message": [{"_content": "invalid credentials"}],
+                "cn": [{"id": "x", "a": [{"n": "fullName", "_content": "Jane Doe"}]}],
+            },
+        ),
+    )
+    with caplog.at_level(logging.DEBUG):
+        auth = directory.check_auth(client(admin_profile), domain, " jane ", "user-s3cret")
+        gal = directory.check_gal(client(admin_profile), domain, "jane", "typed-s3cret")
+    assert auth.ok and auth.bind_dn == "cn=jane,dc=example,dc=org"
+    assert not gal.ok and gal.message == "invalid credentials"
+    assert gal.contacts == [{"fullName": ["Jane Doe"]}]
+    body = mocked.bodies("CheckAuthConfigRequest")[0]
+    assert body["name"] == "jane" and body["password"] == "user-s3cret"
+    sent = [(a["n"], a["_content"]) for a in body["a"]]
+    assert sent == [
+        ("zimbraAuthMech", "ad"),
+        ("zimbraAuthLdapURL", "ldaps://dc1.example.org"),
+        ("zimbraAuthLdapURL", "ldaps://dc2.example.org"),
+        ("zimbraAuthLdapSearchFilter", "(sAMAccountName=%u)"),
+        ("zimbraAuthLdapSearchBindDn", "cn=reader,dc=example,dc=org"),
+        ("zimbraAuthLdapSearchBindPassword", "bind-s3cret"),
+    ]
+    gal_body = mocked.bodies("CheckGalConfigRequest")[0]
+    assert gal_body["query"] == {"limit": 10, "_content": "jane"}
+    assert gal_body["action"] == {"_content": "search"}
+    assert gal_body["a"][0] == {"n": "zimbraGalMode", "_content": "ldap"}  # as the page asks
+    assert {"n": "zimbraGalLdapBindPassword", "_content": "typed-s3cret"} in gal_body["a"]
+    for secret in ("bind-s3cret", "user-s3cret", "typed-s3cret"):
+        assert secret not in caplog.text
+
+
+def test_domain_certificate(admin_profile, mocked):
+    from diamante.modules.domains import directory
+
+    cert = {
+        "server": "mail.example.org",
+        "type": "domain",
+        "subject": [{"_content": "CN=mail.example.org"}],
+        "issuer": [{"_content": "CN=Example CA"}],
+        "notBefore": [{"_content": "Dec  1 00:00:00 2026 GMT"}],
+        "notAfter": [{"_content": "Mar  1 00:00:00 2027 GMT"}],
+        "SubjectAltName": [{"_content": "mail.example.org, webmail.example.org"}],
+    }
+    reply = {"domain": "example.org", "cert": [cert]}
+    mocked.on("GetDomainCertRequest", env("GetDomainCertResponse", reply))
+    found = directory.domain_cert(client(admin_profile), "d1")
+    assert mocked.bodies("GetDomainCertRequest")[0] == {"_jsns": NS_ADMIN, "domain": "d1"}
+    assert found[0].issuer == "CN=Example CA" and "webmail" in found[0].alt_names
+
+
+def test_gal_sync_accounts(admin_profile, mocked, tmp_path):
+    from diamante.core.audit import AuditLog
+    from diamante.modules.accounts import plans as account_plans
+    from diamante.modules.domains import directory, plans
+
+    domain = api.Domain("example.org", "d1", {"zimbraGalAccountId": ["g1"]})
+    account = obj("galsync@example.org", "g1", zimbraMailHost="mail.example.org")
+    mocked.on("GetAccountRequest", env("GetAccountResponse", {"account": [account]}))
+    kind = [{"n": "zimbraGalType", "_content": "zimbra"}]
+    sources = [
+        {"name": "zimbra", "id": "ds1", "type": "gal", "a": kind},
+        {"name": "feed", "id": "ds2", "type": "rss", "a": []},
+    ]
+    mocked.on("GetDataSourcesRequest", env("GetDataSourcesResponse", {"dataSource": sources}))
+    found = directory.gal_accounts(client(admin_profile), domain)
+    assert mocked.bodies("GetDataSourcesRequest")[0] == {"_jsns": NS_ADMIN, "id": "g1"}
+    assert found == [
+        directory.GalAccount(
+            "g1",
+            "galsync@example.org",
+            "mail.example.org",
+            (directory.GalSource("zimbra", "ds1", "zimbra"),),
+        )
+    ]
+    assert plans.plan_gal_sync(directory.GalAccount("g2", "empty@example.org")).steps == []
+    with pytest.raises(ValueError):
+        plans.plan_gal_create("example.org", "zimbra", "not an address", "zimbra", "m")
+    todo = [
+        plans.plan_gal_create(
+            "example.org", "ad", "galsync2@example.org", "ldap", "mail.example.org", ""
+        ),
+        plans.plan_gal_sync(found[0]),
+        plans.plan_gal_sync(found[0], reset=True),
+        plans.plan_gal_delete(found[0]),
+    ]
+    writable = admin_profile.model_copy(update={"write_mode_enabled": True})
+    for name in (
+        "CreateGalSyncAccount",
+        "SyncGalAccount",
+        "SyncGalAccount",
+        "DeleteGalSyncAccount",
+    ):
+        mocked.on(f"{name}Request", env(f"{name}Response", {}))
+    audit = AuditLog(tmp_path / "a.jsonl")
+    c = client(writable)
+    for p in todo:
+        assert account_plans.plan_succeeded(
+            account_plans.run_plan(c, writable, p, dry_run=False, audit=audit)
+        )
+    assert mocked.bodies("CreateGalSyncAccountRequest")[0] == {
+        "_jsns": NS_ADMIN,
+        "name": "ad",
+        "domain": "example.org",
+        "type": "ldap",
+        "server": "mail.example.org",
+        "account": {"by": "name", "_content": "galsync2@example.org"},
+    }
+    sync, reset = mocked.bodies("SyncGalAccountRequest")
+    assert sync["account"] == [
+        {"id": "g1", "datasource": [{"by": "name", "fullSync": 1, "_content": "zimbra"}]}
+    ]
+    assert reset["account"][0]["datasource"][0]["reset"] == 1
+    assert mocked.bodies("DeleteGalSyncAccountRequest")[0]["account"] == {
+        "by": "id",
+        "_content": "g1",
+    }
+    assert [e["action"] for e in audit.entries()] == [
+        "gal.create", "gal.sync", "gal.reset", "gal.delete",
+    ]  # fmt: skip

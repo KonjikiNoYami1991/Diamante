@@ -27,6 +27,10 @@ Solo l'ultima release riceve correzioni di sicurezza.
   UNKNOWN).
 - I token di accesso stanno solo in memoria e vengono oscurati (insieme a password, token CSRF, cookie
   e intestazioni `Authorization`) nei log e nell'output di debug.
+- I segreti conservati nella directory di Carbonio (la password di collegamento a un LDAP esterno,
+  le chiavi di preautenticazione) non si modificano mai, sono mascherati in *Tutti gli attributi* e
+  nei log, e una password scritta per provare l'autenticazione esterna o la rubrica di un dominio
+  serve per quella sola richiesta e poi viene dimenticata.
 - La verifica dei certificati TLS è attiva per impostazione predefinita. La modalità "non sicura" esiste
   solo per i laboratori ed è sempre segnalata da un avviso rosso.
 - L'applicazione è in sola lettura per impostazione predefinita. Le azioni di scrittura richiedono la

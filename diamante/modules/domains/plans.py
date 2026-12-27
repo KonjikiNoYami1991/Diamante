@@ -338,3 +338,74 @@ def plan_delete_cos(cos: api.Cos, view: api.Overview) -> Plan:
         lambda c: api.delete_cos(c, cos.id),  # type: ignore[arg-type]
         t("cdel.undo"),
     )
+
+
+# ------------------------------------------------------ GAL synchronisation accounts
+def plan_gal_create(
+    domain: str, source: str, account: str, gal_type: str, server: str, folder: str = ""
+) -> Plan:
+    from diamante.modules.accounts.api import validate_email
+    from diamante.modules.domains import directory
+
+    account = validate_email(account, "account")
+    if gal_type not in directory.GAL_TYPES:
+        raise ValueError(f"Unknown GAL type: {gal_type}")
+    lines = [
+        f"{t('dir.sync.source')}: {source.strip()}",
+        f"{t('dir.sync.type')}: {t(f'dir.sync.type.{gal_type}')}",
+        f"{t('dir.sync.server')}: {server.strip()}",
+    ]
+    if folder.strip():
+        lines.append(f"{t('dir.sync.folder')}: {folder.strip()}")
+    plan = _one(
+        t("galp.create.title", name=account),
+        account,
+        "gal.create",
+        t("galp.create", name=account, domain=domain),
+        tuple(lines),
+        {"domain": domain, "source": source.strip(), "type": gal_type, "server": server.strip()},
+        lambda c: directory.create_gal_account(  # type: ignore[arg-type]
+            c, domain, source, account, gal_type, server, folder
+        ),
+        t("galp.create.undo", name=account),
+    )
+    plan.notes.append(t("galp.create.note"))
+    return plan
+
+
+def plan_gal_sync(account: object, *, reset: bool = False) -> Plan:
+    from diamante.modules.domains import directory
+
+    assert isinstance(account, directory.GalAccount)
+    plan = Plan(title=t("galp.sync.title", name=account.name), account=account.name)
+    names = [s.name for s in account.sources if s.name]
+    if not names:
+        plan.notes.append(t("galp.sync.none", name=account.name))
+        return plan
+    done = _one(
+        plan.title,
+        account.name,
+        "gal.reset" if reset else "gal.sync",
+        t("galp.reset" if reset else "galp.sync", name=account.name),
+        tuple(f"{t('dir.sync.source')}: {n}" for n in names),
+        {"account_id": account.id, "sources": names, "reset": reset},
+        lambda c: directory.sync_gal_account(c, account.id, names, reset=reset),  # type: ignore[arg-type]
+        t("galp.sync.undo"),
+    )
+    return done
+
+
+def plan_gal_delete(account: object) -> Plan:
+    from diamante.modules.domains import directory
+
+    assert isinstance(account, directory.GalAccount)
+    return _one(
+        t("galp.delete.title", name=account.name),
+        account.name,
+        "gal.delete",
+        t("galp.delete", name=account.name),
+        (t("galp.delete.line"),),
+        {"account_id": account.id, "sources": [s.name for s in account.sources]},
+        lambda c: directory.delete_gal_account(c, account.id),  # type: ignore[arg-type]
+        t("galp.delete.undo"),
+    )

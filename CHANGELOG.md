@@ -25,6 +25,10 @@ uses [Semantic Versioning](https://semver.org/).
   and Diamante refuses it before asking the server while the domain still has accounts or the
   class is still used by accounts or domains; the classes of service every server has are never
   renamed or deleted.
+- **Checks and address book** tab on the domain card: try the LDAP or Active Directory
+  authentication with a user name and password, try the external address book with a search,
+  read the domain's certificate, and create, synchronise again or delete the address book (GAL)
+  synchronisation accounts.
 - Settings with many values, scripts and message texts open in a window (the *…* button), one
   value per line.
 - Passwords and keys kept in the directory (for example the password Carbonio uses to reach an
@@ -36,6 +40,10 @@ uses [Semantic Versioning](https://semver.org/).
   real-server checks and changelog now exist in Italian too; the Italian part of the README has
   every command line example; release descriptions are in both languages. A test compares their
   structure.
+
+### Security
+- The bind password of an external LDAP and similar secrets kept in the directory are masked in
+  the *All attributes* tabs and in debug logs.
 
 ## [1.3.0] - 2026-12-24 — a desktop console for every setting
 

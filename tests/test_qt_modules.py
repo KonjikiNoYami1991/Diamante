@@ -2656,3 +2656,58 @@ def test_domains_page_creates_and_deletes(window_for, admin_profile, monkeypatch
     dialog.default_cos.setCurrentIndex(dialog.default_cos.findData("c-sp"))
     dialog.collect()
     assert dialog.values == ("new.example.org", {"zimbraDomainDefaultCOSId": ["c-sp"]})
+
+
+def test_domain_checks_and_address_book_tab(window_for, admin_profile, monkeypatch):
+    from diamante.modules.domains import api, directory, plans
+    from diamante.modules.domains import qt_directory as tab_module
+
+    profile = admin_profile.model_copy(update={"enabled_modules": ["domains"]})
+    page = page_of(window_for(profile), "domains")
+    org = api.Domain("example.org", "d1", {"zimbraAuthMech": ["zimbra"]})
+    view = api.Overview([org], [], {"example.org": api.DomainCounts("example.org")})
+    page.loaded(view)
+    page.domain_loaded((org, view, []))
+    tab = page.domain_directory
+    tab.try_auth()  # nothing external to try: said in words, no dialog
+    assert t("dir.auth.need_mech") in page.status.text()
+    tab.try_gal()
+    assert t("dir.gal.need_url") in page.status.text()
+
+    tab.show_auth(directory.AuthCheck("check.AUTH_FAILED", "invalid credentials", ""))
+    group = tab.result.topLevelItem(0)
+    shown = {group.child(i).text(0): group.child(i).text(1) for i in range(group.childCount())}
+    assert shown[t("dir.outcome")] == t("dir.failed")  # words, not colour alone
+    assert shown[t("dir.message")] == "invalid credentials"
+    tab.show_gal(directory.GalCheck("check.OK", "", [{"fullName": ["Jane Doe"]}]))
+    assert tab.result.topLevelItem(0).child(2).text(1) == "Jane Doe"
+    tab.show_cert([])
+    assert tab.result.topLevelItem(0).child(0).text(1) == t("dir.cert.none")
+
+    account = directory.GalAccount(
+        "g1", "galsync@example.org", "mail.example.org",
+        (directory.GalSource("zimbra", "ds1", "zimbra"),),
+    )  # fmt: skip
+    tab.show_accounts([account])
+    assert t("dir.sync.type.zimbra") in tab.sync_tree.topLevelItem(0).text(2)
+    built = []
+    monkeypatch.setattr(page.runner, "build", lambda make, **_k: built.append(make(None)))
+    tab.sync_account()
+    assert built.pop().steps[0].change.action == "gal.sync"
+    monkeypatch.setattr(tab_module, "ask_line", lambda *_a, **_k: "wrong")
+    tab.delete_account()
+    assert built == [] and t("dom.delete_mismatch") in page.status.text()
+    monkeypatch.setattr(tab_module, "ask_line", lambda *_a, **_k: account.name)
+    tab.delete_account()
+    assert isinstance(built[0], plans.Plan) and built[0].steps[0].change.action == "gal.delete"
+
+    dialog = tab_module.AuthTestDialog(tab, True)
+    assert dialog.entries["password"].echoMode() == dialog.entries["bind"].echoMode()
+    assert dialog.entries["bind"].placeholderText() == t("dir.bind.saved")
+    dialog.collect()
+    assert dialog.values is None  # user name and password are required
+    new = tab_module.NewGalAccountDialog(tab, "example.org", ["mail.example.org"])
+    new.entries["source"].setText("zimbra")
+    new.collect()
+    assert new.values and new.values["type"] == "zimbra"
+    assert new.values["server"] == "mail.example.org"

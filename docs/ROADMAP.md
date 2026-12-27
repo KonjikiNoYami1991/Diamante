@@ -914,8 +914,20 @@ policies and service credentials (`carbonio auth ...`), white-label logos upload
   CreateCos, CopyCos, RenameCos, DeleteCos (`domains/api.py`, `plans.py`); buttons on
   the page and the cards, entries in the "New" menu; typed name before a deletion.
   Not yet verified on a real server.
+- ✅ 3. Domain checks and address book (2026-12-27): `domains/directory.py`,
+  `qt_directory.py` (tab "Checks and address book"): CheckAuthConfig, CheckGalConfig,
+  GetDomainCert, GAL sync accounts (GetDataSources, CreateGalSyncAccount,
+  SyncGalAccount, DeleteGalSyncAccount). `core/redact.py` masks secret directory
+  attributes (`a` elements named `*Password`, `*Key`…) in logs and raw views.
+  Not done: VerifyCertKey / UploadDomCert (a private key in the GUI, and the upload
+  that gives the `aid` is not in the reference): maintainer's decision.
+  Not yet verified on a real server.
 
 **Decisions**:
+- The checks send only the attributes their reference pages list, with the values
+  saved on the domain; the bind password is the one the server returns with the domain
+  or one typed for the check (memory only). SyncGalAccount: `by="name"` for the data
+  source (the page does not list the values of `by`): to verify on a real server.
 - Deletions are refused before any request while the object is in use (a domain with
   accounts or not counted; a class of service used by accounts, named as default or in
   the account limits of a domain, or when a domain could not be counted). `default`

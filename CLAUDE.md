@@ -105,7 +105,10 @@ diamante/
                      # end web sessions, `check lockouts`
     domains/         # domains and classes of service (settings / policies forms: forms.py,
                      # plans.py; ModifyDomain / ModifyCos): accounts by COS
-                     # (CountAccount), account limits, who uses a COS, `check domain-limits`
+                     # (CountAccount), account limits, who uses a COS, `check domain-limits`;
+                     # "All settings" tabs (domain.json, tools/domain_labels.py);
+                     # create / delete; directory.py + qt_directory.py: checks of
+                     # external authentication and GAL, certificate, GAL sync accounts
     servers/         # global configuration and servers: settings tree from config.json
                      # (tools/attr_catalog.py), ModifyConfig / ModifyServer plans
     reverse/         # reverse searches from a person: can open (grants, shares received by
@@ -224,18 +227,20 @@ if a change breaks an existing feature, stop and ask before adapting it.
 Requests currently used (re-check each page when it changes or before touching its code):
 
 - `urn:zimbraAdmin`: AddAccountAlias, AddDistributionListAlias,
-  AddDistributionListMember, Auth, CheckHealth, CopyCos, CountAccount, CreateAccount,
-  CreateCalendarResource, CreateCos, CreateDistributionList, CreateDomain, DelegateAuth,
+  AddDistributionListMember, Auth, CheckAuthConfig, CheckGalConfig, CheckHealth,
+  CopyCos, CountAccount, CreateAccount, CreateCalendarResource, CreateCos,
+  CreateDistributionList, CreateDomain, CreateGalSyncAccount, DelegateAuth,
   DeleteAccount, DeleteCalendarResource, DeleteCos, DeleteDistributionList,
-  DeleteDomain, GetAccount, GetAccountMembership, GetAllCalendarResources, GetAllConfig,
-  GetAllCos, GetAllDistributionLists, GetAllDomains, GetAllEffectiveRights,
-  GetAllServers, GetCalendarResource, GetCos, GetDistributionList, GetDomain, GetGrants,
+  DeleteDomain, DeleteGalSyncAccount, GetAccount, GetAccountMembership,
+  GetAllCalendarResources, GetAllConfig, GetAllCos, GetAllDistributionLists,
+  GetAllDomains, GetAllEffectiveRights, GetAllServers, GetCalendarResource, GetCos,
+  GetDataSources, GetDistributionList, GetDomain, GetDomainCert, GetGrants,
   GetMailQueue, GetMailQueueInfo, GetQuotaUsage, GetServer, GetServerStats,
   GetServiceStatus, GetSessions, GetShareInfo, GetVersionInfo, GrantRight,
   MailQueueAction, MailQueueFlush, ModifyAccount, ModifyCalendarResource, ModifyConfig,
   ModifyCos, ModifyDistributionList, ModifyDomain, ModifyServer, RemoveAccountAlias,
   RemoveDistributionListAlias, RemoveDistributionListMember, RenameAccount, RenameCos,
-  RevokeRight, SearchDirectory, SetPassword.
+  RevokeRight, SearchDirectory, SetPassword, SyncGalAccount.
 - `urn:zimbraAccount`: Auth, CreateSignature, EndSession, GetInfo, GetPrefs,
   GetSignatures, GetVersionInfo, ModifyPrefs, ModifySignature.
 - `urn:zimbraMail`: CreateWaitSet, DestroyWaitSet, FolderAction (grant / !grant only),

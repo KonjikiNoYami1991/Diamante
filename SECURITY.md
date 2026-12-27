@@ -27,6 +27,10 @@ Only the latest release receives security fixes.
   commands report UNKNOWN).
 - Auth tokens live in memory only and are redacted (together with passwords, CSRF tokens,
   cookies and `Authorization` headers) from logs and debug output.
+- Secrets kept in the Carbonio directory (the bind password of an external LDAP,
+  pre-authentication keys) are never editable, are masked in *All attributes* and in logs,
+  and a password typed to try a domain's external authentication or address book is used
+  for that one request and then forgotten.
 - TLS certificate validation is on by default. "Insecure" mode exists for labs only and is
   always flagged with a red warning.
 - The application is read-only by default. Write actions require an explicit per-profile

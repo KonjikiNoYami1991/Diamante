@@ -15,6 +15,7 @@ from __future__ import annotations
 from collections.abc import Iterable, Mapping
 
 from diamante.core.i18n import t
+from diamante.core.redact import shown_attr
 from diamante.core.values import parse_gentime
 from diamante.modules.accounts import api
 
@@ -96,7 +97,7 @@ def rows(
 
 def all_rows(account: api.Account) -> list[tuple[str, str]]:
     """Every attribute read, raw, sorted by name (the "All attributes" tab)."""
-    return [("ID", account.id)] + [(k, ", ".join(v)) for k, v in sorted(account.attrs.items())]
+    return [("ID", account.id)] + [(k, shown_attr(k, v)) for k, v in sorted(account.attrs.items())]
 
 
 def label_any(attr: str, kind: str = "account") -> str:

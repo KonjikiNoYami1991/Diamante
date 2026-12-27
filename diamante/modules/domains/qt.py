@@ -34,11 +34,12 @@ from PySide6.QtWidgets import (
 from diamante.core.attrcat import Values
 from diamante.core.errors import DiamanteError
 from diamante.core.i18n import t
-from diamante.core.redact import redact
+from diamante.core.redact import redact, shown_attr
 from diamante.modules.accounts import quota as unified
 from diamante.modules.accounts.qt_quota import UnifiedQuotaTab
 from diamante.modules.domains import MODULE_ID, api, plans
 from diamante.modules.domains.forms import CosForm, DomainForm
+from diamante.modules.domains.qt_directory import DirectoryTab
 from diamante.modules.domains.text import (
     free_text,
     policy_rows,
@@ -79,7 +80,7 @@ def limit_state(limit: api.Limit, warn: float, crit: float) -> tuple[str, str | 
 
 
 def all_rows(name: str, obj_id: str, attrs: dict[str, list[str]]) -> list[tuple[str, str]]:
-    return [("ID", obj_id)] + [(k, ", ".join(v)) for k, v in sorted(attrs.items())]
+    return [("ID", obj_id)] + [(k, shown_attr(k, v)) for k, v in sorted(attrs.items())]
 
 
 def tree_words(kind: str) -> Words:
@@ -174,6 +175,8 @@ class DomainsPage(ModulePage):
             t("dom.card.all"),
         )
         card.add_tab(self.domain_all, t("dom.card.all"))
+        self.domain_directory = DirectoryTab(self)
+        card.add_tab(self.domain_directory, t("dir.tab"))
         self.domain_settings = AttributeTable()
         card.add_tab(self.domain_settings, t("dom.card.summary"))
         self.by_cos = make_tree(
@@ -469,6 +472,7 @@ class DomainsPage(ModulePage):
         self.domain_settings.set_rows(setting_rows(domain, view))
         self.domain_form.show_domain(domain, view.cos)
         self.domain_all.show_values(values)
+        self.domain_directory.show_domain(domain)
         self.domain_general.set_rows(all_rows(domain.name, domain.id, domain.attrs))
         self.domain_uquota.show_object(domain.id)
 
@@ -538,6 +542,7 @@ class DomainsPage(ModulePage):
         self.domain_general.set_rows([])
         self.domain_uquota.show_object("")
         self.domain_all.show_values(None)
+        self.domain_directory.show_domain(None)
         self.domain_card.reset()
         self.status.set("info", t("qt.card_closed", name=name))
 
@@ -704,6 +709,10 @@ class DomainsPage(ModulePage):
             after=lambda: self.open_cos(cos.name),
         )
 
+    def server_names(self) -> list[str]:
+        """The servers read with the last class of service card (may be empty)."""
+        return list(self.servers.values())
+
     # -- create, copy, rename, delete ------------------------------------------------
     def _loaded_view(self) -> api.Overview | None:
         """The loaded lists (names are checked against them), or a hint to load."""
@@ -765,6 +774,7 @@ class DomainsPage(ModulePage):
         def gone() -> None:
             self.domain = None
             self.domain_all.show_values(None)
+            self.domain_directory.show_domain(None)
             self.domain_card.reset()
 
         self.runner.build(build, reload=None, after=self._after_change(gone))
