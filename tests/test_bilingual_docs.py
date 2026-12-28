@@ -46,7 +46,7 @@ def test_local_links_and_pictures_exist(name, suffix):
             assert (path.parent / link.split("#")[0]).exists(), link
 
 
-def test_changelogs_match_since_1_3_0():
+def test_changelogs_match():
     from tools.release_notes import outline
 
     def versions(name: str) -> dict[str, list[int]]:
@@ -55,6 +55,5 @@ def test_changelogs_match_since_1_3_0():
         return {v: outline(body) for v, body in zip(parts[1::2], parts[2::2], strict=True)}
 
     english, italian = versions("CHANGELOG.md"), versions("CHANGELOG.it.md")
-    assert italian and "1.2.0" not in italian
-    assert {v: english[v] for v in italian} == italian
-    assert list(english)[: len(italian)] == list(italian)
+    assert "0.1.0" in italian
+    assert list(english.items()) == list(italian.items())
