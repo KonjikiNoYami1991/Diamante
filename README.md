@@ -49,7 +49,7 @@ model, a "Doctor" that finds forgotten problems, trends and quota forecasts.
 > See [known limits](#carbonio-versions-and-known-limits).
 
 > [!NOTE]
-> This page describes **v1.4.0**. What changed is in the [changelog](CHANGELOG.md).
+> This page describes **v1.4.1**. What changed is in the [changelog](CHANGELOG.md).
 
 ## Safe by design
 
@@ -310,7 +310,7 @@ diamante check domain-limits --profile NAME     # % of a domain's account limit 
 
 Example output:
 
-```
+```text
 QUOTA WARNING - 2 account(s) >= 85% (max 91.3% user@example.org) | over_warn=2;; over_crit=0;; max_pct=91.3%;85;95
 ```
 
@@ -318,6 +318,12 @@ Any error (unreachable server, wrong password, missing rights, missing profile) 
 `UNKNOWN` and exit code 3. Passwords live in the keyring of the OS user that stored them:
 run `diamante profile set-password NAME` as the same user your monitoring agent runs as.
 Without a terminal a password that is not saved cannot be asked: the check is `UNKNOWN`.
+
+The text after the state follows the language of the settings (Italian by default); states, exit
+codes, performance data and `--json` names never change. Choose it in Menu → Settings, or, without
+the window, with `{"language": "en"}` in the `settings.json` of the agent's user: `%LOCALAPPDATA%\Diamante`
+(Windows), `~/.config/Diamante` (Linux), `~/Library/Application Support/Diamante` (macOS), or
+`diamante-data` in portable mode.
 </details>
 
 <details>

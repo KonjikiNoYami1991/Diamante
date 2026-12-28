@@ -833,10 +833,12 @@ ActiveSync, criteri 2FA e credenziali di servizio (`carbonio auth ...`), caricam
 - Ciò che una maschera della scheda modifica già non è ripetuto nell'albero (`ACCOUNT_ELSEWHERE`, `COS_ELSEWHERE`,
   `domain_labels.ELSEWHERE`); gli indicatori di amministratore di un account restano fuori fino alla pagina Amministratori (passo 5).
 
-## Dopo la 1.4.0 — entrambe le lingue ovunque
+## Dopo la 1.4.0 — entrambe le lingue ovunque ✅ (v1.4.1)
 
 **Avanzamento**:
 - ✅ Italiano e inglese ovunque (manutentore 28/12/2026: "metti entrambe le lingue ovunque, specie dove manca"): changelog italiano dalla
   0.1.0, ROADMAP e TODO in italiano; guida dei comandi, errori e risultati dei controlli nella lingua delle impostazioni
   (`core/i18n.tr`, `locales/source.it.json`, `cli/localize.py`), testi propri di Qt (`qt/qttexts.py`). Restano in inglese: codice, commit,
   `CLAUDE.md` (istruzioni per lo strumento), `LICENSE` (testo legale), nomi e valori letti da programmi (`--json`, stati Nagios, perfdata).
+- ✅ Release 1.4.1 (28/12/2026, chiesta dal manutentore): il README dice come scegliere la lingua dei controlli senza la finestra;
+  nessuna richiesta a Carbonio è cambiata.

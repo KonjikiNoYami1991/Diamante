@@ -23,6 +23,8 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.4.1] - 2026-12-28 — Italian and English everywhere
+
 ### Added
 - **The command line in Italian and English**: help of every command, headings, usage errors,
   error messages and the summary line of the checks follow the language chosen in the settings
@@ -33,8 +35,8 @@ uses [Semantic Versioning](https://semver.org/).
 ### Changed
 - **Monitoring**: the words after the state in `diamante check …` are now in the chosen language.
   States (`OK`, `WARNING`, `CRITICAL`, `UNKNOWN`), exit codes, performance data and the names in
-  `--json` do not change: a monitor that searches the English words must use those, or set the
-  language to English.
+  `--json` do not change. If your monitor searches the English words, use those instead, or set
+  the language to English for the user that runs the checks (the README says how).
 
 ### Documentation
 - The changelog is in Italian from the first version, and the roadmap and the to-do list have an

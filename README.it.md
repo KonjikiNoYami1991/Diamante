@@ -49,7 +49,7 @@ da un modello, un "Doctor" che trova i problemi dimenticati, andamenti e previsi
 > un account di test. Vedi i [limiti noti](#versioni-di-carbonio-e-limiti-noti).
 
 > [!NOTE]
-> Questa pagina descrive la **v1.4.0**. Le novità sono nel [changelog](CHANGELOG.it.md).
+> Questa pagina descrive la **v1.4.1**. Le novità sono nel [changelog](CHANGELOG.it.md).
 
 ## Sicuro per progetto
 
@@ -310,14 +310,20 @@ diamante check domain-limits --profile NAME     # % usata del limite di account 
 
 Esempio di output:
 
-```
-QUOTA WARNING - 2 account(s) >= 85% (max 91.3% user@example.org) | over_warn=2;; over_crit=0;; max_pct=91.3%;85;95
+```text
+QUOTA WARNING - 2 account >= 85% (massimo 91.3% user@example.org) | over_warn=2;; over_crit=0;; max_pct=91.3%;85;95
 ```
 
 Qualsiasi errore (server irraggiungibile, password sbagliata, diritti mancanti, profilo assente) dà
 `UNKNOWN` e codice di uscita 3. Le password stanno nel portachiavi dell'utente di sistema che le ha
 salvate: esegui `diamante profile set-password NAME` con lo stesso utente del tuo agente di
 monitoraggio. Senza terminale una password non salvata non si può chiedere: il controllo è `UNKNOWN`.
+
+Il testo dopo lo stato segue la lingua delle impostazioni (italiano in partenza); stati, codici di
+uscita, perfdata e nomi in `--json` non cambiano mai. Si sceglie da Menu → Impostazioni oppure, senza
+finestra, con `{"language": "en"}` nel `settings.json` dell'utente dell'agente: `%LOCALAPPDATA%\Diamante`
+(Windows), `~/.config/Diamante` (Linux), `~/Library/Application Support/Diamante` (macOS), oppure
+`diamante-data` in modalità portatile.
 </details>
 
 <details>

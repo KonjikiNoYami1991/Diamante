@@ -22,7 +22,11 @@ def shape(text: str) -> dict[str, object]:
         "sections to open": prose.count("<details>"),
         "notes": re.findall(r"^> \[!(\w+)\]", prose, re.MULTILINE),
         "pictures": prose.count("<img "),
-        "code": [re.sub(r"\s+# .*", "", block) for block in code],
+        # Commands are the same in both pages; a "text" block is output, shown in each language.
+        "code": [
+            "output" if block.startswith("```text") else re.sub(r"\s+# .*", "", block)
+            for block in code
+        ],
     }
 
 

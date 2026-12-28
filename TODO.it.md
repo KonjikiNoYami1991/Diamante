@@ -85,6 +85,11 @@ Restano aperti; ognuno richiede il manutentore o un'API documentata:
       dice come autenticare le chiamate
 - [ ] Password di collegamento degli LDAP esterni (campo di sola scrittura, mai mostrato)
 
+## Fatto: v1.4.1, italiano e inglese ovunque
+
+- [x] Changelog, ROADMAP e TODO nelle due lingue; riga di comando, errori e risultati dei controlli
+      nella lingua delle impostazioni
+
 ## Più avanti
 
 - [ ] Verificare su un server Carbonio reale i punti aperti della ROADMAP segnati "→ verificare su un

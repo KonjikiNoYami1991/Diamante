@@ -973,7 +973,7 @@ policies and service credentials (`carbonio auth ...`), white-label logos upload
   (`ACCOUNT_ELSEWHERE`, `COS_ELSEWHERE`, `domain_labels.ELSEWHERE`); the administrator
   flags of an account stay out until the Administrators page (step 5).
 
-## After 1.4.0 — both languages everywhere
+## After 1.4.0 — both languages everywhere ✅ (v1.4.1)
 
 **Progress**:
 - ✅ Italian and English everywhere (maintainer 2026-12-28: "put both languages everywhere,
@@ -982,3 +982,5 @@ policies and service credentials (`carbonio auth ...`), white-label logos upload
   `locales/source.it.json`, `cli/localize.py`), Qt's own texts (`qt/qttexts.py`). Still
   English: code, commits, `CLAUDE.md` (instructions for the tool), `LICENSE` (legal text),
   names and values read by programs (`--json`, Nagios states, perfdata).
+- ✅ Release 1.4.1 (2026-12-28, asked by the maintainer): how to choose the language of the
+  checks without the window is in the README; no Carbonio request changed.

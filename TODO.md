@@ -85,6 +85,11 @@ Left open, each needs the maintainer or a documented API:
       authenticate the calls
 - [ ] Bind passwords of external LDAP (write-only field, never shown)
 
+## Done: v1.4.1, Italian and English everywhere
+
+- [x] Changelog, ROADMAP and TODO in both languages; command line, errors and check results
+      in the language of the settings
+
 ## Later
 
 - [ ] Verify the "→ verify on a real server" open points of the ROADMAP on a real

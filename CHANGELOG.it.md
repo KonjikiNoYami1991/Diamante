@@ -22,6 +22,8 @@ Le modifiche importanti di ogni versione. Il progetto usa il
 
 ## [Unreleased]
 
+## [1.4.1] - 2026-12-28 — italiano e inglese ovunque
+
 ### Aggiunto
 - **La riga di comando in italiano e in inglese**: la guida di ogni comando, i titoli, gli errori di
   utilizzo, i messaggi di errore e la riga di riassunto dei controlli seguono la lingua scelta nelle
@@ -32,8 +34,8 @@ Le modifiche importanti di ogni versione. Il progetto usa il
 ### Cambiato
 - **Monitoraggio**: le parole dopo lo stato in `diamante check …` ora sono nella lingua scelta. Stati
   (`OK`, `WARNING`, `CRITICAL`, `UNKNOWN`), codici di uscita, perfdata e nomi in `--json` non
-  cambiano: un sistema di monitoraggio che cerca le parole inglesi deve usare quelli, o impostare
-  l'inglese come lingua.
+  cambiano. Se il tuo sistema di monitoraggio cerca le parole inglesi, usa quelli, oppure imposta
+  l'inglese per l'utente che esegue i controlli (il README dice come).
 
 ### Documentazione
 - Il changelog è in italiano dalla prima versione, e la roadmap e l'elenco delle cose da fare hanno
