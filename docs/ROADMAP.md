@@ -919,8 +919,14 @@ policies and service credentials (`carbonio auth ...`), white-label logos upload
   GetDomainCert, GAL sync accounts (GetDataSources, CreateGalSyncAccount,
   SyncGalAccount, DeleteGalSyncAccount). `core/redact.py` masks secret directory
   attributes (`a` elements named `*Password`, `*Key`…) in logs and raw views.
-  Not done: VerifyCertKey / UploadDomCert (a private key in the GUI, and the upload
-  that gives the `aid` is not in the reference): maintainer's decision.
+  Domain certificate upload and removal (2026-12-28, maintainer agreed): three PEM
+  files read from disk, VerifyCertKey, then ModifyDomain of `zimbraSSLCertificate`
+  (certificate followed by the chain: an assumption) and `zimbraSSLPrivateKey`; the
+  key is never shown, logged or audited. UploadDomCert is not used (the upload that
+  gives its `aid` is not in the reference). The words of `verifyResult` are not
+  listed: only true / 1 / valid / ok count as accepted. The Proxy restart stays a
+  server-side step. SAML: left out (maintainer 2026-12-28), its page does not say how
+  to authenticate the calls.
   Not yet verified on a real server.
 - ✅ 4. Storage volumes (2026-12-27): `servers/volumes.py`, `qt_volumes.py` (tab of the
   Servers page): GetAllVolumes, CreateVolume, ModifyVolume, SetCurrentVolume,

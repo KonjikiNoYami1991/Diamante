@@ -31,6 +31,9 @@ Solo l'ultima release riceve correzioni di sicurezza.
   le chiavi di preautenticazione) non si modificano mai, sono mascherati in *Tutti gli attributi* e
   nei log, e una password scritta per provare l'autenticazione esterna o la rubrica di un dominio
   serve per quella sola richiesta e poi viene dimenticata.
+- Il certificato di un dominio si carica da file PEM sul tuo computer: la chiave privata viene letta
+  in memoria, mandata al server solo dopo la tua conferma, e mai mostrata, registrata nei log, scritta
+  nel registro delle azioni o salvata da Diamante. Una chiave protetta da password viene rifiutata.
 - La verifica dei certificati TLS è attiva per impostazione predefinita. La modalità "non sicura" esiste
   solo per i laboratori ed è sempre segnalata da un avviso rosso.
 - L'applicazione è in sola lettura per impostazione predefinita. Le azioni di scrittura richiedono la

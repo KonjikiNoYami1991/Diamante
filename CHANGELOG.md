@@ -34,6 +34,9 @@ uses [Semantic Versioning](https://semver.org/).
 - **Administrators** page: every global and delegated administrator with status and last
   sign-in; give or take away global administration (never from the account Diamante is signed
   in with, never from the last global administrator).
+- **Domain certificate**: upload certificate, authority chain and private key from PEM
+  files (the server verifies them first) or remove the domain's own certificate. The new
+  certificate is used after the Carbonio Proxy is restarted on the server.
 - **Dynamic distribution lists**: create one with its members rule (an LDAP query) and
   change the rule from the list card.
 - **Mailbox** menu on the account card: size of the mailbox, recalculate space and folder

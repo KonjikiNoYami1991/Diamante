@@ -34,6 +34,9 @@ sono solo nel [changelog inglese](CHANGELOG.md). Il progetto usa il
 - Pagina **Amministratori**: ogni amministratore globale e delegato con stato e ultimo accesso;
   dai o togli l'amministrazione globale (mai all'account con cui Diamante è collegato, mai
   all'ultimo amministratore globale).
+- **Certificato del dominio**: caricamento di certificato, catena delle autorità e chiave
+  privata da file PEM (il server li verifica prima) o rimozione del certificato proprio del
+  dominio. Il nuovo certificato viene usato dopo il riavvio del Proxy di Carbonio sul server.
 - **Liste di distribuzione dinamiche**: creazione con la regola dei membri (una ricerca
   LDAP) e modifica della regola dalla scheda della lista.
 - Menu **Casella** nella scheda dell'account: dimensione della casella, ricalcolo di spazio e

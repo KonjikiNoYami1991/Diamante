@@ -142,6 +142,7 @@ the audit log.
 | [SetCurrentVolume](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/SetCurrentVolume.html) | write | Servers and configuration |
 | [SetPassword](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/SetPassword.html) | write | Accounts |
 | [SyncGalAccount](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/SyncGalAccount.html) | write | Domains and classes of service |
+| [VerifyCertKey](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/VerifyCertKey.html) | read | Domains and classes of service |
 
 ### Account (`urn:zimbraAccount`)
 

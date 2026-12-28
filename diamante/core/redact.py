@@ -25,6 +25,7 @@ SENSITIVE_KEYS = frozenset(
         "jwttoken",
         "recoverycode",
         "preauth",
+        "privkey",
     }
 )
 
@@ -61,6 +62,14 @@ _TEXT_PATTERNS = [
         r"""(?P<k>["']n["']\s*:\s*["']\w*(?:Password|Secret|PrivateKey|TokenKey|PreAuthKey"""
         r"""|Credentials)["']\s*,\s*["']_content["']\s*:\s*)(?P<q>["'])(?P<v>[^"']*)(?P=q)"""
     ),
+    # a PEM private key anywhere in a text (also inside serialized JSON)
+    re.compile(
+        r"(?P<k>)(?P<q>)(?P<v>-----BEGIN [A-Z ]*PRIVATE KEY-----.*?"
+        r"-----END [A-Z ]*PRIVATE KEY-----)",
+        re.DOTALL,
+    ),
+    # "privkey": "x" (VerifyCertKey)
+    re.compile(r"""(?P<k>["']privkey["']\s*:\s*)(?P<q>["'])(?P<v>[^"']*)(?P=q)"""),
     # Authorization: Bearer x
     re.compile(r"(?P<k>Authorization\s*:\s*)(?P<q>)(?P<v>[^\r\n]+)", re.IGNORECASE),
     # Cookie / Set-Cookie headers

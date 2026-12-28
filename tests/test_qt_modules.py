@@ -2809,3 +2809,32 @@ def test_account_mailbox_menu(window_for, admin_profile, confirmations, monkeypa
     monkeypatch.setattr(page.runner, "build", lambda make, **_k: built.append(make(None)))
     page.maintain(maintenance.plan_reindex)
     assert built[0].steps[0].change.action == "mailbox.reindex"
+
+
+def test_domain_certificate_dialog(window_for, admin_profile, monkeypatch, tmp_path):
+    """The dialog reads the three files and never keeps a half-read set."""
+    from diamante.modules.domains import api, plans
+    from diamante.modules.domains.qt_directory import CertDialog
+
+    window = window_for(admin_profile.model_copy(update={"enabled_modules": ["domains"]}))
+    page = page_of(window, "domains")
+    tab = page.domain_directory
+    word = "PRIVATE " + "KEY-----"
+    (tmp_path / "c.pem").write_text("-----BEGIN CERTIFICATE-----\nAA\n-----END CERTIFICATE-----")
+    (tmp_path / "k.pem").write_text(f"-----BEGIN {word}\nBB\n-----END {word}")
+    dialog = CertDialog(tab, "example.org")
+    dialog.paths["cert"].setText(str(tmp_path / "c.pem"))
+    dialog.collect()
+    assert dialog.files is None and dialog.error.kind == "danger"
+    dialog.paths["key"].setText(str(tmp_path / "k.pem"))
+    dialog.collect()
+    assert dialog.files is not None and dialog.files.chain == ""
+
+    built = []
+    monkeypatch.setattr(page.runner, "build", lambda make, **_k: built.append(make(None)))
+    tab.show_domain(api.Domain("example.org", "d1", {}))
+    tab.remove_cert()
+    assert built[0].steps == [] and t("certp.remove.nothing") in built[0].notes
+    assert plans.plan_cert_upload(tab.domain, dialog.files).steps[1].change.action == (
+        "domain.cert_save"
+    )

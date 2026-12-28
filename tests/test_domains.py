@@ -866,3 +866,71 @@ def test_gal_sync_accounts(admin_profile, mocked, tmp_path):
     assert [e["action"] for e in audit.entries()] == [
         "gal.create", "gal.sync", "gal.reset", "gal.delete",
     ]  # fmt: skip
+
+
+def test_domain_certificate_upload_and_remove(admin_profile, mocked, tmp_path):
+    from diamante.core.audit import AuditLog
+    from diamante.core.i18n import t
+    from diamante.modules.accounts import plans as account_plans
+    from diamante.modules.domains import directory, plans
+
+    word = "PRIVATE " + "KEY-----"  # not a real key: split so scanners stay quiet
+    cert = "-----BEGIN CERTIFICATE-----\nAAAA\n-----END CERTIFICATE-----"
+    key = f"-----BEGIN {word}\nBBBB\n-----END {word}"
+    (tmp_path / "site.crt").write_text(cert + "\n\n")
+    (tmp_path / "chain.pem").write_text(cert.replace("AAAA", "CCCC"))
+    (tmp_path / "site.key").write_text(key)
+    (tmp_path / "locked.key").write_text(key.replace("BEGIN ", "BEGIN ENCRYPTED "))
+    (tmp_path / "notes.txt").write_text("hello")
+    path = lambda name: str(tmp_path / name)  # noqa: E731
+
+    for wrong, kind in (
+        ("", "cert"), ("missing.pem", "cert"), ("notes.txt", "cert"),
+        ("site.crt", "key"), ("locked.key", "key"), ("site.key", "cert"),
+    ):  # fmt: skip
+        with pytest.raises(ValueError):
+            directory.read_pem(path(wrong) if wrong else "", kind)
+    files = directory.read_cert_files(path("site.crt"), path("site.key"), path("chain.pem"))
+    assert files.names == ("site.crt", "site.key", "chain.pem")
+    assert "BBBB" not in repr(files)
+
+    domain = api.Domain("example.org", "d1", {directory.SSL_CERT: ["old"]})
+    plan = plans.plan_cert_upload(domain, files)
+    shown = "\n".join(line for s in plan.steps for line in s.change.lines)
+    assert "site.key" in shown and "BBBB" not in shown and t("certp.replaces") in shown
+    assert "BBBB" not in json.dumps([s.change.details for s in plan.steps])
+    assert t("certp.note.proxy") in plan.notes
+
+    writable = admin_profile.model_copy(update={"write_mode_enabled": True})
+    audit = AuditLog(tmp_path / "a.jsonl")
+    c = client(writable)
+    # the server says no: nothing is saved
+    mocked.on("VerifyCertKeyRequest", env("VerifyCertKeyResponse", {"verifyResult": "false"}))
+    mocked.on("VerifyCertKeyRequest", env("VerifyCertKeyResponse", {"verifyResult": "true"}))
+    refused = account_plans.run_plan(c, writable, plan, dry_run=False, audit=audit)
+    assert not account_plans.plan_succeeded(refused)
+    assert mocked.bodies("ModifyDomainRequest") == []
+    # the server says yes
+    mocked.on("ModifyDomainRequest", env("ModifyDomainResponse", {}))
+    mocked.on("ModifyDomainRequest", env("ModifyDomainResponse", {}))
+    plan = plans.plan_cert_upload(domain, files)
+    assert account_plans.plan_succeeded(
+        account_plans.run_plan(c, writable, plan, dry_run=False, audit=audit)
+    )
+    sent = mocked.bodies("VerifyCertKeyRequest")[-1]
+    assert sent["cert"].startswith("-----BEGIN CERTIFICATE") and "CCCC" in sent["ca"]
+    assert "BBBB" in sent["privkey"]
+    saved = {a["n"]: a["_content"] for a in mocked.bodies("ModifyDomainRequest")[0]["a"]}
+    assert saved[directory.SSL_CERT] == files.cert + files.chain
+    assert saved[directory.SSL_CERT].index("AAAA") < saved[directory.SSL_CERT].index("CCCC")
+    assert saved[directory.SSL_KEY] == files.key
+    assert "BBBB" not in (tmp_path / "a.jsonl").read_text()
+
+    assert account_plans.plan_succeeded(
+        account_plans.run_plan(
+            c, writable, plans.plan_cert_remove(domain), dry_run=False, audit=audit
+        )
+    )
+    removed = mocked.bodies("ModifyDomainRequest")[1]
+    assert removed["id"] == "d1" and all(a["_content"] == "" for a in removed["a"])
+    assert plans.plan_cert_remove(api.Domain("example.org", "d1", {})).steps == []

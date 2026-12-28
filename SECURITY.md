@@ -31,6 +31,9 @@ Only the latest release receives security fixes.
   pre-authentication keys) are never editable, are masked in *All attributes* and in logs,
   and a password typed to try a domain's external authentication or address book is used
   for that one request and then forgotten.
+- A domain certificate is uploaded from PEM files on your computer: the private key is read
+  into memory, sent to the server only after you confirm, and never shown, logged, written
+  to the audit log or saved by Diamante. A key protected by a password is refused.
 - TLS certificate validation is on by default. "Insecure" mode exists for labs only and is
   always flagged with a red warning.
 - The application is read-only by default. Write actions require an explicit per-profile

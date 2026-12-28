@@ -25,10 +25,12 @@ Not yet verified on a real server."""
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Any
 
 from diamante.core.auth import NS_ADMIN
 from diamante.core.errors import DiamanteError
+from diamante.core.i18n import t
 from diamante.core.soap import SoapClient
 from diamante.core.values import as_list, attrs_dict, first
 from diamante.modules.accounts.api import validate_email
@@ -296,3 +298,110 @@ def delete_gal_account(client: SoapClient, account_id: str) -> None:
         {"account": {"by": "id", "_content": account_id}},
         idempotent=False,
     )
+
+
+# -- the domain's own certificate -----------------------------------------------
+# Admin guide, Domains > Details > Virtual Hosts & Domain Certificates: "provide ... the
+# Domain Certificate, the Certificate CA Chain, and the Private Key", verify them, save;
+# "to complete the procedure, restart the Node on which the Proxy is installed".
+# VerifyCertKey takes the three texts (``cert``, ``privkey``, ``ca``) and answers a
+# ``verifyResult`` word. The certificate and the key of a domain are its attributes
+# zimbraSSLCertificate and zimbraSSLPrivateKey (attribute table), written with
+# ModifyDomain. UploadDomCert is not used: it needs files sent to an upload address the
+# reference does not describe. The chain is saved after the certificate in
+# zimbraSSLCertificate: an assumption, not yet verified on a real server.
+SSL_CERT = "zimbraSSLCertificate"
+SSL_KEY = "zimbraSSLPrivateKey"
+PEM_LIMIT = 256 * 1024
+_VALID = {"true", "1", "valid", "ok"}
+
+
+@dataclass(frozen=True)
+class CertFiles:
+    """The three texts, read from files chosen by the administrator. The key is kept
+    in memory only for the plan; ``repr`` never shows it."""
+
+    cert: str
+    key: str = field(repr=False)
+    chain: str = ""
+    names: tuple[str, str, str] = ("", "", "")
+
+
+def read_pem(path: str, kind: str) -> str:
+    """A PEM text file (``kind``: cert, chain, key). Refuses anything else."""
+    file = Path(path.strip())
+    label = t(f"cert.kind.{kind}")
+    if not path.strip() or not file.is_file():
+        raise ValueError(t("cert.err.missing", kind=label))
+    if file.stat().st_size > PEM_LIMIT:
+        raise ValueError(t("cert.err.big", kind=label))
+    try:
+        text = file.read_text(encoding="ascii").strip()
+    except (OSError, UnicodeDecodeError) as exc:
+        raise ValueError(t("cert.err.pem", kind=label)) from exc
+    marker = "PRIVATE KEY-----" if kind == "key" else "-----BEGIN CERTIFICATE-----"
+    if marker not in text or not text.startswith("-----BEGIN "):
+        raise ValueError(t("cert.err.pem", kind=label))
+    if kind == "key" and "ENCRYPTED" in text:
+        raise ValueError(t("cert.err.encrypted"))
+    if kind != "key" and "PRIVATE KEY" in text:
+        raise ValueError(t("cert.err.key_inside", kind=label))
+    return text + "\n"
+
+
+def read_cert_files(cert: str, key: str, chain: str = "") -> CertFiles:
+    return CertFiles(
+        read_pem(cert, "cert"),
+        read_pem(key, "key"),
+        read_pem(chain, "chain") if chain.strip() else "",
+        (Path(cert).name, Path(key).name, Path(chain).name if chain.strip() else ""),
+    )
+
+
+def verify_cert(client: SoapClient, files: CertFiles) -> str:
+    """VerifyCertKey: the server's word. Nothing is saved."""
+    body = {"cert": files.cert, "privkey": files.key}
+    if files.chain:
+        body["ca"] = files.chain
+    resp = client.call("VerifyCertKeyRequest", NS_ADMIN, body)
+    return str(resp.get("verifyResult", "")).strip()
+
+
+def cert_verified(result: str) -> bool:
+    return result.lower() in _VALID
+
+
+class CertRefused(DiamanteError):
+    """The server did not accept certificate and key as a pair."""
+
+
+def verify_or_refuse(client: SoapClient, files: CertFiles) -> str:
+    result = verify_cert(client, files)
+    if not cert_verified(result):
+        raise CertRefused(t("cert.err.refused", result=result or "-"))
+    return result
+
+
+def _write_cert(client: SoapClient, domain_id: str, cert: str, key: str) -> None:
+    client.call(
+        "ModifyDomainRequest",
+        NS_ADMIN,
+        {
+            "id": domain_id,
+            "a": [{"n": SSL_CERT, "_content": cert}, {"n": SSL_KEY, "_content": key}],
+        },
+        idempotent=False,
+    )
+
+
+def save_cert(client: SoapClient, domain_id: str, files: CertFiles) -> None:
+    _write_cert(client, domain_id, files.cert + files.chain, files.key)
+
+
+def remove_cert(client: SoapClient, domain_id: str) -> None:
+    """An empty value removes the attribute (ModifyDomain)."""
+    _write_cert(client, domain_id, "", "")
+
+
+def has_own_cert(domain: Domain) -> bool:
+    return bool(domain.get(SSL_CERT))

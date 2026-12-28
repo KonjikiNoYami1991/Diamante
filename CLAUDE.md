@@ -246,7 +246,7 @@ Requests currently used (re-check each page when it changes or before touching i
   RecalculateMailboxCounts, RemoveAccountAlias, RemoveDistributionListAlias,
   RemoveDistributionListMember, RenameAccount, RenameCalendarResource, RenameCos,
   RenameDistributionList, RevokeRight, SearchDirectory, SetCurrentVolume, SetPassword,
-  SyncGalAccount.
+  SyncGalAccount, VerifyCertKey.
 - `urn:zimbraAccount`: Auth, CreateSignature, EndSession, GetInfo, GetPrefs,
   GetSignatures, GetVersionInfo, ModifyPrefs, ModifySignature.
 - `urn:zimbraMail`: CreateWaitSet, DestroyWaitSet, FolderAction (grant / !grant only),

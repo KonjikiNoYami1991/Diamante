@@ -2,8 +2,9 @@
 (CheckAuthConfig) and the external address book (CheckGalConfig) with the settings
 saved on the domain, read the domain's certificate (GetDomainCert), and manage the
 GAL synchronisation accounts (create, synchronise again, delete: plans with the usual
-confirmation, dry run and audit). Passwords typed here stay in memory for the one
-request; the bind password saved on the domain is used but never shown."""
+confirmation, dry run and audit), upload or remove the domain's own certificate.
+Passwords typed here stay in memory for the one request; the bind password saved on
+the domain is used but never shown."""
 
 from __future__ import annotations
 
@@ -12,9 +13,12 @@ from typing import Any
 from PySide6.QtWidgets import (
     QComboBox,
     QDialog,
+    QFileDialog,
     QFormLayout,
     QGroupBox,
+    QHBoxLayout,
     QLineEdit,
+    QPushButton,
     QVBoxLayout,
     QWidget,
 )
@@ -138,6 +142,61 @@ class NewGalAccountDialog(_Form):
             self.values["server"] = self.server.currentText().strip()
 
 
+class CertDialog(Dialog):
+    """Choose the three PEM files. ``files`` is None until they are read without
+    errors; the key is never shown, only its file name."""
+
+    KINDS = ("cert", "chain", "key")
+
+    def __init__(self, parent: QWidget | None, domain: str) -> None:
+        super().__init__(parent)
+        self.setWindowTitle(t("cert.dialog", name=domain))
+        self.setMinimumWidth(560)
+        self.files: directory.CertFiles | None = None
+        form = QFormLayout(self)
+        self.paths: dict[str, QLineEdit] = {}
+        for kind in self.KINDS:
+            entry = QLineEdit()
+            entry.setPlaceholderText(t(f"cert.hint.{kind}"))
+            browse = QPushButton(t("cert.browse"))
+            browse.setAccessibleName(t("cert.browse_for", kind=t(f"cert.kind.{kind}")))
+            browse.clicked.connect(lambda _=False, e=entry: self.browse(e))
+            row = QHBoxLayout()
+            row.addWidget(entry, 1)
+            row.addWidget(browse)
+            holder = QWidget()
+            holder.setLayout(row)
+            row.setContentsMargins(0, 0, 0, 0)
+            entry.setAccessibleName(t(f"cert.kind.{kind}"))
+            form.addRow(t(f"cert.kind.{kind}"), holder)
+            self.paths[kind] = entry
+        note = muted(t("cert.dialog.note"))
+        note.setWordWrap(True)
+        form.addRow(note)
+        self.error = StatusLabel()
+        form.addRow(self.error)
+        buttons = _buttons(self, "account.f.build")
+        buttons.accepted.connect(self.collect)
+        form.addRow(buttons)
+
+    def browse(self, entry: QLineEdit) -> None:
+        chosen, _ = QFileDialog.getOpenFileName(
+            self, t("cert.browse"), "", "PEM (*.pem *.crt *.cer *.key);;* (*)"
+        )
+        if chosen:
+            entry.setText(chosen)
+
+    def collect(self) -> None:
+        get = {k: e.text() for k, e in self.paths.items()}
+        try:
+            self.files = directory.read_cert_files(get["cert"], get["key"], get["chain"])
+        except ValueError as exc:
+            self.files = None
+            self.error.set("danger", str(exc))
+            return
+        self.accept()
+
+
 class DirectoryTab(QWidget):
     """``page``: the Domains page (``start``, ``client``, ``runner``, ``status``)."""
 
@@ -152,6 +211,8 @@ class DirectoryTab(QWidget):
                 page.button("dir.auth.try", self.try_auth),
                 page.button("dir.gal.try", self.try_gal),
                 page.button("dir.cert.read", self.read_cert),
+                page.button("cert.upload", self.upload_cert),
+                page.danger(page.button("cert.remove", self.remove_cert)),
             )
         )
         self.result = make_tree([t("dir.col.item"), t("dir.col.value")], empty=t("dir.empty"))
@@ -295,6 +356,24 @@ class DirectoryTab(QWidget):
             rows.append((t("dir.outcome"), t("dir.cert.none"), "warning"))
         self._show(t("dir.cert.title"), rows)
         self.page.status.set("ok" if certs else "warning", t("dir.cert.read_n", count=len(certs)))
+
+    def upload_cert(self) -> None:
+        domain = self._ready(None)
+        if domain is None:
+            return
+        dialog = CertDialog(self, domain.name)
+        if dialog.exec() != QDialog.DialogCode.Accepted or dialog.files is None:
+            return
+        files = dialog.files
+        self.page.runner.build(
+            lambda _c: plans.plan_cert_upload(domain, files), reload=None, after=self.read_cert
+        )
+
+    def remove_cert(self) -> None:
+        domain = self._ready(None)
+        if domain is None:
+            return
+        self.page.runner.build(lambda _c: plans.plan_cert_remove(domain), reload=None)
 
     # -- GAL synchronisation accounts ----------------------------------------------
     def read_accounts(self) -> None:

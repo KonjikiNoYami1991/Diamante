@@ -65,8 +65,8 @@ panel guide in docs/ROADMAP.md ("After 1.3.0 — console parity").
 - [x] Create, copy, rename, delete domains and classes of service
 - [x] Domain: test LDAP/AD authentication (CheckAuthConfig), CheckGalConfig, GAL sync
       accounts, certificate read (GetDomainCert)
-- [ ] Domain certificate upload (VerifyCertKey, UploadDomCert): needs a private key in
-      the GUI and an upload the reference does not describe; ask the maintainer first
+- [x] Domain certificate: upload (VerifyCertKey, then ModifyDomain of
+      zimbraSSLCertificate / zimbraSSLPrivateKey) and removal (maintainer 2026-12-28)
 - [x] Servers: storage volumes (of the server the profile connects to)
 - [x] Administrators page (list; give / take away global administration). Delegated
       roles: no documented API (CLI only)

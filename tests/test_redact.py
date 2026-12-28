@@ -69,3 +69,14 @@ def test_secret_directory_attributes_are_masked():
     assert is_secret_attr("zimbraPreAuthKey") and not is_secret_attr("zimbraPasswordMinLength")
     assert shown_attr("zimbraGalLdapBindPassword", ["x"]) == MASK
     assert shown_attr("zimbraAuthMech", ["ldap", "ad"]) == "ldap, ad"
+
+
+def test_private_keys_are_masked():
+    word = "PRIVATE " + "KEY-----"  # not a real key: split so scanners stay quiet
+    pem = f"-----BEGIN {word}\nMIIEvQIBADANBg\n-----END {word}"
+    body = {"VerifyCertKeyRequest": {"cert": "-----BEGIN CERTIFICATE-----", "privkey": pem}}
+    assert redact(body)["VerifyCertKeyRequest"]["privkey"] == MASK
+    assert "MIIEvQ" not in redact(f"sent {pem} to the server")
+    assert "MIIEvQ" not in redact('{"privkey": "MIIEvQIBADANBg"}')
+    element = {"n": "zimbraSSLPrivateKey", "_content": pem}
+    assert redact(element)["_content"] == MASK

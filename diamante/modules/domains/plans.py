@@ -409,3 +409,75 @@ def plan_gal_delete(account: object) -> Plan:
         lambda c: directory.delete_gal_account(c, account.id),  # type: ignore[arg-type]
         t("galp.delete.undo"),
     )
+
+
+def plan_cert_upload(domain: api.Domain, files: object) -> Plan:
+    """Verify on the server, then save certificate and key on the domain. The plan
+    and the audit log name the files, never their content."""
+    from diamante.modules.domains import directory
+
+    assert isinstance(files, directory.CertFiles)
+    cert_name, key_name, chain_name = files.names
+    plan = Plan(title=t("certp.title", name=domain.name), account=domain.name)
+    plan.steps.append(
+        Step(
+            change=PlannedChange(
+                action="domain.cert_verify",
+                target=domain.name,
+                summary=t("certp.verify", name=domain.name),
+                lines=(t("certp.verify.line"),),
+                details={"cert_file": cert_name, "chain_file": chain_name},
+            ),
+            run=lambda c: directory.verify_or_refuse(c, files),
+            rollback=t("certp.verify.undo"),
+        )
+    )
+    lines = [
+        t("certp.file.cert", file=cert_name),
+        t("certp.file.chain", file=chain_name or t("certp.none")),
+        t("certp.file.key", file=key_name),
+    ]
+    if directory.has_own_cert(domain):
+        lines.append(t("certp.replaces"))
+    plan.steps.append(
+        Step(
+            change=PlannedChange(
+                action="domain.cert_save",
+                target=domain.name,
+                summary=t("certp.save", name=domain.name),
+                lines=tuple(lines),
+                details={
+                    "domain_id": domain.id,
+                    "cert_file": cert_name,
+                    "chain_file": chain_name,
+                    "key_file": key_name,
+                },
+            ),
+            run=lambda c: directory.save_cert(c, domain.id, files),
+            rollback=t("certp.save.undo"),
+        )
+    )
+    plan.notes.append(t("certp.note.proxy"))
+    plan.notes.append(t("certp.note.undo"))
+    return plan
+
+
+def plan_cert_remove(domain: api.Domain) -> Plan:
+    from diamante.modules.domains import directory
+
+    if not directory.has_own_cert(domain):
+        plan = Plan(title=t("certp.remove.title", name=domain.name), account=domain.name)
+        plan.notes.append(t("certp.remove.nothing"))
+        return plan
+    plan = _one(
+        t("certp.remove.title", name=domain.name),
+        domain.name,
+        "domain.cert_remove",
+        t("certp.remove", name=domain.name),
+        (t("certp.remove.line"),),
+        {"domain_id": domain.id},
+        lambda c: directory.remove_cert(c, domain.id),  # type: ignore[arg-type]
+        t("certp.remove.undo"),
+    )
+    plan.notes.append(t("certp.note.proxy"))
+    return plan

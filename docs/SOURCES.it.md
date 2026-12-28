@@ -142,6 +142,7 @@ annotate nel registro di audit.
 | [SetCurrentVolume](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/SetCurrentVolume.html) | scrittura | Server e configurazione |
 | [SetPassword](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/SetPassword.html) | scrittura | Account |
 | [SyncGalAccount](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/SyncGalAccount.html) | scrittura | Domini e classi di servizio |
+| [VerifyCertKey](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/VerifyCertKey.html) | lettura | Domini e classi di servizio |
 
 ### Account (`urn:zimbraAccount`)
 
