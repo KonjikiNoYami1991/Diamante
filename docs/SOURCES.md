@@ -3,7 +3,7 @@
 **English** · [Italiano](SOURCES.it.md)
 
 What Diamante is built on, with a link for each piece, so that anybody can check it.
-Last full check: **2026-12-22**; versions looked at again on **2026-12-24**: nothing new. A test (`tests/test_sources.py`) fails if a request used
+Last full check: **2026-12-22**; versions looked at again on **2026-12-28**: nothing new. A test (`tests/test_sources.py`) fails if a request used
 by the code is missing here, or if this page lists one that is no longer used.
 
 - [Versions checked](#versions-checked)
@@ -42,6 +42,8 @@ list of what to check is in [REAL_SERVER_CHECKS.md](REAL_SERVER_CHECKS.md).
 | **Unified quota: address and unit** | The [Storage Quota API](https://docs.zextras.com/apidoc/carbonio-storages/storages-quota-api.html) gives paths and fields, not the public port, a path prefix or the unit of the numbers. | Asks on the admin port, or at the address set in the profile; shows the number as it is, with its size "if in bytes". |
 | **Unified quota: changing it** | The same API has `PUT` and `DELETE` for limits. | Not offered: a limit written in the wrong unit could block mailboxes. To be decided after a check on a real server. |
 | **`GetQuotaUsage` with the unified quota** | Still in the [reference](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/GetQuotaUsage.html), not marked deprecated; on the real server above it gave limit 0 for every account. | Health, `check quota` and History still use it (mail only). Without limits they say so and show the largest mailboxes. |
+| **Domain certificate** | The attribute table names `zimbraSSLCertificate` and `zimbraSSLPrivateKey`; it does not say how to add the authority chain, and [UploadDomCert](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/UploadDomCert.html) needs an upload that is not described. | Verifies the files with `VerifyCertKey`, then stores the certificate followed by the chain with `ModifyDomain`. The Proxy is restarted by hand on the server. |
+| **SAML** | The page of its REST API does not say how to authenticate the calls. | Not offered. |
 
 ## Sign-in and protocol
 

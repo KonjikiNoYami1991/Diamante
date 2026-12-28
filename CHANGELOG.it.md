@@ -8,6 +8,32 @@ sono solo nel [changelog inglese](CHANGELOG.md). Il progetto usa il
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-28 — quello che fa la console web, sul tuo desktop
+
+### Prima di usarlo
+Diamante ora copre le funzioni del pannello di amministrazione di Carbonio che hanno un'API
+documentata: ogni impostazione di domini, classi di servizio e account, la loro creazione ed
+eliminazione, certificati dei domini, amministratori, volumi di archiviazione, manutenzione
+delle caselle.
+
+- Ogni richiesta segue la documentazione ufficiale (API SOAP 4.36.3, tabella degli attributi
+  5.5.0, ricontrollate il 28/12/2026) ed è provata con risposte simulate. **Nessuna modifica è
+  mai stata provata su un server reale**, comprese quelle di questa versione. Comincia con la
+  modalità scrittura spenta, usa la simulazione, poi prova su un account e un dominio di test.
+- **Certificato del dominio**: provalo prima su un dominio di test. Il certificato viene salvato
+  seguito dalla catena delle autorità, un ordine che la documentazione non indica, e viene usato
+  solo dopo che riavvii il Proxy di Carbonio sul server.
+- Le **liste dinamiche** vengono create come liste che non si possono usare per dare diritti
+  (`zimbraIsACLGroup` FALSE): è un'ipotesi, non confermata dalla documentazione.
+- Un amministratore con l'autenticazione a due fattori **non può accedere** su Carbonio 26.6 o
+  successivo: come inviare il codice non è documentato.
+- La quota unificata è in **sola lettura**; l'indirizzo della sua API e l'unità dei suoi numeri
+  non sono confermati.
+- Non presenti in Diamante, perché manca un'API documentata o non è abbastanza completa: SAML,
+  ruoli degli amministratori delegati, backup e ripristino, notifiche, abbonamenti, legal hold,
+  HSM e S3, criteri per i due fattori, caricamento dei loghi.
+- Il pacchetto per macOS richiede **macOS 14** o successivo.
+
 ### Aggiunto
 - **Ogni impostazione di un dominio**: la scheda del dominio ha la scheda *Tutte le impostazioni*
   con 223 impostazioni in gruppi (autenticazione con LDAP o Active Directory, pagine di accesso,
@@ -45,14 +71,25 @@ sono solo nel [changelog inglese](CHANGELOG.md). Il progetto usa il
 - Le impostazioni con più valori, gli script e i testi dei messaggi si aprono in una finestra (il
   pulsante *…*), un valore per riga.
 - Le password e le chiavi conservate nella directory (per esempio la password con cui Carbonio
-  raggiunge un LDAP esterno) non sono mai mostrate e non si cambiano da queste schede. Nessuna di
-  queste modifiche è stata provata su un server reale.
+  raggiunge un LDAP esterno) non sono mai mostrate e non si cambiano da queste schede.
+
+### Modificato
+- I pacchetti contengono le versioni attuali delle librerie (typer 0.30.1; le altre come nella
+  1.3.0).
+
+### Corretto
+- Domini e classi di servizio: in una finestra larga 1280 pixel l'elenco accanto alla scheda si
+  stringeva fino a tagliare i nomi dei domini; i pulsanti di *Verifiche e rubrica* ora occupano
+  due righe corte.
 
 ### Documentazione
 - **Italiano e inglese ovunque**: guida alla sicurezza, come contribuire, fonti ufficiali, controlli
   su un server reale e novità ora esistono anche in italiano; la parte italiana del README ha tutti
   gli esempi della riga di comando; la descrizione delle release è nelle due lingue. Un test ne
   confronta la struttura.
+- README, fonti ufficiali, guida alla sicurezza e controlli su un server reale coprono tutte le
+  novità di questa versione; nuove schermate (tutte le impostazioni di un dominio,
+  amministratori).
 
 ### Sicurezza
 - La password di collegamento a un LDAP esterno e gli altri segreti conservati nella directory

@@ -35,10 +35,10 @@ It works with any Carbonio installation: nothing about your environment is hardc
 everything comes from the connection profiles you create.
 
 > [!NOTE]
-> **Status.** This page describes v1.3.0, with the new window (sections, "New" menu, a list
-> beside every card), forms to change accounts, domains, classes of service, servers and
-> global configuration, and the unified quota (read only): [download it](#download). What
-> changed is in [CHANGELOG.md](CHANGELOG.md).
+> **Status.** This page describes v1.4.0, which covers the functions of the admin panel that have
+> a documented API: every setting of accounts, domains, classes of service, servers and global
+> configuration, creating and deleting them, domain certificates, administrators, storage
+> volumes: [download it](#download). What changed is in [CHANGELOG.md](CHANGELOG.md).
 >
 > Every request is written from the [official documentation](docs/SOURCES.md) and tested
 > against mocked responses. **Almost nothing has been tried on a real server yet**: read
@@ -146,7 +146,8 @@ secrets), useful to check a delegated account.
   <img src="docs/screenshots/servers.png" width="49%" alt="Global configuration and servers, one control per setting">
 </p>
 
-More: [Doctor](docs/screenshots/doctor.png) · [Calendars](docs/screenshots/calendar.png).
+More: [every setting of a domain](docs/screenshots/domain-settings.png) ·
+[Administrators](docs/screenshots/administrators.png) · [Doctor](docs/screenshots/doctor.png) · [Calendars](docs/screenshots/calendar.png).
 Screenshots use example data only (`python tools/screenshots.py`).
 
 ## Download
@@ -471,7 +472,7 @@ Distribution lists, resources and mailbox access are managed from the graphical 
 
 | | |
 |---|---|
-| **Written for** | The SOAP API reference 4.36.3, the attribute table 5.5.0 and the changelogs of Carbonio 26.3, 26.6 and 26.9 (checked on 2026-12-24). |
+| **Written for** | The SOAP API reference 4.36.3, the attribute table 5.5.0 and the changelogs of Carbonio 26.3, 26.6 and 26.9 (checked on 2026-12-28). |
 | **Seen on a real server** | Carbonio 26.9, reading only: role of the account, visible domains and classes of service, `GetQuotaUsage`. |
 | **Not tried on a real server** | Everything else, **including every change**. Start with write mode off, use dry run, then try on a test account. The list of checks is in [docs/REAL_SERVER_CHECKS.md](docs/REAL_SERVER_CHECKS.md): results are welcome. |
 | **Older versions** | They may work, but none was tested, so no minimum version is promised. The unified quota needs 26.6 or later. |
@@ -489,7 +490,13 @@ Known limits:
 - **Health, History and `check quota`** still use `GetQuotaUsage`, which counts mail only
   and may give no limit where the unified quota is active.
 - Some changes to servers and global configuration need a service restart: Diamante says
-  which services, but does not restart them.
+  which services, but does not restart them. A new domain certificate is used only after a
+  restart of the Carbonio Proxy.
+- **Domain certificate**: the documentation does not say in which order certificate and
+  authority chain are stored; Diamante puts the certificate first. Try it on a test domain.
+- **Not in Diamante**, for lack of a documented (or complete) API: SAML, delegated administrator
+  roles, backup and restore, notifications, subscriptions, legal hold, HSM and S3, two-factor
+  policies, logo upload. Storage volumes are those of the connected mailbox server only.
 
 Every request, attribute and standard used, with a link to its official page:
 **[docs/SOURCES.md](docs/SOURCES.md)**.
@@ -533,10 +540,10 @@ Funziona con qualsiasi installazione di Carbonio: nulla del tuo ambiente è scri
 codice, tutto arriva dai profili di connessione che crei.
 
 > [!NOTE]
-> **Stato.** Questa pagina descrive la v1.3.0, con la nuova finestra (sezioni, menu "Nuovo",
-> un elenco accanto a ogni scheda), le maschere per modificare account, domini, classi di
-> servizio, server e configurazione globale, e la quota unificata (sola lettura):
-> [scaricala](#scaricare). Le novità sono in [CHANGELOG.it.md](CHANGELOG.it.md).
+> **Stato.** Questa pagina descrive la v1.4.0, che copre le funzioni del pannello di
+> amministrazione con un'API documentata: ogni impostazione di account, domini, classi di
+> servizio, server e configurazione globale, la loro creazione ed eliminazione, certificati dei
+> domini, amministratori, volumi di archiviazione: [scaricala](#scaricare). Le novità sono in [CHANGELOG.it.md](CHANGELOG.it.md).
 >
 > Ogni richiesta è scritta dalla [documentazione ufficiale](docs/SOURCES.it.md) e provata con
 > risposte simulate. **Quasi nulla è stato ancora provato su un server reale**: leggi
@@ -960,7 +967,7 @@ Liste di distribuzione, risorse e accesso alle caselle si gestiscono dall'interf
 
 | | |
 |---|---|
-| **Scritto per** | La documentazione delle API SOAP 4.36.3, la tabella degli attributi 5.5.0 e i changelog di Carbonio 26.3, 26.6 e 26.9 (controllati il 24/12/2026). |
+| **Scritto per** | La documentazione delle API SOAP 4.36.3, la tabella degli attributi 5.5.0 e i changelog di Carbonio 26.3, 26.6 e 26.9 (controllati il 28/12/2026). |
 | **Visto su un server reale** | Carbonio 26.9, solo in lettura: ruolo dell'account, domini e classi di servizio visibili, `GetQuotaUsage`. |
 | **Mai provato su un server reale** | Tutto il resto, **comprese tutte le modifiche**. Comincia con la modalità scrittura spenta, usa la simulazione, poi prova su un account di test. L'elenco dei controlli è in [docs/REAL_SERVER_CHECKS.it.md](docs/REAL_SERVER_CHECKS.it.md): i risultati sono benvenuti. |
 | **Versioni precedenti** | Potrebbero funzionare, ma nessuna è stata provata, quindi non è promessa una versione minima. La quota unificata richiede la 26.6 o successiva. |
@@ -978,7 +985,14 @@ Limiti noti:
 - **Salute, Storico e `check quota`** usano ancora `GetQuotaUsage`, che conta solo la posta
   e può non indicare limiti dove è attiva la quota unificata.
 - Alcune modifiche a server e configurazione globale richiedono il riavvio di un servizio:
-  Diamante dice quali, ma non li riavvia.
+  Diamante dice quali, ma non li riavvia. Un nuovo certificato del dominio viene usato solo dopo
+  il riavvio del Proxy di Carbonio.
+- **Certificato del dominio**: la documentazione non dice in che ordine si salvano certificato e
+  catena delle autorità; Diamante mette prima il certificato. Provalo su un dominio di test.
+- **Non presenti in Diamante**, perché manca un'API documentata (o completa): SAML, ruoli degli
+  amministratori delegati, backup e ripristino, notifiche, abbonamenti, legal hold, HSM e S3,
+  criteri per i due fattori, caricamento dei loghi. I volumi di archiviazione sono solo quelli
+  del server di posta a cui Diamante è collegato.
 
 Ogni richiesta, attributo e standard usato, con il link alla pagina ufficiale:
 **[docs/SOURCES.it.md](docs/SOURCES.it.md)**.

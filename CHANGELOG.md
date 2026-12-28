@@ -8,6 +8,31 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-28 — what the admin console does, on your desktop
+
+### Before you use it
+Diamante now covers the functions of the Carbonio admin panel that have a documented API:
+every setting of domains, classes of service and accounts, creating and deleting them,
+domain certificates, administrators, storage volumes, mailbox maintenance.
+
+- Every request follows the official documentation (SOAP API reference 4.36.3, attribute
+  table 5.5.0, checked again on 2026-12-28) and is tested against simulated answers. **No
+  change was ever tried on a real server**, those of this version included. Start with write
+  mode off, use the dry run, then try on a test account and a test domain.
+- **Domain certificate**: try it on a test domain first. The certificate is stored followed by
+  its authority chain, an order the documentation does not state, and it is used only after
+  you restart the Carbonio Proxy on the server.
+- **Dynamic lists** are created as lists that cannot be used to give rights
+  (`zimbraIsACLGroup` FALSE): an assumption, not confirmed by the documentation.
+- An administrator with two-factor authentication **cannot sign in** on Carbonio 26.6 or
+  later: how to send the code is not documented.
+- The unified quota is **read only**; the address of its API and the unit of its numbers are
+  not confirmed.
+- Not in Diamante, because there is no documented API or it is not complete enough: SAML,
+  delegated administrator roles, backup and restore, notifications, subscriptions, legal
+  hold, HSM and S3, two-factor policies, logo upload.
+- The macOS package needs **macOS 14** or later.
+
 ### Added
 - **Every setting of a domain**: the domain card has an *All settings* tab with 223 settings
   in groups (authentication with LDAP or Active Directory, sign-in pages, global address list
@@ -45,14 +70,24 @@ uses [Semantic Versioning](https://semver.org/).
 - Settings with many values, scripts and message texts open in a window (the *…* button), one
   value per line.
 - Passwords and keys kept in the directory (for example the password Carbonio uses to reach an
-  external LDAP) are never shown and cannot be changed from these tabs. None of these changes
-  was tried on a real server.
+  external LDAP) are never shown and cannot be changed from these tabs.
+
+### Changed
+- The packages carry the current versions of the libraries (typer 0.30.1; the others as in
+  1.3.0).
+
+### Fixed
+- Domains and classes of service: in a 1280-pixel window the list beside the card was squeezed
+  until the domain names were cut; the buttons of *Checks and address book* now take two short
+  rows.
 
 ### Documentation
 - **Italian and English everywhere**: the security policy, contributing guide, official sources,
   real-server checks and changelog now exist in Italian too; the Italian part of the README has
   every command line example; release descriptions are in both languages. A test compares their
   structure.
+- README, official sources, security policy and real-server checks cover everything new in
+  this version; new screenshots (all settings of a domain, administrators).
 
 ### Security
 - The bind password of an external LDAP and similar secrets kept in the directory are masked in

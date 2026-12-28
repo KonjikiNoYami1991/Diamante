@@ -3,7 +3,7 @@
 [English](SOURCES.md) · **Italiano**
 
 Su cosa è costruito Diamante, con un link per ogni pezzo, perché chiunque possa verificarlo. Ultimo
-controllo completo: **22/12/2026**; versioni riguardate il **24/12/2026**: niente di nuovo. Un test
+controllo completo: **22/12/2026**; versioni riguardate il **28/12/2026**: niente di nuovo. Un test
 (`tests/test_sources.py`) fallisce se qui manca una richiesta usata dal codice, o se la pagina ne
 elenca una non più usata.
 
@@ -43,6 +43,8 @@ resto, e ogni scrittura, è provato solo con risposte simulate; l'elenco di cosa
 | **Quota unificata: indirizzo e unità** | La [Storage Quota API](https://docs.zextras.com/apidoc/carbonio-storages/storages-quota-api.html) indica percorsi e campi, non la porta pubblica, un prefisso del percorso o l'unità dei numeri. | La chiede sulla porta admin, o all'indirizzo impostato nel profilo; mostra il numero com'è, con la dimensione "se in byte". |
 | **Quota unificata: modifica** | La stessa API ha `PUT` e `DELETE` per i limiti. | Non offerta: un limite scritto nell'unità sbagliata potrebbe bloccare le caselle. Da decidere dopo un controllo su un server reale. |
 | **`GetQuotaUsage` con la quota unificata** | Ancora nella [documentazione](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/GetQuotaUsage.html), non segnata come deprecata; sul server reale citato sopra dava limite 0 per ogni account. | Salute, `check quota` e Storico la usano ancora (solo posta). Senza limiti lo dicono e mostrano le caselle più grandi. |
+| **Certificato del dominio** | La tabella degli attributi indica `zimbraSSLCertificate` e `zimbraSSLPrivateKey`; non dice come aggiungere la catena delle autorità, e [UploadDomCert](https://docs.zextras.com/apidoc/api-reference/zimbraAdmin/UploadDomCert.html) richiede un caricamento che non è descritto. | Verifica i file con `VerifyCertKey`, poi salva con `ModifyDomain` il certificato seguito dalla catena. Il Proxy si riavvia a mano sul server. |
+| **SAML** | La pagina della sua API REST non dice come autenticare le chiamate. | Non offerto. |
 
 ## Accesso e protocollo
 

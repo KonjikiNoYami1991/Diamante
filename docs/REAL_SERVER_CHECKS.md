@@ -177,6 +177,19 @@ calls another address (browser developer tools, Network, "quota"), write the par
 `/admin/quota` in the profile (Storage Quota API address) and try again. Is the size
 "if in bytes" the one the Admin Panel shows?
 
+### Console functions that only read (new in 1.4.0)
+
+In the graphical interface, always with write mode off:
+
+- **Domains and classes of service**, a domain, *All settings*: do the values match the Admin
+  Panel, and does "Where it comes from" look right? The same on a class of service.
+- *Checks and address book*: read the certificate; list the synchronisation accounts; if the
+  domain uses LDAP or Active Directory, try the authentication with your own user.
+- **Servers and configuration**, *Storage volumes*: are the volumes, their types and the current
+  ones right?
+- **Administrators**: is anyone missing, or shown with the wrong kind?
+- An account card, *Mailbox* menu: is the size of the mailbox right?
+
 ## 8. Optional: your own mailbox (open points 13, 14, 17)
 
 Only with a **user** profile (your own account, `profile add … --user`), which reads
@@ -194,4 +207,5 @@ To find out: are the message dates right? Does the free/busy match the calendars
 
 Open points 8, 11, 12, 20, 25, 26 and 27 can be checked only by **writing** to the
 server (queue actions, offboarding, delegated access, shares, unlock, ending
-sessions). Check them in a second round, on a test account, once reading works.
+sessions), like every creation, deletion, rename, certificate upload and volume change of
+1.4.0. Check them in a second round, on a test account, once reading works.

@@ -109,6 +109,10 @@ Solo l'ultima release riceve correzioni di sicurezza.
   maschera (`ModifyDomain`, `ModifyCos`, `ModifyServer`, `ModifyConfig`), dentro un passo confermato e
   registrato; il resto è solo letto. Segreti, chiavi e certificati di server e configurazione globale sono
   esclusi. Su disco non resta nulla salvo il registro di audit e ciò che l'operatore esporta.
+- Anche creare, rinominare ed eliminare domini e classi di servizio, i volumi di archiviazione, la
+  manutenzione delle caselle e dare o togliere l'amministrazione globale sono passi confermati e registrati.
+  L'eliminazione chiede di scrivere il nome ed è rifiutata se l'oggetto è in uso; l'amministrazione globale non
+  viene mai tolta all'account con cui Diamante è collegato, né all'ultimo amministratore globale.
 - L'interfaccia Qt conserva, per profilo, i nomi degli oggetti usati di recente e dei preferiti in
   `<config>/recents/<id profilo>.json` (es. indirizzi di account): nessun attributo, segreto o contenuto di
   posta; l'elenco si può svuotare dalla palette dei comandi.

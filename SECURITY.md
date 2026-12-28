@@ -113,6 +113,11 @@ Only the latest release receives security fixes.
   confirmed, audited step; the rest is only read. Secrets, keys and certificates of servers
   and global configuration are left out. Nothing is stored on disk except the audit log and
   what the operator exports.
+- Creating, renaming and deleting domains and classes of service, storage volumes, mailbox
+  maintenance and giving or taking away global administration are confirmed, audited steps
+  too. A deletion asks to type the name and is refused while the object is in use; global
+  administration is never taken from the account Diamante is signed in with, nor from the
+  last global administrator.
 - The Qt interface keeps, per profile, the names of recently used objects and of
   favourites in `<config>/recents/<profile id>.json` (e.g. account addresses): no
   attribute, secret or mail content; the list can be cleared from the command palette.

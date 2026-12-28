@@ -55,7 +55,7 @@ Decided 2026-12-11: the active profile is changed from Menu → Profiles only.
       global configuration, unified quota read only, sources page (see CHANGELOG)
 - [x] Packages with Python 3.14, tests on 3.12 to 3.15, GitHub Actions updated
 
-## In progress: everything the admin console does (after 1.3.0)
+## Done: v1.4.0, everything the admin console does
 
 Maintainer 2026-12-27: "carry on, complete the project". Gap list from the official admin
 panel guide in docs/ROADMAP.md ("After 1.3.0 — console parity").
@@ -74,9 +74,13 @@ panel guide in docs/ROADMAP.md ("After 1.3.0 — console parity").
 - [x] Mailbox maintenance on the account card (GetMailbox, RecalculateMailboxCounts,
       ReIndex)
 - [x] Dynamic lists: create with the members rule, change the rule
+
+Left open, each needs the maintainer or a documented API:
+
 - [ ] System retention policies (the admin guide names them only for classes of
       service and Backup; `lifetime` format not stated: ask before building), FlushCache
-- [ ] SAML configuration (official REST API)
+- [ ] SAML configuration: left out (maintainer 2026-12-28) until its official page says how to
+      authenticate the calls
 - [ ] Bind passwords of external LDAP (write-only field, never shown)
 
 ## Later

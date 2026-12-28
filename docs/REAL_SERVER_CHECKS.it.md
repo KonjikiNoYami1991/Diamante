@@ -176,6 +176,19 @@ un altro indirizzo (strumenti di sviluppo del browser, Rete, "quota"), scrivi ne
 prima di `/admin/quota` (Indirizzo della Storage Quota API) e riprova. La dimensione "se in byte" è
 quella mostrata dal pannello di amministrazione?
 
+### Funzioni della console che leggono soltanto (nuove nella 1.4.0)
+
+Nell'interfaccia grafica, sempre con la modalità scrittura spenta:
+
+- **Domini e classi di servizio**, un dominio, *Tutte le impostazioni*: i valori corrispondono al
+  pannello di amministrazione, e la loro provenienza sembra giusta? Lo stesso su una classe di servizio.
+- *Verifiche e rubrica*: leggi il certificato; elenca gli account di sincronizzazione; se il dominio usa
+  LDAP o Active Directory, prova l'autenticazione con il tuo utente.
+- **Server e configurazione**, *Volumi di archiviazione*: i volumi, i loro tipi e quelli correnti sono
+  giusti?
+- **Amministratori**: manca qualcuno, o ha il tipo sbagliato?
+- La scheda di un account, menu *Casella*: la dimensione della casella è giusta?
+
 ## 8. Facoltativo: la tua casella (punti aperti 13, 14, 17)
 
 Solo con un profilo **utente** (il tuo account, `profile add … --user`), che legge la tua casella e
@@ -192,5 +205,6 @@ Da scoprire: le date dei messaggi sono giuste? Libero/occupato corrisponde ai ca
 ## Esclusi di proposito
 
 I punti aperti 8, 11, 12, 20, 25, 26 e 27 si possono controllare solo **scrivendo** sul server (azioni
-sulle code, offboarding, accesso delegato, condivisioni, sblocco, chiusura delle sessioni).
+sulle code, offboarding, accesso delegato, condivisioni, sblocco, chiusura delle sessioni), come ogni
+creazione, eliminazione, rinomina, caricamento di certificati e modifica dei volumi della 1.4.0.
 Controllali in un secondo giro, su un account di test, quando la lettura funziona.

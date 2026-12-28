@@ -871,7 +871,7 @@ Version 1.2.0 (no tag unless asked).
   product version, reading an attribute), host-key verification, the key in the OS
   keyring, confirmation and audit log. Ask the maintainer before starting.
 
-## After 1.3.0 — console parity (in progress)
+## After 1.3.0 — console parity ✅ (v1.4.0)
 
 Maintainer 2026-12-27: "carry on, complete the project" (goal of 2026-12-22: the
 alternative to the web admin console, every field with its own place). The official
@@ -946,6 +946,10 @@ policies and service credentials (`carbonio auth ...`), white-label logos upload
   required and immutable in a dynamic group: an assumption to check on a real server).
   Still to do: system retention policies, FlushCache; 7 (SAML: its page does not say how to authenticate
   the calls, ask the maintainer).
+
+- ✅ Release 1.4.0 (2026-12-28, asked by the maintainer): official sources looked at again
+  (nothing new), documents and screenshots brought up to date. System retention policies,
+  FlushCache and a write-only field for bind passwords stay open (TODO).
 
 **Decisions**:
 - The checks send only the attributes their reference pages list, with the values

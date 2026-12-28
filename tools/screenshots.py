@@ -99,6 +99,30 @@ def domain(window: Any) -> None:
     page.domain_loaded((org, view, [QuotaEntry("sales@example.org", 23 * GB, 25 * GB)]))
 
 
+def domain_settings(window: Any) -> None:
+    """The "All settings" tab of the domain opened by ``domain``."""
+    from diamante.core.attrcat import Values
+
+    own = {"zimbraAuthMech": ["ldap"], "zimbraAuthLdapURL": ["ldaps://ldap.example.org:636"]}
+    page = opened(window, "domains")
+    page.domain_all.show_values(Values({**own, "zimbraPublicSharingEnabled": ["TRUE"]}, own))
+    page.domain_card.tabs.setCurrentWidget(page.domain_all)
+
+
+def administrators(window: Any) -> None:
+    from diamante.modules.admins.api import Admin
+
+    page = opened(window, "admins")
+    seen = datetime(2026, 12, 23, 9, 30).astimezone()
+    page.listed(
+        [
+            Admin("admin@example.org", "a1", "Administrator", True, False, "active", seen),
+            Admin("jane.doe@example.org", "a2", "Jane Doe", False, True, "active", seen),
+            Admin("old.admin@example.org", "a3", "Old Admin", False, True, "locked", None),
+        ]
+    )
+
+
 def doctor(window: Any) -> None:
     from diamante.modules.doctor.model import DoctorReport, Finding, Severity
 
@@ -173,6 +197,8 @@ SHOTS = {
     "overview": overview,
     "account": account,
     "domain": domain,
+    "domain-settings": domain_settings,
+    "administrators": administrators,
     "servers": servers,
     "doctor": doctor,
     "calendar": calendar,

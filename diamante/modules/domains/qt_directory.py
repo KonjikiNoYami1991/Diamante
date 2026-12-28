@@ -206,10 +206,15 @@ class DirectoryTab(QWidget):
         self.domain: api.Domain | None = None
         self.accounts: list[directory.GalAccount] = []
         box = QVBoxLayout(self)
+        # Two short rows each: one long row would squeeze the list beside the card.
         box.addLayout(
             page.row(
                 page.button("dir.auth.try", self.try_auth),
                 page.button("dir.gal.try", self.try_gal),
+            )
+        )
+        box.addLayout(
+            page.row(
                 page.button("dir.cert.read", self.read_cert),
                 page.button("cert.upload", self.upload_cert),
                 page.danger(page.button("cert.remove", self.remove_cert)),
@@ -225,6 +230,10 @@ class DirectoryTab(QWidget):
             page.row(
                 page.button("dir.sync.read", self.read_accounts),
                 page.button("dir.sync.new", self.new_account),
+            )
+        )
+        inner.addLayout(
+            page.row(
                 page.button("dir.sync.run", self.sync_account),
                 page.button("dir.sync.reset", lambda: self.sync_account(reset=True)),
                 page.danger(page.button("dir.sync.delete", self.delete_account)),
