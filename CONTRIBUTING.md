@@ -1,6 +1,21 @@
-# Contributing to Diamante
+<p align="center"><img src="diamante/assets/diamante.png" width="72" alt=""></p>
 
-**English** · [Italiano](CONTRIBUTING.it.md)
+<h1 align="center">Contributing to Diamante</h1>
+
+<p align="center"><em>Rules, workflow and releases</em></p>
+
+<p align="center"><b>English</b> · <a href="CONTRIBUTING.it.md">Italiano</a></p>
+
+<p align="center">
+  <a href="README.md">Home</a> ·
+  <a href="CHANGELOG.md">Changelog</a> ·
+  <a href="docs/REAL_SERVER_CHECKS.md">Real server checks</a> ·
+  <a href="docs/SOURCES.md">Official sources</a> ·
+  <a href="SECURITY.md">Security</a> ·
+  <b>Contributing</b>
+</p>
+
+---
 
 Thanks for helping! Please read these rules first: they keep the project safe to share.
 
@@ -27,8 +42,8 @@ Thanks for helping! Please read these rules first: they keep the project safe to
 1. Create a virtual environment and `pip install -e .[dev]`.
 2. Make small, reviewable changes.
 3. Run `ruff check .`, `ruff format --check .` and `pytest`; all must pass.
-4. Update `CHANGELOG.md` and `CHANGELOG.it.md` (and the README when behaviour changes; `python tools/screenshots.py`
-   renders its screenshots again when the interface changes).
+4. Update `CHANGELOG.md` and `CHANGELOG.it.md` (and both READMEs when behaviour changes; `python tools/screenshots.py`
+   renders their screenshots again when the interface changes).
 5. Code, comments, docstrings and commit messages in English; UI text goes in
    `diamante/locales/it.json` **and** `en.json` (a test checks both have the same keys).
 6. README, guides and release notes exist in English and Italian (`NAME.md` and

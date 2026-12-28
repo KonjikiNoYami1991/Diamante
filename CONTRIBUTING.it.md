@@ -1,6 +1,21 @@
-# Contribuire a Diamante
+<p align="center"><img src="diamante/assets/diamante.png" width="72" alt=""></p>
 
-[English](CONTRIBUTING.md) · **Italiano**
+<h1 align="center">Contribuire a Diamante</h1>
+
+<p align="center"><em>Regole, modo di lavorare e release</em></p>
+
+<p align="center"><a href="CONTRIBUTING.md">English</a> · <b>Italiano</b></p>
+
+<p align="center">
+  <a href="README.it.md">Inizio</a> ·
+  <a href="CHANGELOG.it.md">Novità</a> ·
+  <a href="docs/REAL_SERVER_CHECKS.it.md">Controlli su un server reale</a> ·
+  <a href="docs/SOURCES.it.md">Fonti ufficiali</a> ·
+  <a href="SECURITY.it.md">Sicurezza</a> ·
+  <b>Contribuire</b>
+</p>
+
+---
 
 Grazie per l'aiuto! Leggi prima queste regole: servono a poter condividere il progetto in sicurezza.
 
@@ -30,8 +45,8 @@ Grazie per l'aiuto! Leggi prima queste regole: servono a poter condividere il pr
 1. Crea un ambiente virtuale e lancia `pip install -e .[dev]`.
 2. Fai modifiche piccole e facili da rivedere.
 3. Lancia `ruff check .`, `ruff format --check .` e `pytest`: devono passare tutti.
-4. Aggiorna `CHANGELOG.md` e `CHANGELOG.it.md` (e il README quando cambia il comportamento;
-   `python tools/screenshots.py` ricrea le sue schermate quando cambia l'interfaccia).
+4. Aggiorna `CHANGELOG.md` e `CHANGELOG.it.md` (e i due README quando cambia il comportamento;
+   `python tools/screenshots.py` ricrea le loro schermate quando cambia l'interfaccia).
 5. Codice, commenti, docstring e messaggi di commit in inglese; i testi dell'interfaccia vanno in
    `diamante/locales/it.json` **e** `en.json` (un test verifica che abbiano le stesse chiavi).
 6. README, guide e note di rilascio esistono in inglese e in italiano (`NOME.md` e `NOME.it.md`):

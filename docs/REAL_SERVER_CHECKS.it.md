@@ -1,6 +1,21 @@
-# Controlli su un server Carbonio reale
+<p align="center"><img src="../diamante/assets/diamante.png" width="72" alt=""></p>
 
-[English](REAL_SERVER_CHECKS.md) · **Italiano**
+<h1 align="center">Controlli su un server Carbonio reale</h1>
+
+<p align="center"><em>Prova Diamante sul tuo Carbonio, solo leggendo</em></p>
+
+<p align="center"><a href="REAL_SERVER_CHECKS.md">English</a> · <b>Italiano</b></p>
+
+<p align="center">
+  <a href="../README.it.md">Inizio</a> ·
+  <a href="../CHANGELOG.it.md">Novità</a> ·
+  <b>Controlli su un server reale</b> ·
+  <a href="SOURCES.it.md">Fonti ufficiali</a> ·
+  <a href="../SECURITY.it.md">Sicurezza</a> ·
+  <a href="../CONTRIBUTING.it.md">Contribuire</a>
+</p>
+
+---
 
 Ogni richiesta di Diamante è scritta dalla documentazione ufficiale delle API e provata solo con
 risposte simulate. Questo elenco controlla, su un server reale, i punti aperti della
@@ -66,10 +81,11 @@ diamante -v domains list --profile NAME-DELEGATED
 diamante check quota --profile NAME-DELEGATED
 ```
 
-Da scoprire: il ruolo è giusto? I domini dell'amministratore delegato sono giusti?
-`domains list` mostra solo i suoi domini? Il server filtra già `GetAllDomains` per un
-amministratore delegato (si vede nell'output di `-v`, prima del filtro di Diamante)?
-
+> [!TIP]
+> **Da scoprire.** Il ruolo è giusto? I domini dell'amministratore delegato sono giusti?
+> `domains list` mostra solo i suoi domini? Il server filtra già `GetAllDomains` per un
+> amministratore delegato (si vede nell'output di `-v`, prima del filtro di Diamante)?
+> 
 ## 2. Controlli di monitoraggio (punti aperti 6, 30)
 
 ```
@@ -89,10 +105,11 @@ interroga un server DNS pubblico per quella esecuzione, es.
 `diamante check dns --profile NAME --dns-server <IP di un resolver pubblico>`, oppure salvalo nel
 profilo con `diamante doctor dns-servers <IP> --profile NAME`.
 
-Da scoprire: la versione di Carbonio (mostrata da `profile test`; per la quota unificata, punto
-aperto 30, conta se è 26.06, 26.09 o successiva). I servizi segnalati come fermi lo sono davvero
-(punto aperto 6)?
-
+> [!TIP]
+> **Da scoprire.** La versione di Carbonio (mostrata da `profile test`; per la quota unificata, punto
+> aperto 30, conta se è 26.06, 26.09 o successiva). I servizi segnalati come fermi lo sono davvero
+> (punto aperto 6)?
+> 
 ## 3. Directory: domini, classi di servizio, ricerche (punto aperto 31)
 
 ```
@@ -107,9 +124,10 @@ diamante find conflicts --profile NAME
 diamante find tree list@example.org --profile NAME
 ```
 
-Da scoprire: i numeri (account per dominio e per classe di servizio, limiti) corrispondono alla
-console di amministrazione di Carbonio?
-
+> [!TIP]
+> **Da scoprire.** I numeri (account per dominio e per classe di servizio, limiti) corrispondono alla
+> console di amministrazione di Carbonio?
+> 
 ## 4. Accessi e blocchi (punti aperti 7, 28, 29)
 
 ```
@@ -119,10 +137,11 @@ diamante logins inactive --profile NAME --days 90
 diamante logins sessions --profile NAME --json
 ```
 
-Da scoprire: l'ultimo accesso di qualcuno che conosci è plausibile? Qualcuno che usa la posta
-risulta "mai entrato"? Le date di inizio e di ultimo uso delle sessioni sono giuste (quest'anno, non
-il 1970 o un lontano futuro)?
-
+> [!TIP]
+> **Da scoprire.** L'ultimo accesso di qualcuno che conosci è plausibile? Qualcuno che usa la posta
+> risulta "mai entrato"? Le date di inizio e di ultimo uso delle sessioni sono giuste (quest'anno, non
+> il 1970 o un lontano futuro)?
+> 
 ## 5. Code di posta (punti aperti 9, 10)
 
 ```
@@ -136,8 +155,9 @@ diamante queue show --server MTA-NAME --queue deferred --profile NAME --json
 diamante queue show --server MTA-NAME --queue deferred --filter todomain=example.net --profile NAME
 ```
 
-Da scoprire: le date dei messaggi sono giuste? Il filtro restringe l'elenco?
-
+> [!TIP]
+> **Da scoprire.** Le date dei messaggi sono giuste? Il filtro restringe l'elenco?
+> 
 ## 6. Ricerche inverse e chi ha accesso (punti aperti 18, 22, 24)
 
 ```
@@ -152,9 +172,10 @@ diamante access folder user@example.org /Calendar --profile NAME
 po' (Ctrl+C lo ferma; nell'interfaccia grafica, il pulsante Stop delle Ricerche inverse conserva i
 risultati parziali).
 
-Da scoprire: trova le condivisioni, i diritti "invia come" / "invia per conto di" e gli inoltri verso
-quella persona che conosci già (anche gli inoltri con più indirizzi)?
-
+> [!TIP]
+> **Da scoprire.** Trova le condivisioni, i diritti "invia come" / "invia per conto di" e gli inoltri verso
+> quella persona che conosci già (anche gli inoltri con più indirizzi)?
+> 
 ## 7. Doctor e report
 
 ```
@@ -163,19 +184,21 @@ diamante report inactive --profile NAME --format xlsx --output FOLDER
 diamante report dl --profile NAME --format xlsx --output FOLDER
 ```
 
-Da scoprire: ci sono falsi allarmi nel Doctor? I report si aprono in Excel? (Tieni i file in locale;
-descrivi cosa non va invece di condividerli.)
-
+> [!TIP]
+> **Da scoprire.** Ci sono falsi allarmi nel Doctor? I report si aprono in Excel? (Tieni i file in locale;
+> descrivi cosa non va invece di condividerli.)
+> 
 ### Quota unificata (punto aperto 30, Carbonio 26.06+)
 
 Apri la scheda di un account (pagina Account), poi *Quota unificata*; fai lo stesso su una classe di
 servizio e su un dominio. Confronta con *Storage Usage* dell'account nel pannello di amministrazione.
 
-Da scoprire: risponde sulla porta admin, o con quale errore? Se il pannello di amministrazione chiama
-un altro indirizzo (strumenti di sviluppo del browser, Rete, "quota"), scrivi nel profilo la parte
-prima di `/admin/quota` (Indirizzo della Storage Quota API) e riprova. La dimensione "se in byte" è
-quella mostrata dal pannello di amministrazione?
-
+> [!TIP]
+> **Da scoprire.** Risponde sulla porta admin, o con quale errore? Se il pannello di amministrazione chiama
+> un altro indirizzo (strumenti di sviluppo del browser, Rete, "quota"), scrivi nel profilo la parte
+> prima di `/admin/quota` (Indirizzo della Storage Quota API) e riprova. La dimensione "se in byte" è
+> quella mostrata dal pannello di amministrazione?
+> 
 ### Funzioni della console che leggono soltanto (nuove nella 1.4.0)
 
 Nell'interfaccia grafica, sempre con la modalità scrittura spenta:
@@ -200,8 +223,9 @@ diamante mailbox search --profile NAME-USER --query "in:inbox" --limit 5 --json
 diamante calendar freebusy user@example.org colleague@example.org --profile NAME
 ```
 
-Da scoprire: le date dei messaggi sono giuste? Libero/occupato corrisponde ai calendari?
-
+> [!TIP]
+> **Da scoprire.** Le date dei messaggi sono giuste? Libero/occupato corrisponde ai calendari?
+> 
 ## Esclusi di proposito
 
 I punti aperti 8, 11, 12, 20, 25, 26 e 27 si possono controllare solo **scrivendo** sul server (azioni

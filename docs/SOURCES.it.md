@@ -1,6 +1,21 @@
-# Fonti ufficiali
+<p align="center"><img src="../diamante/assets/diamante.png" width="72" alt=""></p>
 
-[English](SOURCES.md) · **Italiano**
+<h1 align="center">Fonti ufficiali</h1>
+
+<p align="center"><em>Su cosa è costruito Diamante, con un link per ogni pezzo</em></p>
+
+<p align="center"><a href="SOURCES.md">English</a> · <b>Italiano</b></p>
+
+<p align="center">
+  <a href="../README.it.md">Inizio</a> ·
+  <a href="../CHANGELOG.it.md">Novità</a> ·
+  <a href="REAL_SERVER_CHECKS.it.md">Controlli su un server reale</a> ·
+  <b>Fonti ufficiali</b> ·
+  <a href="../SECURITY.it.md">Sicurezza</a> ·
+  <a href="../CONTRIBUTING.it.md">Contribuire</a>
+</p>
+
+---
 
 Su cosa è costruito Diamante, con un link per ogni pezzo, perché chiunque possa verificarlo. Ultimo
 controllo completo: **22/12/2026**; versioni riguardate il **28/12/2026**: niente di nuovo. Un test

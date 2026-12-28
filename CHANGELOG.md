@@ -1,6 +1,21 @@
-# Changelog
+<p align="center"><img src="diamante/assets/diamante.png" width="72" alt=""></p>
 
-**English** · [Italiano](CHANGELOG.it.md)
+<h1 align="center">Changelog</h1>
+
+<p align="center"><em>What is new in each version</em></p>
+
+<p align="center"><b>English</b> · <a href="CHANGELOG.it.md">Italiano</a></p>
+
+<p align="center">
+  <a href="README.md">Home</a> ·
+  <b>Changelog</b> ·
+  <a href="docs/REAL_SERVER_CHECKS.md">Real server checks</a> ·
+  <a href="docs/SOURCES.md">Official sources</a> ·
+  <a href="SECURITY.md">Security</a> ·
+  <a href="CONTRIBUTING.md">Contributing</a>
+</p>
+
+---
 
 All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project
@@ -86,6 +101,9 @@ domain certificates, administrators, storage volumes, mailbox maintenance.
   real-server checks and changelog now exist in Italian too; the Italian part of the README has
   every command line example; release descriptions are in both languages. A test compares their
   structure.
+- **README and guides with a new look**: the Italian README is now a page of its own
+  ([README.it.md](README.it.md)); short tables with the details one click away, links between
+  the guides, warnings that stand out, screenshots in English and Italian.
 - README, official sources, security policy and real-server checks cover everything new in
   this version; new screenshots (all settings of a domain, administrators).
 

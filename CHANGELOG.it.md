@@ -1,6 +1,21 @@
-# Novità di Diamante
+<p align="center"><img src="diamante/assets/diamante.png" width="72" alt=""></p>
 
-[English](CHANGELOG.md) · **Italiano**
+<h1 align="center">Novità di Diamante</h1>
+
+<p align="center"><em>Cosa c'è di nuovo in ogni versione</em></p>
+
+<p align="center"><a href="CHANGELOG.md">English</a> · <b>Italiano</b></p>
+
+<p align="center">
+  <a href="README.it.md">Inizio</a> ·
+  <b>Novità</b> ·
+  <a href="docs/REAL_SERVER_CHECKS.it.md">Controlli su un server reale</a> ·
+  <a href="docs/SOURCES.it.md">Fonti ufficiali</a> ·
+  <a href="SECURITY.it.md">Sicurezza</a> ·
+  <a href="CONTRIBUTING.it.md">Contribuire</a>
+</p>
+
+---
 
 Le modifiche importanti di ogni versione, in italiano dalla 1.3.0; le versioni precedenti
 sono solo nel [changelog inglese](CHANGELOG.md). Il progetto usa il
@@ -87,6 +102,9 @@ delle caselle.
   su un server reale e novità ora esistono anche in italiano; la parte italiana del README ha tutti
   gli esempi della riga di comando; la descrizione delle release è nelle due lingue. Un test ne
   confronta la struttura.
+- **README e guide con un nuovo aspetto**: il README italiano ora è una pagina a sé
+  ([README.it.md](README.it.md)); tabelle brevi con i dettagli a un clic, link tra le guide,
+  avvisi ben visibili, schermate in inglese e in italiano.
 - README, fonti ufficiali, guida alla sicurezza e controlli su un server reale coprono tutte le
   novità di questa versione; nuove schermate (tutte le impostazioni di un dominio,
   amministratori).

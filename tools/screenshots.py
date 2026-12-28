@@ -1,4 +1,5 @@
-"""Render the README screenshots (docs/screenshots/*.png) from invented example data.
+"""Render the README screenshots from invented example data: docs/screenshots/*.png in
+English, docs/screenshots/it/*.png in Italian.
 
 Development-time tool: it opens the real window without a display, feeds the pages
 example.org objects and saves what they show. No server is contacted, the real
@@ -205,6 +206,29 @@ SHOTS = {
 }
 
 
+def shoot(app: Any, language: str, out: Path) -> None:
+    from diamante.core.i18n import set_language
+    from diamante.core.profiles import ProfileStore
+    from diamante.core.settings import AppSettings, save_settings
+    from diamante.qt.app import MainWindow
+
+    save_settings(AppSettings(language=language, theme="light"))
+    set_language(language)
+    store = ProfileStore()
+    store.update(store.get("example").model_copy(update={"language": language}))
+    out.mkdir(parents=True, exist_ok=True)
+    window = MainWindow(open_wizard=False)
+    window.resize(*SIZE)
+    window.show()
+    for name, fill in SHOTS.items():
+        fill(window)
+        for _ in range(5):
+            app.processEvents()
+        window.grab().save(str(out / f"{name}.png"))
+        print(f"{language} {name}.png")
+    window.close()
+
+
 def main() -> int:
     with tempfile.TemporaryDirectory() as config:
         os.environ["DIAMANTE_CONFIG_DIR"] = config
@@ -214,7 +238,7 @@ def main() -> int:
         from diamante.core.profiles import Profile, ProfileStore
         from diamante.core.settings import AppSettings, save_settings
         from diamante.modules import load_builtin_modules
-        from diamante.qt.app import MainWindow, create_app
+        from diamante.qt.app import create_app
 
         secrets.has_password = lambda *_a, **_k: False  # type: ignore[assignment]
         save_settings(AppSettings(language="en", theme="light"))
@@ -235,17 +259,8 @@ def main() -> int:
                 enabled_modules=[m.id for m in load_builtin_modules()],
             )
         )
-        OUT_DIR.mkdir(parents=True, exist_ok=True)
-        window = MainWindow(open_wizard=False)
-        window.resize(*SIZE)
-        window.show()
-        for name, fill in SHOTS.items():
-            fill(window)
-            for _ in range(5):
-                app.processEvents()
-            window.grab().save(str(OUT_DIR / f"{name}.png"))
-            print(f"{name}.png")
-        window.close()
+        shoot(app, "en", OUT_DIR)
+        shoot(app, "it", OUT_DIR / "it")
     return 0
 
 

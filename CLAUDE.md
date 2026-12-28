@@ -286,7 +286,7 @@ Exit codes: 0 OK, 1 WARNING, 2 CRITICAL, 3 UNKNOWN; one-line summary on stdout
   logs, reports, `.env`.
 - Never commit real hostnames, mailbox content, exports, screenshots with real data.
   Test fixtures use `example.org` / `mail.example.org`.
-- README (EN + IT section), LICENSE (ask the maintainer which one before adding),
+- README.md + README.it.md, LICENSE (ask the maintainer which one before adding),
   CHANGELOG, CONTRIBUTING, SECURITY.md (how to report vulns, scope of delegated access).
 - GitHub Actions: lint (ruff), tests (pytest) on push/PR; on tags, builds for Windows
   (exe + onedir zip), Linux (x86_64 AppImage) and macOS (arm64 app bundle zip), not
@@ -314,14 +314,17 @@ must be able to continue from it alone. Keep it that way.
   `[Unreleased]` lists what is done but not yet released.
 - **Language**: talk to the maintainer in **Italian**; code, comments and commit messages
   in English. **README, guides and release descriptions in both languages** (maintainer
-  2026-12-24): the README has an English and an Italian part; CHANGELOG (Italian from
+  2026-12-24): README, CHANGELOG (Italian from
   1.3.0), CONTRIBUTING, SECURITY, `docs/SOURCES.md` and `docs/REAL_SERVER_CHECKS.md` have
   a `.it.md` twin. Change both in the same commit, limits included
-  (`tests/test_bilingual_docs.py` compares their structure). ROADMAP, TODO and this file
+  (`tests/test_bilingual_docs.py` compares their structure).
+  Look (maintainer 2026-12-28, "make the README and all the guides look good"): centred header
+  with icon and links between the guides, short tables, details in `<details>`, GitHub alerts for
+  limits, screenshots in both languages (`python tools/screenshots.py`). ROADMAP, TODO and this file
   are working notes, English only.
 - **Per step**: plan (ask the maintainer with concrete options when a choice is theirs) →
   read the official doc pages involved → implement → `ruff check .`, `ruff format --check .`,
-  `pytest -q` all green → update CHANGELOG, README (EN + IT), ROADMAP, SECURITY and this
+  `pytest -q` all green → update both CHANGELOGs, both READMEs, ROADMAP, SECURITY and this
   file when relevant → propose the commit message and **wait for the maintainer's
   "Commit e push"** → commit, push to `main`, check CI, report.
 - **Commits**: `git add -A`, English message, ending with the trailer

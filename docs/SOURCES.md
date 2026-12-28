@@ -1,6 +1,21 @@
-# Official sources
+<p align="center"><img src="../diamante/assets/diamante.png" width="72" alt=""></p>
 
-**English** · [Italiano](SOURCES.it.md)
+<h1 align="center">Official sources</h1>
+
+<p align="center"><em>What Diamante is built on, with a link for each piece</em></p>
+
+<p align="center"><b>English</b> · <a href="SOURCES.it.md">Italiano</a></p>
+
+<p align="center">
+  <a href="../README.md">Home</a> ·
+  <a href="../CHANGELOG.md">Changelog</a> ·
+  <a href="REAL_SERVER_CHECKS.md">Real server checks</a> ·
+  <b>Official sources</b> ·
+  <a href="../SECURITY.md">Security</a> ·
+  <a href="../CONTRIBUTING.md">Contributing</a>
+</p>
+
+---
 
 What Diamante is built on, with a link for each piece, so that anybody can check it.
 Last full check: **2026-12-22**; versions looked at again on **2026-12-28**: nothing new. A test (`tests/test_sources.py`) fails if a request used

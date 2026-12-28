@@ -948,7 +948,8 @@ policies and service credentials (`carbonio auth ...`), white-label logos upload
   the calls, ask the maintainer).
 
 - ✅ Release 1.4.0 (2026-12-28, asked by the maintainer): official sources looked at again
-  (nothing new), documents and screenshots brought up to date. System retention policies,
+  (nothing new), documents and screenshots brought up to date; README split in two
+  languages, new look for README and guides (maintainer). System retention policies,
   FlushCache and a write-only field for bind passwords stay open (TODO).
 
 **Decisions**:

@@ -1,6 +1,21 @@
-# Checks on a real Carbonio server
+<p align="center"><img src="../diamante/assets/diamante.png" width="72" alt=""></p>
 
-**English** · [Italiano](REAL_SERVER_CHECKS.it.md)
+<h1 align="center">Checks on a real Carbonio server</h1>
+
+<p align="center"><em>Try Diamante on your Carbonio, reading only</em></p>
+
+<p align="center"><b>English</b> · <a href="REAL_SERVER_CHECKS.it.md">Italiano</a></p>
+
+<p align="center">
+  <a href="../README.md">Home</a> ·
+  <a href="../CHANGELOG.md">Changelog</a> ·
+  <b>Real server checks</b> ·
+  <a href="SOURCES.md">Official sources</a> ·
+  <a href="../SECURITY.md">Security</a> ·
+  <a href="../CONTRIBUTING.md">Contributing</a>
+</p>
+
+---
 
 Every request in Diamante is written from the official API reference and tested against
 mocked responses only. This list checks, on a real server, the open points of
@@ -66,10 +81,11 @@ diamante -v domains list --profile NAME-DELEGATED
 diamante check quota --profile NAME-DELEGATED
 ```
 
-To find out: is the role right? Are the delegated admin's domains right? Does
-`domains list` show only its domains? Does the server already filter `GetAllDomains`
-for a delegated admin (visible in the `-v` output, before Diamante's own filter)?
-
+> [!TIP]
+> **To find out.** Is the role right? Are the delegated admin's domains right? Does
+> `domains list` show only its domains? Does the server already filter `GetAllDomains`
+> for a delegated admin (visible in the `-v` output, before Diamante's own filter)?
+> 
 ## 2. Monitoring checks (open points 6, 30)
 
 ```
@@ -89,10 +105,11 @@ warning says so): ask a public DNS server for that run, e.g.
 `diamante check dns --profile NAME --dns-server <IP of a public resolver>`, or save it
 in the profile with `diamante doctor dns-servers <IP> --profile NAME`.
 
-To find out: the Carbonio version (printed by `profile test`; for the unified quota,
-open point 30, 26.06, 26.09 or later matters). Are the services reported as stopped
-really stopped (open point 6)?
-
+> [!TIP]
+> **To find out.** The Carbonio version (printed by `profile test`; for the unified quota,
+> open point 30, 26.06, 26.09 or later matters). Are the services reported as stopped
+> really stopped (open point 6)?
+> 
 ## 3. Directory: domains, classes of service, searches (open point 31)
 
 ```
@@ -107,9 +124,10 @@ diamante find conflicts --profile NAME
 diamante find tree list@example.org --profile NAME
 ```
 
-To find out: do the numbers (accounts per domain and per class of service, limits)
-match the Carbonio admin console?
-
+> [!TIP]
+> **To find out.** Do the numbers (accounts per domain and per class of service, limits)
+> match the Carbonio admin console?
+> 
 ## 4. Logins and lockouts (open points 7, 28, 29)
 
 ```
@@ -119,10 +137,11 @@ diamante logins inactive --profile NAME --days 90
 diamante logins sessions --profile NAME --json
 ```
 
-To find out: is the last login of someone you know plausible? Is anyone who uses mail
-reported as "never logged in"? Are the session start and last-use dates right (this
-year, not 1970 or far in the future)?
-
+> [!TIP]
+> **To find out.** Is the last login of someone you know plausible? Is anyone who uses mail
+> reported as "never logged in"? Are the session start and last-use dates right (this
+> year, not 1970 or far in the future)?
+> 
 ## 5. Mail queues (open points 9, 10)
 
 ```
@@ -136,8 +155,9 @@ diamante queue show --server MTA-NAME --queue deferred --profile NAME --json
 diamante queue show --server MTA-NAME --queue deferred --filter todomain=example.net --profile NAME
 ```
 
-To find out: are the message dates right? Does the filter narrow the list?
-
+> [!TIP]
+> **To find out.** Are the message dates right? Does the filter narrow the list?
+> 
 ## 6. Reverse searches and who has access (open points 18, 22, 24)
 
 ```
@@ -152,9 +172,10 @@ diamante access folder user@example.org /Calendar --profile NAME
 domains it takes a while (Ctrl+C stops it; in the GUI, the Stop button of Reverse
 searches keeps the partial results).
 
-To find out: does it find the shares, the "send as" / "send on behalf of" rights and
-the forwarding to that person you know of (also forwarding with several addresses)?
-
+> [!TIP]
+> **To find out.** Does it find the shares, the "send as" / "send on behalf of" rights and
+> the forwarding to that person you know of (also forwarding with several addresses)?
+> 
 ## 7. Doctor and reports
 
 ```
@@ -163,20 +184,22 @@ diamante report inactive --profile NAME --format xlsx --output FOLDER
 diamante report dl --profile NAME --format xlsx --output FOLDER
 ```
 
-To find out: any false alarms in the Doctor? Do the reports open in Excel? (Keep the
-files local; describe what is wrong instead of sharing them.)
-
+> [!TIP]
+> **To find out.** Any false alarms in the Doctor? Do the reports open in Excel? (Keep the
+> files local; describe what is wrong instead of sharing them.)
+> 
 ### Unified quota (open point 30, Carbonio 26.06+)
 
 Open an account card (Accounts page), then its *Unified quota* tab; do the same on a
 class of service and on a domain. Compare with the account's *Storage Usage* in the
 Admin Panel.
 
-To find out: does it answer on the admin port, or with which error? If the Admin Panel
-calls another address (browser developer tools, Network, "quota"), write the part before
-`/admin/quota` in the profile (Storage Quota API address) and try again. Is the size
-"if in bytes" the one the Admin Panel shows?
-
+> [!TIP]
+> **To find out.** Does it answer on the admin port, or with which error? If the Admin Panel
+> calls another address (browser developer tools, Network, "quota"), write the part before
+> `/admin/quota` in the profile (Storage Quota API address) and try again. Is the size
+> "if in bytes" the one the Admin Panel shows?
+> 
 ### Console functions that only read (new in 1.4.0)
 
 In the graphical interface, always with write mode off:
@@ -201,8 +224,9 @@ diamante mailbox search --profile NAME-USER --query "in:inbox" --limit 5 --json
 diamante calendar freebusy user@example.org colleague@example.org --profile NAME
 ```
 
-To find out: are the message dates right? Does the free/busy match the calendars?
-
+> [!TIP]
+> **To find out.** Are the message dates right? Does the free/busy match the calendars?
+> 
 ## Left out on purpose
 
 Open points 8, 11, 12, 20, 25, 26 and 27 can be checked only by **writing** to the

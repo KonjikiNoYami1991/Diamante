@@ -23,6 +23,7 @@ def test_license_and_notice():
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     assert diamante.TRADEMARK_NOTICE in readme
     assert diamante.TAGLINE in readme
+    assert diamante.TRADEMARK_NOTICE in (ROOT / "README.it.md").read_text(encoding="utf-8")
 
 
 def test_fixtures_only_use_example_domains():

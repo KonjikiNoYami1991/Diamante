@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
-GUIDES = ("CONTRIBUTING", "SECURITY", "docs/SOURCES", "docs/REAL_SERVER_CHECKS")
+GUIDES = ("README", "CONTRIBUTING", "SECURITY", "docs/SOURCES", "docs/REAL_SERVER_CHECKS")
 
 
 def shape(text: str) -> dict[str, object]:
@@ -19,6 +19,8 @@ def shape(text: str) -> dict[str, object]:
         "items": len(re.findall(r"^\s*(?:-|\d+\.) ", prose, re.MULTILINE)),
         "table rows": len(re.findall(r"^\|", prose, re.MULTILINE)),
         "sections to open": prose.count("<details>"),
+        "notes": re.findall(r"^> \[!(\w+)\]", prose, re.MULTILINE),
+        "pictures": prose.count("<img "),
         "code": [re.sub(r"\s+# .*", "", block) for block in code],
     }
 
@@ -29,24 +31,19 @@ def test_guides_match(name):
     italian = (ROOT / f"{name}.it.md").read_text(encoding="utf-8")
     assert shape(english) == shape(italian)
     file = Path(name).name
-    assert f"[Italiano]({file}.it.md)" in english and f"[English]({file}.md)" in italian
+    assert f'<a href="{file}.it.md">Italiano</a>' in english
+    assert f'<a href="{file}.md">English</a>' in italian
 
 
-def part(text: str, start: str, end: str) -> str:
-    return text[text.index(start) : text.index(end, text.index(start))]
-
-
-def test_readme_command_line_and_limits_match():
-    text = (ROOT / "README.md").read_text(encoding="utf-8")
-    pairs = (
-        (("\n## Command line", "\n## Carbonio"), ("\n### Riga di comando", "\n### Versioni")),
-        (("\n## Carbonio", "\n## Development"), ("\n### Versioni", "\n### Sviluppo")),
-        (("\n## Development", "\n---"), ("\n### Sviluppo", "\n---")),
-    )
-    for english, italian in pairs:
-        one, two = shape(part(text, *english)), shape(part(text, *italian))
-        one.pop("headings"), two.pop("headings")
-        assert one == two
+@pytest.mark.parametrize("name", (*GUIDES, "CHANGELOG"))
+@pytest.mark.parametrize("suffix", (".md", ".it.md"))
+def test_local_links_and_pictures_exist(name, suffix):
+    path = ROOT / f"{name}{suffix}"
+    text = path.read_text(encoding="utf-8")
+    found = re.findall(r"\]\(([^)\s]+)\)|(?:href|src|srcset)=\"([^\"]+)\"", text)
+    for link in (a or b for a, b in found):
+        if not link.startswith(("https://", "#")):
+            assert (path.parent / link.split("#")[0]).exists(), link
 
 
 def test_changelogs_match_since_1_3_0():
