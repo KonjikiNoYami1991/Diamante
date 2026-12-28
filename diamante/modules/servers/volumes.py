@@ -18,7 +18,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from diamante.core.auth import NS_ADMIN
-from diamante.core.i18n import t
+from diamante.core.i18n import t, tr
 from diamante.core.soap import SoapClient
 from diamante.core.values import as_bool, as_int, as_list, human_size
 from diamante.core.writes import PlannedChange
@@ -68,7 +68,7 @@ def _checked(name: str, rootpath: str, kind: int, threshold: int) -> tuple[str, 
     if not rootpath.startswith("/") or ".." in rootpath.split("/"):
         raise ValueError(t("vol.err.path"))
     if kind not in TYPES:
-        raise ValueError(f"Unknown volume type: {kind}")
+        raise ValueError(tr("Unknown volume type: {kind}", kind=kind))
     if threshold < 0:
         raise ValueError(t("vol.err.threshold"))
     return name, rootpath
@@ -91,7 +91,7 @@ def create_volume(
 def modify_volume(client: SoapClient, volume_id: int, changes: dict[str, Any]) -> None:
     allowed = {"name", "rootpath", "compressBlobs", "compressionThreshold"}
     if not changes or set(changes) - allowed:
-        raise ValueError("Nothing to modify, or a field Diamante does not change.")
+        raise ValueError(tr("Nothing to modify, or a field Diamante does not change."))
     client.call(
         "ModifyVolumeRequest",
         NS_ADMIN,

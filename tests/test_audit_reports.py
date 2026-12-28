@@ -346,6 +346,7 @@ def test_progress_is_reported(admin_profile, mocked):
     assert seen == [(1, 2, "a@example.org"), (2, 2, "b@example.org")]
 
 
+@pytest.mark.usefixtures("english")
 def test_build_ignores_parameters_of_other_reports(admin_profile, mocked):
     mocked.on("GetAllDomainsRequest", domains_env())
     report = collectors.build("quota", client(admin_profile), days=10, include_mailboxes=True)

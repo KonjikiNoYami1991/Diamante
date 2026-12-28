@@ -15,6 +15,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from diamante.core.auth import NS_ADMIN, scalar
+from diamante.core.i18n import tr
 from diamante.core.soap import SoapClient
 from diamante.core.values import as_bool, as_list, attrs_dict, first
 
@@ -84,10 +85,25 @@ _EMAIL = re.compile(r"^[^@\s,;<>\"]+@[A-Za-z0-9](?:[A-Za-z0-9.-]*[A-Za-z0-9])?$"
 AttrValue = str | list[str]
 
 
+# What an address can be, as named in the error (translated by ``tr``).
+ADDRESS_OF = (
+    "address",
+    "account",
+    "list",
+    "resource",
+    "alias",
+    "member",
+    "delegate",
+    "grantee",
+    "mailbox",
+    "domain",
+)
+
+
 def validate_email(value: str, what: str = "address") -> str:
     value = value.strip()
     if not _EMAIL.match(value):
-        raise ValueError(f"Invalid {what}: {value!r}")
+        raise ValueError(tr("Invalid {what}: {value!r}", what=tr(what), value=value))
     return value
 
 
@@ -154,7 +170,7 @@ def attr_list(attrs: dict[str, AttrValue]) -> list[dict[str, str]]:
     out = []
     for name, value in attrs.items():
         if name not in EDITABLE_ATTRS and name not in _feature_names():
-            raise ValueError(f"Attribute not editable with Diamante: {name}")
+            raise ValueError(tr("Attribute not editable with Diamante: {name}", name=name))
         values = value if isinstance(value, list) else [value]
         for v in values or [""]:
             out.append({"n": name, "_content": v})
@@ -260,7 +276,7 @@ def create_account(
 
 def modify_account(client: SoapClient, account_id: str, attrs: dict[str, AttrValue]) -> None:
     if not attrs:
-        raise ValueError("Nothing to modify.")
+        raise ValueError(tr("Nothing to modify."))
     client.call(
         "ModifyAccountRequest",
         NS_ADMIN,
@@ -366,7 +382,7 @@ def _right_body(
     account: str, grantee: str, grantee_type: str, right: str, deny: bool = False
 ) -> dict[str, Any]:
     if right not in SEND_RIGHTS:
-        raise ValueError(f"Right not managed by Diamante: {right}")
+        raise ValueError(tr("Right not managed by Diamante: {right}", right=right))
     right_node: dict[str, Any] = {"_content": right}
     if deny:
         right_node["deny"] = 1

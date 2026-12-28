@@ -366,3 +366,15 @@ def test_smoke_test_entry(qapp, config_dir, monkeypatch):
     with pytest.raises(SystemExit) as stop:
         qt_app.main()
     assert stop.value.code == 0
+
+
+def test_qt_own_texts_follow_the_language(qapp):
+    from PySide6.QtCore import QCoreApplication
+
+    from diamante.qt.qttexts import translate_qt
+
+    def copy() -> str:
+        return QCoreApplication.translate("QWidgetTextControl", "&Copy")
+
+    assert translate_qt("it") and copy() == "&Copia"
+    assert translate_qt("en") and copy() == "&Copy"

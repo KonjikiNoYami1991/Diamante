@@ -29,6 +29,7 @@ from diamante.cli.doctor_cmd import doctor_app
 from diamante.cli.domains_cmd import cos_app, domains_app
 from diamante.cli.find_cmd import find_app
 from diamante.cli.history_cmd import history_app
+from diamante.cli.localize import localized
 from diamante.cli.logins_cmd import logins_app
 from diamante.cli.mailbox_cmd import mailbox_app
 from diamante.cli.onboard_cmd import onboard_app
@@ -39,7 +40,7 @@ from diamante.cli.watch_cmd import watch_app
 from diamante.core import secrets
 from diamante.core.connection import check_connection
 from diamante.core.errors import ConfigError, DiamanteError
-from diamante.core.i18n import set_language, t
+from diamante.core.i18n import set_language, t, tr
 from diamante.core.profiles import (
     SUGGESTED_ADMIN_PORT,
     SUGGESTED_TIMEOUT,
@@ -160,8 +161,8 @@ def _main(
 @app.command()
 def version() -> None:
     """Show version and legal notice."""
-    typer.echo(f"{APP_NAME} {__version__} - {TAGLINE}")
-    typer.echo(TRADEMARK_NOTICE)
+    typer.echo(f"{APP_NAME} {__version__} - {tr(TAGLINE)}")
+    typer.echo(tr(TRADEMARK_NOTICE))
 
 
 # --------------------------------------------------------------------------- profiles
@@ -184,9 +185,9 @@ def profile_list(
         port = p.admin_port if p.use_admin else p.user_port
         flags = []
         if p.tls_mode is TlsMode.INSECURE:
-            flags.append("TLS-INSECURE")
+            flags.append(tr("TLS-INSECURE"))
         if p.write_mode_enabled:
-            flags.append("WRITE")
+            flags.append(tr("WRITE"))
         if not secrets.has_password(p.id):
             flags.append(t("cli.no_password_flag"))
         extra = f"  [{', '.join(flags)}]" if flags else ""
@@ -912,7 +913,7 @@ def safe_streams() -> None:
 def run() -> None:
     safe_streams()
     set_language(load_settings().language)
-    app()
+    localized(app)()
 
 
 if __name__ == "__main__":

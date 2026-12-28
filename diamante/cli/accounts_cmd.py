@@ -16,7 +16,7 @@ import typer
 
 from diamante.core import secrets
 from diamante.core.errors import ConfigError, DiamanteError
-from diamante.core.i18n import t
+from diamante.core.i18n import t, tr
 from diamante.core.profiles import Profile, ProfileStore
 from diamante.core.redact import redact
 from diamante.core.soap import SoapClient
@@ -221,7 +221,7 @@ def create(
             if not match:
                 raise ValueError(t("account.unknown_cos", name=cos))
             attrs["zimbraCOSId"] = match[0].id
-        shown = None if no_password else (password or "(dry run)")
+        shown = None if no_password else (password or tr("(dry run)"))
         return plans.plan_create(name, password=shown, attrs=attrs, cos_name=cos)
 
     def show_password() -> None:
@@ -339,7 +339,7 @@ def password(
 ) -> None:
     """Reset the password (the old one cannot be restored)."""
     if dry_run:
-        new = "(dry run)"
+        new = tr("(dry run)")
     elif generate:
         new = plans.generate_password()
     else:

@@ -17,6 +17,7 @@ from dataclasses import dataclass, field
 
 from diamante.core import secrets
 from diamante.core.errors import ConfigError
+from diamante.core.i18n import tr
 
 SAME = "same"
 DIFFERENT = "different"
@@ -167,10 +168,10 @@ def compare(
     attributes); attribute names ending in ``Timestamp`` are left out with them.
     """
     if len(entities) < 2:
-        raise ValueError("At least two objects are needed for a comparison.")
+        raise ValueError(tr("At least two objects are needed for a comparison."))
     kinds = {e.kind for e in entities}
     if len(kinds) != 1:
-        raise ValueError("Objects of different kinds cannot be compared.")
+        raise ValueError(tr("Objects of different kinds cannot be compared."))
     hidden = hidden or {}
     section_ids: list[str] = []
     for entity in entities:
@@ -184,6 +185,22 @@ def compare(
         )
         sections.append(Section(sid, rows, skipped))
     return Comparison(kinds.pop(), entities, sections)
+
+
+# Words Diamante itself puts among the values read (kept in English in snapshots and JSON,
+# so that they compare the same in every language).
+OWN_WORDS = ("(permission denied)", "public", "all users", "domain", "guest")
+
+
+def display_key(key: str) -> str:
+    """A row's key as shown: the grantee of a shared folder in the chosen language."""
+    head, arrow, grantee = key.rpartition(" → ")
+    return f"{head}{arrow}{tr(grantee)}" if arrow and grantee in OWN_WORDS else key
+
+
+def shown_values(row: Row, present: str = "✓") -> list[str]:
+    """``display_values`` for people: Diamante's own words in the chosen language."""
+    return [tr(c) if c in OWN_WORDS else c for c in display_values(row, present)]
 
 
 def display_values(row: Row, present: str = "✓") -> list[str]:

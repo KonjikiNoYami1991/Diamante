@@ -13,6 +13,7 @@ from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from diamante.core.errors import DiamanteError, PermissionDenied
+from diamante.core.i18n import tr
 from diamante.core.profiles import Profile
 from diamante.core.redact import redact
 from diamante.core.soap import SoapClient
@@ -192,7 +193,7 @@ def grants_report(
         except PermissionDenied:
             if i == 1:
                 raise
-            errors.append({"item": item, "error": "permission denied"})
+            errors.append({"item": item, "error": tr("permission denied")})
             continue
         except DiamanteError as exc:
             errors.append(_err(item, exc))
@@ -224,7 +225,7 @@ def shares_report(
         except PermissionDenied:
             if i == 1:
                 raise
-            errors.append({"item": acc.name, "error": "permission denied"})
+            errors.append({"item": acc.name, "error": tr("permission denied")})
             continue
         except DiamanteError as exc:
             errors.append(_err(acc.name, exc))
@@ -267,7 +268,7 @@ def dl_report(
         except PermissionDenied:
             if i == 1:
                 raise
-            errors.append({"item": dl.name, "error": "permission denied"})
+            errors.append({"item": dl.name, "error": tr("permission denied")})
             continue
         except DiamanteError as exc:
             errors.append(_err(dl.name, exc))
@@ -343,7 +344,7 @@ def quota_report(
         except PermissionDenied:
             if i == 1:
                 raise
-            errors.append({"item": d, "error": "permission denied"})
+            errors.append({"item": d, "error": tr("permission denied")})
         except DiamanteError as exc:
             errors.append(_err(d, exc))
     rows.sort(key=lambda r: (-(r["percent"] or -1), -r["used"], r["name"]))
@@ -387,7 +388,7 @@ def build(
     report_id: str, client: SoapClient, *, control: RunControl | None = None, **params: Any
 ) -> Report:
     if report_id not in BUILDERS:
-        raise ValueError(f"Unknown report: {report_id}")
+        raise ValueError(tr("Unknown report: {report_id}", report_id=report_id))
     accepted = {k: v for k, v in params.items() if k in REPORT_PARAMS[report_id] and v is not None}
     return BUILDERS[report_id](client, control=control, **accepted)
 

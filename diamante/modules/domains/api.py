@@ -40,6 +40,7 @@ from typing import Any
 from diamante.core.attrcat import Attr, Values, load
 from diamante.core.auth import NS_ADMIN
 from diamante.core.errors import DiamanteError
+from diamante.core.i18n import tr
 from diamante.core.redact import redact
 from diamante.core.scope import scope_of
 from diamante.core.soap import SoapClient
@@ -324,7 +325,7 @@ def get_domain(client: SoapClient, name: str) -> Domain:
     )
     nodes = _nodes(resp, "domain")
     if not nodes:
-        raise ValueError(f"Domain not found: {name}")
+        raise ValueError(tr("Domain not found: {name}", name=name))
     return _domain(nodes[0])
 
 
@@ -364,7 +365,7 @@ def get_cos(client: SoapClient, name: str) -> Cos:
     resp = client.call("GetCosRequest", NS_ADMIN, {"cos": {"by": "name", "_content": name}})
     nodes = _nodes(resp, "cos")
     if not nodes:
-        raise ValueError(f"Class of service not found: {name}")
+        raise ValueError(tr("Class of service not found: {name}", name=name))
     return _cos(nodes[0])
 
 
@@ -487,7 +488,7 @@ def _elements(attrs: dict[str, list[str]], allowed: frozenset[str]) -> list[dict
     out = []
     for name, values in attrs.items():
         if name not in allowed:
-            raise ValueError(f"Attribute not editable with Diamante: {name}")
+            raise ValueError(tr("Attribute not editable with Diamante: {name}", name=name))
         for v in values or [""]:
             out.append({"n": name, "_content": v})
     return out
@@ -496,7 +497,7 @@ def _elements(attrs: dict[str, list[str]], allowed: frozenset[str]) -> list[dict
 def modify_domain(client: SoapClient, domain_id: str, attrs: dict[str, list[str]]) -> None:
     """ModifyDomain: an empty value removes the attribute."""
     if not attrs:
-        raise ValueError("Nothing to modify.")
+        raise ValueError(tr("Nothing to modify."))
     client.call(
         "ModifyDomainRequest",
         NS_ADMIN,
@@ -508,7 +509,7 @@ def modify_domain(client: SoapClient, domain_id: str, attrs: dict[str, list[str]
 def modify_cos(client: SoapClient, cos_id: str, attrs: dict[str, list[str]]) -> None:
     """ModifyCos (``id`` is an element there): an empty value removes the attribute."""
     if not attrs:
-        raise ValueError("Nothing to modify.")
+        raise ValueError(tr("Nothing to modify."))
     client.call(
         "ModifyCosRequest",
         NS_ADMIN,
@@ -521,7 +522,7 @@ def validate_domain_name(name: str) -> str:
     """A domain name in lower case (an internationalised one in its ``xn--`` form)."""
     name = name.strip().lower().rstrip(".")
     if len(name) > 253 or not _DOMAIN_NAME.match(name):
-        raise ValueError(f"Invalid domain name: {name!r}")
+        raise ValueError(tr("Invalid domain name: {name!r}", name=name))
     return name
 
 
@@ -529,7 +530,7 @@ def validate_cos_name(name: str) -> str:
     """Letters, digits, dot, dash and underscore (Diamante's own, careful rule)."""
     name = name.strip()
     if not _COS_NAME.match(name):
-        raise ValueError(f"Invalid class of service name: {name!r}")
+        raise ValueError(tr("Invalid class of service name: {name!r}", name=name))
     return name
 
 

@@ -15,7 +15,7 @@ import typer
 from diamante.cli.compare_cmd import print_comparison
 from diamante.core import secrets
 from diamante.core.errors import ConfigError, DiamanteError
-from diamante.core.i18n import t
+from diamante.core.i18n import t, tr
 from diamante.core.profiles import Profile, ProfileStore
 from diamante.core.redact import redact
 from diamante.core.tls import TlsMode
@@ -222,7 +222,7 @@ def clone_cmd(
         password = plans.generate_password()
     elif not no_password and not dry_run:
         password = typer.prompt(t("cli.password_prompt"), hide_input=True, confirmation_prompt=True)
-    shown = None if no_password else (password or "(dry run)")
+    shown = None if no_password else (password or tr("(dry run)"))
     with _sessions(src_profile, dst_profile) as sessions:
         try:
             snap = align.read_snapshot(sessions.get(src_profile), src_profile, "account", source)

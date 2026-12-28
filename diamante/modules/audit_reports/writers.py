@@ -18,7 +18,7 @@ from reportlab.lib.units import mm
 from reportlab.platypus import LongTable, Paragraph, SimpleDocTemplate, Spacer, TableStyle
 
 from diamante import APP_NAME, TRADEMARK_NOTICE, __version__
-from diamante.core.i18n import t
+from diamante.core.i18n import t, tr
 from diamante.modules.audit_reports.model import Column, Report
 
 PDF_MAX_ROWS = 5000
@@ -126,7 +126,7 @@ def write_xlsx(report: Report, path: Path) -> Path:
         info.merge_cells(start_row=row, start_column=1, end_row=row, end_column=4)
         info.row_dimensions[row].height = 45
         row += 1
-    info.cell(row=row + 1, column=1, value=TRADEMARK_NOTICE).font = Font(italic=True, size=8)
+    info.cell(row=row + 1, column=1, value=tr(TRADEMARK_NOTICE)).font = Font(italic=True, size=8)
     info.column_dimensions["A"].width = 32
     info.column_dimensions["B"].width = 60
 
@@ -218,7 +218,7 @@ def write_pdf(report: Report, path: Path) -> Path:
             )
         )
         story.append(lt)
-    story += [Spacer(1, 6 * mm), _para(TRADEMARK_NOTICE, cell)]
+    story += [Spacer(1, 6 * mm), _para(tr(TRADEMARK_NOTICE), cell)]
 
     path.parent.mkdir(parents=True, exist_ok=True)
     doc = SimpleDocTemplate(
@@ -244,5 +244,5 @@ def write(report: Report, folder: Path, formats: tuple[str, ...] = FORMATS) -> l
         elif fmt == "pdf":
             out.append(write_pdf(report, target))
         else:
-            raise ValueError(f"Unknown format: {fmt}")
+            raise ValueError(tr("Unknown format: {fmt}", fmt=fmt))
     return out

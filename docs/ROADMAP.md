@@ -1,5 +1,7 @@
 # Diamante roadmap
 
+**English** · [Italiano](ROADMAP.it.md)
+
 Each milestone lists scope, the SOAP requests involved (checked against the official
 Carbonio SOAP API reference before implementation), required rights, acceptance criteria
 and tests. A milestone is done when tests are green, ruff is clean, README and CHANGELOG
@@ -34,7 +36,7 @@ The points to verify on a real server by reading are checked with the commands i
 | 2 | 2FA / TOTP | Deferred; fault mapped to a clear "not supported yet" error (code mapping best-effort). Carbonio 26.06 (CO-3809): `AuthRequest` can no longer skip the second factor, so an account with 2FA on cannot sign in to Diamante. The reference 4.36.3 documents no 2FA field in either `AuthRequest` → support needs the maintainer's decision and a documented flow |
 | 3 | CSRF | `csrfTokenSecured` not requested; header token only |
 | 4 | `targetServer` in the JSON header (GetQuotaUsage) | Avoided: quota is read per domain with `allServers=1` (documented) |
-| 5 | Exact delegated-admin rights per request | Undocumented → runtime detection. M19: `GetAllEffectiveRights` (grantee = the account itself) gives the domains and objects with rights; the admin `AuthResponse` carries no role, a non-admin gets `service.PERM_DENIED`; a delegated admin that cannot `GetAccount` itself is taken as delegated Domain lists (Domains, Doctor, Reports, `check quota|doctor|dns|domain-limits|forecast`) are filtered by Diamante to the domains found, with a visible line; not filtered with rights on every domain or when the rights could not be read (then a line says so); whether the server already filters `GetAllDomains` is not documented. Verified on a real server (SOAP 4.36.6, 2026-12-15): detection works (`whoami`), and `GetAllDomains` / `GetAllCos` already return only the delegated admin's domains and classes of service; Diamante's filter stays as a safety net |
+| 5 | Exact delegated-admin rights per request | Undocumented → runtime detection. M19: `GetAllEffectiveRights` (grantee = the account itself) gives the domains and objects with rights; the admin `AuthResponse` carries no role, a non-admin gets `service.PERM_DENIED`; a delegated admin that cannot `GetAccount` itself is taken as delegated. Domain lists (Domains, Doctor, Reports, `check quota\|doctor\|dns\|domain-limits\|forecast`) are filtered by Diamante to the domains found, with a visible line; not filtered with rights on every domain or when the rights could not be read (then a line says so); whether the server already filters `GetAllDomains` is not documented. Verified on a real server (SOAP 4.36.6, 2026-12-15): detection works (`whoami`), and `GetAllDomains` / `GetAllCos` already return only the delegated admin's domains and classes of service; Diamante's filter stays as a safety net |
 | 6 | Meaning of `GetServiceStatus` status text ("0 \| 1") | Assumed 1 = running (Zimbra convention, maintainer-approved) → verify on a real server |
 | 7 | `zimbraLastLogonTimestamp` accuracy | Documented as a rough estimate (updated at most every `zimbraLastLogonTimestampFrequency`); the report says so |
 | 8 | `MailQueueAction by="id"`: JSON form of the ID list undocumented | Comma separated IDs as the text of `action` (`_content`), maintainer-approved → verify on a real server |
@@ -970,3 +972,13 @@ policies and service credentials (`carbonio auth ...`), white-label logos upload
 - What a form of the card already edits is not repeated in the tree
   (`ACCOUNT_ELSEWHERE`, `COS_ELSEWHERE`, `domain_labels.ELSEWHERE`); the administrator
   flags of an account stay out until the Administrators page (step 5).
+
+## After 1.4.0 — both languages everywhere
+
+**Progress**:
+- ✅ Italian and English everywhere (maintainer 2026-12-28: "put both languages everywhere,
+  especially where one is missing"): Italian changelog from 0.1.0, ROADMAP and TODO in Italian;
+  command help, errors and check results in the language of the settings (`core/i18n.tr`,
+  `locales/source.it.json`, `cli/localize.py`), Qt's own texts (`qt/qttexts.py`). Still
+  English: code, commits, `CLAUDE.md` (instructions for the tool), `LICENSE` (legal text),
+  names and values read by programs (`--json`, Nagios states, perfdata).

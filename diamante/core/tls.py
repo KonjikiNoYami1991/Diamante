@@ -6,6 +6,7 @@ from enum import StrEnum
 from pathlib import Path
 
 from diamante.core.errors import ConfigError
+from diamante.core.i18n import tr
 
 
 class TlsMode(StrEnum):
@@ -22,10 +23,10 @@ def requests_verify(mode: TlsMode | str, ca_bundle_path: str | None = None) -> b
     if mode is TlsMode.INSECURE:
         return False
     if not ca_bundle_path:
-        raise ConfigError("TLS mode 'ca_bundle' requires a CA bundle path")
+        raise ConfigError(tr("TLS mode 'ca_bundle' requires a CA bundle path"))
     path = Path(ca_bundle_path).expanduser()
     if not path.is_file():
-        raise ConfigError(f"CA bundle not found: {path}")
+        raise ConfigError(tr("CA bundle not found: {path}", path=path))
     return str(path)
 
 

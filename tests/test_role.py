@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import json
 
+import pytest
 import responses
 from typer.testing import CliRunner
 
@@ -134,6 +135,7 @@ def test_delegated_admin_that_cannot_read_itself(admin_profile):
     assert any("GetAccount" in note for note in found.notes)
 
 
+@pytest.mark.usefixtures("english")
 @responses.activate
 def test_plain_user_falls_back_to_the_user_login(admin_profile):
     admin = SoapRouter().on(

@@ -23,6 +23,23 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- **The command line in Italian and English**: help of every command, headings, usage errors,
+  error messages and the summary line of the checks follow the language chosen in the settings
+  (Italian by default). Before, they were in English only.
+- The menus of text boxes and the other texts of Qt itself are in the chosen language too, like
+  the tagline and the trademark notice in the window and in the reports.
+
+### Changed
+- **Monitoring**: the words after the state in `diamante check …` are now in the chosen language.
+  States (`OK`, `WARNING`, `CRITICAL`, `UNKNOWN`), exit codes, performance data and the names in
+  `--json` do not change: a monitor that searches the English words must use those, or set the
+  language to English.
+
+### Documentation
+- The changelog is in Italian from the first version, and the roadmap and the to-do list have an
+  Italian page too. Tests check that no text exists in one language only.
+
 ## [1.4.0] - 2026-12-28 — what the admin console does, on your desktop
 
 ### Before you use it

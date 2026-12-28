@@ -15,6 +15,7 @@ from typing import Any
 import requests
 
 from diamante.core.errors import DiamanteError, PermissionDenied
+from diamante.core.i18n import tr
 from diamante.core.profiles import Profile
 from diamante.core.redact import redact
 from diamante.core.soap import SoapClient
@@ -88,7 +89,9 @@ def _level(value: float, warn: float | None, crit: float | None) -> Status:
 
 def _validate(warn: float | None, crit: float | None) -> None:
     if warn is not None and crit is not None and warn > crit:
-        raise ThresholdError(f"warning threshold {warn} is greater than critical {crit}")
+        raise ThresholdError(
+            tr("warning threshold {warn} is greater than critical {crit}", warn=warn, crit=crit)
+        )
 
 
 def unknown(check: str, message: str) -> CheckResult:
@@ -99,7 +102,7 @@ def unknown(check: str, message: str) -> CheckResult:
 def eval_health(client: SoapClient) -> CheckResult:
     healthy = api.check_health(client)
     status = Status.OK if healthy else Status.CRITICAL
-    summary = "server reports healthy" if healthy else "server reports NOT healthy"
+    summary = tr("server reports healthy") if healthy else tr("server reports NOT healthy")
     return CheckResult(
         "health", status, summary, [Perf("healthy", int(healthy))], {"healthy": healthy}
     )
@@ -111,15 +114,21 @@ def eval_services(
     _validate(warn, crit)
     statuses = api.service_status(client)
     if not statuses:
-        return unknown("services", "no service status returned (is status collection running?)")
+        return unknown("services", tr("no service status returned (is status collection running?)"))
     down = [s for s in statuses if not s.running]
     status = _level(len(down), warn, crit)
     if down:
         names = ", ".join(f"{s.service}@{s.server}" for s in down[:5])
-        more = f" (+{len(down) - 5} more)" if len(down) > 5 else ""
-        summary = f"{len(down)}/{len(statuses)} services down: {names}{more}"
+        more = tr(" (+{count} more)", count=len(down) - 5) if len(down) > 5 else ""
+        summary = tr(
+            "{count}/{count2} services down: {names}{more}",
+            count=len(down),
+            count2=len(statuses),
+            names=names,
+            more=more,
+        )
     else:
-        summary = f"all {len(statuses)} services running"
+        summary = tr("all {count} services running", count=len(statuses))
     return CheckResult(
         "services",
         status,
@@ -133,7 +142,7 @@ def eval_queue(client: SoapClient, warn: float | None, crit: float | None) -> Ch
     _validate(warn, crit)
     servers = api.server_names(client, "mta")
     if not servers:
-        return unknown("queue", "no MTA server found")
+        return unknown("queue", tr("no MTA server found"))
     infos = api.mail_queues_parallel(client, servers)
     ok_infos = [i for i in infos if i.error is None]
     errors = [i for i in infos if i.error is not None]
@@ -143,13 +152,15 @@ def eval_queue(client: SoapClient, warn: float | None, crit: float | None) -> Ch
     if ok_infos:
         worst = max(ok_infos, key=lambda i: i.total)
         detail = ", ".join(f"{k} {v}" for k, v in sorted(worst.queues.items()) if v)
-        summary = f"max {worst.total} messages on {worst.server}" + (
+        summary = tr("max {total} messages on {server}", total=worst.total, server=worst.server) + (
             f" ({detail})" if detail else ""
         )
     else:
-        summary = "no queue information"
+        summary = tr("no queue information")
     if errors:
-        summary += f"; {len(errors)} server(s) not readable: " + ", ".join(e.server for e in errors)
+        summary += tr("; {count} server(s) not readable: ", count=len(errors)) + ", ".join(
+            e.server for e in errors
+        )
     perf = [Perf(i.server, i.total, warn, crit) for i in ok_infos]
     return CheckResult(
         "queue",
@@ -171,7 +182,7 @@ def eval_quota(
     _validate(warn, crit)
     domains = api.domain_names(client)
     if not domains:
-        return unknown("quota", "no domain found")
+        return unknown("quota", tr("no domain found"))
     floor = warn if warn is not None else crit if crit is not None else 0.0
     found: list[api.QuotaEntry] = []
     fullest: list[api.QuotaEntry] = []
@@ -202,19 +213,30 @@ def eval_quota(
     unlimited = not found and not fullest and not errors
     largest = _largest(client, domains, top) if unlimited and top else []
     if over_warn:
-        summary = f"{len(over_warn)} account(s) >= {warn:g}% (max {max_pct:.1f}% {ranked[0].name})"
+        summary = tr(
+            "{count} account(s) >= {warn:g}% (max {max_pct:.1f}% {name})",
+            count=len(over_warn),
+            warn=warn,
+            max_pct=max_pct,
+            name=ranked[0].name,
+        )
     elif unlimited:  # no percentage to show: GetQuotaUsage gives no limit (open point 30)
-        summary = (
-            f"no quota limit from GetQuotaUsage in {len(domains)} domain(s), "
-            f"{accounts} account(s): unlimited, or the unified quota of Carbonio 26.06+ "
-            "(shown in the account, domain and class of service cards)"
+        summary = tr(
+            "no quota limit from GetQuotaUsage in {count} domain(s), {accounts} account(s): "
+            "unlimited, or the unified quota of Carbonio 26.06+ (shown in the account, "
+            "domain and class of service cards)",
+            count=len(domains),
+            accounts=accounts,
         )
     else:
-        summary = (
-            f"no account above {floor:g}% of quota in {len(domains)} domain(s), max {max_pct:.1f}%"
+        summary = tr(
+            "no account above {floor:g}% of quota in {count} domain(s), max {max_pct:.1f}%",
+            floor=floor,
+            count=len(domains),
+            max_pct=max_pct,
         )
     if errors:
-        summary += f"; {len(errors)} domain(s) not readable"
+        summary += tr("; {count} domain(s) not readable", count=len(errors))
     listed = ranked[: max(top, len(over_warn))] if top else over_warn
     return CheckResult(
         "quota",
@@ -279,11 +301,11 @@ def evaluate(
             return eval_queue(client, warn, crit)
         if check == "quota":
             return eval_quota(client, warn, crit, **kw)
-        return unknown(check, f"unknown check '{check}'")
+        return unknown(check, tr("unknown check '{check}'", check=check))
     except ThresholdError as exc:
         return unknown(check, str(exc))
     except PermissionDenied as exc:
-        return unknown(check, f"insufficient rights: {redact(str(exc))}")
+        return unknown(check, tr("insufficient rights: {redact}", redact=redact(str(exc))))
     except DiamanteError as exc:
         return unknown(check, str(redact(str(exc))))
 
@@ -299,7 +321,7 @@ def run_check(
 ) -> CheckResult:
     warn, crit = thresholds_for(check, profile, warn, crit)
     if not profile.use_admin:
-        return unknown(check, "this check needs an admin profile")
+        return unknown(check, tr("this check needs an admin profile"))
     try:
         with SoapClient(profile, password_provider, session=session) as client:
             return evaluate(check, client, warn, crit)

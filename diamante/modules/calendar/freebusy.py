@@ -9,6 +9,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import date, datetime, time, timedelta
 
+from diamante.core.i18n import tr
 from diamante.modules.calendar.api import Slot
 
 BUSY_KINDS = frozenset({"busy", "unavailable"})
@@ -30,11 +31,11 @@ class Window:
 
     def __post_init__(self) -> None:
         if self.days < 1 or self.days > 62:
-            raise ValueError("Days must be between 1 and 62.")
+            raise ValueError(tr("Days must be between 1 and 62."))
         if self.day_end <= self.day_start:
-            raise ValueError("The working day must end after it starts.")
+            raise ValueError(tr("The working day must end after it starts."))
         if self.step_minutes not in (15, 30, 60):
-            raise ValueError("Step must be 15, 30 or 60 minutes.")
+            raise ValueError(tr("Step must be 15, 30 or 60 minutes."))
 
     def dates(self) -> list[date]:
         out = []

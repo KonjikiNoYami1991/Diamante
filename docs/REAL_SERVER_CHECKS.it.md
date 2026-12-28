@@ -19,7 +19,7 @@
 
 Ogni richiesta di Diamante è scritta dalla documentazione ufficiale delle API e provata solo con
 risposte simulate. Questo elenco controlla, su un server reale, i punti aperti della
-[ROADMAP](ROADMAP.md) (in inglese) segnati "→ verify on a real server" che si possono
+[ROADMAP](ROADMAP.it.md) segnati "→ verificare su un server reale" che si possono
 verificare **leggendo**. Tutti i comandi qui sotto sono in sola lettura: su Carbonio non cambia
 nulla. Tieni la **modalità scrittura spenta** nel profilo per tutta la prova; Diamante rifiuta
 comunque ogni comando che scrive.
@@ -37,7 +37,7 @@ cartella condivisa.
 - Se un comando fallisce, rilancialo con `-v` subito dopo `diamante`
   (es. `diamante -v whoami --profile NAME`). Mostra le richieste e le risposte SOAP con token e
   password oscurati, ma con nomi e indirizzi reali: mascherali prima di condividerli.
-- Per ogni punto, annota nei "Open points" della ROADMAP cosa è stato trovato e la versione di
+- Per ogni punto, annota nei "Punti aperti" della ROADMAP cosa è stato trovato e la versione di
   Carbonio su cui è stato trovato.
 
 ## 0. Preparazione

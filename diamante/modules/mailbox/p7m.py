@@ -18,6 +18,8 @@ import binascii
 import re
 from dataclasses import dataclass
 
+from diamante.core.i18n import tr
+
 SIGNED_DATA_OID = bytes.fromhex("2a864886f70d010702")  # 1.2.840.113549.1.7.2
 MAX_DEPTH = 32  # nesting of BER elements
 MAX_LAYERS = 4  # .p7m.p7m... (countersigned files)
@@ -39,7 +41,7 @@ class _Node:
 
 def _length(data: bytes, pos: int) -> tuple[int | None, int]:
     if pos >= len(data):
-        raise P7mError("Truncated length")
+        raise P7mError(tr("Truncated length"))
     first = data[pos]
     pos += 1
     if first < 0x80:
@@ -48,15 +50,15 @@ def _length(data: bytes, pos: int) -> tuple[int | None, int]:
         return None, pos  # indefinite (BER)
     count = first & 0x7F
     if count > 8 or pos + count > len(data):
-        raise P7mError("Invalid length")
+        raise P7mError(tr("Invalid length"))
     return int.from_bytes(data[pos : pos + count], "big"), pos + count
 
 
 def _parse(data: bytes, pos: int, depth: int = 0) -> tuple[_Node, int]:
     if depth > MAX_DEPTH:
-        raise P7mError("Structure too deep")
+        raise P7mError(tr("Structure too deep"))
     if pos >= len(data):
-        raise P7mError("Truncated element")
+        raise P7mError(tr("Truncated element"))
     tag = data[pos]
     pos += 1
     if tag & 0x1F == 0x1F:  # high tag number: skip its continuation bytes
@@ -67,7 +69,7 @@ def _parse(data: bytes, pos: int, depth: int = 0) -> tuple[_Node, int]:
     constructed = bool(tag & 0x20)
     if length is None:
         if not constructed:
-            raise P7mError("Indefinite length on a primitive element")
+            raise P7mError(tr("Indefinite length on a primitive element"))
         children = []
         while True:
             if data[pos : pos + 2] == b"\x00\x00":
@@ -76,7 +78,7 @@ def _parse(data: bytes, pos: int, depth: int = 0) -> tuple[_Node, int]:
             children.append(child)
     end = pos + length
     if end > len(data):
-        raise P7mError("Element longer than the file")
+        raise P7mError(tr("Element longer than the file"))
     if not constructed:
         return _Node(tag, pos, end, None), end
     children = []
@@ -102,9 +104,9 @@ def _der(data: bytes) -> bytes:
     try:
         decoded = base64.b64decode(b"".join(text.split()), validate=True)
     except (binascii.Error, ValueError) as exc:
-        raise P7mError("Not a DER or Base64 CMS file") from exc
+        raise P7mError(tr("Not a DER or Base64 CMS file")) from exc
     if decoded[:1] != b"\x30":
-        raise P7mError("Not a CMS file")
+        raise P7mError(tr("Not a CMS file"))
     return decoded
 
 
@@ -113,28 +115,28 @@ def extract_once(data: bytes) -> bytes:
     root, _ = _parse(der, 0)
     kids = root.children or []
     if root.tag != _SEQUENCE or len(kids) < 2 or kids[0].tag != _OID:
-        raise P7mError("Not a CMS ContentInfo")
+        raise P7mError(tr("Not a CMS ContentInfo"))
     if der[kids[0].start : kids[0].end] != SIGNED_DATA_OID:
-        raise P7mError("Not CMS SignedData")
+        raise P7mError(tr("Not CMS SignedData"))
     explicit = kids[1]
     if explicit.tag != _CTX0 or not explicit.children:
-        raise P7mError("Missing SignedData")
+        raise P7mError(tr("Missing SignedData"))
     signed = explicit.children[0]
     parts = signed.children or []
     if signed.tag != _SEQUENCE or len(parts) < 3:
-        raise P7mError("Malformed SignedData")
+        raise P7mError(tr("Malformed SignedData"))
     encap = parts[2]
     eparts = encap.children or []
     if encap.tag != _SEQUENCE or not eparts or eparts[0].tag != _OID:
-        raise P7mError("Malformed encapsulated content")
+        raise P7mError(tr("Malformed encapsulated content"))
     if len(eparts) < 2:
-        raise P7mError("Detached signature: the signed file is not inside the .p7m")
+        raise P7mError(tr("Detached signature: the signed file is not inside the .p7m"))
     holder = eparts[1]
     if holder.tag != _CTX0 or not holder.children:
-        raise P7mError("Malformed encapsulated content")
+        raise P7mError(tr("Malformed encapsulated content"))
     octet = holder.children[0]
     if octet.tag not in (_OCTET, _OCTET_C):
-        raise P7mError("Encapsulated content is not an OCTET STRING")
+        raise P7mError(tr("Encapsulated content is not an OCTET STRING"))
     return _octets(der, octet)
 
 

@@ -8,7 +8,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from diamante.core.audit import AuditEntry, AuditLog
-from diamante.core.i18n import t
+from diamante.core.i18n import t, tr
 from diamante.core.profiles import Profile
 from diamante.core.soap import DelegatedClient, SoapClient
 from diamante.core.writes import PlannedChange, execute, require_write_mode
@@ -44,10 +44,10 @@ def open_mailbox(
     """
     if not needs_delegation(client):
         if account and account.strip().lower() != profile.username.strip().lower():
-            raise ValueError("A user profile can open only its own mailbox.")
+            raise ValueError(tr("A user profile can open only its own mailbox."))
         return client
     if not account:
-        raise ValueError("Give the account whose mailbox to open.")
+        raise ValueError(tr("Give the account whose mailbox to open."))
     account = validate_email(account, "account")
     require_write_mode(profile)
     session = DelegatedClient(client, account)

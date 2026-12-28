@@ -20,6 +20,7 @@ from pathlib import Path
 from typing import Any
 
 from diamante.core import paths
+from diamante.core.i18n import tr
 from diamante.core.profiles import Profile
 from diamante.modules.compare.diff import Entity
 
@@ -54,7 +55,9 @@ def _object_dir(profile: Profile, kind: str, name: str) -> Path:
 def save(entity: Entity, profile: Profile, *, now: datetime | None = None) -> Path:
     """Write ``entity`` as a new snapshot (atomic); returns the file."""
     if entity.kind not in KINDS:
-        raise SnapshotError(f"Objects of kind '{entity.kind}' are not saved as snapshots.")
+        raise SnapshotError(
+            tr("Objects of kind '{kind}' are not saved as snapshots.", kind=entity.kind)
+        )
     taken = (now or datetime.now(UTC)).astimezone(UTC)
     folder = _object_dir(profile, entity.kind, entity.name)
     folder.mkdir(parents=True, exist_ok=True)
@@ -88,11 +91,13 @@ def _read(path: Path) -> dict[str, Any]:
     try:
         data = json.loads(path.read_text("utf-8"))
     except (OSError, ValueError) as exc:
-        raise SnapshotError(f"Unreadable snapshot {path.name}: {exc}") from exc
+        raise SnapshotError(
+            tr("Unreadable snapshot {name}: {exc}", name=path.name, exc=exc)
+        ) from exc
     if not isinstance(data, dict) or data.get("schema") != SCHEMA:
-        raise SnapshotError(f"Unsupported snapshot format: {path.name}")
+        raise SnapshotError(tr("Unsupported snapshot format: {name}", name=path.name))
     if data.get("kind") not in KINDS or not isinstance(data.get("sections"), dict):
-        raise SnapshotError(f"Invalid snapshot: {path.name}")
+        raise SnapshotError(tr("Invalid snapshot: {name}", name=path.name))
     return data
 
 
@@ -132,10 +137,17 @@ def find(profile: Profile, kind: str, name: str, which: str = LATEST) -> Path:
     """The newest snapshot of an object, or the one whose file name starts with ``which``."""
     found = list_snapshots(profile, kind, name)
     if not found:
-        raise SnapshotError(f"No snapshot of {name} ({kind}) for profile {profile.name}.")
+        raise SnapshotError(
+            tr(
+                "No snapshot of {name} ({kind}) for profile {name2}.",
+                name=name,
+                kind=kind,
+                name2=profile.name,
+            )
+        )
     if which == LATEST:
         return found[0].path
     for info in found:
         if info.path.name.startswith(which) or str(info.path) == which:
             return info.path
-    raise SnapshotError(f"Snapshot not found: {which}")
+    raise SnapshotError(tr("Snapshot not found: {which}", which=which))

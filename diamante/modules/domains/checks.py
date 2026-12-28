@@ -13,6 +13,7 @@ from collections.abc import Callable
 import requests
 
 from diamante.core.errors import DiamanteError, PermissionDenied
+from diamante.core.i18n import tr
 from diamante.core.profiles import Profile
 from diamante.core.redact import redact
 from diamante.core.soap import SoapClient
@@ -67,9 +68,9 @@ def eval_domain_limits(client: SoapClient, warn: float | None, crit: float | Non
         "not_counted": errors,
     }
     if not limits:
-        summary = "no domain has an account limit"
+        summary = tr("no domain has an account limit")
         if errors:
-            summary += f"; accounts not counted in {', '.join(errors)}"
+            summary += tr("; accounts not counted in {errors}", errors=", ".join(errors))
         limited = {d.name for d in view.domains if d.max_accounts or d.cos_max}
         failed = limited & set(errors) or (errors and not view.counts.keys() - set(errors))
         status = Status.UNKNOWN if failed else Status.OK
@@ -79,12 +80,19 @@ def eval_domain_limits(client: SoapClient, warn: float | None, crit: float | Non
     over = [x for x in limits if _level(x.percent, warn, crit) is not Status.OK]
     if over:
         shown = ", ".join(_shown(x) for x in over[:5])
-        more = f" (+{len(over) - 5} more)" if len(over) > 5 else ""
-        summary = f"{len(over)} account limit(s) near full: {shown}{more}"
+        more = tr(" (+{count} more)", count=len(over) - 5) if len(over) > 5 else ""
+        summary = tr(
+            "{count} account limit(s) near full: {shown}{more}",
+            count=len(over),
+            shown=shown,
+            more=more,
+        )
     else:
-        summary = f"{len(limits)} account limit(s) OK; fullest {_shown(top)}"
+        summary = tr(
+            "{count} account limit(s) OK; fullest {shown}", count=len(limits), shown=_shown(top)
+        )
     if errors:
-        summary += f"; accounts not counted in {', '.join(errors)}"
+        summary += tr("; accounts not counted in {errors}", errors=", ".join(errors))
         limited = {d.name for d in view.domains if d.max_accounts or d.cos_max}
         if status is Status.OK and limited & set(errors):
             status = Status.UNKNOWN
@@ -104,13 +112,13 @@ def run_domain_limits_check(
     warn = float(th.domain_limit_warn_pct) if warn is None else warn
     crit = float(th.domain_limit_crit_pct) if crit is None else crit
     if not profile.use_admin:
-        return unknown(CHECK, "this check needs an admin profile")
+        return unknown(CHECK, tr("this check needs an admin profile"))
     try:
         with SoapClient(profile, password_provider, session=session) as client:
             return eval_domain_limits(client, warn, crit)
     except ThresholdError as exc:
         return unknown(CHECK, str(exc))
     except PermissionDenied as exc:
-        return unknown(CHECK, f"insufficient rights: {redact(str(exc))}")
+        return unknown(CHECK, tr("insufficient rights: {redact}", redact=redact(str(exc))))
     except DiamanteError as exc:
         return unknown(CHECK, str(redact(str(exc))))

@@ -17,6 +17,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from diamante.core.auth import NS_ADMIN, NS_MAIL
+from diamante.core.i18n import tr
 from diamante.core.soap import SoapClient
 from diamante.core.values import as_list, attrs_dict
 from diamante.modules.accounts.api import validate_email
@@ -112,7 +113,7 @@ def folder_by_path(session: SoapClient, path: str) -> tuple[str, list[dict[str, 
     resp = session.call("GetFolderRequest", NS_MAIL, {"folder": {"path": path}})
     node = _first(resp, "folder")
     if not node.get("id"):
-        raise ValueError(f"Folder not found: {path}")
+        raise ValueError(tr("Folder not found: {path}", path=path))
     grants = []
     for acl in as_list(node.get("acl")):
         if isinstance(acl, dict):
@@ -128,7 +129,9 @@ def grant_folder(
     session: SoapClient, folder_id: str, grantee_type: str, grantee: str, perm: str
 ) -> None:
     if grantee_type not in CALENDAR_GRANTEE_TYPES:
-        raise ValueError(f"Grantee type not supported: {grantee_type}")
+        raise ValueError(
+            tr("Grantee type not supported: {grantee_type}", grantee_type=grantee_type)
+        )
     grant: dict[str, str] = {"perm": perm, "gt": grantee_type}
     if grantee_type not in ("all", "pub"):
         grant["d"] = grantee

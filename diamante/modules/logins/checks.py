@@ -13,6 +13,7 @@ from datetime import UTC, datetime
 import requests
 
 from diamante.core.errors import DiamanteError, PermissionDenied
+from diamante.core.i18n import tr
 from diamante.core.profiles import Profile
 from diamante.core.redact import redact
 from diamante.core.soap import SoapClient
@@ -42,12 +43,17 @@ def eval_lockouts(
     status = _level(len(running), warn, crit)
     if running:
         names = ", ".join(a.name for a in running[:5])
-        more = f" (+{len(running) - 5} more)" if len(running) > 5 else ""
-        summary = f"{len(running)} account(s) locked out by failed logins: {names}{more}"
+        more = tr(" (+{count} more)", count=len(running) - 5) if len(running) > 5 else ""
+        summary = tr(
+            "{count} account(s) locked out by failed logins: {names}{more}",
+            count=len(running),
+            names=names,
+            more=more,
+        )
     else:
-        summary = "no account locked out by failed logins"
+        summary = tr("no account locked out by failed logins")
     if over:
-        summary += f"; {over} lockout(s) already over"
+        summary += tr("; {over} lockout(s) already over", over=over)
     return CheckResult(
         "lockouts",
         status,
@@ -79,13 +85,13 @@ def run_lockouts_check(
     warn = float(th.lockout_warn) if warn is None else warn
     crit = float(th.lockout_crit) if crit is None else crit
     if not profile.use_admin:
-        return unknown("lockouts", "this check needs an admin profile")
+        return unknown("lockouts", tr("this check needs an admin profile"))
     try:
         with SoapClient(profile, password_provider, session=session) as client:
             return eval_lockouts(client, warn, crit)
     except ThresholdError as exc:
         return unknown("lockouts", str(exc))
     except PermissionDenied as exc:
-        return unknown("lockouts", f"insufficient rights: {redact(str(exc))}")
+        return unknown("lockouts", tr("insufficient rights: {redact}", redact=redact(str(exc))))
     except DiamanteError as exc:
         return unknown("lockouts", str(redact(str(exc))))

@@ -13,7 +13,7 @@ from __future__ import annotations
 from collections.abc import Callable, Collection, Mapping
 
 from diamante.core.attrcat import Attr
-from diamante.core.i18n import t
+from diamante.core.i18n import t, tr
 from diamante.core.writes import PlannedChange
 from diamante.modules.accounts.plans import Plan, Step
 from diamante.modules.domains import api
@@ -349,7 +349,7 @@ def plan_gal_create(
 
     account = validate_email(account, "account")
     if gal_type not in directory.GAL_TYPES:
-        raise ValueError(f"Unknown GAL type: {gal_type}")
+        raise ValueError(tr("Unknown GAL type: {gal_type}", gal_type=gal_type))
     lines = [
         f"{t('dir.sync.source')}: {source.strip()}",
         f"{t('dir.sync.type')}: {t(f'dir.sync.type.{gal_type}')}",

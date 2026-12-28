@@ -18,6 +18,7 @@ from typing import Any
 
 from diamante.core.audit import AuditEntry, AuditLog
 from diamante.core.errors import DiamanteError
+from diamante.core.i18n import tr
 from diamante.core.profiles import Profile
 from diamante.core.redact import redact
 
@@ -47,7 +48,10 @@ class PlannedChange:
 def require_write_mode(profile: Profile) -> None:
     if not profile.write_mode_enabled:
         raise WriteModeDisabled(
-            f"Profile '{profile.name}' is read-only: enable write mode in the profile first."
+            tr(
+                "Profile '{name}' is read-only: enable write mode in the profile first.",
+                name=profile.name,
+            )
         )
 
 

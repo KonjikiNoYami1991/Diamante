@@ -142,6 +142,7 @@ def test_write_request_shapes(admin_profile, mocked):
     assert all("Retry" not in n for n in mocked.names())
 
 
+@pytest.mark.usefixtures("english")
 def test_unknown_attributes_and_bad_addresses_are_refused():
     with pytest.raises(ValueError, match="not editable"):
         api.attr_list({"zimbraIsAdminAccount": "TRUE"})

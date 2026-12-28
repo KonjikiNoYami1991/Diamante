@@ -14,6 +14,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime
 
+from diamante.core.i18n import tr
 from diamante.core.profiles import Profile
 from diamante.core.tls import TlsMode
 from diamante.modules.doctor.model import Finding, Severity
@@ -27,18 +28,18 @@ class CertError(ValueError):
 def _read(data: bytes, pos: int) -> tuple[int, int, int]:
     """(tag, start of content, end of content) of the DER element at ``pos``."""
     if pos + 2 > len(data):
-        raise CertError("truncated certificate")
+        raise CertError(tr("truncated certificate"))
     tag, length = data[pos], data[pos + 1]
     pos += 2
     if length & 0x80:
         size = length & 0x7F
         if size == 0 or size > 4 or pos + size > len(data):
-            raise CertError("bad length")
+            raise CertError(tr("bad length"))
         length = int.from_bytes(data[pos : pos + size], "big")
         pos += size
     end = pos + length
     if end > len(data):
-        raise CertError("truncated certificate")
+        raise CertError(tr("truncated certificate"))
     return tag, pos, end
 
 
@@ -48,7 +49,7 @@ def _time(tag: int, raw: bytes) -> datetime:
         year = int(text[:2])
         text = f"{1900 + year if year >= 50 else 2000 + year}{text[2:]}"
     elif tag != 0x18:  # GeneralizedTime YYYYMMDDHHMMSSZ
-        raise CertError("unexpected time type")
+        raise CertError(tr("unexpected time type"))
     return datetime.strptime(text[:14], "%Y%m%d%H%M%S").replace(tzinfo=UTC)
 
 
@@ -64,12 +65,12 @@ def validity(der: bytes) -> tuple[datetime, datetime]:
             _, _, pos = _read(der, pos)
         tag, start, _ = _read(der, pos)  # validity
         if tag != 0x30:
-            raise CertError("validity not found")
+            raise CertError(tr("validity not found"))
         t1, s1, e1 = _read(der, start)
         t2, s2, e2 = _read(der, e1)
         return _time(t1, der[s1:e1]), _time(t2, der[s2:e2])
     except (UnicodeDecodeError, ValueError) as exc:
-        raise CertError(f"unreadable certificate: {exc}") from exc
+        raise CertError(tr("unreadable certificate: {exc}", exc=exc)) from exc
 
 
 # --------------------------------------------------------------------------- network
@@ -93,7 +94,7 @@ def _peer_der(host: str, port: int, timeout: float) -> bytes:
     ):
         der = tls.getpeercert(binary_form=True)
     if not der:
-        raise CertError("no certificate presented")
+        raise CertError(tr("no certificate presented"))
     return der
 
 

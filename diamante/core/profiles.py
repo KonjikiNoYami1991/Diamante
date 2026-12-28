@@ -17,6 +17,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_valida
 
 from diamante.core import paths
 from diamante.core.errors import ConfigError
+from diamante.core.i18n import tr
 from diamante.core.redact import SENSITIVE_KEYS
 from diamante.core.tls import TlsMode
 
@@ -65,17 +66,17 @@ class Thresholds(BaseModel):
     @model_validator(mode="after")
     def _ordered(self) -> Thresholds:
         if self.quota_warn_pct > self.quota_crit_pct:
-            raise ValueError("quota_warn_pct must be <= quota_crit_pct")
+            raise ValueError(tr("quota_warn_pct must be <= quota_crit_pct"))
         if self.queue_warn > self.queue_crit:
-            raise ValueError("queue_warn must be <= queue_crit")
+            raise ValueError(tr("queue_warn must be <= queue_crit"))
         if self.cert_crit_days > self.cert_warn_days:
-            raise ValueError("cert_crit_days must be <= cert_warn_days")
+            raise ValueError(tr("cert_crit_days must be <= cert_warn_days"))
         if self.forecast_crit_days > self.forecast_warn_days:
-            raise ValueError("forecast_crit_days must be <= forecast_warn_days")
+            raise ValueError(tr("forecast_crit_days must be <= forecast_warn_days"))
         if self.lockout_warn > self.lockout_crit:
-            raise ValueError("lockout_warn must be <= lockout_crit")
+            raise ValueError(tr("lockout_warn must be <= lockout_crit"))
         if self.domain_limit_warn_pct > self.domain_limit_crit_pct:
-            raise ValueError("domain_limit_warn_pct must be <= domain_limit_crit_pct")
+            raise ValueError(tr("domain_limit_warn_pct must be <= domain_limit_crit_pct"))
         return self
 
 
@@ -139,7 +140,7 @@ class Profile(BaseModel):
     def _strip(cls, value: str) -> str:
         value = value.strip()
         if not value:
-            raise ValueError("must not be empty")
+            raise ValueError(tr("must not be empty"))
         return value
 
     @field_validator("host")
@@ -152,7 +153,7 @@ class Profile(BaseModel):
         value = value.rstrip("/")
         bracketed_ipv6 = value.startswith("[") and value.endswith("]")
         if not value or "/" in value or " " in value or (":" in value and not bracketed_ipv6):
-            raise ValueError("host must be a bare hostname or IP (no scheme, port or path)")
+            raise ValueError(tr("host must be a bare hostname or IP (no scheme, port or path)"))
         return value
 
     @field_validator("dkim_selectors")
@@ -166,7 +167,7 @@ class Profile(BaseModel):
             domain, _, selector = value.rpartition(":")
             if not _SELECTOR.match(selector) or (domain and not _DOMAIN.match(domain)):
                 raise ValueError(
-                    f"invalid DKIM selector: {raw!r} (use selector or domain:selector)"
+                    tr("invalid DKIM selector: {raw!r} (use selector or domain:selector)", raw=raw)
                 )
             if value not in out:
                 out.append(value)
@@ -183,7 +184,9 @@ class Profile(BaseModel):
             try:
                 value = str(ipaddress.ip_address(value))
             except ValueError:
-                raise ValueError(f"invalid DNS server: {raw!r} (use an IP address)") from None
+                raise ValueError(
+                    tr("invalid DNS server: {raw!r} (use an IP address)", raw=raw)
+                ) from None
             if value not in out:
                 out.append(value)
         return out
@@ -192,20 +195,20 @@ class Profile(BaseModel):
     @classmethod
     def _language(cls, value: str) -> str:
         if value not in LANGUAGES:
-            raise ValueError(f"language must be one of {LANGUAGES}")
+            raise ValueError(tr("language must be one of {languages}", languages=LANGUAGES))
         return value
 
     @field_validator("theme")
     @classmethod
     def _theme(cls, value: str) -> str:
         if value not in THEMES:
-            raise ValueError(f"theme must be one of {THEMES}")
+            raise ValueError(tr("theme must be one of {themes}", themes=THEMES))
         return value
 
     @model_validator(mode="after")
     def _ca_bundle(self) -> Profile:
         if self.tls_mode is TlsMode.CA_BUNDLE and not self.ca_bundle_path:
-            raise ValueError("tls_mode 'ca_bundle' requires ca_bundle_path")
+            raise ValueError(tr("tls_mode 'ca_bundle' requires ca_bundle_path"))
         return self
 
     @model_validator(mode="after")
@@ -218,7 +221,7 @@ class Profile(BaseModel):
                 host = ""
             extra = not host or parts.query or parts.fragment or parts.username
             if extra or parts.scheme != "https" or host != self.host.strip("[]"):
-                raise ValueError("quota_api_url must be https:// on the profile's own host")
+                raise ValueError(tr("quota_api_url must be https:// on the profile's own host"))
         return self
 
     @property
@@ -280,7 +283,9 @@ class ProfileStore:
         try:
             raw = json.loads(self.path.read_text(encoding="utf-8"))
         except (OSError, json.JSONDecodeError) as exc:
-            raise ConfigError(f"Cannot read profiles file {self.path}: {exc}") from exc
+            raise ConfigError(
+                tr("Cannot read profiles file {path}: {exc}", path=self.path, exc=exc)
+            ) from exc
         for item in self._validate_document(raw):
             self._profiles[item.id] = item
 
@@ -298,22 +303,22 @@ class ProfileStore:
     @staticmethod
     def _validate_document(raw: Any) -> list[Profile]:
         if not isinstance(raw, dict) or raw.get("kind") != EXPORT_KIND:
-            raise ConfigError("Not a Diamante profiles file")
+            raise ConfigError(tr("Not a Diamante profiles file"))
         version = raw.get("schema_version")
         if version != SCHEMA_VERSION:
-            raise ConfigError(f"Unsupported profiles schema version: {version}")
+            raise ConfigError(tr("Unsupported profiles schema version: {version}", version=version))
         secrets = _find_secret_keys(raw)
         if secrets:
             raise ConfigError(
-                "Profiles file contains secret fields, refusing to load: " + ", ".join(secrets)
+                tr("Profiles file contains secret fields, refusing to load: ") + ", ".join(secrets)
             )
         items = raw.get("profiles")
         if not isinstance(items, list):
-            raise ConfigError("Profiles file has no 'profiles' list")
+            raise ConfigError(tr("Profiles file has no 'profiles' list"))
         try:
             return [Profile.model_validate(item) for item in items]
         except ValidationError as exc:
-            raise ConfigError(f"Invalid profile: {exc}") from exc
+            raise ConfigError(tr("Invalid profile: {exc}", exc=exc)) from exc
 
     # -- CRUD --------------------------------------------------------------
     def all(self) -> list[Profile]:
@@ -325,28 +330,28 @@ class ProfileStore:
         for profile in self._profiles.values():
             if profile.name.lower() == name_or_id.lower():
                 return profile
-        raise ConfigError(f"Profile not found: {name_or_id}")
+        raise ConfigError(tr("Profile not found: {name_or_id}", name_or_id=name_or_id))
 
     def exists(self, name: str) -> bool:
         return any(p.name.lower() == name.lower() for p in self._profiles.values())
 
     def add(self, profile: Profile) -> Profile:
         if self.exists(profile.name):
-            raise ConfigError(f"A profile named '{profile.name}' already exists")
+            raise ConfigError(tr("A profile named '{name}' already exists", name=profile.name))
         self._profiles[profile.id] = profile
         self.save()
         return profile
 
     def update(self, profile: Profile) -> Profile:
         if profile.id not in self._profiles:
-            raise ConfigError(f"Profile not found: {profile.id}")
+            raise ConfigError(tr("Profile not found: {id}", id=profile.id))
         clash = [
             p
             for p in self._profiles.values()
             if p.id != profile.id and p.name.lower() == profile.name.lower()
         ]
         if clash:
-            raise ConfigError(f"A profile named '{profile.name}' already exists")
+            raise ConfigError(tr("A profile named '{name}' already exists", name=profile.name))
         self._profiles[profile.id] = profile
         self.save()
         return profile
@@ -367,12 +372,14 @@ class ProfileStore:
         try:
             raw = json.loads(Path(src).read_text(encoding="utf-8"))
         except (OSError, json.JSONDecodeError) as exc:
-            raise ConfigError(f"Cannot read {src}: {exc}") from exc
+            raise ConfigError(tr("Cannot read {src}: {exc}", src=src, exc=exc)) from exc
         imported: list[Profile] = []
         for profile in self._validate_document(raw):
             if self.exists(profile.name):
                 if not overwrite:
-                    raise ConfigError(f"A profile named '{profile.name}' already exists")
+                    raise ConfigError(
+                        tr("A profile named '{name}' already exists", name=profile.name)
+                    )
                 old = self.get(profile.name)
                 profile = profile.model_copy(update={"id": old.id})
             elif profile.id in self._profiles:

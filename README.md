@@ -595,7 +595,7 @@ python tools/build.py
 | 📚 [Official sources](docs/SOURCES.md) | Every request, attribute and standard, with a link to its page. |
 | 🔐 [Security](SECURITY.md) | How data is protected, and how to report a vulnerability. |
 | 🤝 [Contributing](CONTRIBUTING.md) | Rules, workflow and releases. |
-| 🗺️ [Roadmap](docs/ROADMAP.md) | Decisions and open points (working notes, in English). |
+| 🗺️ [Roadmap](docs/ROADMAP.md) | Decisions and open points (working notes). |
 
 ---
 

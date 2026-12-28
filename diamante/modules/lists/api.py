@@ -15,7 +15,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from diamante.core.auth import NS_ADMIN, scalar
-from diamante.core.i18n import t
+from diamante.core.i18n import t, tr
 from diamante.core.soap import SoapClient
 from diamante.core.values import as_bool, as_list, attrs_dict, first
 from diamante.modules.accounts.api import AttrValue, validate_email
@@ -151,7 +151,7 @@ def attr_elements(attrs: dict[str, AttrValue]) -> list[dict[str, str]]:
     removes the attribute (ModifyDistributionList notes)."""
     unknown = [n for n in attrs if n not in PROPERTY_KIND]
     if unknown:
-        raise ValueError(f"Not an editable list property: {', '.join(unknown)}")
+        raise ValueError(tr("Not an editable list property: {unknown}", unknown=", ".join(unknown)))
     out = []
     for name, value in attrs.items():
         values = value if isinstance(value, list) else [value]
@@ -255,7 +255,7 @@ def remove_alias(client: SoapClient, dl_id: str, alias: str) -> None:
 def modify_list(client: SoapClient, dl_id: str, attrs: dict[str, AttrValue]) -> None:
     """ModifyDistributionList; an empty value removes the attribute."""
     if not attrs:
-        raise ValueError("Nothing to modify.")
+        raise ValueError(tr("Nothing to modify."))
     client.call(
         "ModifyDistributionListRequest",
         NS_ADMIN,

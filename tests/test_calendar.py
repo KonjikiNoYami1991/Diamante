@@ -286,6 +286,7 @@ def test_events_comparison_needs_write_mode(admin_profile, mocked):
     assert "DelegateAuthRequest" not in mocked.names()
 
 
+@pytest.mark.usefixtures("english")
 def test_events_comparison_delegated_and_audited(admin_profile, mocked):
     writable = admin_profile.model_copy(update={"write_mode_enabled": True})
     mocked.on("GetFolderRequest", folders_reply())

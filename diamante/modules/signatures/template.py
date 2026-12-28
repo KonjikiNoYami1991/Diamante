@@ -15,6 +15,8 @@ import html
 import re
 from dataclasses import dataclass, field
 
+from diamante.core.i18n import tr
+
 PLACEHOLDERS: tuple[str, ...] = (
     "name",
     "displayName",
@@ -54,19 +56,27 @@ class Template:
 
     def __post_init__(self) -> None:
         if not self.name.strip():
-            raise TemplateError("The signature needs a name.")
+            raise TemplateError(tr("The signature needs a name."))
         if not (self.html or self.text):
-            raise TemplateError("Give an HTML and/or a text template.")
+            raise TemplateError(tr("Give an HTML and/or a text template."))
         for body in (self.html, self.text):
             if body is None:
                 continue
             if len(body) > MAX_TEMPLATE_CHARS:
-                raise TemplateError(f"Template larger than {MAX_TEMPLATE_CHARS} characters.")
+                raise TemplateError(
+                    tr(
+                        "Template larger than {max_template_chars} characters.",
+                        max_template_chars=MAX_TEMPLATE_CHARS,
+                    )
+                )
             unknown = sorted(set(placeholders(body)) - set(PLACEHOLDERS))
             if unknown:
                 raise TemplateError(
-                    f"Unknown placeholders: {', '.join(unknown)}. "
-                    f"Allowed: {', '.join(PLACEHOLDERS)}"
+                    tr(
+                        "Unknown placeholders: {unknown}. Allowed: {value}",
+                        unknown=", ".join(unknown),
+                        value=", ".join(PLACEHOLDERS),
+                    )
                 )
 
 

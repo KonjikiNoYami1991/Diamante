@@ -31,7 +31,7 @@ from pydantic import (
 )
 
 from diamante.core import paths
-from diamante.core.i18n import t
+from diamante.core.i18n import t, tr
 from diamante.core.profiles import atomic_write_json
 from diamante.modules.accounts.api import validate_email
 from diamante.modules.accounts.shares import normalize_folder
@@ -63,15 +63,26 @@ def check_pattern(pattern: str) -> str:
     pattern = pattern.strip().lower()
     if not _PATTERN.match(pattern):
         raise ValueError(
-            f"Invalid address pattern {pattern!r}: use letters, digits, . _ - and "
+            tr(
+                "Invalid address pattern {pattern!r}: use letters, digits, . _ - and ",
+                pattern=pattern,
+            )
             + ", ".join("{" + p + "}" for p in PLACEHOLDERS)
         )
     tokens = _TOKEN.findall(pattern)
     unknown = sorted(set(tokens) - set(PLACEHOLDERS))
     if unknown:
-        raise ValueError(f"Unknown placeholders in {pattern!r}: {', '.join(unknown)}")
+        raise ValueError(
+            tr(
+                "Unknown placeholders in {pattern!r}: {unknown}",
+                pattern=pattern,
+                unknown=", ".join(unknown),
+            )
+        )
     if not tokens:
-        raise ValueError(f"The address pattern {pattern!r} needs a placeholder.")
+        raise ValueError(
+            tr("The address pattern {pattern!r} needs a placeholder.", pattern=pattern)
+        )
     return pattern
 
 
@@ -86,11 +97,11 @@ def fill_pattern(pattern: str, given: str, surname: str) -> str:
     used = set(_TOKEN.findall(pattern))
     empty = sorted(p for p in used if not values[p])
     if empty:
-        raise ValueError("Give the given name and the surname (letters or digits).")
+        raise ValueError(tr("Give the given name and the surname (letters or digits)."))
     local = _TOKEN.sub(lambda m: values[m.group(1)], check_pattern(pattern))
     local = re.sub(r"([._-])[._-]+", r"\1", local).strip("._-")
     if not local:
-        raise ValueError(f"The pattern {pattern!r} gives an empty address.")
+        raise ValueError(tr("The pattern {pattern!r} gives an empty address.", pattern=pattern))
     return local
 
 
@@ -157,7 +168,7 @@ class OnboardingTemplate(BaseModel):
     def _name(cls, value: str) -> str:
         value = value.strip()
         if not value or "\n" in value:
-            raise ValueError("The template needs a name on one line.")
+            raise ValueError(tr("The template needs a name on one line."))
         return value
 
     @field_validator("domain")
@@ -189,14 +200,20 @@ class OnboardingTemplate(BaseModel):
         for name, value in values.items():
             name = name.strip()
             if not _ATTR_NAME.match(name):
-                raise ValueError(f"Invalid attribute name {name!r}")
+                raise ValueError(tr("Invalid attribute name {name!r}", name=name))
             if name.lower() in OWN_FIELDS:
-                raise ValueError(f"{name}: use the template's {OWN_FIELDS[name.lower()]} field")
+                raise ValueError(
+                    tr(
+                        "{name}: use the template's {name2} field",
+                        name=name,
+                        name2=OWN_FIELDS[name.lower()],
+                    )
+                )
             reason = deny_reason(name, copying=True)
             if reason is not None:
                 raise ValueError(t("onp.err.template_attr", attr=name, reason=reason))
             if "\n" in value:
-                raise ValueError(f"{name}: one line only")
+                raise ValueError(tr("{name}: one line only", name=name))
             if value.strip():
                 out[name] = value.strip()
         return out
@@ -227,18 +244,22 @@ def parse(data: Any) -> OnboardingTemplate:
 def parse_file(data: Any) -> list[OnboardingTemplate]:
     """Templates from a file's JSON: ``{"version": 1, "templates": [...]}``."""
     if not isinstance(data, dict) or not isinstance(data.get("templates"), list):
-        raise TemplateFileError("Not a Diamante onboarding template file.")
+        raise TemplateFileError(tr("Not a Diamante onboarding template file."))
     if data.get("version") != FILE_VERSION:
-        raise TemplateFileError(f"Unsupported template file version: {data.get('version')!r}")
+        raise TemplateFileError(
+            tr("Unsupported template file version: {data!r}", data=data.get("version"))
+        )
     raw = data["templates"]
     if len(raw) > MAX_TEMPLATES:
-        raise TemplateFileError(f"More than {MAX_TEMPLATES} templates.")
+        raise TemplateFileError(
+            tr("More than {max_templates} templates.", max_templates=MAX_TEMPLATES)
+        )
     out: dict[str, OnboardingTemplate] = {}
     for i, item in enumerate(raw, start=1):
         try:
             tpl = parse(item)
         except TemplateFileError as exc:
-            raise TemplateFileError(f"template {i}: {exc}") from exc
+            raise TemplateFileError(tr("template {i}: {exc}", i=i, exc=exc)) from exc
         out[tpl.name.lower()] = tpl
     return list(out.values())
 
@@ -254,15 +275,15 @@ def read_file(path: Path) -> list[OnboardingTemplate]:
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
-        raise TemplateFileError(f"Cannot read {path.name}: {exc}") from exc
+        raise TemplateFileError(tr("Cannot read {name}: {exc}", name=path.name, exc=exc)) from exc
     return parse_file(data)
 
 
 def example() -> OnboardingTemplate:
     """A starting point (example.org), also printed by ``diamante onboard example``."""
     return OnboardingTemplate(
-        name="Office staff",
-        description="New office employee",
+        name=tr("Office staff"),
+        description=tr("New office employee"),
         domain="example.org",
         address_pattern="{given}.{surname}",
         alias_patterns=["{g}.{surname}"],
@@ -283,7 +304,7 @@ class TemplateStore:
 
     def __init__(self, profile_id: str, path: Path | None = None) -> None:
         if not re.fullmatch(r"[A-Za-z0-9-]{1,64}", profile_id):
-            raise ValueError("Invalid profile id")
+            raise ValueError(tr("Invalid profile id"))
         self.path = path or paths.config_dir() / "onboarding" / f"{profile_id}.json"
 
     def all(self) -> list[OnboardingTemplate]:
@@ -299,7 +320,9 @@ class TemplateStore:
 
     def _write(self, templates: list[OnboardingTemplate]) -> None:
         if len(templates) > MAX_TEMPLATES:
-            raise TemplateFileError(f"More than {MAX_TEMPLATES} templates.")
+            raise TemplateFileError(
+                tr("More than {max_templates} templates.", max_templates=MAX_TEMPLATES)
+            )
         atomic_write_json(self.path, to_json(templates))
 
     def save(self, template: OnboardingTemplate, *, replace: str | None = None) -> None:

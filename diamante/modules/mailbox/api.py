@@ -15,6 +15,7 @@ from datetime import UTC, datetime
 from typing import Any
 
 from diamante.core.errors import ServiceFault
+from diamante.core.i18n import tr
 from diamante.core.soap import MAX_FETCH_BYTES, SoapClient
 from diamante.core.values import as_bool, as_int, as_list
 
@@ -173,7 +174,9 @@ def search(
 ) -> tuple[list[MessageSummary], bool]:
     """One page of messages matching ``query``; returns (messages, more)."""
     if sort not in SORTS:
-        raise ValueError(f"Unknown sort {sort!r}. Valid: {', '.join(SORTS)}")
+        raise ValueError(
+            tr("Unknown sort {sort!r}. Valid: {value}", sort=sort, value=", ".join(SORTS))
+        )
     limit = max(1, min(int(limit), MAX_LIMIT))
     resp = client.call(
         "SearchRequest",
@@ -216,8 +219,14 @@ def get_raw(client: SoapClient, msg_id: str, *, max_bytes: int = MAX_FETCH_BYTES
         return client.fetch(str(content["url"]), max_bytes=max_bytes)
     body = _text(content) if content is not None else ""
     if not body:
-        raise ServiceFault("", f"No raw content for message {msg_id}", 200)
+        raise ServiceFault("", tr("No raw content for message {msg_id}", msg_id=msg_id), 200)
     data = body.encode("utf-8", errors="surrogateescape")
     if len(data) > max_bytes:
-        raise ServiceFault("", f"Message {msg_id} larger than {max_bytes} bytes", 200)
+        raise ServiceFault(
+            "",
+            tr(
+                "Message {msg_id} larger than {max_bytes} bytes", msg_id=msg_id, max_bytes=max_bytes
+            ),
+            200,
+        )
     return data

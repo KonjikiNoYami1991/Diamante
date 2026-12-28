@@ -9,6 +9,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
 GUIDES = ("README", "CONTRIBUTING", "SECURITY", "docs/SOURCES", "docs/REAL_SERVER_CHECKS")
+NOTES = ("docs/ROADMAP", "TODO")
 
 
 def shape(text: str) -> dict[str, object]:
@@ -35,7 +36,16 @@ def test_guides_match(name):
     assert f'<a href="{file}.md">English</a>' in italian
 
 
-@pytest.mark.parametrize("name", (*GUIDES, "CHANGELOG"))
+@pytest.mark.parametrize("name", NOTES)
+def test_working_notes_match(name):
+    english = (ROOT / f"{name}.md").read_text(encoding="utf-8")
+    italian = (ROOT / f"{name}.it.md").read_text(encoding="utf-8")
+    assert shape(english) == shape(italian)
+    file = Path(name).name
+    assert f"[Italiano]({file}.it.md)" in english and f"[English]({file}.md)" in italian
+
+
+@pytest.mark.parametrize("name", (*GUIDES, *NOTES, "CHANGELOG"))
 @pytest.mark.parametrize("suffix", (".md", ".it.md"))
 def test_local_links_and_pictures_exist(name, suffix):
     path = ROOT / f"{name}{suffix}"

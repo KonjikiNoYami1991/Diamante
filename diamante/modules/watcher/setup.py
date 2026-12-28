@@ -5,7 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from pathlib import Path
 
-from diamante.core.i18n import t
+from diamante.core.i18n import t, tr
 from diamante.core.profiles import Profile
 from diamante.core.soap import SoapClient
 from diamante.modules.mailbox import access
@@ -34,7 +34,7 @@ def resolve_folder(session: SoapClient, path: str) -> mailbox.Folder:
     for folder in mailbox.get_folders(session):
         if folder.path.lower() == wanted.lower():
             return folder
-    raise ValueError(f"Folder not found: {path}")
+    raise ValueError(tr("Folder not found: {path}", path=path))
 
 
 def store_for(profile: Profile, account: str, folder: str) -> CheckpointStore:

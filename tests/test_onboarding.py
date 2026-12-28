@@ -74,6 +74,7 @@ def test_address_parts_and_patterns():
             templates.check_pattern(bad)
 
 
+@pytest.mark.usefixtures("english")
 @pytest.mark.parametrize(
     ("extra", "message"),
     [
@@ -140,6 +141,7 @@ def test_store_save_rename_remove_export_import(admin_profile, tmp_path):
         store.get("nothing")
 
 
+@pytest.mark.usefixtures("english")
 def test_store_refuses_bad_files(admin_profile, tmp_path):
     store = TemplateStore(admin_profile.id)
     bad = tmp_path / "bad.json"
@@ -283,6 +285,7 @@ def test_dry_run_sends_no_write(admin_profile, mocked):
 
 
 # --------------------------------------------------------------------------- CLI
+@pytest.mark.usefixtures("english")
 def test_cli_templates_and_dry_run(admin_profile, mocked, tmp_path, monkeypatch):
     from diamante.cli import onboard_cmd
     from diamante.cli.main import app

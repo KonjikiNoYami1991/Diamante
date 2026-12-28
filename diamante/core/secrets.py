@@ -15,7 +15,7 @@ import keyring
 from keyring.errors import KeyringError, PasswordDeleteError
 
 from diamante.core.errors import ConfigError
-from diamante.core.i18n import t
+from diamante.core.i18n import t, tr
 
 SERVICE_NAME = "Diamante"
 
@@ -62,18 +62,22 @@ def forget_session(profile_id: str | None = None) -> None:
 
 def set_password(profile_id: str, password: str) -> None:
     if not password:
-        raise ConfigError("Empty password")
+        raise ConfigError(tr("Empty password"))
     try:
         keyring.set_password(SERVICE_NAME, profile_id, password)
     except KeyringError as exc:
-        raise ConfigError(f"Cannot store the password in the OS keyring: {exc}") from exc
+        raise ConfigError(
+            tr("Cannot store the password in the OS keyring: {exc}", exc=exc)
+        ) from exc
 
 
 def get_password(profile_id: str) -> str | None:
     try:
         return keyring.get_password(SERVICE_NAME, profile_id)
     except KeyringError as exc:
-        raise ConfigError(f"Cannot read the password from the OS keyring: {exc}") from exc
+        raise ConfigError(
+            tr("Cannot read the password from the OS keyring: {exc}", exc=exc)
+        ) from exc
 
 
 def is_saved(profile_id: str) -> bool:
@@ -102,7 +106,9 @@ def delete_password(profile_id: str) -> None:
     except PasswordDeleteError:
         pass  # nothing stored
     except KeyringError as exc:
-        raise ConfigError(f"Cannot delete the password from the OS keyring: {exc}") from exc
+        raise ConfigError(
+            tr("Cannot delete the password from the OS keyring: {exc}", exc=exc)
+        ) from exc
 
 
 def has_password(profile_id: str) -> bool:

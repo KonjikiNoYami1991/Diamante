@@ -23,7 +23,7 @@ import io
 from dataclasses import dataclass, field
 
 from diamante.core.errors import DiamanteError
-from diamante.core.i18n import t
+from diamante.core.i18n import t, tr
 from diamante.core.redact import redact
 from diamante.core.soap import SoapClient
 from diamante.core.writes import PlannedChange
@@ -106,7 +106,7 @@ def parse_csv(text: str) -> list[CsvRow]:
         if len(cells) > len(header):
             raise ValueError(t("csv.err.cells", line=number))
         cells = cells + [""] * (len(header) - len(cells))
-        account = acc_api.validate_email(cells[0], f"account on line {number}")
+        account = acc_api.validate_email(cells[0], tr("account on line {number}", number=number))
         if account.lower() in seen:
             raise ValueError(t("csv.err.twice_row", line=number, account=account))
         seen.add(account.lower())

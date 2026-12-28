@@ -596,7 +596,7 @@ python tools/build.py
 | 📚 [Fonti ufficiali](docs/SOURCES.it.md) | Ogni richiesta, attributo e standard, con il link alla sua pagina. |
 | 🔐 [Sicurezza](SECURITY.it.md) | Come sono protetti i dati, e come segnalare una vulnerabilità. |
 | 🤝 [Contribuire](CONTRIBUTING.it.md) | Regole, modo di lavorare e release. |
-| 🗺️ [Roadmap](docs/ROADMAP.md) | Decisioni e punti aperti (appunti di lavoro, in inglese). |
+| 🗺️ [Roadmap](docs/ROADMAP.it.md) | Decisioni e punti aperti (appunti di lavoro). |
 
 ---
 

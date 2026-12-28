@@ -21,6 +21,7 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 from diamante.core import paths
+from diamante.core.i18n import tr
 from diamante.core.profiles import Profile
 
 METRICS = ("queue", "services_down", "services_total", "quota_used", "quota_limit")
@@ -89,7 +90,7 @@ class HistoryStore:
         with self._db() as db:
             for metric, subject, value in rows:
                 if metric not in METRICS:
-                    raise ValueError(f"Unknown metric: {metric}")
+                    raise ValueError(tr("Unknown metric: {metric}", metric=metric))
                 if metric in DAILY:
                     db.execute(
                         "DELETE FROM points WHERE metric=? AND subject=? AND ts>=? AND ts<?",

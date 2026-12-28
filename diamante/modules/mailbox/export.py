@@ -28,6 +28,7 @@ from reportlab.lib.units import mm
 from reportlab.platypus import LongTable, Paragraph, SimpleDocTemplate, Spacer, TableStyle
 
 from diamante import APP_NAME, __version__
+from diamante.core.i18n import tr
 from diamante.modules.mailbox import mime
 
 MAX_NAME = 80
@@ -68,7 +69,7 @@ def inside(root: Path, path: Path) -> Path:
     root_r = root.resolve()
     path_r = path.resolve()
     if path_r != root_r and root_r not in path_r.parents:
-        raise ValueError(f"Refusing to write outside the export folder: {path}")
+        raise ValueError(tr("Refusing to write outside the export folder: {path}", path=path))
     return path_r
 
 
@@ -139,7 +140,7 @@ def write_pdf(
     margin = 15 * mm
     page_w, _ = A4
     usable = page_w - 2 * margin
-    subject = parsed.headers.get("Subject") or "(no subject)"
+    subject = parsed.headers.get("Subject") or tr("(no subject)")
 
     def footer(canvas: Any, doc: Any) -> None:
         canvas.saveState()
@@ -149,7 +150,7 @@ def write_pdf(
         canvas.restoreState()
 
     rows = [(k, v) for k, v in parsed.headers.items() if v]
-    rows += [("Account", account), ("Folder", folder_path), ("Item ID", message_id)]
+    rows += [("Account", account), (tr("Folder"), folder_path), (tr("Item ID"), message_id)]
     head = LongTable(
         [[_para(k, small), _para(v, small)] for k, v in rows if v],
         colWidths=[28 * mm, usable - 28 * mm],
@@ -166,17 +167,20 @@ def write_pdf(
     story: list[Any] = [Paragraph(escape(subject), styles["Heading2"]), head, Spacer(1, 5 * mm)]
     text = parsed.text
     if len(text) > PDF_MAX_BODY_CHARS:
-        text = text[:PDF_MAX_BODY_CHARS] + "\n\n[... truncated: see message.eml]"
+        text = text[:PDF_MAX_BODY_CHARS] + tr("\n\n[... truncated: see message.eml]")
     for block in re.split(r"\n\s*\n", text):
         if block.strip():
             story.append(_para(block, body))
     if parsed.attachments:
-        story += [Spacer(1, 5 * mm), Paragraph("Attachments", styles["Heading3"])]
-        table = [[_para(h, small) for h in ("File", "Type", "Bytes", "SHA-256 / note")]]
+        story += [Spacer(1, 5 * mm), Paragraph(tr("Attachments"), styles["Heading3"])]
+        table = [[_para(h, small) for h in (tr("File"), tr("Type"), "Bytes", tr("SHA-256 / note"))]]
         for att, name in zip(parsed.attachments, names, strict=True):
             note = att.sha256
             if att.extracted_from:
-                note += f"\nextracted from {att.extracted_from} (signature not verified)"
+                note += tr(
+                    "\nextracted from {extracted_from} (signature not verified)",
+                    extracted_from=att.extracted_from,
+                )
             if att.note:
                 note += f"\n{att.note}"
             table.append(

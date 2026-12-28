@@ -14,7 +14,7 @@ from typing import Any
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QFileDialog, QLabel, QLineEdit, QSplitter, QWidget
 
-from diamante.core.i18n import t
+from diamante.core.i18n import t, tr
 from diamante.core.redact import redact
 from diamante.core.soap import SoapClient
 from diamante.core.values import human_size
@@ -225,7 +225,9 @@ class MailboxPage(ModulePage):
             self.show_folders(folders)
             self.status.set("ok", t("mbx.opened", account=account))
             if self.delegated:
-                self.log(f"[{profile.name}] delegated access: {account}")
+                self.log(
+                    tr("[{name}] delegated access: {account}", name=profile.name, account=account)
+                )
                 if hasattr(self.app, "remember"):
                     self.app.remember(KIND, account)
             self.update_buttons()

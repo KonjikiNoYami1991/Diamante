@@ -2,6 +2,7 @@
 Type=Application
 Name=Diamante
 Comment=Management & health-check suite for Carbonio
+Comment[it]=Suite di gestione e controllo dello stato per Carbonio
 Exec=Diamante
 Icon=diamante
 Terminal=false

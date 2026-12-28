@@ -50,7 +50,7 @@ from diamante import APP_NAME, TRADEMARK_NOTICE, __version__
 from diamante.core import paths, secrets
 from diamante.core.connection import ConnectionReport, check_connection
 from diamante.core.errors import ConfigError
-from diamante.core.i18n import set_language, t
+from diamante.core.i18n import set_language, t, tr
 from diamante.core.profiles import Profile, ProfileStore
 from diamante.core.recents import Item, Recents
 from diamante.core.redact import install_log_redaction
@@ -73,6 +73,7 @@ from diamante.qt.navigation import GROUP_ICONS, arrange, group_of
 from diamante.qt.palette import Command, open_palette
 from diamante.qt.password import PasswordAsker
 from diamante.qt.profile_editor import ProfileDialog, ProfilesDialog
+from diamante.qt.qttexts import translate_qt
 from diamante.qt.search import DirectorySearch, Target, row_text, target_of
 from diamante.qt.widgets import Badge, StatusLabel, error, muted, title_label
 from diamante.qt.worker import run_in_background
@@ -113,6 +114,7 @@ class MainWindow(QMainWindow):
         load_builtin_modules()
         self.settings: AppSettings = load_settings()
         set_language(self.settings.language)
+        translate_qt(self.settings.language)
         self.setWindowTitle(f"{APP_NAME} {__version__}")
         self.setWindowIcon(QIcon(str(ASSETS / "diamante.png")))
         self.resize(1200, 760)
@@ -282,7 +284,7 @@ class MainWindow(QMainWindow):
         self.status = StatusLabel()
         self.status.set("", t("status.ready"))
         bar.addWidget(self.status, 1)
-        notice = QLabel(TRADEMARK_NOTICE)
+        notice = QLabel(tr(TRADEMARK_NOTICE))
         notice.setProperty("role", "muted")
         bar.addPermanentWidget(notice)
         self.setStatusBar(bar)
@@ -972,6 +974,7 @@ class MainWindow(QMainWindow):
                 self.current.model_copy(update={"language": language, "theme": theme_name})
             )
         set_language(language)
+        translate_qt(language)
         app = QApplication.instance()
         if isinstance(app, QApplication):
             theme.apply(app, theme_name, self.settings.text_scale)

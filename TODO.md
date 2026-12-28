@@ -1,5 +1,7 @@
 # TODO
 
+**English** · [Italiano](TODO.it.md)
+
 Short checklist of what is left to do, in order. Details, decisions and open questions
 are in [docs/ROADMAP.md](docs/ROADMAP.md); what is done but not released is in
 [CHANGELOG.md](CHANGELOG.md) (`[Unreleased]`). Tick an item in the same commit as the
@@ -86,7 +88,7 @@ Left open, each needs the maintainer or a documented API:
 ## Later
 
 - [ ] Verify the "→ verify on a real server" open points of the ROADMAP on a real
-      Carbonio server (nothing has been tested against one yet): read-only checks in
+      Carbonio server (only a few reads have been tried so far): read-only checks in
       [docs/REAL_SERVER_CHECKS.md](docs/REAL_SERVER_CHECKS.md).
 - [ ] 2FA / TOTP sign-in (ROADMAP open point 2): needs a documented flow and the
       maintainer's decision.

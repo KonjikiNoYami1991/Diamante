@@ -11,7 +11,7 @@ import typer
 
 from diamante.cli.accounts_cmd import ProfileOpt
 from diamante.cli.logins_cmd import _read
-from diamante.core.i18n import t
+from diamante.core.i18n import t, tr
 from diamante.modules.domains import api, text
 
 domains_app = typer.Typer(
@@ -199,7 +199,7 @@ def cos_usage(
         view = api.overview(client)
         cos = next((c for c in view.cos if c.name.lower() == name.lower()), None)
         if cos is None:
-            raise ValueError(f"Class of service not found: {name}")
+            raise ValueError(tr("Class of service not found: {name}", name=name))
         if not accounts:
             return cos, view, None, False
         members, truncated = api.cos_members(client, cos, view)

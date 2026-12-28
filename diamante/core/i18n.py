@@ -23,6 +23,13 @@ def load_catalog(language: str) -> dict[str, str]:
     return data
 
 
+@cache
+def load_source_catalog(language: str) -> dict[str, str]:
+    """English text -> translation (``locales/source.<language>.json``)."""
+    name = f"source.{language}.json"
+    return json.loads(resources.files("diamante.locales").joinpath(name).read_text("utf-8"))
+
+
 class Translator:
     def __init__(self, language: str = DEFAULT_LANGUAGE) -> None:
         self.language = language if language in AVAILABLE_LANGUAGES else DEFAULT_LANGUAGE
@@ -41,6 +48,16 @@ class Translator:
         except (KeyError, IndexError, ValueError):
             return text
 
+    def tr(self, text: str, **kwargs: Any) -> str:
+        """A text written in English in the code: same words, translated by the text itself.
+
+        For messages raised or printed where they happen (errors, check summaries, command
+        help); labels of the interface use ``t`` and a key.
+        """
+        if self.language != FALLBACK_LANGUAGE:
+            text = load_source_catalog(self.language).get(text, text)
+        return text.format(**kwargs) if kwargs else text
+
 
 _default = Translator()
 
@@ -51,3 +68,7 @@ def set_language(language: str) -> None:
 
 def t(key: str, **kwargs: Any) -> str:
     return _default.t(key, **kwargs)
+
+
+def tr(text: str, **kwargs: Any) -> str:
+    return _default.tr(text, **kwargs)

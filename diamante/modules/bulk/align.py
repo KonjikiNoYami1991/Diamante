@@ -33,7 +33,7 @@ from contextlib import contextmanager
 from dataclasses import dataclass, field
 
 from diamante.core.errors import DiamanteError
-from diamante.core.i18n import t
+from diamante.core.i18n import t, tr
 from diamante.core.profiles import Profile
 from diamante.core.soap import DelegatedClient, SoapClient
 from diamante.core.writes import PlannedChange
@@ -87,7 +87,7 @@ class Pick:
         section, _, rest = text.strip().partition(":")
         key, eq, value = rest.partition("=")
         if section not in {s for v in SECTIONS.values() for s in v}:
-            raise ValueError(f"Unknown section: {section}")
+            raise ValueError(tr("Unknown section: {section}", section=section))
         return cls(section, key.strip() or ALL, value if eq else None)
 
 
@@ -160,7 +160,7 @@ def read_snapshot(client: SoapClient, profile: Profile, kind: str, name: str) ->
             sections={"shares": {k: [s.rights] for k, s in found.items()}},
             shares=found,
         )
-    raise ValueError(f"Unknown object kind: {kind}")
+    raise ValueError(tr("Unknown object kind: {kind}", kind=kind))
 
 
 def comparison(
@@ -190,7 +190,13 @@ def _expand(source: Snapshot, receiver: Snapshot, picks: list[Pick]) -> list[Pic
     out: list[Pick] = []
     for pick in picks:
         if pick.section not in SECTIONS[source.kind]:
-            raise ValueError(f"Section {pick.section} does not apply to {source.kind}")
+            raise ValueError(
+                tr(
+                    "Section {section} does not apply to {kind}",
+                    section=pick.section,
+                    kind=source.kind,
+                )
+            )
         if pick.key == ALL:
             out += [Pick(pick.section, k) for k in _differing(source, receiver, pick.section)]
         else:
@@ -616,7 +622,7 @@ def read_all(
     sessions: Sessions, kind: str, source: Target, receivers: list[Target]
 ) -> tuple[Snapshot, list[Snapshot]]:
     if kind not in KINDS:
-        raise ValueError(f"Unknown object kind: {kind}")
+        raise ValueError(tr("Unknown object kind: {kind}", kind=kind))
     if not receivers:
         raise ValueError(t("blk.err.receiver"))
     snap = read_snapshot(sessions.get(source.profile), source.profile, kind, source.name)

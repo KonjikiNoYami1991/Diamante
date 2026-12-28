@@ -12,6 +12,7 @@ import pytest
 from keyring.backend import KeyringBackend
 from keyring.errors import PasswordDeleteError
 
+from diamante.core.i18n import DEFAULT_LANGUAGE, set_language
 from diamante.core.profiles import Profile
 
 HOST = "mail.example.org"
@@ -48,6 +49,14 @@ def memory_keyring() -> Iterator[MemoryKeyring]:
     keyring.set_keyring(backend)
     yield backend
     keyring.set_keyring(previous)
+
+
+@pytest.fixture
+def english() -> Iterator[None]:
+    """For tests that read the English wording (the default language is Italian)."""
+    set_language("en")
+    yield
+    set_language(DEFAULT_LANGUAGE)
 
 
 @pytest.fixture(autouse=True)

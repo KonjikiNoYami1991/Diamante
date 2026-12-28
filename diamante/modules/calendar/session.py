@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from collections.abc import Callable
 
+from diamante.core.i18n import tr
 from diamante.core.profiles import Profile
 from diamante.core.soap import SoapClient
 from diamante.modules.accounts.api import validate_email
@@ -42,7 +43,7 @@ def read_freebusy(
 ) -> dict[str, list[Slot]]:
     """Free/busy of ``people`` over the whole window (one request)."""
     if not people:
-        raise ValueError("Give at least one account.")
+        raise ValueError(tr("Give at least one account."))
     people = [validate_email(p, "account") for p in people]
     client = freebusy_client(profile, password, client_factory=client_factory)
     try:

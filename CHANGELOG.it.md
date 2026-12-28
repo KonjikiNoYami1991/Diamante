@@ -22,6 +22,23 @@ Le modifiche importanti di ogni versione. Il progetto usa il
 
 ## [Unreleased]
 
+### Aggiunto
+- **La riga di comando in italiano e in inglese**: la guida di ogni comando, i titoli, gli errori di
+  utilizzo, i messaggi di errore e la riga di riassunto dei controlli seguono la lingua scelta nelle
+  impostazioni (italiano in partenza). Prima erano solo in inglese.
+- Anche i menu delle caselle di testo e gli altri testi propri di Qt sono nella lingua scelta, come il
+  motto e la nota sui marchi nella finestra e nei report.
+
+### Cambiato
+- **Monitoraggio**: le parole dopo lo stato in `diamante check …` ora sono nella lingua scelta. Stati
+  (`OK`, `WARNING`, `CRITICAL`, `UNKNOWN`), codici di uscita, perfdata e nomi in `--json` non
+  cambiano: un sistema di monitoraggio che cerca le parole inglesi deve usare quelli, o impostare
+  l'inglese come lingua.
+
+### Documentazione
+- Il changelog è in italiano dalla prima versione, e la roadmap e l'elenco delle cose da fare hanno
+  anche una pagina italiana. I test controllano che nessun testo esista in una sola lingua.
+
 ## [1.4.0] - 2026-12-28 — quello che fa la console web, sul tuo desktop
 
 ### Prima di usarlo

@@ -16,6 +16,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from diamante.core.errors import ServiceFault
+from diamante.core.i18n import tr
 
 NS_ACCOUNT = "urn:zimbraAccount"
 NS_ADMIN = "urn:zimbraAdmin"
@@ -62,7 +63,7 @@ def scalar(value: Any) -> Any:
 def parse_auth_response(body: dict[str, Any]) -> AuthResult:
     token = scalar(body.get("authToken"))
     if not token:
-        raise ServiceFault("", "AuthResponse without authToken")
+        raise ServiceFault("", tr("AuthResponse without authToken"))
     lifetime = scalar(body.get("lifetime"))
     try:
         lifetime_ms = int(lifetime) if lifetime is not None else 0

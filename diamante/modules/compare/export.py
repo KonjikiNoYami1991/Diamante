@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from diamante.core.i18n import t
 from diamante.modules.audit_reports.model import Column, Report, Table
-from diamante.modules.compare.diff import Comparison, display_values
+from diamante.modules.compare.diff import Comparison, display_key, shown_values
 
 
 def section_title(section_id: str) -> str:
@@ -29,8 +29,8 @@ def to_report(
             if only_differences and not row.differs:
                 continue
             # The PDF fonts have no check mark: write "yes" for keys without values.
-            cells = display_values(row, present=t("report.yes"))
-            item = {"key": row.key, "status": status_text(row.status)}
+            cells = shown_values(row, present=t("report.yes"))
+            item = {"key": display_key(row.key), "status": status_text(row.status)}
             item.update({f"e{i}": cell for i, cell in enumerate(cells)})
             rows.append(item)
         tables.append(Table(section_title(section.id), columns, rows))

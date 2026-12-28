@@ -17,7 +17,7 @@ from datetime import UTC, datetime
 
 from diamante.core.audit import AuditLog
 from diamante.core.errors import DiamanteError
-from diamante.core.i18n import t
+from diamante.core.i18n import t, tr
 from diamante.core.profiles import Profile
 from diamante.core.redact import redact
 from diamante.core.soap import SoapClient
@@ -306,7 +306,7 @@ def plan_delete(account: api.Account) -> Plan:
 
 def plan_status(account: api.Account, status: str) -> Plan:
     if status not in api.STATUSES:
-        raise ValueError(f"Unknown account status: {status}")
+        raise ValueError(tr("Unknown account status: {status}", status=status))
     new = text.value_text("zimbraAccountStatus", status)
     plan = Plan(title=t("plan.status.title", name=account.name, status=new), account=account.name)
     if account.status == status:
@@ -490,14 +490,16 @@ def plan_offboarding(client: SoapClient, account: api.Account, options: Offboard
     plan = Plan(title=t("plan.offboarding.title", name=account.name), account=account.name)
     if options.status:
         if options.status not in LOCK_STATUSES:
-            raise ValueError(f"Offboarding status must be one of {', '.join(LOCK_STATUSES)}")
+            raise ValueError(
+                tr("Offboarding status must be one of {value}", value=", ".join(LOCK_STATUSES))
+            )
         plan.steps += plan_status(account, options.status).steps
     if options.hide_in_gal and account.get("zimbraHideInGal") != "TRUE":
         plan.steps.append(
             _modify_step(account, "account.modify", t("plan.hide"), {"zimbraHideInGal": "TRUE"})
         )
     if options.forward_to:
-        target = api.validate_email(options.forward_to, "forwarding address")
+        target = api.validate_email(options.forward_to, tr("forwarding address"))
         # The user-level forwarding pair (pref address + "do not keep a local copy").
         attrs: dict[str, api.AttrValue] = {
             "zimbraPrefMailForwardingAddress": target,
@@ -626,8 +628,8 @@ def plan_forwarding(
     """User forwarding (shown in the user's settings), local copy and hidden forwarding
     (zimbraMailForwardingAddress, set by administrators, not shown to the user)."""
     own = account.addresses
-    targets = [api.validate_email(a, "forwarding address") for a in forward_to]
-    hidden_targets = [api.validate_email(a, "forwarding address") for a in hidden]
+    targets = [api.validate_email(a, tr("forwarding address")) for a in forward_to]
+    hidden_targets = [api.validate_email(a, tr("forwarding address")) for a in hidden]
     for address in targets + hidden_targets:
         if address.lower() in own:
             raise ValueError(t("plan.err.own_address", address=address))

@@ -32,7 +32,7 @@ from diamante.core.profiles import Profile
 from diamante.modules.audit_reports import default_output_folder
 from diamante.modules.audit_reports.writers import write
 from diamante.modules.compare import snapshots
-from diamante.modules.compare.diff import Comparison, digest_key, display_values
+from diamante.modules.compare.diff import Comparison, digest_key, display_key, shown_values
 from diamante.modules.compare.export import section_title, status_text, to_report
 from diamante.modules.compare.sources import (
     DELEGATED_KINDS,
@@ -85,16 +85,16 @@ def render_comparison(
         for row in section.rows:
             if only_diff and not row.differs:
                 continue
-            cells = display_values(row)
+            cells = shown_values(row)
             if (
                 needle
-                and needle not in row.key.lower()
+                and needle not in display_key(row.key).lower()
                 and not any(needle in c.lower() for c in cells)
             ):
                 continue
             values = [c.replace("\n", ", ") or "—" for c in cells]
             values.append(f"{SYMBOL[row.status]} {status_text(row.status)}")
-            item = QTreeWidgetItem([row.key, *values])
+            item = QTreeWidgetItem([display_key(row.key), *values])
             brush = brushes.get(row.status)
             if brush is not None:
                 item.setForeground(len(values), brush)

@@ -270,6 +270,7 @@ def test_account_alignment_granular(admin_profile, writable, directory):
     assert {"account.dl.remove", "account.dl.add"} <= {e["action"] for e in log.entries()}
 
 
+@pytest.mark.usefixtures("english")
 def test_alignment_guards(admin_profile, directory):
     with sessions() as s:
         src, rec = align.read_all(
@@ -469,6 +470,7 @@ CSV = (
 )
 
 
+@pytest.mark.usefixtures("english")
 def test_csv_parse():
     rows = csvbulk.parse_csv(CSV)
     assert [r.line for r in rows] == [2, 3]

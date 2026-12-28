@@ -87,7 +87,7 @@ diamante/
     secrets.py       # keyring wrapper + passwords typed this session (memory only)
     audit.py         # append-only JSONL audit log of write actions
     role.py          # who is signed in: global / delegated admin / user, effective rights
-    i18n.py
+    i18n.py          # t(key) for the interface, tr("English text") for errors, checks, CLI help
     attrcat.py       # attribute catalogues (features.json, domain.json, config.json): labels, values
     tables.py        # export a table as shown to XLSX/CSV (cells always text, never formulas)
   modules/           # one package per feature, each exposes: info, required rights, GUI tab, CLI cmds
@@ -314,14 +314,20 @@ must be able to continue from it alone. Keep it that way.
   `[Unreleased]` lists what is done but not yet released.
 - **Language**: talk to the maintainer in **Italian**; code, comments and commit messages
   in English. **README, guides and release descriptions in both languages** (maintainer
-  2026-12-24): README, CHANGELOG (Italian from
-  1.3.0), CONTRIBUTING, SECURITY, `docs/SOURCES.md` and `docs/REAL_SERVER_CHECKS.md` have
+  2026-12-24): README, CHANGELOG,
+  CONTRIBUTING, SECURITY, `docs/SOURCES.md` and `docs/REAL_SERVER_CHECKS.md` have
   a `.it.md` twin. Change both in the same commit, limits included
   (`tests/test_bilingual_docs.py` compares their structure).
   Look (maintainer 2026-12-28, "make the README and all the guides look good"): centred header
   with icon and links between the guides, short tables, details in `<details>`, GitHub alerts for
-  limits, screenshots in both languages (`python tools/screenshots.py`). ROADMAP, TODO and this file
-  are working notes, English only.
+  limits, screenshots in both languages (`python tools/screenshots.py`). ROADMAP and TODO have an
+  `.it.md` twin too (maintainer 2026-12-28, "both languages everywhere"): change both. Only this
+  file, code, comments, commits and `LICENSE` are English only.
+- **Texts in the code**: interface labels are keys (`t("key")`, `it.json` / `en.json`); errors,
+  check summaries and CLI help are written in English in place (`tr("… {name}", name=…)`,
+  `help=`, command docstrings) and translated in `locales/source.it.json`. A text without its
+  Italian twin fails `tests/test_source_catalog.py`. `--json`, Nagios states and perfdata are
+  never translated.
 - **Per step**: plan (ask the maintainer with concrete options when a choice is theirs) →
   read the official doc pages involved → implement → `ruff check .`, `ruff format --check .`,
   `pytest -q` all green → update both CHANGELOGs, both READMEs, ROADMAP, SECURITY and this

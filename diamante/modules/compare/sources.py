@@ -19,7 +19,7 @@ from pathlib import Path
 from typing import Any
 
 from diamante.core.auth import NS_ADMIN, scalar
-from diamante.core.i18n import t
+from diamante.core.i18n import t, tr
 from diamante.core.profiles import Profile
 from diamante.core.soap import SoapClient
 from diamante.core.values import as_bool, as_list
@@ -102,7 +102,7 @@ class Options:
         )
         end = self.end or start + timedelta(days=31)
         if end <= start:
-            raise ValueError("The end of the range must come after its start.")
+            raise ValueError(tr("The end of the range must come after its start."))
         return start, end
 
 
@@ -203,15 +203,16 @@ def fetch_calendar_shares(client: SoapClient, name: str, source: str, options: O
 def _event_values(event: cal_api.Event) -> list[str]:
     start = event.start.astimezone()
     minutes = int(event.duration.total_seconds() // 60)
+    when = f"{start:%Y-%m-%d}" if event.all_day else f"{start:%Y-%m-%d %H:%M}"
     values = [
-        f"start: {start:%Y-%m-%d}" if event.all_day else f"start: {start:%Y-%m-%d %H:%M}",
-        f"duration: {minutes} min",
-        f"subject: {event.subject}",
+        tr("start: {when}", when=when),
+        tr("duration: {minutes} min", minutes=minutes),
+        tr("subject: {subject}", subject=event.subject),
     ]
     if event.location:
-        values.append(f"location: {event.location}")
+        values.append(tr("location: {location}", location=event.location))
     if event.status:
-        values.append(f"free/busy: {event.status}")
+        values.append(tr("free/busy: {status}", status=event.status))
     return values
 
 
@@ -284,7 +285,7 @@ def fetch_entities(
     admin profile each calendar is opened through audited delegated access.
     """
     if kind not in KINDS:
-        raise ValueError(f"Unknown object kind: {kind}")
+        raise ValueError(tr("Unknown object kind: {kind}", kind=kind))
     options = options or Options()
     digest_key()  # load the secret-digest key before any value is read
     clients: dict[str, SoapClient] = {}
@@ -336,7 +337,7 @@ def run_comparison(
 ) -> Comparison:
     """Read every target (see :func:`fetch_entities`) and compare them."""
     if len(targets) < 2:
-        raise ValueError("At least two objects are needed for a comparison.")
+        raise ValueError(tr("At least two objects are needed for a comparison."))
     options = options or Options()
     entities = fetch_entities(kind, targets, password_for, options, client_factory=client_factory)
     return compare(entities, hidden=hidden_keys(kind, options))
@@ -356,6 +357,8 @@ def compare_with_snapshot(
     options = options or Options()
     old = snapshots.load(snapshot, label=label)
     if old.kind != kind:
-        raise ValueError(f"The snapshot is of a {old.kind}, not of a {kind}.")
+        raise ValueError(
+            tr("The snapshot is of a {kind}, not of a {kind2}.", kind=old.kind, kind2=kind)
+        )
     (live,) = fetch_entities(kind, [target], password_for, options, client_factory=client_factory)
     return compare([old, live], hidden=hidden_keys(kind, options))

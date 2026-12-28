@@ -13,6 +13,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from diamante.core import paths
+from diamante.core.i18n import tr
 from diamante.core.profiles import atomic_write_json
 
 MAX_RECENT = 15
@@ -30,14 +31,14 @@ class Item:
 def _valid(kind: str, name: str) -> Item:
     name = name.strip()
     if not _KIND.match(kind) or not name or len(name) > MAX_NAME or "\n" in name:
-        raise ValueError(f"Invalid item: {kind} {name!r}")
+        raise ValueError(tr("Invalid item: {kind} {name!r}", kind=kind, name=name))
     return Item(kind, name)
 
 
 class Recents:
     def __init__(self, profile_id: str, path: Path | None = None) -> None:
         if not re.fullmatch(r"[A-Za-z0-9-]{1,64}", profile_id):
-            raise ValueError("Invalid profile id")
+            raise ValueError(tr("Invalid profile id"))
         self.path = path or paths.config_dir() / "recents" / f"{profile_id}.json"
         self._recent: list[Item] = []
         self._favourites: list[Item] = []
@@ -93,7 +94,9 @@ class Recents:
             self._save()
             return False
         if len(self._favourites) >= MAX_FAVOURITES:
-            raise ValueError(f"At most {MAX_FAVOURITES} favourites.")
+            raise ValueError(
+                tr("At most {max_favourites} favourites.", max_favourites=MAX_FAVOURITES)
+            )
         self._favourites.append(item)
         self._save()
         return True

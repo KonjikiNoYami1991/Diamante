@@ -13,6 +13,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import ClassVar
 
+from diamante.core.i18n import tr
 from diamante.core.tables import csv_safe
 from diamante.modules.mailbox import export, mime
 from diamante.modules.mailbox.api import MessageSummary
@@ -99,7 +100,7 @@ class ExportRule(Rule):
             account=ctx.account,
             folder_path=ctx.folder_path,
         )
-        return f"exported to {result.folder.name if result.folder else '?'}"
+        return tr("exported to {result}", result=result.folder.name if result.folder else "?")
 
 
 class PecRule(Rule):
@@ -127,7 +128,7 @@ class PecRule(Rule):
     def handle(self, ctx: RuleContext, msg: Incoming) -> str:
         info = pec.classify(msg.raw)
         if info is None:
-            return "not a certified mail message"
+            return tr("not a certified mail message")
         saved: list[str] = []
         folder = export.message_dir_name(msg.parsed.headers, export.safe_name(msg.id, "msg"))
         for att in msg.parsed.attachments:
@@ -157,7 +158,7 @@ class PecRule(Rule):
                 " ".join(saved),
             ],
         )
-        return f"certified mail: {info.kind}"
+        return tr("certified mail: {kind}", kind=info.kind)
 
 
 RULES: dict[str, type[Rule]] = {r.id: r for r in (LogRule, ExportRule, PecRule)}
@@ -166,7 +167,13 @@ RULES: dict[str, type[Rule]] = {r.id: r for r in (LogRule, ExportRule, PecRule)}
 def build_rules(ids: list[str]) -> list[Rule]:
     unknown = [i for i in ids if i not in RULES]
     if unknown:
-        raise ValueError(f"Unknown rules: {', '.join(unknown)}. Valid: {', '.join(RULES)}")
+        raise ValueError(
+            tr(
+                "Unknown rules: {unknown}. Valid: {value}",
+                unknown=", ".join(unknown),
+                value=", ".join(RULES),
+            )
+        )
     if not ids:
-        raise ValueError(f"Choose at least one rule: {', '.join(RULES)}")
+        raise ValueError(tr("Choose at least one rule: {value}", value=", ".join(RULES)))
     return [RULES[i]() for i in dict.fromkeys(ids)]

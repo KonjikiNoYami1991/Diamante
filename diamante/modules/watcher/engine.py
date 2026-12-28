@@ -22,6 +22,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 
 from diamante.core.errors import DiamanteError, RequestTimeout
+from diamante.core.i18n import tr
 from diamante.core.redact import redact
 from diamante.core.soap import SoapClient
 from diamante.modules.mailbox import api as mailbox
@@ -100,7 +101,12 @@ class Watcher:
     def prepare(self) -> None:
         stuck = self.store.recover()
         if stuck is not None:
-            self.event(f"message {stuck} was interrupted by a previous run: not processed again")
+            self.event(
+                tr(
+                    "message {stuck} was interrupted by a previous run: not processed again",
+                    stuck=stuck,
+                )
+            )
         if self.store.state.high_water is not None:
             return
         newest = self._newest(self.backlog + 1)
@@ -111,7 +117,9 @@ class Watcher:
         else:
             baseline = ids[-1] if ids else 0
         self.store.set_baseline(baseline)
-        self.event(f"first run: messages with ID > {baseline} will be processed")
+        self.event(
+            tr("first run: messages with ID > {baseline} will be processed", baseline=baseline)
+        )
 
     # -- catch-up ---------------------------------------------------------------------
     def pending(self) -> tuple[list[mailbox.MessageSummary], bool]:
@@ -150,7 +158,7 @@ class Watcher:
             raw = mailbox.get_raw(self.session, summary.id)
             msg = Incoming(summary, raw, mime.parse(raw))
         except (DiamanteError, ValueError) as exc:
-            self.event(f"{summary.id}: cannot read the message: {exc}")
+            self.event(tr("{id}: cannot read the message: {exc}", id=summary.id, exc=exc))
             failed = True
         else:
             for rule in self.rules:
@@ -174,7 +182,12 @@ class Watcher:
             result.rule_errors += errors
             result.message_errors += int(failed)
         if result.capped:
-            self.event(f"more than {MAX_PER_ROUND} new messages: continuing in the next round")
+            self.event(
+                tr(
+                    "more than {max_per_round} new messages: continuing in the next round",
+                    max_per_round=MAX_PER_ROUND,
+                )
+            )
         return result
 
     # -- loop -------------------------------------------------------------------------
@@ -213,7 +226,12 @@ class Watcher:
                         res = None  # long-poll expired on the client side: nothing new
                     if res is not None:
                         if res.canceled or res.errors:
-                            self.event(f"wait set closed by the server: {res.errors or 'canceled'}")
+                            self.event(
+                                tr(
+                                    "wait set closed by the server: {res}",
+                                    res=res.errors or "canceled",
+                                )
+                            )
                             self.waitset = None
                             continue
                         self.waitset.seq = res.seq
@@ -225,7 +243,9 @@ class Watcher:
                 except (DiamanteError, ValueError) as exc:
                     self.waitset = None
                     backoff = min(MAX_BACKOFF_S, max(MIN_BACKOFF_S, backoff * 2))
-                    self.event(f"error: {exc}; retrying in {backoff:.0f} s")
+                    self.event(
+                        tr("error: {exc}; retrying in {backoff:.0f} s", exc=exc, backoff=backoff)
+                    )
                     self._stop.wait(backoff)
         finally:
             if self.waitset is not None:

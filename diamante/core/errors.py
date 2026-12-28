@@ -14,6 +14,8 @@ from __future__ import annotations
 
 from typing import Any
 
+from diamante.core.i18n import tr
+
 
 class DiamanteError(Exception):
     """Base class for every error raised by Diamante."""
@@ -115,7 +117,7 @@ def fault_from_envelope(envelope: Any, http_status: int | None = None) -> SoapFa
     if fault is None:
         return None
     code = _text(_dig(fault, "Detail", "Error", "Code"))
-    reason = _text(_dig(fault, "Reason", "Text")) or "SOAP fault"
+    reason = _text(_dig(fault, "Reason", "Text")) or tr("SOAP fault")
     cls = _CODE_MAP.get(code, ServiceFault)
     return cls(code, reason, http_status)
 

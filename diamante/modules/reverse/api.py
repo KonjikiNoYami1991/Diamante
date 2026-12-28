@@ -35,6 +35,7 @@ from typing import Any
 
 from diamante.core.auth import NS_ADMIN
 from diamante.core.errors import DiamanteError
+from diamante.core.i18n import tr
 from diamante.core.soap import SoapClient
 from diamante.core.values import as_bool, as_list, attrs_dict
 from diamante.modules.accounts.api import (
@@ -332,7 +333,7 @@ def reverse(
     shares only for ``access`` and when ``walk_shares`` (it is the slow part)."""
     unknown = set(searches) - set(SEARCHES)
     if unknown:
-        raise ValueError(f"Unknown search: {', '.join(sorted(unknown))}")
+        raise ValueError(tr("Unknown search: {unknown}", unknown=", ".join(sorted(unknown))))
     return reverse_person(
         client,
         person(client, name),

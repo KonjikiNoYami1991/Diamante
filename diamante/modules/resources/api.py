@@ -20,6 +20,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from diamante.core.auth import NS_ADMIN
+from diamante.core.i18n import tr
 from diamante.core.soap import SoapClient
 from diamante.core.values import as_list, attrs_dict, first
 from diamante.modules.accounts.api import AttrValue, validate_email
@@ -92,17 +93,17 @@ def check_value(name: str, value: str) -> str:
     """The value as it is sent (trimmed), or ValueError if it does not fit the attribute."""
     kind = PROPERTY_KIND.get(name)
     if kind is None:
-        raise ValueError(f"Not an editable resource property: {name}")
+        raise ValueError(tr("Not an editable resource property: {name}", name=name))
     value = value.strip()
     if not value:
         return value
     if kind == "bool" and value not in ("TRUE", "FALSE"):
-        raise ValueError(f"{name}: TRUE or FALSE")
+        raise ValueError(tr("{name}: TRUE or FALSE", name=name))
     if kind in ("int", "percent"):
         if not value.isdigit():
-            raise ValueError(f"{name}: a whole number, 0 or more")
+            raise ValueError(tr("{name}: a whole number, 0 or more", name=name))
         if kind == "percent" and int(value) > 100:
-            raise ValueError(f"{name}: a percentage from 0 to 100")
+            raise ValueError(tr("{name}: a percentage from 0 to 100", name=name))
     if kind == "email":
         validate_email(value, name)
     return value
@@ -139,7 +140,7 @@ def get_resource(client: SoapClient, name: str) -> Resource:
     )
     found = _resources(resp)
     if not found:
-        raise ValueError(f"Resource not found: {name}")
+        raise ValueError(tr("Resource not found: {name}", name=name))
     return found[0]
 
 
@@ -156,7 +157,7 @@ def create_resource(client: SoapClient, name: str, attrs: dict[str, AttrValue]) 
 
 def modify_resource(client: SoapClient, resource_id: str, attrs: dict[str, AttrValue]) -> None:
     if not attrs:
-        raise ValueError("Nothing to modify.")
+        raise ValueError(tr("Nothing to modify."))
     client.call(
         "ModifyCalendarResourceRequest",
         NS_ADMIN,

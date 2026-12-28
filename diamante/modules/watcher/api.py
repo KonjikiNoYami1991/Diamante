@@ -12,6 +12,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
+from diamante.core.i18n import tr
 from diamante.core.soap import SoapClient
 from diamante.core.values import as_bool, as_list
 from diamante.modules.mailbox.api import NS_MAIL
@@ -53,7 +54,7 @@ def create_waitset(client: SoapClient, account: str, folder_id: str | None) -> W
         f"{e.get('id')}: {e.get('type')}" for e in as_list(resp.get("error")) if isinstance(e, dict)
     ]
     if errors:
-        raise ValueError(f"WaitSet refused: {'; '.join(errors)}")
+        raise ValueError(tr("WaitSet refused: {errors}", errors="; ".join(errors)))
     return WaitSet(str(resp.get("waitSet", "")), str(resp.get("seq", "0")))
 
 

@@ -36,7 +36,7 @@ from diamante.core.errors import (
     TwoFactorRequired,
     error_kind,
 )
-from diamante.core.i18n import t
+from diamante.core.i18n import t, tr
 from diamante.core.profiles import Profile
 from diamante.core.redact import redact
 from diamante.core.soap import SoapClient
@@ -221,7 +221,7 @@ def detect_role(
     try:
         with SoapClient(admin_profile, password_provider, session=new_session(), retries=0) as c:
             c.login()
-            notes.append("admin login: ok")
+            notes.append(tr("admin login: ok"))
             role = Role.DELEGATED
             try:
                 resp = c.call(
@@ -238,19 +238,23 @@ def detect_role(
                 if as_bool(first(attrs, "zimbraIsAdminAccount")):
                     role = Role.GLOBAL
                 notes.append(
-                    "GetAccount: zimbraIsAdminAccount="
-                    f"{first(attrs, 'zimbraIsAdminAccount') or '-'}, "
-                    "zimbraIsDelegatedAdminAccount="
-                    f"{first(attrs, 'zimbraIsDelegatedAdminAccount') or '-'}"
+                    tr(
+                        "GetAccount: zimbraIsAdminAccount={is_admin}, "
+                        "zimbraIsDelegatedAdminAccount={is_delegated}",
+                        is_admin=first(attrs, "zimbraIsAdminAccount") or "-",
+                        is_delegated=first(attrs, "zimbraIsDelegatedAdminAccount") or "-",
+                    )
                 )
             except DiamanteError as exc:
-                notes.append(f"GetAccount on itself refused ({_clean(exc)}): delegated")
+                notes.append(
+                    tr("GetAccount on itself refused ({clean}): delegated", clean=_clean(exc))
+                )
             if role is Role.GLOBAL:
                 return RoleReport(ok=True, role=role, account=account, notes=tuple(notes))
             try:
                 targets = effective_rights(c, account)
             except DiamanteError as exc:
-                notes.append(f"GetAllEffectiveRights failed ({_clean(exc)})")
+                notes.append(tr("GetAllEffectiveRights failed ({clean})", clean=_clean(exc)))
                 return RoleReport(
                     ok=True,
                     role=role,
@@ -258,7 +262,9 @@ def detect_role(
                     rights_error=_clean(exc),
                     notes=tuple(notes),
                 )
-            notes.append(f"GetAllEffectiveRights: {len(targets)} target types with rights")
+            notes.append(
+                tr("GetAllEffectiveRights: {count} target types with rights", count=len(targets))
+            )
             return RoleReport(
                 ok=True,
                 role=role,
@@ -272,15 +278,15 @@ def detect_role(
             ok=False, account=account, message=_clean(exc), error_kind="2fa", notes=tuple(notes)
         )
     except DiamanteError as exc:
-        why = "not an admin account" if isinstance(exc, PermissionDenied) else _clean(exc)
-        notes.append(f"admin login: {why}")
+        why = tr("not an admin account") if isinstance(exc, PermissionDenied) else _clean(exc)
+        notes.append(tr("admin login: {why}", why=why))
 
     user_profile = profile.model_copy(update={"use_admin": False})
     try:
         with SoapClient(user_profile, password_provider, session=new_session(), retries=0) as c:
             c.login()
     except DiamanteError as exc:
-        notes.append(f"user login: {_clean(exc)}")
+        notes.append(tr("user login: {clean}", clean=_clean(exc)))
         # the user login is the last and most basic attempt: report its failure
         return RoleReport(
             ok=False,
@@ -289,7 +295,7 @@ def detect_role(
             error_kind=error_kind(exc),
             notes=tuple(notes),
         )
-    notes.append("user login: ok")
+    notes.append(tr("user login: ok"))
     return RoleReport(ok=True, role=Role.USER, account=account, notes=tuple(notes))
 
 

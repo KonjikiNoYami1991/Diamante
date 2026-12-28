@@ -29,6 +29,7 @@ from typing import Any
 
 from diamante.core.auth import NS_ADMIN
 from diamante.core.errors import DiamanteError
+from diamante.core.i18n import tr
 from diamante.core.redact import redact
 from diamante.core.soap import SoapClient
 from diamante.core.values import as_bool, as_int, as_list, attrs_dict, first, parse_gentime
@@ -263,7 +264,7 @@ def _ms(value: Any) -> datetime | None:
 def get_sessions(client: SoapClient, kind: str) -> list[Session]:
     """Sessions of one type on the server that answers, most recently used first."""
     if kind not in SESSION_TYPES:
-        raise ValueError(f"Unknown session type: {kind}")
+        raise ValueError(tr("Unknown session type: {kind}", kind=kind))
     out: list[Session] = []
     offset = 0
     while True:

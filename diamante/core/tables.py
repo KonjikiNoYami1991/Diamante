@@ -23,6 +23,7 @@ from openpyxl.styles import Font
 from openpyxl.utils import get_column_letter
 
 from diamante import APP_NAME, __version__
+from diamante.core.i18n import tr
 
 FORMATS = ("xlsx", "csv")
 CSV_DELIMITER = ";"  # what spreadsheet programs expect with Italian regional settings
@@ -106,4 +107,4 @@ def export_table(path: Path, title: str, header: Sequence[str], rows: Sequence[R
         return write_xlsx(path, title, header, rows)
     if suffix == "csv":
         return write_csv(path, header, rows)
-    raise ValueError(f"Unknown export format: {path.suffix or '(none)'}")
+    raise ValueError(tr("Unknown export format: {path}", path=path.suffix or "(none)"))

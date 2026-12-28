@@ -5,7 +5,7 @@ from __future__ import annotations
 
 from collections.abc import Callable
 
-from diamante.core.i18n import t
+from diamante.core.i18n import t, tr
 from diamante.core.soap import SoapClient
 from diamante.modules.accounts import plans
 from diamante.qt import confirm
@@ -119,7 +119,7 @@ class PlanRunner:
                 page.status.set("danger", t("account.partial_failure"))
             page.log(
                 f"[{profile.name}] {plan.title}: "
-                f"{'ok' if ok else 'failed'}{' (dry run)' if dry_run else ''}"
+                f"{'ok' if ok else 'failed'}{tr(' (dry run)') if dry_run else ''}"
             )
             first_ok = bool(results) and results[0].result == "ok"
             if first_ok and not dry_run and after_first is not None:

@@ -13,6 +13,7 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime
 
 from diamante.core.errors import DiamanteError
+from diamante.core.i18n import tr
 from diamante.core.profiles import Profile
 from diamante.core.redact import redact
 from diamante.core.soap import SoapClient
@@ -63,7 +64,9 @@ def read_rows(
         step("queues")
         for info in api.mail_queues_parallel(client, api.server_names(client, "mta")):
             if info.error:
-                res.errors.append(f"queue {info.server}: {info.error}")
+                res.errors.append(
+                    tr("queue {server}: {error}", server=info.server, error=info.error)
+                )
                 continue
             res.servers += 1
             out.append(("queue", info.server, info.total))
@@ -105,9 +108,9 @@ def record(
     """One recording: read, store, prune by the profile's retention."""
     bad = [p for p in parts if p not in PARTS]
     if bad or not parts:
-        raise ValueError(f"Unknown parts: {', '.join(bad) or '(none)'}")
+        raise ValueError(tr("Unknown parts: {bad}", bad=", ".join(bad) or "(none)"))
     if not profile.use_admin:
-        raise ValueError("History needs an admin profile.")
+        raise ValueError(tr("History needs an admin profile."))
     result = RecordResult(now or datetime.now(UTC))
     factory = client_factory or (lambda p, pw: SoapClient(p, pw))
     with factory(profile, password_provider) as client:

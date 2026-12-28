@@ -17,7 +17,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from diamante.core.auth import NS_ADMIN
-from diamante.core.i18n import t
+from diamante.core.i18n import t, tr
 from diamante.core.soap import SoapClient
 from diamante.core.values import as_int, as_list, human_size
 from diamante.core.writes import PlannedChange
@@ -72,7 +72,7 @@ class IndexState:
 
 def reindex(client: SoapClient, account_id: str, action: str) -> IndexState:
     if action not in ACTIONS:
-        raise ValueError(f"Unknown re-index action: {action}")
+        raise ValueError(tr("Unknown re-index action: {action}", action=action))
     resp = client.call(
         "ReIndexRequest",
         NS_ADMIN,

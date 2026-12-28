@@ -15,6 +15,7 @@ from dataclasses import dataclass, field
 from email.message import EmailMessage
 from html.parser import HTMLParser
 
+from diamante.core.i18n import tr
 from diamante.modules.mailbox import p7m
 
 HEADERS = ("From", "To", "Cc", "Date", "Subject", "Message-ID")
@@ -106,7 +107,7 @@ def _p7m_children(att: Attachment, depth: int) -> list[Attachment]:
     try:
         content, layers = p7m.extract(att.data)
     except p7m.P7mError as exc:
-        att.note = f"signed content not extracted: {exc}"
+        att.note = tr("signed content not extracted: {exc}", exc=exc)
         return []
     name = p7m.inner_name(att.filename, layers)
     if att.filename.lower() == "smime.p7m" and depth < 3:

@@ -91,6 +91,7 @@ def test_get_resource_flags_place_and_defaults(admin_profile, mocked):
     assert not room.flag("zimbraCalResAutoDeclineRecurring")  # FALSE when not set
 
 
+@pytest.mark.usefixtures("english")
 def test_get_resource_not_found(admin_profile, mocked):
     mocked.on("GetCalendarResourceRequest", env("GetCalendarResourceResponse", {}))
     with pytest.raises(ValueError, match="not found"):

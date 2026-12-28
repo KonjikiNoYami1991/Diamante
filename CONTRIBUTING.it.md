@@ -67,4 +67,4 @@ Grazie per l'aiuto! Leggi prima queste regole: servono a poter condividere il pr
 ## Aggiungere un modulo
 
 Crea `diamante/modules/<nome>/`, registra un `ModuleInfo` (chiave del titolo, diritti necessari, se
-scrive, pagina dell'interfaccia, sotto-comandi) e aggiungi i test. Vedi `docs/ROADMAP.md` (in inglese).
+scrive, pagina dell'interfaccia, sotto-comandi) e aggiungi i test. Vedi `docs/ROADMAP.it.md`.

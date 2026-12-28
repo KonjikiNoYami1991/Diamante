@@ -232,6 +232,7 @@ def test_fullest_uses_quota_usage(admin_profile, mocked):
 
 
 # --------------------------------------------------------------------------- check
+@pytest.mark.usefixtures("english")
 def test_check_domain_limits(admin_profile, mocked):
     overview_script(mocked, repeat=2)
     with client(admin_profile) as c:
@@ -243,6 +244,7 @@ def test_check_domain_limits(admin_profile, mocked):
     assert relaxed.status is Status.OK and "2 account limit(s) OK" in relaxed.summary
 
 
+@pytest.mark.usefixtures("english")
 def test_check_no_limits_and_bad_thresholds(admin_profile, mocked):
     mocked.on("GetAllDomainsRequest", env("GetAllDomainsResponse", {"domain": [DOMAINS[1]]}))
     mocked.on("GetAllCosRequest", env("GetAllCosResponse", {"cos": COS}))
@@ -254,6 +256,7 @@ def test_check_no_limits_and_bad_thresholds(admin_profile, mocked):
     assert run.status is Status.UNKNOWN
 
 
+@pytest.mark.usefixtures("english")
 def test_check_unknown_when_limited_domain_not_counted(admin_profile, mocked):
     mocked.on("GetAllDomainsRequest", env("GetAllDomainsResponse", {"domain": [DOMAINS[0]]}))
     mocked.on("GetAllCosRequest", env("GetAllCosResponse", {"cos": COS}))
@@ -332,6 +335,7 @@ def test_cli_cos(cli, mocked):
     assert "Quota della casella: illimitata - deprecato" in shown.output
 
 
+@pytest.mark.usefixtures("english")
 def test_cli_cos_usage_unknown(cli, mocked):
     from diamante.cli.main import app
 

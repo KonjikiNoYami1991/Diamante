@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from diamante.core.audit import AuditLog
-from diamante.core.i18n import t
+from diamante.core.i18n import t, tr
 from diamante.core.profiles import Profile
 from diamante.core.soap import SoapClient
 from diamante.core.writes import PlannedChange, execute
@@ -21,7 +21,7 @@ def plan_action(
     clean = api.validate_ids(ids)
     api.validate_queue_name(queue)
     if op not in api.OPERATIONS:
-        raise ValueError(f"Unknown queue operation: {op}")
+        raise ValueError(tr("Unknown queue operation: {op}", op=op))
     lines = []
     for qid in clean:
         item = (items or {}).get(qid)

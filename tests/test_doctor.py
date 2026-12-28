@@ -382,6 +382,7 @@ def test_run_doctor_user_profile_and_sections(user_profile):
         runner.run_doctor(user_profile, lambda: PASSWORD, sections=("nope",))
 
 
+@pytest.mark.usefixtures("english")
 def test_run_doctor_admin_all_sections(admin_profile, mocked):
     router_for_collect(mocked)
     mocked.on("GetGrantsRequest", env("GetGrantsResponse", {}))

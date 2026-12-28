@@ -20,6 +20,7 @@ from pathlib import Path
 
 from diamante.core.attrcat import Attr, Values, load
 from diamante.core.auth import NS_ADMIN
+from diamante.core.i18n import tr
 from diamante.core.soap import SoapClient
 from diamante.core.values import as_list, attrs_dict
 
@@ -78,7 +79,7 @@ def _elements(attrs: dict[str, list[str]], scope: str) -> list[dict[str, str]]:
     out = []
     for name, values in attrs.items():
         if name not in allowed:
-            raise ValueError(f"Attribute not editable with Diamante here: {name}")
+            raise ValueError(tr("Attribute not editable with Diamante here: {name}", name=name))
         for v in values or [""]:
             out.append({"n": name, "_content": v})
     return out
@@ -86,13 +87,13 @@ def _elements(attrs: dict[str, list[str]], scope: str) -> list[dict[str, str]]:
 
 def modify_config(client: SoapClient, attrs: dict[str, list[str]]) -> None:
     if not attrs:
-        raise ValueError("Nothing to modify.")
+        raise ValueError(tr("Nothing to modify."))
     client.call("ModifyConfigRequest", NS_ADMIN, {"a": _elements(attrs, GLOBAL)}, idempotent=False)
 
 
 def modify_server(client: SoapClient, server_id: str, attrs: dict[str, list[str]]) -> None:
     if not attrs:
-        raise ValueError("Nothing to modify.")
+        raise ValueError(tr("Nothing to modify."))
     client.call(
         "ModifyServerRequest",
         NS_ADMIN,

@@ -186,6 +186,7 @@ def test_record_partial_failure_and_rules(admin_profile, user_profile, store, mo
 
 
 # --------------------------------------------------------------------------- check
+@pytest.mark.usefixtures("english")
 def test_check_forecast(admin_profile, store):
     none = checks.eval_forecast(admin_profile, lambda: PASSWORD, store=store, now=NOW)
     assert none.exit_code == 3 and "no history" in none.summary

@@ -21,6 +21,7 @@ from typing import Any
 
 from diamante.core.auth import NS_ADMIN
 from diamante.core.errors import PermissionDenied
+from diamante.core.i18n import tr
 from diamante.core.soap import SoapClient
 from diamante.core.values import as_bool, as_list, attrs_dict, first
 from diamante.modules.accounts.api import get_distribution_list, validate_email
@@ -75,7 +76,7 @@ def text_filter(text: str, attrs: tuple[str, ...] = TEXT_ATTRS) -> str:
     literal character, never a wildcard."""
     text = text.strip()
     if not text:
-        raise ValueError("Give something to search for.")
+        raise ValueError(tr("Give something to search for."))
     needle = ldap_escape(text)
     return "(|" + "".join(f"({a}=*{needle}*)" for a in attrs) + ")"
 
@@ -126,7 +127,9 @@ def search_directory(
     ``one_page``: only the first page, for search as you type)."""
     unknown = set(kinds) - set(QUICK_KINDS)
     if unknown or not kinds:
-        raise ValueError(f"Unknown kinds: {', '.join(sorted(unknown)) or '(none)'}")
+        raise ValueError(
+            tr("Unknown kinds: {unknown}", unknown=", ".join(sorted(unknown)) or "(none)")
+        )
     offset, returned = 0, 0
     while True:
         req: dict[str, Any] = {

@@ -201,6 +201,7 @@ def test_services_custom_thresholds(admin_profile, mocked):
     assert result.status is Status.WARNING
 
 
+@pytest.mark.usefixtures("english")
 @pytest.mark.parametrize(
     ("counts", "expected"),
     [
@@ -238,6 +239,7 @@ def test_quota_check(admin_profile, mocked, pct, expected):
     assert f"max_pct={pct}%;85;95" in result.line()
 
 
+@pytest.mark.usefixtures("english")
 def test_quota_check_says_when_no_account_has_a_limit(admin_profile, mocked):
     mocked.on(
         "GetAllDomainsRequest",
@@ -290,6 +292,7 @@ def test_quota_top_for_dashboard(admin_profile, mocked):
     assert [a["name"] for a in result.details["accounts"]] == ["a@example.org", "b@example.org"]
 
 
+@pytest.mark.usefixtures("english")
 def test_quota_request_failing_is_unknown_never_ok(admin_profile, mocked):
     # Carbonio 26.09 removed "the legacy V1 quota APIs" without naming them (open point
     # 30): if GetQuotaUsage stops answering, the check must not report "OK".
@@ -303,6 +306,7 @@ def test_quota_request_failing_is_unknown_never_ok(admin_profile, mocked):
     assert "1 domain(s) not readable" in result.summary
 
 
+@pytest.mark.usefixtures("english")
 def test_permission_denied_is_unknown(admin_profile, mocked):
     mocked.on("GetAllDomainsRequest", fault("service.PERM_DENIED", "permission denied"), 500)
     result = run_check("quota", admin_profile, lambda: PASSWORD)
@@ -310,6 +314,7 @@ def test_permission_denied_is_unknown(admin_profile, mocked):
     assert "insufficient rights" in result.summary
 
 
+@pytest.mark.usefixtures("english")
 def test_warn_above_crit_is_unknown(admin_profile):
     result = run_check("quota", admin_profile, lambda: PASSWORD, warn=99, crit=90)
     assert result.status is Status.UNKNOWN

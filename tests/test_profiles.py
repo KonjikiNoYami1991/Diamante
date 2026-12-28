@@ -111,6 +111,7 @@ def test_export_import(tmp_path):
     assert again[0].id == imported[0].id
 
 
+@pytest.mark.usefixtures("english")
 def test_import_rejects_secrets(tmp_path):
     src = tmp_path / "evil.json"
     doc = {

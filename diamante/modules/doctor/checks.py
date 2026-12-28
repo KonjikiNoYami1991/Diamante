@@ -10,6 +10,7 @@ from collections import Counter
 from collections.abc import Callable
 from typing import Any
 
+from diamante.core.i18n import tr
 from diamante.core.profiles import Profile
 from diamante.modules.doctor.model import DoctorReport, Severity
 from diamante.modules.doctor.runner import run_doctor
@@ -28,17 +29,19 @@ def to_result(check: str, report: DoctorReport, perf: list[Perf] | None = None) 
     if problems:
         by_check = Counter(f.check for f in problems)
         crit, warn = report.count(Severity.CRITICAL), report.count(Severity.WARNING)
-        summary = f"{crit} critical, {warn} warning: " + ", ".join(
+        summary = tr("{crit} critical, {warn} warning: ", crit=crit, warn=warn) + ", ".join(
             f"{name} {n}" for name, n in sorted(by_check.items())
         )
         first = max(problems, key=lambda f: f.severity)
-        summary += f" (e.g. {first.subject})"
+        summary += tr(" (e.g. {subject})", subject=first.subject)
     else:
-        summary = f"no problem found ({len(report.findings)} item(s) checked or noted)"
+        summary = tr(
+            "no problem found ({count} item(s) checked or noted)", count=len(report.findings)
+        )
     if report.errors:
         if status is Status.OK:
             status = Status.UNKNOWN
-        summary += "; not checked: " + "; ".join(report.errors)
+        summary += tr("; not checked: ") + "; ".join(report.errors)
     details: dict[str, Any] = {
         "findings": [f.as_dict() for f in report.sorted()],
         "errors": report.errors,
@@ -65,7 +68,7 @@ def run_doctor_check(
 ) -> CheckResult:
     """``cert``: --warn/--crit are days left (defaults from the profile)."""
     if check not in DOCTOR_CHECKS:
-        return unknown(check, f"unknown check '{check}'")
+        return unknown(check, tr("unknown check '{check}'", check=check))
     if check == "cert" and (warn is not None or crit is not None):
         th = profile.thresholds
         try:

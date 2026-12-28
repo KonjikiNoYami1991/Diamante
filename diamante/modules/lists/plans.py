@@ -4,7 +4,7 @@ current state with read-only calls, confirmed step by step, run or dry-run throu
 
 from __future__ import annotations
 
-from diamante.core.i18n import t
+from diamante.core.i18n import t, tr
 from diamante.core.writes import PlannedChange
 from diamante.modules.accounts import api as accounts_api
 from diamante.modules.accounts.plans import Plan, Step
@@ -259,7 +259,7 @@ def plan_properties(dl: DistList, wanted: dict[str, str]) -> Plan:
     lines = []
     for name, value in wanted.items():
         if name not in api.PROPERTY_KIND:
-            raise ValueError(f"Not an editable list property: {name}")
+            raise ValueError(tr("Not an editable list property: {name}", name=name))
         value = value.strip()
         if api.PROPERTY_KIND[name] == "email" and value:
             accounts_api.validate_email(value, name)

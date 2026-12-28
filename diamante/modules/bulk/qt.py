@@ -33,14 +33,14 @@ from PySide6.QtWidgets import (
 
 from diamante.core import secrets
 from diamante.core.errors import DiamanteError
-from diamante.core.i18n import t
+from diamante.core.i18n import t, tr
 from diamante.core.profiles import Profile
 from diamante.core.redact import redact
 from diamante.core.writes import PlannedChange
 from diamante.modules.accounts import plans
 from diamante.modules.bulk import align, clone, csvbulk
 from diamante.modules.bulk.align import ALL, Pick, Sessions, Snapshot, Target
-from diamante.modules.compare.diff import digest_key, display_values
+from diamante.modules.compare.diff import digest_key, display_key, shown_values
 from diamante.modules.compare.export import section_title, status_text
 from diamante.qt import confirm, theme
 from diamante.qt.outline import Line, OutlineView
@@ -161,7 +161,7 @@ class PlanPanel(QWidget):
             self.apply_btn.setEnabled(False)
             self.owner.log(
                 f"bulk: {len(pending)} plan(s) {'failed' if failed else 'ok'}"
-                f"{' (dry run)' if dry_run else ''}"
+                f"{tr(' (dry run)') if dry_run else ''}"
             )
             if self.after_apply is not None and not dry_run and not failed:
                 self.after_apply()
@@ -374,9 +374,9 @@ class BulkPage(ModulePage):
             for row in section.rows:
                 if not row.differs:
                     continue
-                cells = [c.replace("\n", ", ") or "—" for c in display_values(row)]
+                cells = [c.replace("\n", ", ") or "—" for c in shown_values(row)]
                 cells.append(f"{SYMBOL[row.status]} {status_text(row.status)}")
-                item = QTreeWidgetItem([row.key, *cells])
+                item = QTreeWidgetItem([display_key(row.key), *cells])
                 item.setData(0, PICK, (section.id, row.key, None))
                 brush = colours.get(row.status)
                 if brush is not None:

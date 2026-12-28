@@ -178,6 +178,7 @@ def test_watch_key_is_stable_and_private():
 
 
 # --------------------------------------------------------------------------- engine
+@pytest.mark.usefixtures("english")
 def test_first_run_takes_a_baseline(session, mocked, tmp_path):
     router, _ = mocked
     router.on("SearchRequest", search_env(10, 9))
@@ -291,6 +292,7 @@ def test_log_rule_csv_is_safe(tmp_path):
     assert rows[1][4] == '\'=HYPERLINK("x")' and rows[2][1] == "12"
 
 
+@pytest.mark.usefixtures("english")
 def test_export_rule(tmp_path):
     ctx = RuleContext(USER, "/Inbox", tmp_path)
     result = rules.ExportRule().handle(ctx, _incoming(raw_message()))
@@ -326,6 +328,7 @@ def test_pec_classify():
     assert pec.classify(raw_message()) is None
 
 
+@pytest.mark.usefixtures("english")
 def test_pec_rule_register_and_files(tmp_path):
     raw = raw_message(
         "CONSEGNA: Contratto",

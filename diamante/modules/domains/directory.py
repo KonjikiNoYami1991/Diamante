@@ -30,7 +30,7 @@ from typing import Any
 
 from diamante.core.auth import NS_ADMIN
 from diamante.core.errors import DiamanteError
-from diamante.core.i18n import t
+from diamante.core.i18n import t, tr
 from diamante.core.soap import SoapClient
 from diamante.core.values import as_list, attrs_dict, first
 from diamante.modules.accounts.api import validate_email
@@ -115,7 +115,7 @@ def check_auth(
     if problem:
         raise NotConfigured(problem)
     if not name.strip() or not password:
-        raise ValueError("A user name and a password are needed.")
+        raise ValueError(tr("A user name and a password are needed."))
     elements = _elements(domain.attrs, AUTH_ATTRS)
     secret = bind_password or (first(domain.attrs, AUTH_PASSWORD) or "")
     if secret and domain.get("zimbraAuthLdapSearchFilter"):
@@ -257,9 +257,9 @@ def create_gal_account(
     folder: str = "",
 ) -> None:
     if gal_type not in GAL_TYPES:
-        raise ValueError(f"Unknown GAL type: {gal_type}")
+        raise ValueError(tr("Unknown GAL type: {gal_type}", gal_type=gal_type))
     if not source_name.strip() or not server.strip():
-        raise ValueError("A data source name and a server are needed.")
+        raise ValueError(tr("A data source name and a server are needed."))
     body: dict[str, Any] = {
         "name": source_name.strip(),
         "domain": validate_domain_name(domain),
@@ -278,7 +278,7 @@ def sync_gal_account(
     """A full synchronisation of the named data sources (``reset``: read everything
     again, "when there is a significant change in the configuration")."""
     if not sources:
-        raise ValueError("No data source to synchronise.")
+        raise ValueError(tr("No data source to synchronise."))
     spec = [
         {"by": "name", "fullSync": 1, **({"reset": 1} if reset else {}), "_content": name}
         for name in sources

@@ -28,7 +28,7 @@ from PySide6.QtWidgets import (
 from diamante import TAGLINE
 from diamante.core import secrets
 from diamante.core.errors import DiamanteError
-from diamante.core.i18n import t
+from diamante.core.i18n import t, tr
 from diamante.core.redact import redact
 from diamante.modules.health.checks import CHECKS, CheckResult, Status, run_dashboard
 from diamante.qt.outline import LogView
@@ -121,7 +121,7 @@ class HomePage(QWidget):
         self.refresh_btn.clicked.connect(lambda _c=False: self.refresh())
         head.addWidget(self.refresh_btn)
         root.addLayout(head)
-        root.addWidget(muted(f"{TAGLINE} — {t('qt.welcome')}"))
+        root.addWidget(muted(f"{tr(TAGLINE)} — {t('qt.welcome')}"))
 
         self.tiles: dict[str, Tile] = {}
         grid = QGridLayout()

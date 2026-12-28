@@ -15,7 +15,7 @@ from PySide6.QtWidgets import (
 )
 
 from diamante import APP_NAME, COPYRIGHT, TAGLINE, TRADEMARK_NOTICE, __version__
-from diamante.core.i18n import AVAILABLE_LANGUAGES, t
+from diamante.core.i18n import AVAILABLE_LANGUAGES, t, tr
 from diamante.core.profiles import THEMES
 from diamante.qt.dialogs import Dialog
 from diamante.qt.widgets import add_row, muted, title_label
@@ -35,9 +35,9 @@ class AboutDialog(Dialog):
             glyph,
             title_label(APP_NAME),
             QLabel(f"{t('about.version')} {__version__}"),
-            QLabel(f"<i>{TAGLINE}</i>"),
+            QLabel(f"<i>{tr(TAGLINE)}</i>"),
             QLabel(COPYRIGHT),
-            muted(TRADEMARK_NOTICE),
+            *(muted(text) for text in dict.fromkeys((tr(TRADEMARK_NOTICE), TRADEMARK_NOTICE))),
         ):
             widget.setAlignment(Qt.AlignmentFlag.AlignCenter)
             layout.addWidget(widget)

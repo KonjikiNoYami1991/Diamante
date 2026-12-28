@@ -41,6 +41,7 @@ from diamante.core.errors import (
     TransportError,
     fault_from_envelope,
 )
+from diamante.core.i18n import tr
 from diamante.core.profiles import Profile
 from diamante.core.redact import redact
 from diamante.core.tls import requests_verify
@@ -193,7 +194,9 @@ class SoapClient:
         target = urljoin(self.profile.user_url, url)
         parts = urlsplit(target)
         if parts.scheme != "https" or (parts.hostname or "").lower() != self.profile.host.lower():
-            raise TransportError(f"Refusing to download from another host: {parts.hostname}")
+            raise TransportError(
+                tr("Refusing to download from another host: {hostname}", hostname=parts.hostname)
+            )
         if self._token_stale():
             self.login()
         for attempt in range(2):
@@ -214,21 +217,34 @@ class SoapClient:
                         continue
                     if http.status_code != 200:
                         raise TransportError(
-                            f"HTTP {http.status_code} from {self.profile.host} downloading an item"
+                            tr(
+                                "HTTP {status_code} from {host} downloading an item",
+                                status_code=http.status_code,
+                                host=self.profile.host,
+                            )
                         )
                     chunks: list[bytes] = []
                     size = 0
                     for chunk in http.iter_content(FETCH_CHUNK):
                         size += len(chunk)
                         if size > max_bytes:
-                            raise TransportError(f"Item larger than {max_bytes} bytes: skipped")
+                            raise TransportError(
+                                tr(
+                                    "Item larger than {max_bytes} bytes: skipped",
+                                    max_bytes=max_bytes,
+                                )
+                            )
                         chunks.append(chunk)
                     return b"".join(chunks)
             except requests.exceptions.SSLError as exc:
-                raise TlsError(f"TLS error talking to {self.profile.host}: {exc}") from exc
+                raise TlsError(
+                    tr("TLS error talking to {host}: {exc}", host=self.profile.host, exc=exc)
+                ) from exc
             except requests.exceptions.RequestException as exc:
                 raise TransportError(str(redact(str(exc)))) from exc
-        raise TransportError(f"Download refused by {self.profile.host} (authentication)")
+        raise TransportError(
+            tr("Download refused by {host} (authentication)", host=self.profile.host)
+        )
 
     def get_json(self, url: str, *, missing_ok: bool = False) -> dict[str, Any] | None:
         """GET a JSON object from an administration REST API (``ZM_ADMIN_AUTH_TOKEN``
@@ -237,9 +253,11 @@ class SoapClient:
         parts = urlsplit(url)
         host = self.profile.host.strip("[]").lower()
         if parts.scheme != "https" or (parts.hostname or "").lower() != host:
-            raise TransportError(f"Refusing to call another host: {parts.hostname}")
+            raise TransportError(
+                tr("Refusing to call another host: {hostname}", hostname=parts.hostname)
+            )
         if not self.is_admin:
-            raise TransportError("This API needs an administrator profile")
+            raise TransportError(tr("This API needs an administrator profile"))
         if self._token_stale():
             self.login()
         for attempt in range(2):
@@ -255,7 +273,9 @@ class SoapClient:
                     allow_redirects=False,
                 )
             except requests.exceptions.SSLError as exc:
-                raise TlsError(f"TLS error talking to {self.profile.host}: {exc}") from exc
+                raise TlsError(
+                    tr("TLS error talking to {host}: {exc}", host=self.profile.host, exc=exc)
+                ) from exc
             except requests.exceptions.RequestException as exc:
                 raise TransportError(str(redact(str(exc)))) from exc
             if http.status_code == 401 and attempt == 0:
@@ -265,13 +285,22 @@ class SoapClient:
         if http.status_code == 404 and missing_ok:
             return None
         if http.status_code != 200:
-            raise TransportError(f"HTTP {http.status_code} from {self.profile.host}{parts.path}")
+            raise TransportError(
+                tr(
+                    "HTTP {status_code} from {host}{path}",
+                    status_code=http.status_code,
+                    host=self.profile.host,
+                    path=parts.path,
+                )
+            )
         try:
             data = http.json()
         except ValueError:
             data = None
         if not isinstance(data, dict):
-            raise TransportError(f"{self.profile.host}{parts.path}: the answer is not JSON")
+            raise TransportError(
+                tr("{host}{path}: the answer is not JSON", host=self.profile.host, path=parts.path)
+            )
         return data
 
     # -- transport -----------------------------------------------------
@@ -305,7 +334,9 @@ class SoapClient:
                 )
                 break
             except requests.exceptions.SSLError as exc:
-                raise TlsError(f"TLS error talking to {self.profile.host}: {exc}") from exc
+                raise TlsError(
+                    tr("TLS error talking to {host}: {exc}", host=self.profile.host, exc=exc)
+                ) from exc
             except (requests.exceptions.ConnectionError, requests.exceptions.Timeout) as exc:
                 last_exc = exc
                 if attempt + 1 < attempts:
@@ -314,9 +345,15 @@ class SoapClient:
                 raise TransportError(str(redact(str(exc)))) from exc
         else:
             if isinstance(last_exc, requests.exceptions.ReadTimeout):
-                raise RequestTimeout(f"No answer from {self.profile.host} in time") from last_exc
+                raise RequestTimeout(
+                    tr("No answer from {host} in time", host=self.profile.host)
+                ) from last_exc
             raise TransportError(
-                f"Cannot reach {self.profile.host}: {redact(str(last_exc))}"
+                tr(
+                    "Cannot reach {host}: {redact}",
+                    host=self.profile.host,
+                    redact=redact(str(last_exc)),
+                )
             ) from last_exc
         return self._parse(request, http)
 
@@ -328,7 +365,11 @@ class SoapClient:
         log.debug("SOAP <- HTTP %s %s", http.status_code, redact(data) if data else "<non-JSON>")
         if data is None:
             raise TransportError(
-                f"HTTP {http.status_code} from {self.profile.host}: response is not JSON SOAP"
+                tr(
+                    "HTTP {status_code} from {host}: response is not JSON SOAP",
+                    status_code=http.status_code,
+                    host=self.profile.host,
+                )
             )
         fault = fault_from_envelope(data, http.status_code)
         if fault is not None:
@@ -338,8 +379,18 @@ class SoapClient:
         result = body.get(response_name) if isinstance(body, dict) else None
         if not isinstance(result, dict):
             if http.status_code >= 400:
-                raise TransportError(f"HTTP {http.status_code} from {self.profile.host}")
-            raise ServiceFault("", f"Missing {response_name} in server reply", http.status_code)
+                raise TransportError(
+                    tr(
+                        "HTTP {status_code} from {host}",
+                        status_code=http.status_code,
+                        host=self.profile.host,
+                    )
+                )
+            raise ServiceFault(
+                "",
+                tr("Missing {response_name} in server reply", response_name=response_name),
+                http.status_code,
+            )
         return result
 
 
@@ -356,7 +407,7 @@ class DelegatedClient(SoapClient):
 
     def __init__(self, admin: SoapClient, account: str, duration_s: int = DELEGATION_SECONDS):
         if not admin.is_admin:
-            raise ValueError("Delegated access needs an admin profile.")
+            raise ValueError(tr("Delegated access needs an admin profile."))
         super().__init__(
             admin.profile,
             _no_password,
@@ -391,11 +442,11 @@ class DelegatedClient(SoapClient):
         return self._auth
 
     def fork(self) -> SoapClient:
-        raise NotImplementedError("Use one DelegatedClient per thread.")
+        raise NotImplementedError(tr("Use one DelegatedClient per thread."))
 
 
 def _no_password() -> str:
-    raise RuntimeError("A delegated session never uses a password.")
+    raise RuntimeError(tr("A delegated session never uses a password."))
 
 
 def namespace_for_admin(is_admin: bool) -> str:

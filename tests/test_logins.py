@@ -312,6 +312,7 @@ def test_plan_unlock_runs_modify_account(writable, mocked):
 
 
 # --------------------------------------------------------------------------- check
+@pytest.mark.usefixtures("english")
 def test_check_lockouts_levels(admin_profile, mocked):
     mocked.on("SearchDirectoryRequest", env("SearchDirectoryResponse", {"account": ACCOUNTS[:2]}))
     c = client(admin_profile)
@@ -326,6 +327,7 @@ def test_check_lockouts_levels(admin_profile, mocked):
     assert checks.eval_lockouts(c, 0, 1, now=NOW).status is Status.CRITICAL
 
 
+@pytest.mark.usefixtures("english")
 def test_check_lockouts_runner(admin_profile, user_profile, mocked):
     mocked.on("SearchDirectoryRequest", env("SearchDirectoryResponse", {"account": []}))
     ok = checks.run_lockouts_check(admin_profile, lambda: PASSWORD)

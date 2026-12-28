@@ -10,6 +10,7 @@ from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
 
 from diamante.core.errors import DiamanteError
+from diamante.core.i18n import tr
 from diamante.core.profiles import Profile
 from diamante.core.redact import redact
 from diamante.modules.health.checks import CheckResult, Perf, Status, unknown
@@ -35,21 +36,26 @@ def eval_forecast(
     warn = th.forecast_warn_days if warn is None else warn
     crit = th.forecast_crit_days if crit is None else crit
     if crit > warn:
-        return unknown("forecast", f"critical ({crit:g} days) must be <= warning ({warn:g} days)")
+        return unknown(
+            "forecast",
+            tr("critical ({crit:g} days) must be <= warning ({warn:g} days)", crit=crit, warn=warn),
+        )
     store = store or HistoryStore(profile)
     if record_first:
         try:
             result = record(profile, password_provider, store=store, now=now, **record_kw)  # type: ignore[arg-type]
         except (DiamanteError, ValueError) as exc:
-            return unknown("forecast", f"recording failed: {redact(str(exc))}")
+            return unknown("forecast", tr("recording failed: {redact}", redact=redact(str(exc))))
         if result.errors:
-            return unknown("forecast", "recording failed: " + "; ".join(result.errors))
+            return unknown("forecast", tr("recording failed: ") + "; ".join(result.errors))
     now = now or datetime.now(UTC)
     last = store.last_recorded()
     if last is None:
-        return unknown("forecast", "no history recorded yet (diamante history record)")
+        return unknown("forecast", tr("no history recorded yet (diamante history record)"))
     if now - last > timedelta(days=STALE_DAYS):
-        return unknown("forecast", f"history not recorded since {last:%Y-%m-%d %H:%M} UTC")
+        return unknown(
+            "forecast", tr("history not recorded since {last:%Y-%m-%d %H:%M} UTC", last=last)
+        )
     found = [f for f in forecast_all(store, now=now) if f.days_left is not None]
     over_crit = [f for f in found if f.days_left is not None and f.days_left <= crit]
     over_warn = [f for f in found if f.days_left is not None and f.days_left <= warn]
@@ -57,15 +63,23 @@ def eval_forecast(
     soonest = found[0] if found else None
     if over_warn:
         names = ", ".join(f"{f.account} ({f.days_left:.0f}d)" for f in over_warn[:5])
-        more = f" (+{len(over_warn) - 5} more)" if len(over_warn) > 5 else ""
-        summary = f"{len(over_warn)} mailbox(es) full within {warn:g} days: {names}{more}"
+        more = tr(" (+{count} more)", count=len(over_warn) - 5) if len(over_warn) > 5 else ""
+        summary = tr(
+            "{count} mailbox(es) full within {warn:g} days: {names}{more}",
+            count=len(over_warn),
+            warn=warn,
+            names=names,
+            more=more,
+        )
     elif soonest is not None and soonest.days_left is not None:
-        summary = (
-            f"no mailbox full within {warn:g} days "
-            f"(soonest {soonest.account} in {soonest.days_left:.0f} days)"
+        summary = tr(
+            "no mailbox full within {warn:g} days (soonest {account} in {days_left:.0f} days)",
+            warn=warn,
+            account=soonest.account,
+            days_left=soonest.days_left,
         )
     else:
-        summary = "no growing mailbox"
+        summary = tr("no growing mailbox")
     days = soonest.days_left if soonest is not None and soonest.days_left is not None else -1
     return CheckResult(
         "forecast",

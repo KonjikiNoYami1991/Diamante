@@ -21,7 +21,7 @@ from diamante.core.redact import redact
 from diamante.core.tls import TlsMode
 from diamante.core.writes import WriteModeDisabled, require_write_mode
 from diamante.modules.audit_reports.writers import FORMATS, write
-from diamante.modules.compare.diff import Comparison, display_values
+from diamante.modules.compare.diff import Comparison, display_key, display_values, shown_values
 from diamante.modules.compare.export import section_title, status_text, to_report
 from diamante.modules.compare.sources import (
     DELEGATED_KINDS,
@@ -126,8 +126,8 @@ def print_comparison(comparison: Comparison, *, only_differences: bool) -> None:
             if only_differences and not row.differs:
                 continue
             shown += 1
-            typer.echo(f"{SYMBOL[row.status]} {row.key}  [{status_text(row.status)}]")
-            for label, cell in zip(labels, display_values(row), strict=True):
+            typer.echo(f"{SYMBOL[row.status]} {display_key(row.key)}  [{status_text(row.status)}]")
+            for label, cell in zip(labels, shown_values(row), strict=True):
                 text = cell.replace("\n", ", ") if cell else "—"
                 typer.echo(f"    {label.ljust(width)}  {text}")
         if not shown:

@@ -16,6 +16,7 @@ from datetime import UTC, datetime
 from typing import Any
 
 from diamante.core.auth import NS_ADMIN
+from diamante.core.i18n import tr
 from diamante.core.soap import SoapClient
 from diamante.core.values import as_bool, as_int, as_list
 
@@ -79,7 +80,7 @@ def parse_epoch(value: Any) -> datetime | None:
 
 def validate_queue_name(queue: str) -> str:
     if not _QUEUE_NAME.match(queue):
-        raise ValueError(f"Invalid queue name: {queue!r}")
+        raise ValueError(tr("Invalid queue name: {queue!r}", queue=queue))
     return queue
 
 
@@ -87,12 +88,17 @@ def validate_ids(ids: list[str]) -> list[str]:
     """Explicit, well-formed, de-duplicated IDs only (never ``ALL``)."""
     clean = list(dict.fromkeys(i.strip() for i in ids if i.strip()))
     if not clean:
-        raise ValueError("No queue IDs given.")
+        raise ValueError(tr("No queue IDs given."))
     if len(clean) > MAX_IDS_PER_ACTION:
-        raise ValueError(f"Too many IDs in one action (max {MAX_IDS_PER_ACTION}).")
+        raise ValueError(
+            tr(
+                "Too many IDs in one action (max {max_ids_per_action}).",
+                max_ids_per_action=MAX_IDS_PER_ACTION,
+            )
+        )
     bad = [i for i in clean if not _QUEUE_ID.match(i) or i.upper() == "ALL"]
     if bad:
-        raise ValueError(f"Invalid queue IDs: {', '.join(bad[:5])}")
+        raise ValueError(tr("Invalid queue IDs: {bad}", bad=", ".join(bad[:5])))
     return clean
 
 
@@ -101,7 +107,7 @@ def _query(offset: int, limit: int, filters: dict[str, list[str]] | None) -> dic
     fields = []
     for name, values in (filters or {}).items():
         if name not in FILTER_FIELDS:
-            raise ValueError(f"Unknown filter field: {name}")
+            raise ValueError(tr("Unknown filter field: {name}", name=name))
         values = [v for v in values if v]
         if values:
             fields.append({"name": name, "match": [{"value": v} for v in values]})
@@ -184,7 +190,7 @@ def get_queue(
 # enforces write mode, dry run and the audit log.
 def action_body(server: str, queue: str, op: str, ids: list[str]) -> dict[str, Any]:
     if op not in OPERATIONS:
-        raise ValueError(f"Unknown queue operation: {op}")
+        raise ValueError(tr("Unknown queue operation: {op}", op=op))
     return {
         "server": {
             "name": server,

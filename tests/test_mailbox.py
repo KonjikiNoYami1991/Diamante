@@ -277,6 +277,7 @@ def test_p7m_rejects_bad_input(data):
 
 
 # --------------------------------------------------------------------------- MIME
+@pytest.mark.usefixtures("english")
 def test_mime_attachments_and_p7m_content():
     msg = message()
     msg.add_attachment(

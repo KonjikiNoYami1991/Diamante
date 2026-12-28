@@ -17,6 +17,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from diamante.core.i18n import tr
 from diamante.core.soap import SoapClient
 from diamante.modules.accounts.api import get_distribution_list, validate_email
 from diamante.modules.audit_reports.api import (
@@ -177,8 +178,8 @@ def lookup(
         entries = dl_access(client, name, include_members=include_members)
     elif target == "folder":
         if not folder:
-            raise ValueError("Give the folder path (e.g. /Calendar).")
+            raise ValueError(tr("Give the folder path (e.g. /Calendar)."))
         entries = folder_access(client, name, folder)
     else:
-        raise ValueError(f"Unknown target: {target}")
+        raise ValueError(tr("Unknown target: {target}", target=target))
     return expand_groups(client, entries) if expand else entries

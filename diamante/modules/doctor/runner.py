@@ -6,6 +6,7 @@ from collections.abc import Callable
 from datetime import UTC, datetime
 
 from diamante.core.errors import DiamanteError
+from diamante.core.i18n import tr
 from diamante.core.profiles import Profile
 from diamante.core.redact import redact
 from diamante.core.soap import SoapClient
@@ -41,7 +42,7 @@ def run_doctor(
     """
     unknown = [s for s in sections if s not in SECTIONS]
     if unknown or not sections:
-        raise ValueError(f"Unknown sections: {', '.join(unknown) or '(none)'}")
+        raise ValueError(tr("Unknown sections: {unknown}", unknown=", ".join(unknown) or "(none)"))
     now = now or datetime.now(UTC)
     report = DoctorReport(sections=tuple(s for s in SECTIONS if s in sections))
     step = progress or (lambda _s: None)
@@ -53,7 +54,7 @@ def run_doctor(
 
     if needs_server:
         if not profile.use_admin:
-            report.errors.append("admin profile required for the directory checks")
+            report.errors.append(tr("admin profile required for the directory checks"))
         else:
             try:
                 with client_factory(profile, password_provider) as client:
