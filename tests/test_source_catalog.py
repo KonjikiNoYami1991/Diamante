@@ -100,8 +100,9 @@ def test_help_in_both_languages(config_dir, language, expected):
         env={**os.environ, "PYTHONUTF8": "1", "COLUMNS": "120"},
         check=True,
     )
+    shown = re.sub(r"\x1b\[[0-9;]*m", "", done.stdout)  # GitHub Actions turns colours on
     for text in expected:
-        assert text.replace("diamante", "-c") in done.stdout or text in done.stdout
+        assert text.replace("diamante", "-c") in shown or text in shown
 
 
 def test_tr_formats_and_falls_back(english):
