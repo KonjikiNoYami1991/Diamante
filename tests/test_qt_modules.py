@@ -2928,7 +2928,11 @@ def test_section_tabs_wrap_and_reflow(qapp):
     # then the labels of a form go above their fields, and back when there is room
     from PySide6.QtWidgets import QFormLayout, QLineEdit
 
+    from PySide6.QtWidgets import QStyleFactory
+
     page = QWidget()
+    fusion = QStyleFactory.create("Fusion")  # the style of the app (theme.apply)
+    page.setStyle(fusion)
     form_layout = QFormLayout(page)
     entry = QLineEdit()
     entry.setMinimumWidth(220)
