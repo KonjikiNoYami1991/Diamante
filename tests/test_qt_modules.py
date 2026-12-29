@@ -3302,11 +3302,11 @@ def test_list_beside_a_card_never_scrolls_sideways(qapp, window_for, admin_profi
     # short columns stay whole; a cut text can still be read in its tooltip
     assert tree.columnWidth(1) >= tree.sizeHintForColumn(1)
     assert tree.topLevelItem(0).toolTip(0) == long_text
-    tree.resize(900, 300)
+    tree.resize(wanted + 300, 300)
     QApplication.processEvents()
     assert total() == tree.viewport().width()  # the name takes what is left
     assert tree.columnWidth(0) >= tree.sizeHintForColumn(0)
-    tree.resize(260, 300)
+    tree.resize(wanted // 2, 300)
     QApplication.processEvents()
     assert total() <= tree.viewport().width()
     tree.close()

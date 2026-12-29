@@ -544,9 +544,9 @@ class _WidthFit(QObject):
             head = min(head, HEADING_ROOM) if filled else head
             wants.append(max(tree.sizeHintForColumn(c), head, MIN_COLUMN))
         total = sum(wants)
-        if total <= room:
+        if total <= room or not filled:  # an empty list keeps its headings whole
             widths = list(wants)
-            widths[0] += room - total  # the name takes what is left
+            widths[0] += max(room - total, 0)  # the name takes what is left
         else:
             # the name first (up to most of the width), then the short columns whole;
             # the widest of the others are cut to one common width
