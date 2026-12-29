@@ -366,7 +366,8 @@ class AccountsPage(ModulePage):
         self.shares_all.setToolTip(t("rev.all_domains_hint"))
         self.shares_stop = self.button("rev.stop", self.stop_shares, busy=False)
         self.shares_stop.setEnabled(False)
-        box.addLayout(self.row(self.shares_btn, self.shares_all, self.shares_stop))
+        box.addLayout(self.row(self.shares_btn, self.shares_stop))
+        box.addWidget(self.shares_all)
         self.reverse = ReverseView(self.app)
         box.addWidget(self.reverse, 1)
         return tab

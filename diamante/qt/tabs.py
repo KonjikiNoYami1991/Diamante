@@ -16,6 +16,7 @@ from PySide6.QtWidgets import (
     QAbstractButton,
     QBoxLayout,
     QButtonGroup,
+    QFormLayout,
     QFrame,
     QHBoxLayout,
     QLabel,
@@ -134,9 +135,12 @@ class _SideButton(QPushButton):
 
 
 class ReflowArea(QScrollArea):
-    """Holds one section. When the card is too narrow for a section built as columns
-    side by side, the columns go one under the other (and the section scrolls) instead
-    of squeezing what is beside the card or cutting the fields."""
+    """Holds one section and fits it to the width of the card, instead of squeezing
+    what is beside the card or cutting the fields. In steps, as the card gets narrower:
+    columns built side by side go one under the other, then the labels of the forms
+    go above their fields. The section scrolls only when even that is not enough."""
+
+    WIDE, STACKED, WRAPPED = 0, 1, 2
 
     def __init__(self, page: QWidget) -> None:
         super().__init__()
@@ -150,22 +154,56 @@ class ReflowArea(QScrollArea):
         self.box = (
             layout if isinstance(layout, QBoxLayout) and layout.direction() in sideways else None
         )
-        self.wide = 0  # the width the columns need side by side
+        self.state = self.WIDE
+        self.need: dict[int, int] = {}  # the width each step needs, once measured
 
     def resizeEvent(self, event: QResizeEvent) -> None:
         super().resizeEvent(event)
         self.reflow()
 
-    def reflow(self) -> None:
-        box, page = self.box, self.widget()
-        if box is None or page is None:
+    def _forms(self) -> list[QFormLayout]:
+        page = self.widget()
+        return page.findChildren(QFormLayout) if page is not None else []
+
+    def _apply(self, state: int) -> None:
+        if state == self.state:
             return
-        if box.direction() == QBoxLayout.Direction.LeftToRight:
-            self.wide = page.minimumSizeHint().width()
-        narrow = self.viewport().width() < self.wide
-        wanted = QBoxLayout.Direction.TopToBottom if narrow else QBoxLayout.Direction.LeftToRight
-        if box.direction() != wanted:
-            box.setDirection(wanted)
+        self.state = state
+        if self.box is not None:
+            stacked = state >= self.STACKED
+            self.box.setDirection(
+                QBoxLayout.Direction.TopToBottom if stacked else QBoxLayout.Direction.LeftToRight
+            )
+        policy = (
+            QFormLayout.RowWrapPolicy.WrapAllRows
+            if state == self.WRAPPED
+            else QFormLayout.RowWrapPolicy.DontWrapRows
+        )
+        for form in self._forms():
+            form.setRowWrapPolicy(policy)
+
+    def _measure(self) -> int:
+        page = self.widget()
+        width = page.minimumSizeHint().width() if page is not None else 0
+        self.need[self.state] = width
+        return width
+
+    def reflow(self) -> None:
+        if self.widget() is None:
+            return
+        room = self.viewport().width()
+        self._measure()
+        target = self.state
+        while target > self.WIDE and room >= self.need.get(target - 1, room + 1):
+            target -= 1  # a wider step is known to fit again
+        self._apply(target)
+        while self.state < self.WRAPPED and room < self._measure():
+            self._apply(self.state + 1)
+
+    @property
+    def wide(self) -> int:
+        """The width the section needs with its columns side by side."""
+        return self.need.get(self.WIDE, 0)
 
 
 class SectionTabs(QWidget):

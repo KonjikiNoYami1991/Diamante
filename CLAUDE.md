@@ -132,8 +132,9 @@ diamante/
                      # as you type in the top box), password.py (asks a password
                      # that is not saved, from any thread), objects.py (the same
                      # actions for every object: Compare…, Duplicate…, PickDialog),
-                     # tabs.py (SectionTabs: card sections that wrap, or a grouped
-                     # list on the left for a card with many: set_side; ReflowArea)
+                     # tabs.py (SectionTabs: the sections of a card, a list on its
+                     # left, grouped where many; ReflowArea fits a section to the
+                     # card: columns stacked, then form labels above the fields)
   cli/               # `diamante` CLI; check commands return monitoring exit codes
 tests/
 docs/
@@ -173,6 +174,9 @@ docs/
   - a page that writes puts Dry run and the short read-only warning in
     `ModulePage.write_bar(hint_key)` at the bottom (full text in the tooltip);
   - plan results go in `ModulePage.results_box()`, hidden while empty, with Clear;
+  - every object card lists its sections down its left side (`card.add_tab`, headings
+    with `card.add_tab_group` where there are many); a section must fit beside that
+    list at 1280 px: forms as `QFormLayout` (they reflow), short rows of buttons;
   - an empty object card uses `CardStart` (hint + recently opened, favourites first);
   - "how to start" hints are placeholders or the status line, never fake content in a
     text box; sentences use `ReadOnlyText(prose=True)`, data stays monospaced;

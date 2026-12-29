@@ -188,6 +188,7 @@ class DomainsPage(ModulePage):
         self.domain_form = DomainForm(
             self.row(self.primary(self.button("dom.form.save_domain", self.save_domain)))
         )
+        card.add_tab_group(t("card.group.settings"))
         card.add_tab(self.domain_form, t("dom.card.settings"))
         self.domain_all = AttrTree(
             api.domain_catalog(),
@@ -215,6 +216,7 @@ class DomainsPage(ModulePage):
         self.by_cos.itemActivated.connect(
             lambda item, _c: self.open_cos(str(item_data(item) or ""))
         )
+        card.add_tab_group(t("card.group.usage"))
         card.add_tab(self.by_cos, t("dom.card.accounts"))
         quota = QWidget()
         qb = QVBoxLayout(quota)
@@ -231,6 +233,7 @@ class DomainsPage(ModulePage):
         self.domain_uquota = UnifiedQuotaTab(self, card.tabs, unified.domain_rows)
         card.add_tab(self.domain_uquota, t("uquota.tab"))
         self.domain_general = AttributeTable()
+        card.add_tab_group(t("account.group.more"))
         card.add_tab(self.domain_general, t("account.tab.general"))
         split = QSplitter(Qt.Orientation.Horizontal)
         split.addWidget(self.domain_tree)
@@ -266,6 +269,7 @@ class DomainsPage(ModulePage):
         self.cos_form = CosForm(
             self.row(self.primary(self.button("dom.form.save_cos", self.save_cos)))
         )
+        card.add_tab_group(t("card.group.settings"))
         card.add_tab(self.cos_form, t("dom.card.policies"))
         self.cos_all = AttrTree(
             api.cos_catalog(),
@@ -301,10 +305,12 @@ class DomainsPage(ModulePage):
         self.members.itemActivated.connect(lambda item, _c: self._open_account(item_data(item)))
         set_tree_menu(self.members, self._member_menu)
         ub.addWidget(self.members, 2)
+        card.add_tab_group(t("card.group.usage"))
         card.add_tab(usage, t("dom.card.usage"))
         self.cos_uquota = UnifiedQuotaTab(self, card.tabs, unified.cos_rows)
         card.add_tab(self.cos_uquota, t("uquota.tab"))
         self.cos_general = AttributeTable()
+        card.add_tab_group(t("account.group.more"))
         card.add_tab(self.cos_general, t("account.tab.general"))
         split = QSplitter(Qt.Orientation.Horizontal)
         split.addWidget(self.cos_tree)

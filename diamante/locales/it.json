@@ -3313,5 +3313,7 @@
   "ddup.unknown": "Dominio non trovato: {name}",
   "ddup.quick": "Duplica un dominio…",
   "obj.duplicate_pick.domain": "Quale dominio usare come modello?",
-  "ddup.starts": "Il nuovo dominio nasce attivo e vuoto; i record DNS si configurano a parte."
+  "ddup.starts": "Il nuovo dominio nasce attivo e vuoto; i record DNS si configurano a parte.",
+  "card.group.settings": "Impostazioni",
+  "card.group.usage": "Account e spazio"
 }

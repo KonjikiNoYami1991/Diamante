@@ -140,6 +140,7 @@ class ObjectCard(QWidget):
         self.actions = QHBoxLayout()
         box.addLayout(self.actions)
         self.tabs = SectionTabs()
+        self.tabs.set_side()  # every card lists its sections down the left side
         box.addWidget(self.tabs, 1)
         self.start = start
         self.empty: QWidget = start if start is not None else muted(empty_text)
@@ -244,9 +245,7 @@ class ObjectCard(QWidget):
         self.actions.addStretch(1)
 
     def add_tab_group(self, title: str) -> None:
-        """Sections down the left side of the card, under headings: for a card with
-        too many sections for one row. Call it before the sections of each group."""
-        self.tabs.set_side()
+        """A heading in the list of sections, above the sections added next."""
         self.tabs.add_group(title)
 
     def add_tab(self, widget: QWidget, title: str) -> int:

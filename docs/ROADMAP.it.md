@@ -860,8 +860,9 @@ funzioni più comode e intelligenti e una grafica più curata e moderna.
 - ✅ Confronta a parole (`compare/words.py`): etichette dai moduli delle schede, poi dai cataloghi
   sotto il loro gruppo; valori come nelle schede; nomi tecnici nel suggerimento, in una colonna del
   report e dietro un interruttore. Usato dalla pagina, dal testo della riga di comando, dal report e da Operazioni massive.
-- ✅ Scheda dell'account: sezioni in un elenco a sinistra sotto dei titoli (`SectionTabs.set_side`,
-  `ObjectCard.add_tab_group`); le altre schede tengono la riga che va a capo.
+- ✅ Ogni scheda: sezioni in un elenco a sinistra (`SectionTabs.set_side`, impostato da
+  `ObjectCard`), sotto dei titoli dove sono tante (`ObjectCard.add_tab_group`). `ReflowArea` adatta
+  una sezione per gradi: colonne una sotto l'altra, poi etichette dei moduli sopra i campi.
 - ✅ Duplicare un dominio (`domains/plans.plan_duplicate_domain`, CreateDomain con attributi).
 
 **Decisioni**:

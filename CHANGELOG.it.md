@@ -56,8 +56,11 @@ Le modifiche importanti di ogni versione. Il progetto usa il
   durate) come le schede, al posto dei nomi degli attributi e dei codici. Il nome tecnico è il
   suggerimento della riga, una colonna del report e ciò che anche il filtro cerca; «Nomi tecnici»
   mostra tutto come lo tiene il server. `--json` e istantanee non cambiano.
-- **Scheda dell'account**: le sue dodici sezioni sono un elenco sul lato sinistro, sotto dei titoli
-  (Account, Indirizzi e liste, Posta, Chi può usarla, Dettagli), al posto di tre righe di pulsanti.
+- **Sezioni di ogni scheda in un elenco a sinistra**: le schede di account, dominio, classe di
+  servizio, lista e risorsa mostrano tutte le sezioni sul lato sinistro, sotto dei titoli dove sono
+  tante (account: Account, Indirizzi e liste, Posta, Chi può usarla, Dettagli), al posto di righe
+  di pulsanti. Se la scheda è stretta le etichette di un modulo vanno sopra i campi, così nulla
+  viene tagliato e nulla scorre di lato.
 - **Sezioni di una scheda mai tagliate**: vanno a capo su più righe invece di nascondersi dietro
   le frecce di scorrimento, e le colonne di un modulo si mettono una sotto l'altra se la scheda è stretta.
 - **Pagine Account e Liste**: una sola casella sopra l'elenco (un indirizzo intero apre la scheda),

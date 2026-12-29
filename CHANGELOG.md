@@ -56,8 +56,11 @@ uses [Semantic Versioning](https://semver.org/).
   durations) as the cards do, instead of attribute names and codes. The technical name is the
   tooltip of the row, a column of the report and what the filter also searches; "Technical
   names" shows everything as the server keeps it. `--json` and snapshots are unchanged.
-- **Account card**: its twelve sections are a list down the left side, under headings (Account,
-  Addresses and lists, Mail, Who can use it, Details), instead of three rows of buttons.
+- **Sections of every card in a list on the left**: account, domain, class of service, list and
+  resource cards all show their sections down the left side, under headings where there are
+  many (account: Account, Addresses and lists, Mail, Who can use it, Details), instead of rows
+  of buttons. When the card is narrow the labels of a form go above their fields, so nothing
+  is cut and nothing scrolls sideways.
 - **Sections of a card never cut**: they wrap onto more rows instead of hiding behind scroll
   arrows, and columns of a form go one under the other when the card is narrow.
 - **Accounts and Lists pages**: one box above the list (a whole address opens its card), the

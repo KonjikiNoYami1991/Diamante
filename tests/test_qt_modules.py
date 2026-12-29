@@ -2925,6 +2925,28 @@ def test_section_tabs_wrap_and_reflow(qapp):
     assert row.direction() == QBoxLayout.Direction.LeftToRight
     area.close()
 
+    # then the labels of a form go above their fields, and back when there is room
+    from PySide6.QtWidgets import QFormLayout, QLineEdit
+
+    page = QWidget()
+    form_layout = QFormLayout(page)
+    entry = QLineEdit()
+    entry.setMinimumWidth(220)
+    form_layout.addRow("A rather long label of a setting:", entry)
+    area = ReflowArea(page)
+    area.resize(700, 200)
+    area.show()
+    QApplication.processEvents()
+    assert form_layout.rowWrapPolicy() == QFormLayout.RowWrapPolicy.DontWrapRows
+    area.resize(300, 200)
+    QApplication.processEvents()
+    assert form_layout.rowWrapPolicy() == QFormLayout.RowWrapPolicy.WrapAllRows
+    assert page.minimumSizeHint().width() <= 300  # nothing cut, no sideways scrolling
+    area.resize(700, 200)
+    QApplication.processEvents()
+    assert form_layout.rowWrapPolicy() == QFormLayout.RowWrapPolicy.DontWrapRows
+    area.close()
+
 
 def test_object_actions_compare_and_pick(window_for, admin_profile, monkeypatch):
     import diamante.qt.app as app_module
@@ -3142,11 +3164,19 @@ def test_section_tabs_side_list_with_groups(qapp, window_for, admin_profile):
     tabs.close()
 
     # the account card lists its many sections this way: none on a second or third row
-    profile = admin_profile.model_copy(update={"enabled_modules": ["accounts"]})
-    accounts = page_of(window_for(profile), "accounts")
+    profile = admin_profile.model_copy(
+        update={"enabled_modules": ["accounts", "domains", "lists", "resources"]}
+    )
+    window = window_for(profile)
+    accounts = page_of(window, "accounts")
     card_tabs = accounts.card.tabs
     assert card_tabs.side is not None and card_tabs.count() >= 10
     assert card_tabs.tabText(0) == t("account.tab.general")
+    # every object card works the same way
+    domains = page_of(window, "domains")
+    cards = (domains.domain_card, domains.cos_card, page_of(window, "lists").card)
+    assert all(c.tabs.side is not None and c.tabs.bar.isHidden() for c in cards)
+    assert page_of(window, "resources").card.tabs.side is not None
 
 
 def test_duplicate_domain_from_card_menu_and_plan(window_for, admin_profile, monkeypatch):

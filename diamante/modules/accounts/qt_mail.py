@@ -166,9 +166,15 @@ class SendRightsTab(QWidget):
         self.send_as = QCheckBox(t("account.rights.sendAs"))
         self.on_behalf = QCheckBox(t("account.rights.sendOnBehalfOf"))
         self.on_behalf.setChecked(True)
+        # two short rows: they fit beside the list of sections of the card
         row = QHBoxLayout()
-        for w in (self.grantee, self.send_as, self.on_behalf, grant, remove):
+        for w in (self.grantee, self.send_as, self.on_behalf):
             row.addWidget(w)
+        box.addLayout(row)
+        row = QHBoxLayout()
+        row.addWidget(grant)
+        row.addWidget(remove)
+        row.addStretch(1)
         box.addLayout(row)
         box.addWidget(muted(t("account.rights.note")))
 

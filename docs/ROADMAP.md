@@ -1002,8 +1002,9 @@ more convenient functions and a more polished, modern look.
 - ✅ Compare in words (`compare/words.py`): labels from the card forms, then from the
   catalogues under their group; values as on the cards; technical names in the tooltip, in a
   column of the report and behind a switch. Used by the page, the CLI text, the report and Bulk.
-- ✅ Account card: sections as a list on the left under headings (`SectionTabs.set_side`,
-  `ObjectCard.add_tab_group`); other cards keep the wrapping row.
+- ✅ Every object card: sections as a list on the left (`SectionTabs.set_side`, set by
+  `ObjectCard`), under headings where many (`ObjectCard.add_tab_group`). `ReflowArea` fits a
+  section in steps: columns stacked, then form labels above their fields.
 - ✅ Duplicate a domain (`domains/plans.plan_duplicate_domain`, CreateDomain with attributes).
 
 **Decisions**:
