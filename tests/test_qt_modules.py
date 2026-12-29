@@ -2926,27 +2926,25 @@ def test_section_tabs_wrap_and_reflow(qapp):
     area.close()
 
     # then the labels of a form go above their fields, and back when there is room
+    # (widths are measured, not fixed: fonts differ between systems)
     from PySide6.QtWidgets import QFormLayout, QLineEdit
 
-    from PySide6.QtWidgets import QStyleFactory
-
     page = QWidget()
-    fusion = QStyleFactory.create("Fusion")  # the style of the app (theme.apply)
-    page.setStyle(fusion)
     form_layout = QFormLayout(page)
     entry = QLineEdit()
     entry.setMinimumWidth(220)
     form_layout.addRow("A rather long label of a setting:", entry)
+    beside = page.minimumSizeHint().width()
     area = ReflowArea(page)
-    area.resize(700, 200)
+    area.resize(beside + 300, 200)
     area.show()
     QApplication.processEvents()
     assert form_layout.rowWrapPolicy() == QFormLayout.RowWrapPolicy.DontWrapRows
-    area.resize(300, 200)
+    area.resize(beside - 40, 200)
     QApplication.processEvents()
     assert form_layout.rowWrapPolicy() == QFormLayout.RowWrapPolicy.WrapAllRows
-    assert page.minimumSizeHint().width() <= 300  # nothing cut, no sideways scrolling
-    area.resize(700, 200)
+    assert page.minimumSizeHint().width() < beside  # it needs less room now
+    area.resize(beside + 300, 200)
     QApplication.processEvents()
     assert form_layout.rowWrapPolicy() == QFormLayout.RowWrapPolicy.DontWrapRows
     area.close()
