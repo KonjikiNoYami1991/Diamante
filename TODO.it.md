@@ -90,6 +90,18 @@ Restano aperti; ognuno richiede il manutentore o un'API documentata:
 - [x] Changelog, ROADMAP e TODO nelle due lingue; riga di comando, errori e risultati dei controlli
       nella lingua delle impostazioni
 
+## In corso: trovare, confrontare, copiare da ovunque; una grafica più curata
+
+Manutentore, 29/12/2026: «funziona ed è piena di funzioni, ma a ricerche, confronti o copie di un
+utente o di un oggetto qualsiasi si arriva con difficoltà; funzioni comode e intelligenti; grafica più moderna».
+
+- [x] Confronta… e Duplica… su ogni scheda e nel menu del clic destro; confronto di risorse e domini
+- [x] Duplicare un account, una lista, una risorsa (classe di servizio: c'era già)
+- [x] Una sola casella di ricerca per oggetti, pagine e azioni; sezione «Cerca e confronta»
+- [x] Panoramica con i riquadri di partenza; nuova grafica; sezioni delle schede che vanno a capo; moduli che si adattano
+- [ ] Duplicare un dominio (quali impostazioni copiare: chiedere al manutentore)
+- [ ] Valori a parole nella tabella di Confronta (etichette al posto dei nomi degli attributi, dimensioni)
+
 ## Più avanti
 
 - [ ] Verificare su un server Carbonio reale i punti aperti della ROADMAP segnati "→ verificare su un

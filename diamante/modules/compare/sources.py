@@ -38,7 +38,7 @@ from diamante.modules.compare.diff import (
 )
 from diamante.modules.mailbox import access
 
-KINDS = ("account", "cos", "dl", "calendar", "events")
+KINDS = ("account", "cos", "dl", "resource", "domain", "calendar", "events")
 DELEGATED_KINDS = frozenset({"events"})
 EVENTS_PURPOSE = "mbp.purpose.calendars"  # i18n key
 PAGE_SIZE = 500
@@ -75,6 +75,9 @@ HIDDEN_BY_KIND: dict[str, frozenset[str]] = {
     "cos": frozenset({"objectClass", "zimbraId", "cn", "description"}),
     # A list's members come back as zimbraMailForwardingAddress too: shown as "members".
     "dl": IDENTITY_ATTRS | {"zimbraMailForwardingAddress"},
+    "resource": IDENTITY_ATTRS,
+    # a domain's own name in its three spellings, and what the server writes by itself
+    "domain": frozenset({"objectClass", "zimbraId", "zimbraDomainName", "dc", "o"}),
     "calendar": frozenset(),
     "events": frozenset(),
 }
@@ -187,6 +190,31 @@ def fetch_dl(client: SoapClient, name: str, source: str, options: Options) -> En
         source,
         {SECTION_ATTRS: attrs, "members": {m: [] for m in members}, "owners": owners},
     )
+
+
+def fetch_resource(client: SoapClient, name: str, source: str, options: Options) -> Entity:
+    """A calendar resource (room, equipment): its attributes, GetCalendarResource."""
+    resp = client.call(
+        "GetCalendarResourceRequest", NS_ADMIN, {"calresource": {"by": "name", "_content": name}}
+    )
+    node = _node(resp, "calresource")
+    if not node:
+        raise ValueError(tr("Resource not found: {name}", name=name))
+    return Entity("resource", str(node.get("name") or name), source, {SECTION_ATTRS: _attrs(node)})
+
+
+def fetch_domain(client: SoapClient, name: str, source: str, options: Options) -> Entity:
+    """A domain: with ``effective`` the values in effect (``applyConfig`` 1: what is
+    not set comes from the global configuration), otherwise only its own."""
+    resp = client.call(
+        "GetDomainRequest",
+        NS_ADMIN,
+        {"applyConfig": 1 if options.effective else 0, "domain": {"by": "name", "_content": name}},
+    )
+    node = _node(resp, "domain")
+    if not node:
+        raise ValueError(tr("Domain not found: {name}", name=name))
+    return Entity("domain", str(node.get("name") or name), source, {SECTION_ATTRS: _attrs(node)})
 
 
 def fetch_calendar_shares(client: SoapClient, name: str, source: str, options: Options) -> Entity:
@@ -309,6 +337,10 @@ def fetch_entities(
                 entity = fetch_cos(client, target.name, profile.name, options)
             elif kind == "dl":
                 entity = fetch_dl(client, target.name, profile.name, options)
+            elif kind == "resource":
+                entity = fetch_resource(client, target.name, profile.name, options)
+            elif kind == "domain":
+                entity = fetch_domain(client, target.name, profile.name, options)
             elif kind == "calendar":
                 entity = fetch_calendar_shares(client, target.name, profile.name, options)
             else:

@@ -90,6 +90,18 @@ Left open, each needs the maintainer or a documented API:
 - [x] Changelog, ROADMAP and TODO in both languages; command line, errors and check results
       in the language of the settings
 
+## In progress: find, compare, copy from anywhere; a more polished look
+
+Maintainer 2026-12-29: "it works and is full of functions, but searching, comparing or copying a
+user or any object is hard to reach; smart and convenient functions; a more modern look".
+
+- [x] Compare… and Duplicate… on every card and right-click menu; resources and domains compared
+- [x] Duplicate an account, a list, a resource (class of service: already there)
+- [x] One search box for objects, pages and actions; "Search and compare" section
+- [x] Overview with start cards; new look; card sections that wrap; forms that reflow
+- [ ] Duplicate a domain (which settings to copy: ask the maintainer)
+- [ ] Values in words in the Compare table (labels instead of attribute names, sizes)
+
 ## Later
 
 - [ ] Verify the "→ verify on a real server" open points of the ROADMAP on a real

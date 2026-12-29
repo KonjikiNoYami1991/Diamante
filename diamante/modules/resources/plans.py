@@ -59,6 +59,19 @@ def plan_create(name: str, res_type: str, display_name: str, attrs: dict[str, st
     return plan
 
 
+def plan_duplicate(resource: Resource, new_name: str, display_name: str) -> Plan:
+    """A new resource like ``resource``: same type and same properties (booking
+    rules, place, contact), with its own address and name."""
+    attrs = {
+        name: value
+        for name, _kind, _tab in api.PROPERTY_ATTRS
+        if name != "displayName" and (value := resource.get(name))
+    }
+    plan = plan_create(new_name, resource.type, display_name, attrs)
+    plan.title = t("rsp.duplicate.title", name=plan.account, source=resource.name)
+    return plan
+
+
 def plan_properties(resource: Resource, wanted: dict[str, str]) -> Plan:
     """Only the properties whose value really changes; "" removes the attribute."""
     plan = Plan(title=t("dlp.props.title", name=resource.name), account=resource.name)

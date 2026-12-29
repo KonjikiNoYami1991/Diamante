@@ -57,7 +57,10 @@ class ModulePage(QWidget):
         self._busy_widgets: list[QWidget] = []
         self.root = QVBoxLayout(self)
         self.title_text = t(title_key)
-        self.root.addWidget(title_label(self.title_text))
+        self.header = QHBoxLayout()  # the title, then the page's main buttons
+        self.header.addWidget(title_label(self.title_text))
+        self.header.addStretch(1)
+        self.root.addLayout(self.header)
         self.status = StatusLabel()
         self._client: SoapClient | None = None
         self.dry_run: QCheckBox | None = None

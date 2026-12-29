@@ -5,6 +5,7 @@ current state with read-only calls, confirmed step by step, run or dry-run throu
 from __future__ import annotations
 
 from diamante.core.i18n import t, tr
+from diamante.core.soap import SoapClient
 from diamante.core.writes import PlannedChange
 from diamante.modules.accounts import api as accounts_api
 from diamante.modules.accounts.plans import Plan, Step
@@ -78,6 +79,41 @@ def plan_create_dynamic(name: str, url: str, attrs: dict[str, accounts_api.AttrV
         )
     )
     plan.notes.append(t("dlp.dynamic.note"))
+    return plan
+
+
+def plan_duplicate(dl: DistList, new_name: str) -> Plan:
+    """A new list like ``dl``: same properties and, for a normal list, same members
+    (a dynamic one gets the same rule). Aliases and owners are not copied."""
+    attrs: dict[str, accounts_api.AttrValue] = {
+        name: value for name, _kind in api.PROPERTY_ATTRS if (value := dl.get(name))
+    }
+    if dl.dynamic:
+        plan = plan_create_dynamic(new_name, api.member_url(dl), attrs)
+    else:
+        plan = plan_create(new_name, attrs)
+        name = plan.account
+        for chunk in _chunks(list(dl.members)):
+
+            def add(c: SoapClient, chunk: list[str] = chunk) -> None:
+                new = accounts_api.get_distribution_list(c, name)  # its id, just created
+                accounts_api.add_dl_members(c, new.id, chunk)
+
+            plan.steps.append(
+                Step(
+                    PlannedChange(
+                        "dl.members.add",
+                        name,
+                        t("dlp.members.add", n=len(chunk), name=name),
+                        _lines(chunk),
+                        {"members": chunk, "copied_from": dl.name},
+                    ),
+                    run=add,
+                    rollback=t("dlp.members.add.undo", name=name),
+                )
+            )
+    plan.title = t("dlp.duplicate.title", name=plan.account, source=dl.name)
+    plan.notes.append(t("dlp.duplicate.note"))
     return plan
 
 

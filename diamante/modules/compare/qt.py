@@ -168,14 +168,19 @@ class ComparePage(ModulePage):
             entry.setAccessibleName(t("cmp.object", n=i + 1))
             entry.returnPressed.connect(self.run)
             label.setBuddy(entry)
-            r, c = i // 2, (i % 2) * 3
+            pick = self.button("cmp.pick", lambda i=i: self.pick(i), busy=False)
+            pick.setAccessibleName(t("cmp.pick_name", n=i + 1))
+            pick.setToolTip(t("cmp.pick_tip"))
+            r, c = i // 2, (i % 2) * 4
             grid.addWidget(label, r, c)
             grid.addWidget(combo, r, c + 1)
             grid.addWidget(entry, r, c + 2)
+            grid.addWidget(pick, r, c + 3)
             self.slot_profiles.append(combo)
             self.slot_names.append(entry)
         grid.setColumnStretch(2, 1)
-        grid.setColumnStretch(5, 1)
+        grid.setColumnStretch(6, 1)
+        grid.setHorizontalSpacing(8)
         self.root.addLayout(grid)
 
         self.compare_btn = self.primary(self.button("cmp.run", self.run))
@@ -227,12 +232,36 @@ class ComparePage(ModulePage):
 
     def on_kind(self) -> None:
         kind = self.kind_id
-        self.effective.setEnabled(kind == "account")
-        self.show_hidden.setEnabled(kind in ("account", "cos", "dl"))
+        self.effective.setEnabled(kind in ("account", "domain"))
+        self.show_hidden.setEnabled(kind in ("account", "cos", "dl", "resource", "domain"))
         self.range_row.setHidden(kind not in DELEGATED_KINDS)
-        placeholder = "cos-name" if kind == "cos" else "name@example.org"
+        placeholder = {"cos": "cos-name", "domain": "example.org"}.get(kind, "name@example.org")
         for entry in self.slot_names:
             entry.setPlaceholderText(placeholder)
+
+    def pick(self, slot: int) -> None:
+        """Choose the object of a slot by searching, instead of typing its whole name."""
+        from diamante.qt.objects import pick_object
+
+        kind = self.kind_id if self.kind_id in ("cos", "dl", "resource", "domain") else "account"
+        name = pick_object(self.app, kind, t("cmp.pick_name", n=slot + 1))
+        if name:
+            self.slot_names[slot].setText(name)
+
+    def compare_objects(self, kind: str, names: list[str]) -> None:
+        """Called from an object's card or menu: put the objects side by side now."""
+        index = self.kind.findData(kind)
+        if index < 0 or self.busy:
+            return
+        self.kind.setCurrentIndex(index)
+        for i, entry in enumerate(self.slot_names):
+            entry.setText(names[i] if i < len(names) else "")
+            if self.profile is not None:
+                self.slot_profiles[i].setCurrentText(self.profile.name)
+        if len(names) >= 2:
+            self.run()
+        else:
+            self.slot_names[min(len(names), SLOTS - 1)].setFocus()
 
     def targets(self) -> list[Target]:
         by_name = {p.name: p for p in self.profiles}

@@ -63,6 +63,7 @@ from diamante.modules.reverse.qt import ReverseView
 from diamante.qt.browser import ObjectBrowser
 from diamante.qt.card import AttributeTable, CardStart, ObjectCard
 from diamante.qt.dialogs import Dialog, ask_line
+from diamante.qt.objects import DuplicateDialog, ask_duplicate
 from diamante.qt.page import (
     MenuEntry,
     ModulePage,
@@ -231,30 +232,24 @@ class AccountsPage(ModulePage):
         self.timer = QTimer(self)
         self.timer.timeout.connect(self.poll)
 
-        self.name = QLineEdit()
-        self.name.setPlaceholderText("user@example.org")
-        self.name.setMinimumWidth(320)
-        self.name.setClearButtonEnabled(True)
-        self.name.returnPressed.connect(lambda: self.load())
-        label = QLabel(t("account.account"))
-        label.setBuddy(self.name)
+        # the address of the open account; it is typed in the list's box (or in the
+        # search box of the window), so this one is never shown
+        self.name = QLineEdit(self)
         self.name.setAccessibleName(t("account.account"))
+        self.name.hide()
         self.reload_btn = self.button("account.reload", lambda: self.reload())
-        self.root.addLayout(
-            self.row(
-                label,
-                self.name,
-                self.primary(self.button("account.load", lambda: self.load())),
-                self.reload_btn,
-                self.button("account.new", self.new_account),
-            )
-        )
+        self.header.addWidget(self.primary(self.button("account.new", self.new_account)))
 
         self.start_panel = CardStart(
             t("account.press_load"), lambda name: self.load(name), app=app, kind=KIND
         )
         self.card = ObjectCard(
             t("account.press_load"), on_close=self.close_card, start=self.start_panel
+        )
+        if hasattr(app, "register_duplicator"):
+            app.register_duplicator(KIND, MODULE_ID, self.duplicate)
+        self.card.add_object_actions(
+            app, KIND, lambda: self.account.name if self.account is not None else ""
         )
         self.card.add_menu_action(
             t("account.status_menu"),
@@ -265,15 +260,9 @@ class AccountsPage(ModulePage):
             ],
         )
         self.card.add_menu_action(
-            t("account.more_menu"),
-            [
-                (t("account.rename"), self.rename),
-                (t("account.delete"), self.delete),
-            ],
-        )
-        self.card.add_menu_action(
             t("maint.menu"),
             [
+                (t("account.open_mailbox"), self.open_mailbox),
                 (t("maint.size_action"), self.mailbox_size),
                 (t("maint.recalc"), lambda: self.maintain(maintenance.plan_recalculate)),
                 (t("maint.reindex"), lambda: self.maintain(maintenance.plan_reindex)),
@@ -281,10 +270,18 @@ class AccountsPage(ModulePage):
                 (t("maint.cancel"), lambda: self.maintain(maintenance.plan_cancel_reindex)),
             ],
         )
-        self.card.add_action(self.button("account.open_mailbox", self.open_mailbox))
         self.card.add_action(self.button("account.reset_password", self.reset_password))
-        self.card.add_action(self.danger(self.button("account.offboard", self.offboard)))
+        more = self.card.add_menu_action(
+            t("account.more_menu"),
+            [
+                (t("account.rename"), self.rename),
+                (t("account.offboard"), self.offboard),
+                (t("account.delete"), self.delete),
+            ],
+        )
+        more.setToolTip(t("account.more_tip"))
         self.card.end_actions()
+        self.card.add_header_button(self.reload_btn)
 
         self.general_tab = GeneralTab(
             self.row(self.primary(self.button("account.general.save", self.save_general)))
@@ -339,7 +336,8 @@ class AccountsPage(ModulePage):
         side = QSplitter(Qt.Orientation.Horizontal)
         side.addWidget(self.browser)
         side.addWidget(self.card)
-        side.setSizes([340, 900])
+        side.setSizes([310, 900])
+        side.setChildrenCollapsible(False)
         split = QSplitter(Qt.Orientation.Vertical)
         split.addWidget(side)
         self.results_group, self.results = self.results_box()
@@ -652,11 +650,12 @@ class AccountsPage(ModulePage):
         return [
             (t("account.new"), self.new_account),
             (t("account.quick_open"), self.focus_name),
+            (t("account.dup.quick"), lambda: self.app.duplicate_object(KIND)),
         ]
 
     def focus_name(self) -> None:
-        self.name.setFocus()
-        self.name.selectAll()
+        self.browser.filter.setFocus()
+        self.browser.filter.selectAll()
 
     def _need_account(self) -> api.Account | None:
         if self.account is None:
@@ -894,6 +893,50 @@ class AccountsPage(ModulePage):
         if dialog.exec() == QDialog.DialogCode.Accepted and dialog.options is not None:
             options = dialog.options
             self.plan(lambda c, a: plans.plan_offboarding(c, a, options))
+
+    def duplicate(self, name: str | None = None) -> None:
+        """A new account like ``name`` (or the open one): same class of service, same
+        settings set on the model, same lists if wanted. Never copied: password,
+        aliases, mail. The plan is shown whole and confirmed before anything is sent."""
+        source = (name or (self.account.name if self.account is not None else "")).strip()
+        profile = self.profile
+        if self.busy or profile is None or not source:
+            return
+        domain = source.partition("@")[2]
+        values = ask_duplicate(
+            DuplicateDialog(
+                self,
+                t("account.dup.title"),
+                source,
+                [
+                    ("name", t("account.f.name"), "", f"new.user@{domain or 'example.org'}"),
+                    ("givenName", t("account.f.given_name"), "", ""),
+                    ("sn", t("account.f.surname"), "", ""),
+                    ("displayName", t("account.f.display_name"), "", ""),
+                ],
+                [("lists", t("account.dup.lists"), True)],
+                note=t("account.dup.note"),
+                check=lambda v: api.validate_email(v["name"], "account") and None,
+            )
+        )
+        if values is None:
+            return
+        new = str(values["name"])
+        own = {k: str(values[k]) for k in ("givenName", "sn", "displayName") if values[k]}
+        with_lists = bool(values["lists"])
+        password = plans.generate_password()
+
+        def build(client: Any) -> plans.Plan:
+            from diamante.modules.bulk import align, clone
+
+            model = align.read_snapshot(client, profile, "account", source)
+            return clone.plan_clone(
+                client, model, new, profile, password=password, lists=with_lists, own=own
+            )
+
+        self.runner.build(
+            build, after_first=lambda: show_password(self, password), reload=self.load
+        )
 
     def new_account(self) -> None:
         if self.busy or self.profile is None:

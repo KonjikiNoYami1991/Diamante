@@ -907,7 +907,8 @@ def test_finder_page(window_for, admin_profile):
     page.tree.clearSelection()
     alias.setSelected(True)
     assert page._selected() == ("account", "alice@example.org")  # the alias' target
-    assert len(page._menu()) == 2
+    labels = [label for label, _slot, _writes in page._menu()]
+    assert len(labels) == 3 and labels[-1] == t("obj.duplicate")  # as on the card
     owners = api.Owners(
         "x@example.org", [found[0], api.DirEntry("dl", "staff@example.org", "3")], []
     )
@@ -1092,7 +1093,10 @@ def test_directory_search_as_you_type(window_for, admin_profile, monkeypatch):
     assert not directory.domains_allowed  # a domain admin: domains not asked again
     row = next(iter(window.search_targets))
     assert row.startswith("ali.one@example.org")
-    assert window.completer_model.stringList() == [row]
+    rows = window.completer_model.stringList()
+    assert rows[0] == row and list(window.search_targets) == [row]  # objects first
+    assert set(rows[1:]) == set(window.search_commands)  # then pages and actions
+    assert any("alias" in r.lower() for r in rows[1:])  # "ali" also finds an action
     assert "1" in window.status.text()  # announced for screen readers
 
     assert window.open_search_row(row)
@@ -2461,7 +2465,7 @@ def test_text_size_grows_and_is_kept(window_for, admin_profile, qapp):
     title = next(
         w for w in qapp.allWidgets() if w.property("role") == "title" and w.window() is window
     )
-    assert title.font().pointSizeF() == pytest.approx(18 * 1.2)  # titles too
+    assert title.font().pointSizeF() == pytest.approx(theme.ROLE_POINTS["title"] * 1.2)
     window.settings.text_scale = 190
     window.text_size(1)
     window.text_size(1)
@@ -2838,3 +2842,255 @@ def test_domain_certificate_dialog(window_for, admin_profile, monkeypatch, tmp_p
     assert plans.plan_cert_upload(tab.domain, dialog.files).steps[1].change.action == (
         "domain.cert_save"
     )
+
+
+# --------------------------------------------------------------------------- objects
+def test_search_box_finds_pages_and_actions(window_for, admin_profile):
+    window = window_for(admin_profile.model_copy(update={"enabled_modules": ["accounts", "queue"]}))
+    window.search.setText("cod")
+    window._search_edited("cod")
+    rows = window.completer_model.stringList()
+    assert rows and all(r in window.search_commands for r in rows)
+    page_row = next(r for r in rows if r.endswith(window.page_title("queue")))
+    assert window.open_search_row(page_row) and window.current_page() == "queue"
+    window.show_page("home")
+    window.search.setText("accou")
+    window._search_edited("accou")
+    assert window.global_search("accou")  # Enter: the first thing found
+    assert window.current_page() == "accounts"
+
+
+def test_section_tabs_wrap_and_reflow(qapp):
+    from PySide6.QtWidgets import QBoxLayout, QGroupBox, QHBoxLayout, QLabel
+
+    from diamante.qt.tabs import ReflowArea, SectionTabs
+
+    tabs = SectionTabs()
+    pages = [QLabel(f"page {i}") for i in range(12)]
+    seen = []
+    tabs.currentChanged.connect(seen.append)
+    for i, page in enumerate(pages):
+        assert tabs.addTab(page, f"Section number {i}") == i
+    tabs.resize(500, 400)
+    tabs.show()
+    QApplication.processEvents()
+    assert tabs.count() == 12 and tabs.currentIndex() == 0 and tabs.currentWidget() is pages[0]
+    rows = {b.y() for b in tabs.buttons}
+    assert len(rows) > 1  # wrapped onto more rows...
+    assert all(b.x() + b.width() <= tabs.bar.width() for b in tabs.buttons)  # ...none cut
+    tabs.setCurrentWidget(pages[3])
+    assert seen == [3] and tabs.buttons[3].isChecked() and tabs.indexOf(pages[3]) == 3
+    tabs.setTabText(3, "Aliases (2)")
+    assert tabs.tabText(3) == "Aliases (2)" and tabs.buttons[3].accessibleName() == "Aliases (2)"
+    tabs.step(1)
+    assert tabs.currentIndex() == 4 and tabs.buttons[4].isChecked()
+    tabs.step(-5)
+    assert tabs.currentIndex() == 11  # goes round
+    tabs.close()
+
+    # two columns side by side go one under the other when the card is narrow
+    form = QWidget()
+    row = QHBoxLayout(form)
+    for _ in range(2):
+        box = QGroupBox("group")
+        box.setMinimumWidth(300)
+        row.addWidget(box)
+    area = ReflowArea(form)
+    area.resize(900, 300)
+    area.show()
+    QApplication.processEvents()
+    assert row.direction() == QBoxLayout.Direction.LeftToRight
+    area.resize(420, 300)
+    QApplication.processEvents()
+    assert row.direction() == QBoxLayout.Direction.TopToBottom
+    area.resize(900, 300)
+    QApplication.processEvents()
+    assert row.direction() == QBoxLayout.Direction.LeftToRight
+    area.close()
+
+
+def test_object_actions_compare_and_pick(window_for, admin_profile, monkeypatch):
+    import diamante.qt.app as app_module
+    from diamante.modules.finder.api import DirEntry
+    from diamante.qt.objects import PickDialog, object_entries
+
+    profile = admin_profile.model_copy(
+        update={"enabled_modules": ["accounts", "lists", "compare", "whohas", "reverse"]}
+    )
+    window = window_for(profile)
+    labels = [e[0] for e in object_entries(window, "account", "a@example.org")]
+    assert labels == [
+        t("obj.open"),
+        t("obj.compare"),
+        t("obj.duplicate"),
+        t("obj.who_has"),
+        t("obj.can_open"),
+    ]
+    assert not any(writes for _l, _s, writes in object_entries(window, "account", "a@example.org"))
+    assert [e[0] for e in object_entries(window, "dl", "l@example.org", opened=True)] == [
+        t("obj.compare"),
+        t("obj.duplicate"),
+        t("obj.who_has"),
+    ]
+    assert window.can_compare("domain") and not window.can_compare("server")
+
+    # the same two buttons first on every card
+    accounts = page_of(window, "accounts")
+    texts = [w.text() for w in accounts.card.action_widgets if hasattr(w, "text")]
+    assert texts[:2] == [t("obj.compare"), t("obj.duplicate")]
+
+    # one name: the other is asked; then both are compared
+    compare = page_of(window, "compare")
+    ran = []
+    monkeypatch.setattr(compare, "run", lambda: ran.append(compare.targets()))
+    asked = []
+
+    def fake_pick(_app, kind, title, *, exclude=""):
+        asked.append((kind, exclude))
+        return "b@example.org"
+
+    monkeypatch.setattr(app_module, "pick_object", fake_pick)
+    assert window.compare_objects("account", ["a@example.org"])
+    assert asked == [("account", "a@example.org")] and window.current_page() == "compare"
+    assert compare.kind_id == "account"
+    assert [x.name for x in ran[0]] == ["a@example.org", "b@example.org"]
+    # several rows chosen in the list: compared at once, nothing asked
+    accounts.browser.show_entries(
+        [DirEntry("account", f"{n}@example.org", n, n.upper(), "active") for n in "abc"]
+    )
+    accounts.browser.tree.selectAll()
+    (entry,) = accounts.browser._menu()
+    assert entry[0] == t("obj.compare_selected", n=3)
+    entry[1]()
+    assert len(asked) == 1 and [x.name for x in ran[1]] == [f"{n}@example.org" for n in "abc"]
+    accounts.browser.tree.clearSelection()
+    accounts.browser.tree.topLevelItem(0).setSelected(True)
+    assert [e[0] for e in accounts.browser._menu()][:2] == [t("obj.open"), t("obj.compare")]
+
+    # the picker: recent objects first, then what the directory finds, never itself
+    window.remember("account", "recent@example.org")
+    window.remember("dl", "list@example.org")
+    dialog = PickDialog(window, window, "account", "Pick", exclude="a@example.org")
+    assert dialog.names() == ["recent@example.org"]
+    dialog.query.setText("exa")
+    dialog._found(
+        "exa",
+        [
+            DirEntry("account", "a@example.org", "1"),
+            DirEntry("account", "z@example.org", "2", display="Zed"),
+            DirEntry("dl", "list@example.org", "3"),
+        ],
+    )
+    assert dialog.names() == ["z@example.org"]
+    dialog.collect()
+    assert dialog.chosen == "z@example.org"
+    dialog.deleteLater()
+
+
+def test_duplicate_account_list_and_resource(window_for, admin_profile, monkeypatch):
+    from diamante.modules.accounts import qt as accounts_qt
+    from diamante.modules.lists import api as lists_api
+    from diamante.modules.lists import plans as list_plans
+    from diamante.modules.lists import qt as lists_qt
+    from diamante.modules.resources import api as res_api
+    from diamante.modules.resources import plans as res_plans
+
+    profile = admin_profile.model_copy(update={"enabled_modules": ["accounts", "lists"]})
+    window = window_for(profile)
+    assert window.can_duplicate("account") and window.can_duplicate("dl")
+    assert not window.can_duplicate("domain")
+    accounts = page_of(window, "accounts")
+    built = []
+    monkeypatch.setattr(accounts.runner, "build", lambda build, **kw: built.append((build, kw)))
+    values = {"name": "new@example.org", "givenName": "New", "sn": "", "displayName": "New One"}
+    monkeypatch.setattr(accounts_qt, "ask_duplicate", lambda dialog: {**values, "lists": False})
+    assert window.duplicate_object("account", "model@example.org")
+    assert window.current_page() == "accounts" and len(built) == 1
+    assert built[0][1]["after_first"] is not None  # the new password is shown once
+    monkeypatch.setattr(accounts_qt, "ask_duplicate", lambda dialog: None)  # cancelled
+    accounts.duplicate("model@example.org")
+    assert len(built) == 1
+
+    lists = page_of(window, "lists")
+    monkeypatch.setattr(lists.runner, "build", lambda build, **kw: built.append((build, kw)))
+    monkeypatch.setattr(lists_qt, "ask_duplicate", lambda dialog: {"name": "new.l@example.org"})
+    assert window.duplicate_object("dl", "staff@example.org") and len(built) == 2
+
+    # the plans: properties and members of the model, aliases and owners left out
+    model = lists_api.DistList(
+        "staff@example.org",
+        "dl-1",
+        members=[f"m{i}@example.org" for i in range(150)],
+        attrs={"displayName": ["Staff"], "zimbraMailAlias": ["all@example.org"]},
+    )
+    plan = list_plans.plan_duplicate(model, "new.l@example.org")
+    assert [s.change.action for s in plan.steps] == [
+        "dl.create",
+        "dl.members.add",
+        "dl.members.add",
+    ]
+    assert plan.steps[0].change.details["attrs"] == {"displayName": "Staff"}
+    assert len(plan.steps[1].change.details["members"]) == 100
+    assert all(s.change.target == "new.l@example.org" for s in plan.steps)
+    assert plan.notes == [t("dlp.duplicate.note")]
+    with pytest.raises(ValueError):
+        list_plans.plan_duplicate(model, "not an address")
+
+    room = res_api.Resource(
+        "room@example.org",
+        "r-1",
+        {
+            "zimbraCalResType": ["Location"],
+            "displayName": ["Room 1"],
+            "zimbraCalResCapacity": ["12"],
+            "zimbraCalResSite": ["HQ"],
+            "zimbraMailAlias": ["sala@example.org"],
+        },
+    )
+    plan = res_plans.plan_duplicate(room, "room2@example.org", "Room 2")
+    (step,) = plan.steps
+    assert step.change.action == "resource.create" and step.change.target == "room2@example.org"
+    assert step.change.details["attrs"] == {
+        "zimbraCalResType": "Location",
+        "displayName": "Room 2",
+        "zimbraCalResCapacity": "12",
+        "zimbraCalResSite": "HQ",
+    }
+
+
+def test_duplicate_dialog_checks_before_accepting(qapp):
+    from diamante.modules.accounts import api
+    from diamante.qt.objects import DuplicateDialog
+
+    dialog = DuplicateDialog(
+        None,
+        "Duplicate",
+        "model@example.org",
+        [("name", "Address", "", "new@example.org")],
+        [("lists", "Same lists", True)],
+        check=lambda v: api.validate_email(v["name"], "account") and None,
+    )
+    dialog.entries["name"].setText("nope")
+    dialog.collect()
+    assert dialog.values is None and dialog.error.kind == "danger"
+    dialog.entries["name"].setText("new@example.org")
+    dialog.boxes["lists"].setChecked(False)
+    dialog.collect()
+    assert dialog.values == {"name": "new@example.org", "lists": False}
+    dialog.deleteLater()
+
+
+def test_overview_start_cards_follow_the_profile(window_for, admin_profile):
+    window = window_for(
+        admin_profile.model_copy(update={"enabled_modules": ["accounts", "compare", "logins"]})
+    )
+    assert window.home.task_titles() == [
+        t("qt.home.task.find"),
+        t("qt.home.task.compare"),
+        t("qt.home.task.duplicate"),
+        t("qt.home.task.logins"),
+    ]
+    window.home.task_cards[1].click()
+    assert window.current_page() == "compare"
+    assert window.page_group("compare") == "search" and "search" in window.rail_buttons
+    assert all(c.accessibleName() and c.accessibleDescription() for c in window.home.task_cards)

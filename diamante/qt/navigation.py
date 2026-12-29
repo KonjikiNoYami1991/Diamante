@@ -8,12 +8,11 @@ from __future__ import annotations
 
 GROUPS: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("monitoring", ("health", "history", "queue", "doctor")),
-    (
-        "users",
-        ("accounts", "onboarding", "logins", "lists", "resources", "finder", "whohas", "reverse"),
-    ),
+    ("users", ("accounts", "onboarding", "logins", "lists", "resources")),
+    # everything that looks for something or puts two things side by side, in one place
+    ("search", ("finder", "compare", "whohas", "reverse")),
     ("mailboxes", ("mailbox", "calendar", "signatures", "watcher")),
-    ("admin", ("domains", "servers", "admins", "bulk", "compare", "audit_reports")),
+    ("admin", ("domains", "servers", "admins", "bulk", "audit_reports")),
 )
 FAVOURITES = "favourites"
 OTHER = "other"

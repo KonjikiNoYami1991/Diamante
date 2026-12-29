@@ -130,7 +130,9 @@ diamante/
                      # helpers of every dialog: owner window, modality, Esc, focus),
                      # card.py (object card, CardStart), search.py (search
                      # as you type in the top box), password.py (asks a password
-                     # that is not saved, from any thread)
+                     # that is not saved, from any thread), objects.py (the same
+                     # actions for every object: Compare…, Duplicate…, PickDialog),
+                     # tabs.py (SectionTabs: card sections that wrap; ReflowArea)
   cli/               # `diamante` CLI; check commands return monitoring exit codes
 tests/
 docs/
@@ -162,6 +164,11 @@ docs/
   `mailbox`. A page with long-running work (e.g. `watcher`) stops it in `shutdown()`,
   called when the window closes or is rebuilt.
 - Page layout agreed in the M19 page review (keep new pages the same):
+  - an object card starts its action bar with `card.add_object_actions(app, kind, name)`
+    (Compare…, Duplicate…); a page that can copy its objects calls
+    `app.register_duplicator(kind, MODULE_ID, self.duplicate)`; lists of objects give
+    `diamante.qt.objects.object_entries` as their right-click menu (maintainer
+    2026-12-29: search, compare and copy must be reachable from wherever an object is);
   - a page that writes puts Dry run and the short read-only warning in
     `ModulePage.write_bar(hint_key)` at the bottom (full text in the tooltip);
   - plan results go in `ModulePage.results_box()`, hidden while empty, with Clear;

@@ -39,6 +39,38 @@ SHAPES: dict[str, str] = {
         '<rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1"/>'
     ),
     "plus": '<path d="M12 5 V19"/><path d="M5 12 H19"/>',
+    "search": '<circle cx="10.5" cy="10.5" r="6"/><path d="M15 15 L20.5 20.5"/>',
+    "compare": (
+        '<rect x="3" y="4.5" width="7" height="15" rx="1.5"/>'
+        '<rect x="14" y="4.5" width="7" height="15" rx="1.5"/>'
+        '<path d="M5.5 9 H7.5"/><path d="M5.5 12 H7.5"/><path d="M16.5 9 H18.5"/>'
+        '<path d="M16.5 15 H18.5"/>'
+    ),
+    "copy": (
+        '<rect x="8.5" y="8.5" width="11.5" height="11.5" rx="2"/>'
+        '<path d="M5.5 15.5 H5 A1.5 1.5 0 0 1 3.5 14 V5 A1.5 1.5 0 0 1 5 3.5 H14'
+        ' A1.5 1.5 0 0 1 15.5 5 V5.5"/>'
+    ),
+    "person_add": (
+        '<circle cx="10" cy="8" r="3.4"/><path d="M3.5 19.5 C4 14.5 16 14.5 16.5 19.5"/>'
+        '<path d="M19 6.5 V11.5"/><path d="M16.5 9 H21.5"/>'
+    ),
+    "key": (
+        '<circle cx="8" cy="15.5" r="3.8"/><path d="M10.8 12.8 L19.5 4"/>'
+        '<path d="M16 7.5 L18.5 10"/><path d="M18.5 5 L20.5 7"/>'
+    ),
+    "eye": (
+        '<path d="M2.5 12 C5.5 6.5 18.5 6.5 21.5 12 C18.5 17.5 5.5 17.5 2.5 12 Z"/>'
+        '<circle cx="12" cy="12" r="2.8"/>'
+    ),
+    "lock": (
+        '<rect x="5" y="10.5" width="14" height="9.5" rx="2"/>'
+        '<path d="M8 10.5 V7.5 A4 4 0 0 1 16 7.5 V10.5"/>'
+    ),
+    "layers": (
+        '<path d="M12 3.5 L21 8.5 L12 13.5 L3 8.5 Z"/><path d="M3.5 12.5 L12 17.2 L20.5 12.5"/>'
+        '<path d="M3.5 16.2 L12 20.9 L20.5 16.2"/>'
+    ),
 }
 
 

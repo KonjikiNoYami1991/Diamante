@@ -16,7 +16,6 @@ from PySide6.QtWidgets import (
     QListWidgetItem,
     QMenu,
     QPushButton,
-    QTabWidget,
     QToolButton,
     QTreeWidget,
     QVBoxLayout,
@@ -25,6 +24,7 @@ from PySide6.QtWidgets import (
 
 from diamante.core.i18n import t
 from diamante.qt.page import make_tree, tree_item
+from diamante.qt.tabs import SectionTabs
 from diamante.qt.widgets import Badge, muted
 
 
@@ -113,11 +113,15 @@ class ObjectCard(QWidget):
         instead of ``empty_text`` while empty, and the actions are hidden, not just
         disabled, until an object is open."""
         super().__init__()
+        self.setObjectName("panel")
+        self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
         box = QVBoxLayout(self)
-        box.setContentsMargins(0, 0, 0, 0)
+        box.setContentsMargins(14, 10, 14, 12)
+        self.action_widgets: list[QWidget] = []
         head = QHBoxLayout()
+        self.head = head
         self.title = QLabel("")
-        self.title.setProperty("role", "title")
+        self.title.setProperty("role", "cardtitle")
         self.title.setTextInteractionFlags(self.title.textInteractionFlags())
         head.addWidget(self.title)
         self.badges = QHBoxLayout()
@@ -135,13 +139,13 @@ class ObjectCard(QWidget):
         box.addWidget(self.subtitle)
         self.actions = QHBoxLayout()
         box.addLayout(self.actions)
-        self.tabs = QTabWidget()
-        self.tabs.setDocumentMode(True)
+        self.tabs = SectionTabs()
         box.addWidget(self.tabs, 1)
         self.start = start
         self.empty: QWidget = start if start is not None else muted(empty_text)
         box.addWidget(self.empty, 1 if start is not None else 0)
-        self.action_widgets: list[QWidget] = []
+        if start is None:
+            box.addStretch(0)
         self.set_empty(True)
 
     def set_empty(self, empty: bool) -> None:
@@ -187,6 +191,14 @@ class ObjectCard(QWidget):
                 out.append(widget.text())
         return out
 
+    def add_header_button(self, button: QWidget) -> QWidget:
+        """A button beside Close (e.g. Reload), shown only while an object is open."""
+        index = self.head.indexOf(self.close_btn) if self.close_btn is not None else -1
+        self.head.insertWidget(index if index >= 0 else self.head.count(), button)
+        self.action_widgets.append(button)
+        button.setVisible(not self.is_empty)
+        return button
+
     def add_action(self, button: QWidget) -> QWidget:
         self.actions.addWidget(button)
         self.action_widgets.append(button)
@@ -194,6 +206,22 @@ class ObjectCard(QWidget):
         if self.start is not None:
             button.setVisible(not self.is_empty)
         return button
+
+    def add_object_actions(self, app: Any, kind: str, current: Callable[[], str]) -> None:
+        """ "Compare…" and "Duplicate…" first in the bar, the same on every card:
+        ``current()`` is the name of the object shown. Shown only when the Compare
+        page is enabled / a page can copy this kind."""
+        modules = [m.id for m in app.modules()] if hasattr(app, "modules") else []
+        if "compare" in modules and hasattr(app, "compare_objects"):
+            button = QPushButton(t("obj.compare"))
+            button.setToolTip(t("obj.compare_tip"))
+            button.clicked.connect(lambda _c=False: app.compare_objects(kind, [current()]))
+            self.add_action(button)
+        if hasattr(app, "can_duplicate") and app.can_duplicate(kind):
+            button = QPushButton(t("obj.duplicate"))
+            button.setToolTip(t("obj.duplicate_tip"))
+            button.clicked.connect(lambda _c=False: app.duplicate_object(kind, current()))
+            self.add_action(button)
 
     def add_menu_action(
         self, text: str, entries: list[tuple[str, Callable[[], None]]], *, danger: bool = False
@@ -233,13 +261,17 @@ class AttributeTable(QWidget):
         self.filter.textChanged.connect(lambda _s: self.apply_filter())
         box.addWidget(self.filter)
         self.tree: QTreeWidget = make_tree([t("qt.col.attribute"), t("qt.col.value")], multi=True)
+        self.tree.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         box.addWidget(self.tree, 1)
 
     def set_rows(self, rows: Iterable[tuple[str, str]]) -> None:
         self.tree.clear()
         for name, value in rows:
-            self.tree.addTopLevelItem(tree_item((name, value), name))
+            item = tree_item((name, value), name)
+            item.setToolTip(1, value)  # a long value is cut in a narrow card
+            self.tree.addTopLevelItem(item)
         self.tree.resizeColumnToContents(0)
+        self.tree.setColumnWidth(1, 60)  # the rest of the width: never a scroll bar
         self.apply_filter()
 
     def apply_filter(self) -> None:

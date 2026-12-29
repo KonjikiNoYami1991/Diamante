@@ -18,7 +18,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from PySide6.QtCore import Qt
+from PySide6.QtCore import Qt, QTimer
 from PySide6.QtWidgets import (
     QComboBox,
     QDialog,
@@ -31,6 +31,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from diamante.core import secrets
 from diamante.core.attrcat import Values
 from diamante.core.errors import DiamanteError
 from diamante.core.i18n import t
@@ -51,6 +52,7 @@ from diamante.modules.domains.text import (
 from diamante.qt.attrtree import AttrTree, Words
 from diamante.qt.card import AttributeTable, CardStart, ObjectCard
 from diamante.qt.dialogs import Dialog, ask_line
+from diamante.qt.objects import object_entries
 from diamante.qt.page import (
     MenuEntry,
     ModulePage,
@@ -100,6 +102,8 @@ class DomainsPage(ModulePage):
     def __init__(self, app: Any) -> None:
         super().__init__(app, "dom.title")
         self.view: api.Overview | None = None
+        self._then: Any = None  # what to do once the lists are read
+        self._shown = False
         self.domain: api.Domain | None = None
         self.cos: api.Cos | None = None
 
@@ -141,6 +145,17 @@ class DomainsPage(ModulePage):
             app.register_opener(KIND_DOMAIN, MODULE_ID, self.open_domain)
             app.register_opener(KIND_COS, MODULE_ID, self.open_cos)
 
+    def showEvent(self, event: Any) -> None:
+        """The lists are read by themselves the first time the page is shown (only
+        when the password is saved: nothing is asked just for looking)."""
+        super().showEvent(event)
+        profile = self.profile
+        if self._shown or profile is None:
+            return
+        self._shown = True
+        if self.view is None and secrets.has_password(profile.id):
+            QTimer.singleShot(0, self.load)
+
     # -- layout ------------------------------------------------------------------
     def _domains_tab(self) -> QWidget:
         self.domain_tree = make_tree(
@@ -152,6 +167,7 @@ class DomainsPage(ModulePage):
             ]
         )
         self.domain_tree.setAccessibleName(t("dom.tab.domains"))
+        self.domain_tree.setMinimumWidth(250)
         fit_columns(self.domain_tree)  # the headers are long: none is cut while empty
         self.domain_tree.itemActivated.connect(
             lambda item, _c: self.open_domain(str(item_data(item) or ""))
@@ -162,6 +178,9 @@ class DomainsPage(ModulePage):
         )
         card = ObjectCard(t("dom.press_load"), on_close=self.close_domain, start=self.domain_start)
         self.domain_card = card
+        card.add_object_actions(
+            self.app, KIND_DOMAIN, lambda: self.domain.name if self.domain is not None else ""
+        )
         card.add_action(self.danger(self.button("dom.delete_domain", self.delete_domain)))
         card.end_actions()
         self.domain_form = DomainForm(
@@ -214,7 +233,8 @@ class DomainsPage(ModulePage):
         split = QSplitter(Qt.Orientation.Horizontal)
         split.addWidget(self.domain_tree)
         split.addWidget(card)
-        split.setSizes([600, 420])  # the list wider: its columns are long
+        split.setSizes([330, 700])
+        split.setChildrenCollapsible(False)
         return split
 
     def _cos_tab(self) -> QWidget:
@@ -222,6 +242,7 @@ class DomainsPage(ModulePage):
             [t("dom.col.cos"), t("dom.col.accounts"), t("dom.col.domains"), t("dom.col.default_of")]
         )
         self.cos_tree.setAccessibleName(t("dom.tab.cos"))
+        self.cos_tree.setMinimumWidth(250)
         fit_columns(self.cos_tree)
         self.cos_tree.itemActivated.connect(
             lambda item, _c: self.open_cos(str(item_data(item) or ""))
@@ -230,9 +251,13 @@ class DomainsPage(ModulePage):
         self.cos_start = CardStart(t("dom.press_load"), self.open_cos, app=self.app, kind=KIND_COS)
         card = ObjectCard(t("dom.press_load"), on_close=self.close_cos, start=self.cos_start)
         self.cos_card = card
+        if hasattr(self.app, "register_duplicator"):
+            self.app.register_duplicator(KIND_COS, MODULE_ID, self.duplicate_cos)
+        card.add_object_actions(
+            self.app, KIND_COS, lambda: self.cos.name if self.cos is not None else ""
+        )
         self.members_btn = self.button("dom.list_members", self.list_members)
         card.add_action(self.members_btn)
-        card.add_action(self.button("dom.copy_cos", self.copy_cos))
         card.add_action(self.button("dom.rename_cos", self.rename_cos))
         card.add_action(self.danger(self.button("dom.delete_cos", self.delete_cos)))
         card.end_actions()
@@ -282,7 +307,8 @@ class DomainsPage(ModulePage):
         split = QSplitter(Qt.Orientation.Horizontal)
         split.addWidget(self.cos_tree)
         split.addWidget(card)
-        split.setSizes([600, 420])  # the list wider: its columns are long
+        split.setSizes([330, 700])
+        split.setChildrenCollapsible(False)
         return split
 
     def close_cos(self) -> None:
@@ -305,14 +331,18 @@ class DomainsPage(ModulePage):
         if len(items) != 1 or not item_data(items[0]):
             return []
         name = str(item_data(items[0]))
-        return [(t("dom.open_domain"), lambda: self.open_domain(name), False)]
+        return object_entries(self.app, KIND_DOMAIN, name) or [
+            (t("dom.open_domain"), lambda: self.open_domain(name), False)
+        ]
 
     def _cos_menu(self) -> list[MenuEntry]:
         items = self.cos_tree.selectedItems()
         if len(items) != 1 or not item_data(items[0]):
             return []
         name = str(item_data(items[0]))
-        return [(t("dom.open_cos"), lambda: self.open_cos(name), False)]
+        return object_entries(self.app, KIND_COS, name) or [
+            (t("dom.open_cos"), lambda: self.open_cos(name), False)
+        ]
 
     def _member_menu(self) -> list[MenuEntry]:
         items = self.members.selectedItems()
@@ -349,6 +379,9 @@ class DomainsPage(ModulePage):
     def loaded(self, view: api.Overview) -> None:
         self.view = view
         self.render()
+        then, self._then = self._then, None
+        if then is not None:  # what was asked before the lists were read
+            QTimer.singleShot(0, then)
         errors = [c.domain for c in view.counts.values() if c.error]
         if errors:
             self.status.set("warning", t("dom.not_counted", names=", ".join(sorted(errors))))
@@ -794,8 +827,25 @@ class DomainsPage(ModulePage):
             after=self._after_change(),
         )
 
-    def copy_cos(self) -> None:
-        cos, view = self.cos, self._loaded_view()
+    def duplicate_cos(self, name: str = "") -> None:
+        """Copy the class ``name`` (or the open one). The lists are read first when
+        they are not loaded yet: new names are checked against them."""
+        name = name.strip() or (self.cos.name if self.cos is not None else "")
+        if self.busy or self.profile is None or not name:
+            return
+        self.tabs.setCurrentIndex(1)
+        if self.view is None:
+            self._then = lambda: self.duplicate_cos(name)
+            self.load()
+            return
+        cos = next((c for c in self.view.cos if c.name.lower() == name.lower()), None)
+        if cos is None:
+            self.status.set("warning", t("dom.cos_unknown", name=name))
+            return
+        self.copy_cos(cos)
+
+    def copy_cos(self, cos: api.Cos | None = None) -> None:
+        cos, view = cos or self.cos, self._loaded_view()
         if cos is None or view is None:
             return
         name = self._typed(t("dom.cos_copy_label", name=cos.name), f"{cos.name}-copy")

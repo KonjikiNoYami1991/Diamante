@@ -29,6 +29,7 @@ from diamante.modules.resources import MODULE_ID, api, plans
 from diamante.modules.resources.api import Resource
 from diamante.qt.card import AttributeTable, CardStart, ObjectCard
 from diamante.qt.dialogs import Dialog, ask_line
+from diamante.qt.objects import DuplicateDialog, ask_duplicate, object_entries
 from diamante.qt.page import (
     MenuEntry,
     ModulePage,
@@ -107,6 +108,9 @@ class ResourcesPage(ModulePage):
         self.card = ObjectCard(
             t("res.press_load"), on_close=self.close_card, start=self.start_panel
         )
+        if hasattr(app, "register_duplicator"):
+            app.register_duplicator(KIND, MODULE_ID, self.duplicate)
+        self.card.add_object_actions(app, KIND, lambda: self.resource.name if self.resource else "")
         self.card.add_action(self.button("res.rename", self.rename))
         self.card.add_action(self.danger(self.button("res.delete", self.delete)))
         self.card.end_actions()
@@ -168,7 +172,9 @@ class ResourcesPage(ModulePage):
         if len(items) != 1:
             return []
         name = str(item_data(items[0]))
-        return [(t("res.open"), lambda: self.load(name), False)]
+        return object_entries(self.app, KIND, name) or [
+            (t("res.open"), lambda: self.load(name), False)
+        ]
 
     # -- load --------------------------------------------------------------------
     def list_all(self) -> None:
@@ -273,6 +279,33 @@ class ResourcesPage(ModulePage):
     # -- actions -----------------------------------------------------------------
     def quick_actions(self) -> list[tuple[str, Any]]:
         return [(t("res.new"), self.new_resource), (t("res.quick_open"), self.focus_name)]
+
+    def duplicate(self, name: str | None = None) -> None:
+        """A new resource like ``name`` (or the open one), confirmed as a plan."""
+        source = (name or (self.resource.name if self.resource is not None else "")).strip()
+        if self.busy or self.profile is None or not source:
+            return
+        domain = source.partition("@")[2]
+        values = ask_duplicate(
+            DuplicateDialog(
+                self,
+                t("res.dup.title"),
+                source,
+                [
+                    ("name", t("res.dup.name"), "", f"new.room@{domain or 'example.org'}"),
+                    ("display", t("res.dup.display"), "", ""),
+                ],
+                note=t("res.dup.note"),
+                check=lambda v: None if v["display"] else t("rsp.err.display_name"),
+            )
+        )
+        if values is None:
+            return
+        new, display = str(values["name"]), str(values["display"])
+        self.runner.build(
+            lambda c: plans.plan_duplicate(api.get_resource(c, source), new, display),
+            reload=self.load,
+        )
 
     def focus_name(self) -> None:
         self.name.setFocus()

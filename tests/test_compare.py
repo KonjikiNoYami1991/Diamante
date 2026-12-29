@@ -384,3 +384,50 @@ def test_cli_compare_rejects_bad_export_format(admin_profile, tmp_path):
         ],
     )
     assert result.exit_code == 2
+
+
+def test_resource_and_domain_comparison_request_shapes(admin_profile, mocked):
+    def room(name, capacity):
+        attrs = a_list(zimbraCalResType="Location", zimbraCalResCapacity=capacity, mail=name)
+        return env("GetCalendarResourceResponse", {"calresource": [{"name": name, "a": attrs}]})
+
+    mocked.on("GetCalendarResourceRequest", room("a@example.org", "8"))
+    mocked.on("GetCalendarResourceRequest", room("b@example.org", "20"))
+    result = run_comparison(
+        "resource",
+        [Target(admin_profile, "a@example.org"), Target(admin_profile, "b@example.org")],
+        password,
+        client_factory=factory,
+    )
+    assert mocked.bodies("GetCalendarResourceRequest")[0] == {
+        "_jsns": NS_ADMIN,
+        "calresource": {"by": "name", "_content": "a@example.org"},
+    }
+    rows = {r.key: r for r in result.sections[0].rows}
+    assert rows["zimbraCalResCapacity"].status == DIFFERENT
+    assert rows["zimbraCalResType"].status == SAME and "mail" not in rows  # identity: hidden
+
+    def domain(name, mech, key):
+        attrs = a_list(zimbraAuthMech=mech, zimbraDomainName=name, zimbraSSLPrivateKey=key)
+        return env("GetDomainResponse", {"domain": [{"name": name, "a": attrs}]})
+
+    mocked.on("GetDomainRequest", domain("example.org", "ldap", "KEY-ONE"))
+    mocked.on("GetDomainRequest", domain("example.net", "zimbra", "KEY-TWO"))
+    result = run_comparison(
+        "domain",
+        [Target(admin_profile, "example.org"), Target(admin_profile, "example.net")],
+        password,
+        Options(effective=False),
+        client_factory=factory,
+    )
+    assert mocked.bodies("GetDomainRequest")[0] == {
+        "_jsns": NS_ADMIN,
+        "applyConfig": 0,
+        "domain": {"by": "name", "_content": "example.org"},
+    }
+    rows = {r.key: r for r in result.sections[0].rows}
+    assert rows["zimbraAuthMech"].values == (("ldap",), ("zimbra",))
+    assert "zimbraDomainName" not in rows
+    # the private key is compared by digest and never shown
+    assert rows["zimbraSSLPrivateKey"].status == DIFFERENT
+    assert "KEY-ONE" not in str(diff.display_values(rows["zimbraSSLPrivateKey"]))

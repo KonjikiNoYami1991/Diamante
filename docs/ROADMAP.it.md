@@ -842,3 +842,29 @@ ActiveSync, criteri 2FA e credenziali di servizio (`carbonio auth ...`), caricam
   `CLAUDE.md` (istruzioni per lo strumento), `LICENSE` (testo legale), nomi e valori letti da programmi (`--json`, stati Nagios, perfdata).
 - ✅ Release 1.4.1 (28/12/2026, chiesta dal manutentore): il README dice come scegliere la lingua dei controlli senza la finestra;
   nessuna richiesta a Carbonio è cambiata.
+
+## Dopo la 1.4.1 — trovare, confrontare e copiare da ovunque 🚧
+
+Manutentore, 29/12/2026: le funzioni ci sono ma si raggiungono con difficoltà quando servono; in più
+funzioni più comode e intelligenti e una grafica più curata e moderna.
+
+**Avanzamento**:
+- ✅ Le stesse azioni su ogni oggetto (`qt/objects.py`): Confronta… e Duplica… per primi in ogni
+  scheda e nel menu del clic destro degli elenchi; l'altro oggetto si sceglie cercandolo
+  (`PickDialog`), senza scriverne il nome intero. Confronta legge anche risorse e domini.
+- ✅ Duplicare un account (il piano di `bulk/clone.py`), una lista (`lists/plans.plan_duplicate`),
+  una risorsa (`resources/plans.plan_duplicate`); la classe di servizio si copiava già.
+- ✅ Una sola casella di ricerca per oggetti, pagine e azioni; sezione «Cerca e confronta»; Panoramica
+  con i riquadri di partenza; nuova grafica (`qt/theme.py`, `tools/make_ui_assets.py`); sezioni delle
+  schede che vanno a capo e moduli che si adattano (`qt/tabs.py`); elenchi che si riempiono da soli.
+- Prossimi passi: duplicare un dominio, valori a parole nella tabella di Confronta.
+
+**Decisioni**:
+- Nessuna richiesta nuova: CreateAccount, CreateDistributionList, AddDistributionListMember,
+  CreateCalendarResource, GetCalendarResource e GetDomain erano già usate. Non ancora verificato
+  su un server reale.
+- Una copia non prende mai password, alias, posta o proprietari del modello; è sempre un piano
+  confermato nella solita finestra (simulazione, modalità scrittura, registro).
+- Gli elenchi si leggono da soli solo se la password è salvata: non si chiede nulla solo per
+  aprire una pagina.
+

@@ -984,3 +984,29 @@ policies and service credentials (`carbonio auth ...`), white-label logos upload
   names and values read by programs (`--json`, Nagios states, perfdata).
 - ✅ Release 1.4.1 (2026-12-28, asked by the maintainer): how to choose the language of the
   checks without the window is in the README; no Carbonio request changed.
+
+## After 1.4.1 — find, compare and copy from anywhere 🚧
+
+Maintainer 2026-12-29: the functions exist but are hard to reach when needed; also smarter,
+more convenient functions and a more polished, modern look.
+
+**Progress**:
+- ✅ The same actions on every object (`qt/objects.py`): Compare… and Duplicate… first in every
+  card and in the right-click menu of the lists; the other object is chosen by searching
+  (`PickDialog`), never typed whole. Compare also reads resources and domains.
+- ✅ Duplicate an account (the plan of `bulk/clone.py`), a list (`lists/plans.plan_duplicate`),
+  a resource (`resources/plans.plan_duplicate`); a class of service was already copied.
+- ✅ One search box for objects, pages and actions; "Search and compare" section; Overview with
+  start cards; new look (`qt/theme.py`, `tools/make_ui_assets.py`); card sections that wrap
+  and forms that reflow (`qt/tabs.py`); lists that fill by themselves.
+- Next: duplicate a domain, values in words in the Compare table.
+
+**Decisions**:
+- No new request: CreateAccount, CreateDistributionList, AddDistributionListMember,
+  CreateCalendarResource, GetCalendarResource and GetDomain were already used. Not yet verified
+  on a real server.
+- A copy never takes the password, aliases, mail or owners of the model; it is always a plan
+  confirmed in the usual dialog (dry run, write mode, audit log).
+- Lists are read by themselves only when the password is saved: nothing is asked just for
+  opening a page.
+

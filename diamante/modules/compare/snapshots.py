@@ -25,7 +25,7 @@ from diamante.core.profiles import Profile
 from diamante.modules.compare.diff import Entity
 
 SCHEMA = 1
-KINDS = ("account", "cos", "dl", "calendar")
+KINDS = ("account", "cos", "dl", "resource", "domain", "calendar")
 LATEST = "latest"
 
 

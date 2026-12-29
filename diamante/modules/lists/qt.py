@@ -23,6 +23,7 @@ from PySide6.QtWidgets import (
 
 from diamante.core.i18n import t
 from diamante.core.soap import SoapClient
+from diamante.modules.accounts.api import validate_email
 from diamante.modules.accounts.plans import Plan
 from diamante.modules.accounts.qt import _buttons
 from diamante.modules.lists import MODULE_ID, api, plans
@@ -30,6 +31,7 @@ from diamante.modules.lists.api import DistList
 from diamante.qt.browser import ObjectBrowser
 from diamante.qt.card import AttributeTable, CardStart, ObjectCard
 from diamante.qt.dialogs import Dialog, ask_line
+from diamante.qt.objects import DuplicateDialog, ask_duplicate
 from diamante.qt.page import (
     MenuEntry,
     ModulePage,
@@ -66,35 +68,27 @@ class ListsPage(ModulePage):
         super().__init__(app, "dl.title")
         self.dl: DistList | None = None
 
-        self.name = QLineEdit()
-        self.name.setPlaceholderText("list@example.org")
-        self.name.setMinimumWidth(320)
-        self.name.setClearButtonEnabled(True)
+        # the address of the open list: typed in the list's box, never shown here
+        self.name = QLineEdit(self)
         self.name.setAccessibleName(t("dl.list"))
-        self.name.returnPressed.connect(lambda: self.load())
-        label = QLabel(t("dl.list"))
-        label.setBuddy(self.name)
+        self.name.hide()
         self.reload_btn = self.button("account.reload", lambda: self.reload())
-        self.root.addLayout(
-            self.row(
-                label,
-                self.name,
-                self.primary(self.button("account.load", lambda: self.load())),
-                self.reload_btn,
-                self.button("dl.new", self.new_list),
-            )
-        )
+        self.header.addWidget(self.primary(self.button("dl.new", self.new_list)))
 
         self.start_panel = CardStart(
             t("dl.press_load"), lambda name: self.load(name), app=app, kind=KIND
         )
         self.card = ObjectCard(t("dl.press_load"), on_close=self.close_card, start=self.start_panel)
+        if hasattr(app, "register_duplicator"):
+            app.register_duplicator(KIND, MODULE_ID, self.duplicate)
+        self.card.add_object_actions(app, KIND, lambda: self.dl.name if self.dl else "")
         self.card.add_action(self.button("dl.rename", self.rename))
         self.rule_btn = self.button("dl.rule", self.change_rule)
         self.rule_btn.setVisible(False)
         self.card.add_action(self.rule_btn)
         self.card.add_action(self.danger(self.button("dl.delete", self.delete)))
         self.card.end_actions()
+        self.card.add_header_button(self.reload_btn)
         self.card.add_tab(self._members_tab(), t("dl.tab.members"))
         self.card.add_tab(self._aliases_tab(), t("account.aliases"))
         self.card.add_tab(self._properties_tab(), t("dl.tab.properties"))
@@ -106,7 +100,8 @@ class ListsPage(ModulePage):
         side = QSplitter(Qt.Orientation.Horizontal)
         side.addWidget(self.browser)
         side.addWidget(self.card)
-        side.setSizes([340, 900])
+        side.setSizes([310, 900])
+        side.setChildrenCollapsible(False)
         split = QSplitter(Qt.Orientation.Vertical)
         split.addWidget(side)
         self.results_group, self.results = self.results_box()
@@ -362,9 +357,32 @@ class ListsPage(ModulePage):
     def quick_actions(self) -> list[tuple[str, Any]]:
         return [(t("dl.new"), self.new_list), (t("dl.quick_open"), self.focus_name)]
 
+    def duplicate(self, name: str | None = None) -> None:
+        """A new list like ``name`` (or the open one), confirmed as a plan."""
+        source = (name or (self.dl.name if self.dl is not None else "")).strip()
+        if self.busy or self.profile is None or not source:
+            return
+        domain = source.partition("@")[2]
+        values = ask_duplicate(
+            DuplicateDialog(
+                self,
+                t("dl.dup.title"),
+                source,
+                [("name", t("dl.dup.name"), "", f"new.list@{domain or 'example.org'}")],
+                note=t("dl.dup.note"),
+                check=lambda v: validate_email(v["name"], "list") and None,
+            )
+        )
+        if values is None:
+            return
+        new = str(values["name"])
+        self.runner.build(
+            lambda c: plans.plan_duplicate(api.get_list(c, source), new), reload=self.load
+        )
+
     def focus_name(self) -> None:
-        self.name.setFocus()
-        self.name.selectAll()
+        self.browser.filter.setFocus()
+        self.browser.filter.selectAll()
 
     def plan(self, build: Callable[[SoapClient, DistList], Plan], **kw: Any) -> None:
         """Build from the list as it is now on the server (read again), then confirm."""

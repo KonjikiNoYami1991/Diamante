@@ -34,7 +34,6 @@ from PySide6.QtWidgets import (
     QListWidgetItem,
     QMainWindow,
     QMenu,
-    QPushButton,
     QSizePolicy,
     QSplitter,
     QStackedWidget,
@@ -70,7 +69,8 @@ from diamante.qt import icons, theme
 from diamante.qt.about import DIAMOND_GLYPH, AboutDialog, SettingsDialog
 from diamante.qt.home import HomePage
 from diamante.qt.navigation import GROUP_ICONS, arrange, group_of
-from diamante.qt.palette import Command, open_palette
+from diamante.qt.objects import COMPARABLE, pick_object
+from diamante.qt.palette import Command, matches, open_palette
 from diamante.qt.password import PasswordAsker
 from diamante.qt.profile_editor import ProfileDialog, ProfilesDialog
 from diamante.qt.qttexts import translate_qt
@@ -91,6 +91,7 @@ NEW_ACTIONS = (
     ("domains", "new_cos"),
 )
 PAGE = "page"  # recents kind of a module page
+SEARCH_COMMANDS = 6  # pages and actions offered under the search box
 ROLE_ID = Qt.ItemDataRole.UserRole
 ROLE_GROUP = Qt.ItemDataRole.UserRole + 1
 ASSETS = Path(__file__).resolve().parent.parent / "assets"
@@ -132,10 +133,12 @@ class MainWindow(QMainWindow):
         self.recents: Recents | None = None
         self.pages: dict[str, QWidget] = {}
         self.openers: dict[str, tuple[str, Callable[[str], None]]] = {}
+        self.duplicators: dict[str, tuple[str, Callable[[str], None]]] = {}
         self._log: list[tuple[str, str]] = []  # (time, line)
         self._shortcuts: list[QShortcut] = []
         # search box: row text -> what it opens; directory results for directory_text
         self.search_targets: dict[str, Target] = {}
+        self.search_commands: dict[str, Command] = {}  # pages and actions found
         self.directory_text = ""
         self.directory_entries: list[Any] = []
         self._last_opened: tuple[str, float] = ("", 0.0)
@@ -178,6 +181,7 @@ class MainWindow(QMainWindow):
         self.recents = Recents(self.current.id) if self.current else None
         self.pages = {}
         self.openers = {}
+        self.duplicators = {}
         root = QWidget()
         outer = QVBoxLayout(root)
         outer.setContentsMargins(0, 0, 0, 0)
@@ -203,7 +207,7 @@ class MainWindow(QMainWindow):
         self.sidebar = QTreeWidget()
         self.sidebar.setObjectName("sidebar")
         self.sidebar.setHeaderHidden(True)
-        self.sidebar.setMinimumWidth(190)
+        self.sidebar.setMinimumWidth(196)
         self.sidebar.setAccessibleName(t("qt.navigation"))
         self.sidebar.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
         self.sidebar.customContextMenuRequested.connect(self._sidebar_menu)
@@ -222,11 +226,11 @@ class MainWindow(QMainWindow):
         # one section at a time: its name is the title, its pages always shown
         self.sidebar.setRootIsDecorated(False)
         self.sidebar.setItemsExpandable(False)
-        self.sidebar.setIndentation(12)
+        self.sidebar.setIndentation(6)
         split.addWidget(self.sidebar)
         split.addWidget(content)
         split.setStretchFactor(1, 1)
-        split.setSizes([220, 1000])
+        split.setSizes([200, 1000])
         body.addWidget(split, 1)
         outer.addLayout(body, 1)
         self.setCentralWidget(root)
@@ -274,6 +278,7 @@ class MainWindow(QMainWindow):
         self.sidebar.currentItemChanged.connect(self._show_item)
         self.sidebar.setCurrentItem(self.sidebar.topLevelItem(0))
         self.home.set_quick_actions(self.quick_actions(), self.quick_groups())
+        self.home.set_tasks()
         self.home.update_availability()
         self._refresh_badges()
         self._refresh_home_lists()
@@ -298,7 +303,8 @@ class MainWindow(QMainWindow):
         top.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
         row = QHBoxLayout(top)
         row.setContentsMargins(14, 8, 12, 8)
-        brand = title_label(f"{DIAMOND_GLYPH} {APP_NAME}")
+        brand = QLabel(f"{DIAMOND_GLYPH} {APP_NAME}")
+        brand.setProperty("role", "brand")
         row.addWidget(brand)
         # the active profile: changed from Menu -> Profiles only (maintainer, 2026-12-11)
         self.profile_label = QLabel(
@@ -315,12 +321,14 @@ class MainWindow(QMainWindow):
         row.addWidget(self.profile_label)
         self.badges = QHBoxLayout()
         row.addLayout(self.badges)
-        row.addSpacing(12)
+        row.addStretch(1)
         self.search = QLineEdit()
         self.search.setPlaceholderText(t("qt.search_hint"))
         self.search.setAccessibleName(t("qt.search"))
         self.search.setClearButtonEnabled(True)
-        self.search.setMinimumWidth(160)
+        self.search.setMinimumWidth(220)
+        self.search.setMaximumWidth(620)
+        self.search.setToolTip(t("qt.search_tip"))
         self.search.returnPressed.connect(lambda: self.global_search(self.search.text()))
         self.search.textEdited.connect(self._search_edited)
         self.completer_model = QStringListModel(self)
@@ -331,7 +339,8 @@ class MainWindow(QMainWindow):
         completer.activated[str].connect(self.open_search_row)
         self.search.setCompleter(completer)
         self.completer = completer
-        row.addWidget(self.search, 1)
+        row.addWidget(self.search, 6)
+        row.addStretch(1)
         p = theme.current()
         self.new_btn = QToolButton()
         self.new_btn.setObjectName("newButton")
@@ -344,17 +353,14 @@ class MainWindow(QMainWindow):
         self.new_menu = QMenu(self.new_btn)
         self.new_btn.setMenu(self.new_menu)
         row.addWidget(self.new_btn)
-        self.test_btn = QPushButton(t("menu.test_connection"))
-        self.test_btn.clicked.connect(self.test_connection)
-        row.addWidget(self.test_btn)
-        palette_btn = QPushButton(t("qt.palette") + "  Ctrl+K")
-        palette_btn.clicked.connect(self.open_palette)
-        row.addWidget(palette_btn)
         menu_btn = QToolButton()
         menu_btn.setText("☰ " + t("qt.menu"))
         menu_btn.setAccessibleName(t("qt.menu"))
         menu_btn.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
         menu = QMenu(menu_btn)
+        self.test_btn = menu.addAction(t("menu.test_connection"), self.test_connection)
+        menu.addAction(t("qt.palette") + "\tCtrl+K", self.open_palette)
+        menu.addSeparator()
         for key, slot in (
             ("qt.new_profile", self.open_wizard),
             ("menu.profiles", self.open_profiles),
@@ -458,7 +464,7 @@ class MainWindow(QMainWindow):
         btn.setIconSize(QSize(26, 26))
         btn.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextUnderIcon)
         btn.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Fixed)
-        btn.setFixedWidth(96)
+        btn.setFixedWidth(88)
         btn.clicked.connect(lambda _c=False, s=section: self.open_section(s))
         self.rail_group.addButton(btn)
         self.rail_layout.addWidget(btn)
@@ -647,7 +653,18 @@ class MainWindow(QMainWindow):
                     continue  # already offered as a recent object
                 targets.setdefault(row_text(entry), target)
         self.search_targets = targets
-        self.completer_model.setStringList(list(targets))
+        # then the pages and the actions whose words match: one box finds everything
+        found: dict[str, Command] = {}
+        if len(needle) >= 2:
+            for command in self.commands():
+                if command.group == t("qt.cmd.reopen") or command.text in targets:
+                    continue  # recent objects are already above
+                if matches(command, needle):
+                    found.setdefault(command.text, command)
+                if len(found) == SEARCH_COMMANDS:
+                    break
+        self.search_commands = found
+        self.completer_model.setStringList([*targets, *found])
 
     def _search_edited(self, text: str) -> None:
         self._fill_completer(text)
@@ -668,12 +685,17 @@ class MainWindow(QMainWindow):
     def open_search_row(self, row: str) -> bool:
         """A row of the search list was chosen (or typed exactly and Enter pressed)."""
         target = self.search_targets.get(row)
-        if target is None:
+        command = self.search_commands.get(row)
+        if target is None and command is None:
             return False
         last, when = self._last_opened
         if last == row and time.monotonic() - when < 1.0:
             return True  # the completer and Enter both report the same choice
         self._last_opened = (row, time.monotonic())
+        if target is None:
+            QTimer.singleShot(0, self.search.clear)
+            command.run()
+            return True
         QTimer.singleShot(0, lambda: self.search.setText(target.name))
         return self.open_target(target)
 
@@ -775,6 +797,49 @@ class MainWindow(QMainWindow):
         open_fn(name)
         return True
 
+    # -- the same actions for every object (see diamante.qt.objects) ----------------
+    def can_compare(self, kind: str) -> bool:
+        return kind in COMPARABLE and hasattr(self.pages.get("compare"), "compare_objects")
+
+    def compare_objects(self, kind: str, names: list[str]) -> bool:
+        """Put objects of one kind side by side in the Compare page. With one name
+        only, the other is asked first (searching while typing)."""
+        if not self.can_compare(kind):
+            self.status.set("warning", t("obj.no_compare"))
+            return False
+        names = list(dict.fromkeys(n for n in names if n))
+        if len(names) == 1:
+            other = pick_object(self, kind, t("obj.compare_with", name=names[0]), exclude=names[0])
+            if not other:
+                return False
+            names.append(other)
+        self.show_page("compare")
+        self.pages["compare"].compare_objects(kind, names[:4])
+        return True
+
+    def register_duplicator(self, kind: str, page_id: str, fn: Callable[[str], None]) -> None:
+        """A page says it can make a copy of an object of ``kind`` (``fn(name)`` opens
+        its form; the plan is confirmed there)."""
+        self.duplicators[kind] = (page_id, fn)
+
+    def can_duplicate(self, kind: str) -> bool:
+        return kind in self.duplicators
+
+    def duplicate_object(self, kind: str, name: str = "") -> bool:
+        """Start a copy of an object; without a name the model is asked first."""
+        target = self.duplicators.get(kind)
+        if target is None:
+            self.status.set("warning", t("qt.cannot_open", name=name or kind))
+            return False
+        if not name:
+            name = pick_object(self, kind, t(f"obj.duplicate_pick.{kind}")) or ""
+            if not name:
+                return False
+        page_id, fn = target
+        self.show_page(page_id)
+        fn(name)
+        return True
+
     def toggle_favourite(self, kind: str, name: str) -> bool:
         if self.recents is None:
             return False
@@ -823,6 +888,11 @@ class MainWindow(QMainWindow):
                     return self.open_object(item.kind, item.name)
         if "@" in text and "account" in self.openers:
             return self.open_object("account", text)
+        rows = self.completer_model.stringList()
+        if rows and self.search.text().strip() == text:
+            return self.open_search_row(rows[0])  # Enter: the first thing found
+        if "find" in self.openers and self.current is not None and self.current.use_admin:
+            return self.open_object("find", text)  # look for it in the whole directory
         open_palette(self, self.commands(), text)
         return False
 

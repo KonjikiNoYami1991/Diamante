@@ -165,7 +165,7 @@ with Health only, turn on the others in **Menu → Profiles**.
 | **Servers and configuration** | Global configuration, every server, storage volumes. |
 | **Administrators** | Who administers what; give or take away global administration. |
 | **Bulk** | Make many objects like a model, or change them from a CSV. |
-| **Compare** | Two to four objects side by side, also across servers and over time. |
+| **Compare** | Two to four objects side by side (accounts, lists, resources, domains, classes of service…), also across servers and over time; started from any card or list with **Compare…**. |
 | **Reports** | Audit reports in XLSX and PDF. |
 
 <details>
@@ -197,7 +197,7 @@ with Health only, turn on the others in **Menu → Profiles**.
 
 | | |
 |---|---|
-| ⌨️ **Fast** | Search as you type (Ctrl+F), command palette (Ctrl+K), Ctrl+1…9 for the sections, favourites and recent objects. |
+| ⌨️ **Fast** | One search box for objects, pages and actions (Ctrl+F), **Compare…** and **Duplicate…** on every card and right-click menu, command palette (Ctrl+K), Ctrl+1…9 for the sections, favourites and recent objects. |
 | 🗂️ **Organised** | A list beside every card, a *New* menu on every page, values in words instead of attribute names. |
 | 🛟 **Forgiving** | Unsaved changes ask before being lost; failures say what to do, in words. |
 | ♿ **Accessible** | Contrast tested to WCAG AA, status always with icon and words, keyboard and screen readers, text from 80 % to 200 %. |

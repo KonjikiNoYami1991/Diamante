@@ -261,6 +261,19 @@ class FinderPage(ModulePage):
         if selected is None:
             return []
         kind, name = selected
+        return self._open_entries(kind, name) + self._object_entries(kind, name)
+
+    def _object_entries(self, kind: str, name: str) -> list[MenuEntry]:
+        """Compare and Duplicate, as on the object's own card."""
+        from diamante.qt.objects import object_entries
+
+        real = "account" if kind == "member" else kind
+        if not hasattr(self.app, "can_compare"):
+            return []
+        wanted = (t("obj.compare"), t("obj.duplicate"))
+        return [e for e in object_entries(self.app, real, name, opened=True) if e[0] in wanted]
+
+    def _open_entries(self, kind: str, name: str) -> list[MenuEntry]:
         openers = getattr(self.app, "openers", {})
         entries: list[MenuEntry] = []
         if kind in ("account", "member") and "account" in openers:

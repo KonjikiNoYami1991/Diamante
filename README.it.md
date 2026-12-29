@@ -164,7 +164,7 @@ profilo: un profilo nuovo parte solo con Salute, le altre si attivano in **Menu 
 | **Server e configurazione** | Configurazione globale, ogni server, volumi di archiviazione. |
 | **Amministratori** | Chi amministra cosa; dai o togli l'amministrazione globale. |
 | **Operazioni massive** | Rendi molti oggetti uguali a un modello, o modificali da un CSV. |
-| **Confronta** | Da due a quattro oggetti affiancati, anche tra server e nel tempo. |
+| **Confronta** | Da due a quattro oggetti affiancati (account, liste, risorse, domini, classi di servizio…), anche tra server e nel tempo; si parte da qualunque scheda o elenco con **Confronta…**. |
 | **Report** | Report di audit in XLSX e PDF. |
 
 <details>
@@ -196,7 +196,7 @@ profilo: un profilo nuovo parte solo con Salute, le altre si attivano in **Menu 
 
 | | |
 |---|---|
-| ⌨️ **Veloce** | Ricerca mentre scrivi (Ctrl+F), palette dei comandi (Ctrl+K), Ctrl+1…9 per le sezioni, preferiti e oggetti recenti. |
+| ⌨️ **Veloce** | Una sola casella di ricerca per oggetti, pagine e azioni (Ctrl+F), **Confronta…** e **Duplica…** su ogni scheda e nel menu del clic destro, palette dei comandi (Ctrl+K), Ctrl+1…9 per le sezioni, preferiti e oggetti recenti. |
 | 🗂️ **Organizzato** | Un elenco accanto a ogni scheda, il menu *Nuovo* in ogni pagina, valori in parole invece dei nomi degli attributi. |
 | 🛟 **Indulgente** | Le modifiche non salvate chiedono prima di perdersi; gli errori dicono cosa fare, a parole. |
 | ♿ **Accessibile** | Contrasto verificato WCAG AA, stato sempre con icona e parole, tastiera e lettori di schermo, testo dall'80 % al 200 %. |

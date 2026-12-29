@@ -23,6 +23,34 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- **Compare… and Duplicate… on every object**: the first two buttons of every card (account,
+  list, resource, domain, class of service) and the right-click menu of the lists. Compare asks
+  for the other object by searching while you type, or takes the two to four rows selected in
+  the list. Resources and domains can now be compared too (GetCalendarResource, GetDomain:
+  private keys are compared by digest, never shown).
+- **Duplicate an account, a list, a resource**: a new object like a model. Account: class of
+  service, own settings and (if wanted) the same lists; never the password, aliases or mail.
+  List: properties and members, or the rule of a dynamic list. Resource: type, booking rules,
+  place and contact. Every copy is a plan shown whole and confirmed, with dry run and audit log.
+  Not yet verified on a real server.
+- **One search box**: the box at the top finds objects, pages and actions together; Enter opens
+  the first result, or searches the whole directory in Find.
+- **Overview "What do you want to do?"**: start cards (find, compare, duplicate a user, new
+  employee, who has access, locked accounts…) instead of a wall of buttons; the quick actions
+  are a tidy list by section.
+- **Search and compare** section in the left bar: Find, Compare, Who has access and Reverse
+  searches together.
+
+### Changed
+- **New look**: lighter panels, a dark top bar with a wide search box, clearer buttons, lists
+  and menus; arrows of menus and number boxes drawn properly. Contrast still WCAG AA, tested.
+- **Sections of a card never cut**: they wrap onto more rows instead of hiding behind scroll
+  arrows, and columns of a form go one under the other when the card is narrow.
+- **Accounts and Lists pages**: one box above the list (a whole address opens its card), the
+  list fills by itself when the page opens (if the password is saved), "New…" beside the title,
+  Reload beside Close. The Domains page reads its lists by itself too.
+
 ## [1.4.1] - 2026-12-28 — Italian and English everywhere
 
 ### Added

@@ -22,6 +22,35 @@ Le modifiche importanti di ogni versione. Il progetto usa il
 
 ## [Unreleased]
 
+### Aggiunto
+- **Confronta… e Duplica… su ogni oggetto**: i primi due pulsanti di ogni scheda (account, lista,
+  risorsa, dominio, classe di servizio) e il menu del clic destro degli elenchi. Confronta chiede
+  l'altro oggetto cercandolo mentre scrivi, oppure prende le righe (da due a quattro) selezionate
+  nell'elenco. Ora si confrontano anche risorse e domini (GetCalendarResource, GetDomain: le
+  chiavi private sono confrontate per impronta, mai mostrate).
+- **Duplicare un account, una lista, una risorsa**: un oggetto nuovo uguale a un modello. Account:
+  classe di servizio, impostazioni proprie e (se vuoi) le stesse liste; mai password, alias o posta.
+  Lista: proprietà e membri, oppure la regola di una lista dinamica. Risorsa: tipo, regole di
+  prenotazione, luogo e contatto. Ogni copia è un piano mostrato per intero e confermato, con
+  simulazione e registro. Non ancora verificato su un server reale.
+- **Una sola casella di ricerca**: la casella in alto trova insieme oggetti, pagine e azioni; Invio
+  apre il primo risultato, oppure cerca in tutta la directory con Trova.
+- **Panoramica «Cosa vuoi fare?»**: riquadri da cui partire (trova, confronta, duplica un utente,
+  nuovo dipendente, chi ha accesso, account bloccati…) al posto di un muro di pulsanti; le azioni
+  rapide sono un elenco ordinato per sezione.
+- Sezione **Cerca e confronta** nella barra a sinistra: Trova, Confronta, Chi ha accesso e Ricerche
+  inverse insieme.
+
+### Cambiato
+- **Nuova grafica**: pannelli più leggeri, barra in alto scura con una casella di ricerca larga,
+  pulsanti, elenchi e menu più chiari; frecce dei menu e delle caselle numeriche disegnate bene.
+  Contrasto sempre WCAG AA, verificato dai test.
+- **Sezioni di una scheda mai tagliate**: vanno a capo su più righe invece di nascondersi dietro
+  le frecce di scorrimento, e le colonne di un modulo si mettono una sotto l'altra se la scheda è stretta.
+- **Pagine Account e Liste**: una sola casella sopra l'elenco (un indirizzo intero apre la scheda),
+  l'elenco si riempie da solo all'apertura (se la password è salvata), «Nuovo…» accanto al titolo,
+  Ricarica accanto a Chiudi. Anche la pagina Domini legge da sola i suoi elenchi.
+
 ## [1.4.1] - 2026-12-28 — italiano e inglese ovunque
 
 ### Aggiunto
