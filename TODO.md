@@ -102,6 +102,7 @@ user or any object is hard to reach; smart and convenient functions; a more mode
 - [x] Duplicate a domain (settings only; never status, host names, certificate, keys, passwords;
       outside directory on request: the maintainer may change this choice)
 - [x] Values in words in the Compare table, CLI text and report (technical names on request)
+- [x] Lists beside a card: columns kept inside the width, no sideways scroll bar
 - [x] Every object card: sections as a list on the left (grouped where many); forms that put
       labels above the fields when the card is narrow
 

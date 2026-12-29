@@ -61,6 +61,10 @@ Le modifiche importanti di ogni versione. Il progetto usa il
   tante (account: Account, Indirizzi e liste, Posta, Chi può usarla, Dettagli), al posto di righe
   di pulsanti. Se la scheda è stretta le etichette di un modulo vanno sopra i campi, così nulla
   viene tagliato e nulla scorre di lato.
+- **Elenchi accanto a una scheda senza scorrimento laterale**: gli elenchi di account, liste di
+  distribuzione, risorse, domini e classi di servizio tengono le colonne dentro la propria larghezza.
+  Il nome resta intero, le colonne corte anche; i testi più lunghi sono accorciati con «…» e
+  mostrati per intero in un suggerimento.
 - **Sezioni di una scheda mai tagliate**: vanno a capo su più righe invece di nascondersi dietro
   le frecce di scorrimento, e le colonne di un modulo si mettono una sotto l'altra se la scheda è stretta.
 - **Pagine Account e Liste**: una sola casella sopra l'elenco (un indirizzo intero apre la scheda),

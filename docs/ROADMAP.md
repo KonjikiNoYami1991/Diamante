@@ -1005,6 +1005,7 @@ more convenient functions and a more polished, modern look.
 - ✅ Every object card: sections as a list on the left (`SectionTabs.set_side`, set by
   `ObjectCard`), under headings where many (`ObjectCard.add_tab_group`). `ReflowArea` fits a
   section in steps: columns stacked, then form labels above their fields.
+- ✅ Lists beside a card keep their columns inside their width (`qt/page.keep_in_width`).
 - ✅ Duplicate a domain (`domains/plans.plan_duplicate_domain`, CreateDomain with attributes).
 
 **Decisions**:

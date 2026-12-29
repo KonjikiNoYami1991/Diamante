@@ -35,6 +35,7 @@ from diamante.qt.page import (
     ModulePage,
     fit_columns,
     item_data,
+    keep_in_width,
     make_tree,
     set_tree_menu,
     tree_item,
@@ -97,8 +98,7 @@ class ResourcesPage(ModulePage):
             [t("res.col.name"), t("res.col.type"), t("res.col.display"), t("res.col.place")]
         )
         self.table.setAccessibleName(t("res.all"))
-        for column in range(self.table.columnCount() - 1):  # headers readable when empty
-            self.table.resizeColumnToContents(column)
+        keep_in_width(self.table)  # beside the card: never a sideways scroll bar
         self.table.itemActivated.connect(lambda item, _col: self.load(str(item_data(item))))
         set_tree_menu(self.table, self._table_menu)
 

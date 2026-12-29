@@ -61,6 +61,9 @@ uses [Semantic Versioning](https://semver.org/).
   many (account: Account, Addresses and lists, Mail, Who can use it, Details), instead of rows
   of buttons. When the card is narrow the labels of a form go above their fields, so nothing
   is cut and nothing scrolls sideways.
+- **Lists beside a card never scroll sideways**: the lists of accounts, distribution lists,
+  resources, domains and classes of service keep their columns inside their width. The name
+  stays whole, short columns too; longer texts are cut with "…" and shown whole in a tooltip.
 - **Sections of a card never cut**: they wrap onto more rows instead of hiding behind scroll
   arrows, and columns of a form go one under the other when the card is narrow.
 - **Accounts and Lists pages**: one box above the list (a whole address opens its card), the

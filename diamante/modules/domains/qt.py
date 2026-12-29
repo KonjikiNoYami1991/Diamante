@@ -58,6 +58,7 @@ from diamante.qt.page import (
     ModulePage,
     fit_columns,
     item_data,
+    keep_in_width,
     make_tree,
     mark,
     set_tree_menu,
@@ -168,7 +169,7 @@ class DomainsPage(ModulePage):
         )
         self.domain_tree.setAccessibleName(t("dom.tab.domains"))
         self.domain_tree.setMinimumWidth(250)
-        fit_columns(self.domain_tree)  # the headers are long: none is cut while empty
+        keep_in_width(self.domain_tree)  # beside the card: never a sideways scroll bar
         self.domain_tree.itemActivated.connect(
             lambda item, _c: self.open_domain(str(item_data(item) or ""))
         )
@@ -238,7 +239,7 @@ class DomainsPage(ModulePage):
         split = QSplitter(Qt.Orientation.Horizontal)
         split.addWidget(self.domain_tree)
         split.addWidget(card)
-        split.setSizes([330, 700])
+        split.setSizes([380, 650])
         split.setChildrenCollapsible(False)
         return split
 
@@ -248,7 +249,7 @@ class DomainsPage(ModulePage):
         )
         self.cos_tree.setAccessibleName(t("dom.tab.cos"))
         self.cos_tree.setMinimumWidth(250)
-        fit_columns(self.cos_tree)
+        keep_in_width(self.cos_tree)
         self.cos_tree.itemActivated.connect(
             lambda item, _c: self.open_cos(str(item_data(item) or ""))
         )
@@ -315,7 +316,7 @@ class DomainsPage(ModulePage):
         split = QSplitter(Qt.Orientation.Horizontal)
         split.addWidget(self.cos_tree)
         split.addWidget(card)
-        split.setSizes([330, 700])
+        split.setSizes([380, 650])
         split.setChildrenCollapsible(False)
         return split
 

@@ -3271,3 +3271,57 @@ def test_duplicate_domain_from_card_menu_and_plan(window_for, admin_profile, mon
     )
     refused = dom_plans.plan_duplicate_domain(alias, "x.example.org", [], names)
     assert refused.steps == [] and refused.notes == [t("ddup.alias", name="alias.example.org")]
+
+
+def test_list_beside_a_card_never_scrolls_sideways(qapp, window_for, admin_profile):
+    from diamante.qt.page import fit_columns, keep_in_width, make_tree, tree_item
+
+    tree = make_tree(["Name", "Status", "A rather long heading", "Place"])
+    keep_in_width(tree)
+    tree.resize(480, 300)
+    tree.show()
+    QApplication.processEvents()
+    long_text = "a.very.long.address.of.someone@branch.example.org"
+    tree.addTopLevelItem(tree_item((long_text, "Active", "x", "Head office, second floor"), 1))
+    tree.addTopLevelItem(tree_item(("b@example.org", "Locked", "y", ""), 2))
+    # a little less room than the columns want (measured: fonts differ between systems)
+    wanted = sum(
+        max(tree.sizeHintForColumn(c), tree.header().sectionSizeHint(c))
+        for c in range(tree.columnCount())
+    )
+    tree.resize(wanted - 40, 300)
+    QApplication.processEvents()
+    fit_columns(tree)  # after a fill: fitted again, not sized to the contents
+    QApplication.processEvents()
+
+    def total() -> int:
+        return sum(tree.columnWidth(c) for c in range(tree.columnCount()))
+
+    assert tree.horizontalScrollBarPolicy() == Qt.ScrollBarPolicy.ScrollBarAlwaysOff
+    assert total() <= tree.viewport().width()
+    # short columns stay whole; a cut text can still be read in its tooltip
+    assert tree.columnWidth(1) >= tree.sizeHintForColumn(1)
+    assert tree.topLevelItem(0).toolTip(0) == long_text
+    tree.resize(900, 300)
+    QApplication.processEvents()
+    assert total() == tree.viewport().width()  # the name takes what is left
+    assert tree.columnWidth(0) >= tree.sizeHintForColumn(0)
+    tree.resize(260, 300)
+    QApplication.processEvents()
+    assert total() <= tree.viewport().width()
+    tree.close()
+
+    profile = admin_profile.model_copy(
+        update={"enabled_modules": ["accounts", "domains", "lists", "resources"]}
+    )
+    window = window_for(profile)
+    domains = page_of(window, "domains")
+    trees = (
+        domains.domain_tree,
+        domains.cos_tree,
+        page_of(window, "resources").table,
+        page_of(window, "accounts").browser.tree,
+        page_of(window, "lists").browser.tree,
+    )
+    off = Qt.ScrollBarPolicy.ScrollBarAlwaysOff
+    assert all(x.horizontalScrollBarPolicy() == off for x in trees)

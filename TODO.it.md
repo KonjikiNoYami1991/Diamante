@@ -102,6 +102,7 @@ utente o di un oggetto qualsiasi si arriva con difficoltà; funzioni comode e in
 - [x] Duplicare un dominio (solo impostazioni; mai stato, nomi host, certificato, chiavi, password;
       directory esterna su richiesta: il manutentore può cambiare questa scelta)
 - [x] Valori a parole nella tabella di Confronta, nel testo della riga di comando e nel report (nomi tecnici su richiesta)
+- [x] Elenchi accanto a una scheda: colonne dentro la larghezza, nessuna barra di scorrimento laterale
 - [x] Ogni scheda: sezioni in un elenco sulla sinistra (a gruppi dove sono tante); moduli che
       mettono le etichette sopra i campi se la scheda è stretta
 

@@ -18,6 +18,7 @@ from diamante.qt.page import (
     MenuEntry,
     fit_columns,
     item_data,
+    keep_in_width,
     make_tree,
     mark,
     set_tree_menu,
@@ -60,7 +61,7 @@ class ObjectBrowser(QWidget):
             multi=True,
             empty=t("browser.hint"),
         )
-        self.tree.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        keep_in_width(self.tree)
         set_tree_menu(self.tree, self._menu)
         self.tree.setAccessibleName(t(f"browser.title.{kind}"))
         self.tree.itemClicked.connect(lambda item, _c: self._open(item))
@@ -115,8 +116,7 @@ class ObjectBrowser(QWidget):
         for e in self.entries:
             item = tree_item((e.name, status_words(self.kind, e.status), e.display), e.name)
             self.tree.addTopLevelItem(mark(item, _PROBLEM.get(e.status)))
-        fit_columns(self.tree, 200)
-        self.tree.setColumnWidth(2, 60)  # the rest of the width: never a scroll bar
+        fit_columns(self.tree)  # kept inside the width: never a scroll bar
         key = "browser.count_more" if more else "browser.count"
         self.count.setText(t(key, count=len(self.entries)))
 

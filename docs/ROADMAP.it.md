@@ -863,6 +863,7 @@ funzioni più comode e intelligenti e una grafica più curata e moderna.
 - ✅ Ogni scheda: sezioni in un elenco a sinistra (`SectionTabs.set_side`, impostato da
   `ObjectCard`), sotto dei titoli dove sono tante (`ObjectCard.add_tab_group`). `ReflowArea` adatta
   una sezione per gradi: colonne una sotto l'altra, poi etichette dei moduli sopra i campi.
+- ✅ Gli elenchi accanto a una scheda tengono le colonne dentro la propria larghezza (`qt/page.keep_in_width`).
 - ✅ Duplicare un dominio (`domains/plans.plan_duplicate_domain`, CreateDomain con attributi).
 
 **Decisioni**:

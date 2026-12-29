@@ -6,7 +6,7 @@ from collections.abc import Callable, Iterable
 from pathlib import Path
 from typing import Any
 
-from PySide6.QtCore import SIGNAL, QPoint, Qt
+from PySide6.QtCore import SIGNAL, QEvent, QObject, QPoint, Qt
 from PySide6.QtGui import QBrush, QColor, QFont, QKeySequence, QPainter, QShortcut
 from PySide6.QtWidgets import (
     QAbstractItemView,
@@ -511,7 +511,92 @@ def copy_selection(tree: QTreeWidget) -> str:
     return text
 
 
+FIT_ATTR = "_diamante_fit"
+MIN_COLUMN = 44  # a column squeezed by its neighbours still shows a few letters
+NAME_SHARE = 60  # per cent of the width the first column may take from the others
+HEADING_ROOM = 96  # how much of a long heading is kept over short values
+
+
+class _WidthFit(QObject):
+    """Keeps the columns of a list inside its width (see :func:`keep_in_width`)."""
+
+    def __init__(self, tree: QTreeWidget) -> None:
+        super().__init__(tree)
+        self.tree = tree
+        tree.viewport().installEventFilter(self)
+
+    def eventFilter(self, watched: QObject, event: QEvent) -> bool:
+        if event.type() == QEvent.Type.Resize:
+            self.fit(tips=False)
+        return False
+
+    def fit(self, *, tips: bool = True) -> None:
+        tree = self.tree
+        header, count = tree.header(), tree.columnCount()
+        room = tree.viewport().width()
+        if count == 0 or room <= 0:
+            return
+        filled = tree.topLevelItemCount() > 0
+        wants = []
+        for c in range(count):
+            head = header.sectionSizeHint(c)
+            # a long heading over short values does not take room from the others
+            head = min(head, HEADING_ROOM) if filled else head
+            wants.append(max(tree.sizeHintForColumn(c), head, MIN_COLUMN))
+        total = sum(wants)
+        if total <= room:
+            widths = list(wants)
+            widths[0] += room - total  # the name takes what is left
+        else:
+            # the name first (up to most of the width), then the short columns whole;
+            # the widest of the others are cut to one common width
+            first = min(wants[0], room * NAME_SHARE // 100)
+            others = wants[1:]
+            cap, left = 0, room - first
+            for done, want in enumerate(sorted(others)):
+                cap = left // (len(others) - done)
+                if want > cap:
+                    break
+                left -= want
+            widths = [first] + [max(MIN_COLUMN, min(w, cap)) for w in others]
+            widths[0] = max(MIN_COLUMN, widths[0] + room - sum(widths))
+        for c, width in enumerate(widths):
+            if tree.columnWidth(c) != width:
+                tree.setColumnWidth(c, width)
+        if tips:
+            self.tips()
+
+    def tips(self) -> None:
+        """The whole text of every cell as its tooltip: a cut one can still be read."""
+        tree = self.tree
+        stack = [tree.topLevelItem(i) for i in range(tree.topLevelItemCount())]
+        while stack:
+            item = stack.pop()
+            for c in range(tree.columnCount()):
+                if item.text(c) and not item.toolTip(c):
+                    item.setToolTip(c, item.text(c))
+            stack += [item.child(i) for i in range(item.childCount())]
+
+
+def keep_in_width(tree: QTreeWidget) -> None:
+    """For a list beside an object card: its columns always fit its width, so it never
+    scrolls sideways. Narrow columns keep their size, the first takes the rest; when
+    there is not enough room the widest columns are cut and cut texts get a tooltip.
+    ``fit_columns`` on such a list fits it again after it is filled."""
+    tree.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+    tree.header().setStretchLastSection(False)
+    tree.header().setMinimumSectionSize(MIN_COLUMN)
+    tree.setTextElideMode(Qt.TextElideMode.ElideRight)
+    fit = _WidthFit(tree)
+    setattr(tree, FIT_ATTR, fit)
+    fit.fit()
+
+
 def fit_columns(tree: QTreeWidget, max_width: int = 420) -> None:
+    fit = getattr(tree, FIT_ATTR, None)
+    if isinstance(fit, _WidthFit):
+        fit.fit()
+        return
     for c in range(tree.columnCount()):
         tree.resizeColumnToContents(c)
         if tree.columnWidth(c) > max_width:

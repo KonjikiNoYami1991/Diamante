@@ -177,6 +177,8 @@ docs/
   - every object card lists its sections down its left side (`card.add_tab`, headings
     with `card.add_tab_group` where there are many); a section must fit beside that
     list at 1280 px: forms as `QFormLayout` (they reflow), short rows of buttons;
+  - a list beside a card calls `keep_in_width(tree)` (`qt/page.py`): it never scrolls
+    sideways, `fit_columns` fits it again after a fill;
   - an empty object card uses `CardStart` (hint + recently opened, favourites first);
   - "how to start" hints are placeholders or the status line, never fake content in a
     text box; sentences use `ReadOnlyText(prose=True)`, data stays monospaced;
