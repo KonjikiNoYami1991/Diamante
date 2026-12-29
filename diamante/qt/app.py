@@ -23,7 +23,15 @@ from pathlib import Path
 from typing import Any
 
 from PySide6.QtCore import QSize, QStringListModel, Qt, QTimer
-from PySide6.QtGui import QAction, QGuiApplication, QIcon, QKeySequence, QShortcut, QShowEvent
+from PySide6.QtGui import (
+    QAction,
+    QFocusEvent,
+    QGuiApplication,
+    QIcon,
+    QKeySequence,
+    QShortcut,
+    QShowEvent,
+)
 from PySide6.QtWidgets import (
     QApplication,
     QButtonGroup,
@@ -107,6 +115,24 @@ KINDS = (
     "whohas",
     "reverse",
 )
+
+
+class TopSearch(QLineEdit):
+    """The search box of the top bar. Qt style sheets do not change the colour of the
+    placeholder with ``:focus``, so a property says that the box is on its light side."""
+
+    def focusInEvent(self, event: QFocusEvent) -> None:
+        self._mark(True)
+        super().focusInEvent(event)
+
+    def focusOutEvent(self, event: QFocusEvent) -> None:
+        self._mark(False)
+        super().focusOutEvent(event)
+
+    def _mark(self, active: bool) -> None:
+        self.setProperty("active", "true" if active else "false")
+        self.style().unpolish(self)
+        self.style().polish(self)
 
 
 class MainWindow(QMainWindow):
@@ -322,7 +348,7 @@ class MainWindow(QMainWindow):
         self.badges = QHBoxLayout()
         row.addLayout(self.badges)
         row.addStretch(1)
-        self.search = QLineEdit()
+        self.search = TopSearch()
         self.search.setPlaceholderText(t("qt.search_hint"))
         self.search.setAccessibleName(t("qt.search"))
         self.search.setClearButtonEnabled(True)

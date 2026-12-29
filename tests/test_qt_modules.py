@@ -639,6 +639,23 @@ def test_navigation_groups_and_collapse(window_for, admin_profile):
     assert window.current_page() == "accounts"
 
 
+def test_search_hint_is_readable_in_both_states(window_for, admin_profile):
+    from PySide6.QtCore import QEvent
+    from PySide6.QtGui import QColor, QFocusEvent
+
+    from diamante.qt import theme
+
+    window = window_for(admin_profile)
+    window.apply_prefs("it", "light")
+    muted = QColor(theme.PALETTES["light"].muted)
+    box = window.search
+    box.focusInEvent(QFocusEvent(QEvent.Type.FocusIn))
+    assert box.palette().placeholderText().color() == muted
+    box.focusOutEvent(QFocusEvent(QEvent.Type.FocusOut))
+    assert box.palette().placeholderText().color() != muted
+    window.apply_prefs("it", "dark")
+
+
 def test_global_search_and_quick_actions(window_for, admin_profile, monkeypatch):
     import diamante.qt.app as app_module
 

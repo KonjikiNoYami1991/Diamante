@@ -49,7 +49,7 @@ da un modello, un "Doctor" che trova i problemi dimenticati, andamenti e previsi
 > un account di test. Vedi i [limiti noti](#versioni-di-carbonio-e-limiti-noti).
 
 > [!NOTE]
-> Questa pagina descrive la **v1.4.1**. Le novità sono nel [changelog](CHANGELOG.it.md).
+> Questa pagina descrive la **v1.5.0**. Le novità sono nel [changelog](CHANGELOG.it.md).
 
 ## Sicuro per progetto
 
@@ -110,7 +110,7 @@ profilo: un profilo nuovo parte solo con Salute, le altre si attivano in **Menu 
 <details>
 <summary>Altro su utenti e gruppi</summary>
 
-- **Account, lavoro quotidiano**: crea, modifica, rinomina, elimina (scrivendo l'indirizzo per conferma),
+- **Account, lavoro quotidiano**: crea, duplica, modifica, rinomina, elimina (scrivendo l'indirizzo per conferma),
   blocca e sblocca, alias, liste, reset della password, **risposta automatica** con date, **inoltro** (anche
   nascosto), "invia come" e "invia per conto di", accesso alla casella e alle sue cartelle, e una **procedura
   di offboarding**.
@@ -125,10 +125,10 @@ profilo: un profilo nuovo parte solo con Salute, le altre si attivano in **Menu 
   modelli si possono esportare e condividere.
 - **Accessi e blocchi**: fino a quando un account è bloccato, accessi falliti, password scadute o in scadenza,
   account mai usati o fermi da N giorni, sessioni web, IMAP e amministrative aperte.
-- **Liste di distribuzione**: incolla molti indirizzi insieme; crea, rinomina ed elimina; liste dinamiche con la
+- **Liste di distribuzione**: incolla molti indirizzi insieme; crea, duplica, rinomina ed elimina; liste dinamiche con la
   regola dei membri (una ricerca LDAP).
 - **Risorse**: accettazione automatica, rifiuto se occupata, riunioni ricorrenti, conflitti ammessi, capienza, luogo
-  e contatto; crea, rinomina ed elimina.
+  e contatto; crea, duplica, rinomina ed elimina.
 - **Trova**: di chi è un indirizzo, indirizzi usati due volte, alias orfani, l'albero di una lista annidata con i
   cicli e i destinatari effettivi.
 - **Chi ha accesso**: anche i permessi sul dominio e i divieti, con i gruppi espansi nelle persone e la catena delle
@@ -170,7 +170,7 @@ profilo: un profilo nuovo parte solo con Salute, le altre si attivano in **Menu 
 <details>
 <summary>Altro sull'amministrazione</summary>
 
-- **Domini**: crea ed elimina; **223 impostazioni** (autenticazione LDAP o Active Directory, rubrica globale, creazione
+- **Domini**: crea, duplica (solo le impostazioni) ed elimina; **223 impostazioni** (autenticazione LDAP o Active Directory, rubrica globale, creazione
   automatica degli account, disclaimer, aspetto delle interfacce web…); account confrontati con i **limiti di account**;
   **posti per taglia**, che i fornitori vendono spesso come licenze; le caselle più piene.
 - **Domini, verifiche e rubrica**: prova l'autenticazione LDAP o Active Directory e la rubrica esterna, gestisci gli
@@ -210,6 +210,11 @@ profilo: un profilo nuovo parte solo con Salute, le altre si attivano in **Menu 
 | <img src="docs/screenshots/it/account.png" alt="Account: l'elenco a sinistra, la scheda con la maschera a destra"><br>**Account**: elenco e scheda | <img src="docs/screenshots/it/domain-settings.png" alt="Ogni impostazione di un dominio, con il valore e la sua provenienza"><br>**Domini**: ogni impostazione |
 | <img src="docs/screenshots/it/servers.png" alt="Configurazione globale e server, un controllo per impostazione"><br>**Server e configurazione** | <img src="docs/screenshots/it/administrators.png" alt="Amministratori con tipo, stato e ultimo accesso"><br>**Amministratori** |
 | <img src="docs/screenshots/it/doctor.png" alt="Doctor: risultati per gravità, ognuno spiegato"><br>**Doctor** | <img src="docs/screenshots/it/calendar.png" alt="Libero/occupato di tre persone affiancate"><br>**Agende** |
+
+<p align="center">
+  <img src="docs/screenshots/it/compare.png" width="85%" alt="Confronta: due account affiancati, impostazioni a parole, solo le differenze"><br>
+  <b>Confronta</b>: due account affiancati, a parole
+</p>
 
 <p align="center"><sub>Dati di esempio inventati. L'interfaccia è anche in inglese.</sub></p>
 
@@ -546,9 +551,9 @@ Liste di distribuzione, risorse e accesso alle caselle si gestiscono dall'interf
 
 | | |
 |---|---|
-| 📘 **Scritto per** | La documentazione delle API SOAP 4.36.3, la tabella degli attributi 5.5.0 e i changelog di Carbonio 26.3, 26.6 e 26.9 (controllati il 28/12/2026). |
+| 📘 **Scritto per** | La documentazione delle API SOAP 4.36.3, la tabella degli attributi 5.5.0 e i changelog di Carbonio 26.3, 26.6 e 26.9 (controllati il 29/12/2026). |
 | 👁️ **Visto su un server reale** | Carbonio 26.9, solo in lettura: ruolo dell'account, domini e classi di servizio visibili, `GetQuotaUsage`. |
-| ⚠️ **Mai provato su un server reale** | Tutto il resto, **comprese tutte le modifiche**. Comincia con la modalità scrittura spenta, usa la simulazione, poi prova su un account di test. L'elenco dei controlli è in [docs/REAL_SERVER_CHECKS.it.md](docs/REAL_SERVER_CHECKS.it.md): i risultati sono benvenuti. |
+| ⚠️ **Mai provato su un server reale** | Tutto il resto, **comprese tutte le modifiche** e tutte le duplicazioni. Comincia con la modalità scrittura spenta, usa la simulazione, poi prova su un account di test. L'elenco dei controlli è in [docs/REAL_SERVER_CHECKS.it.md](docs/REAL_SERVER_CHECKS.it.md): i risultati sono benvenuti. |
 | 🕰️ **Versioni precedenti** | Potrebbero funzionare, ma nessuna è stata provata, quindi non è promessa una versione minima. La quota unificata richiede la 26.6 o successiva. |
 
 ### Limiti noti

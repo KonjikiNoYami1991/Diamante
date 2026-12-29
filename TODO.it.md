@@ -90,7 +90,7 @@ Restano aperti; ognuno richiede il manutentore o un'API documentata:
 - [x] Changelog, ROADMAP e TODO nelle due lingue; riga di comando, errori e risultati dei controlli
       nella lingua delle impostazioni
 
-## In corso: trovare, confrontare, copiare da ovunque; una grafica più curata
+## Fatto: v1.5.0, trovare, confrontare, copiare da ovunque; una grafica più curata
 
 Manutentore, 29/12/2026: «funziona ed è piena di funzioni, ma a ricerche, confronti o copie di un
 utente o di un oggetto qualsiasi si arriva con difficoltà; funzioni comode e intelligenti; grafica più moderna».

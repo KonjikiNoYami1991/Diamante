@@ -985,7 +985,7 @@ policies and service credentials (`carbonio auth ...`), white-label logos upload
 - ✅ Release 1.4.1 (2026-12-28, asked by the maintainer): how to choose the language of the
   checks without the window is in the README; no Carbonio request changed.
 
-## After 1.4.1 — find, compare and copy from anywhere 🚧
+## After 1.4.1 — find, compare and copy from anywhere ✅ (v1.5.0)
 
 Maintainer 2026-12-29: the functions exist but are hard to reach when needed; also smarter,
 more convenient functions and a more polished, modern look.
@@ -1007,6 +1007,8 @@ more convenient functions and a more polished, modern look.
   section in steps: columns stacked, then form labels above their fields.
 - ✅ Lists beside a card keep their columns inside their width (`qt/page.keep_in_width`).
 - ✅ Duplicate a domain (`domains/plans.plan_duplicate_domain`, CreateDomain with attributes).
+- ✅ Release 1.5.0 (2026-12-29, asked by the maintainer): official sources looked at again
+  (nothing new), new screenshots, readable hint in the focused search box.
 
 **Decisions**:
 - No new request: CreateAccount, CreateDistributionList, AddDistributionListMember,

@@ -843,7 +843,7 @@ ActiveSync, criteri 2FA e credenziali di servizio (`carbonio auth ...`), caricam
 - ✅ Release 1.4.1 (28/12/2026, chiesta dal manutentore): il README dice come scegliere la lingua dei controlli senza la finestra;
   nessuna richiesta a Carbonio è cambiata.
 
-## Dopo la 1.4.1 — trovare, confrontare e copiare da ovunque 🚧
+## Dopo la 1.4.1 — trovare, confrontare e copiare da ovunque ✅ (v1.5.0)
 
 Manutentore, 29/12/2026: le funzioni ci sono ma si raggiungono con difficoltà quando servono; in più
 funzioni più comode e intelligenti e una grafica più curata e moderna.
@@ -865,6 +865,8 @@ funzioni più comode e intelligenti e una grafica più curata e moderna.
   una sezione per gradi: colonne una sotto l'altra, poi etichette dei moduli sopra i campi.
 - ✅ Gli elenchi accanto a una scheda tengono le colonne dentro la propria larghezza (`qt/page.keep_in_width`).
 - ✅ Duplicare un dominio (`domains/plans.plan_duplicate_domain`, CreateDomain con attributi).
+- ✅ Release 1.5.0 (29/12/2026, chiesta dal manutentore): fonti ufficiali riguardate (nulla di nuovo),
+  schermate nuove, suggerimento leggibile nella casella di ricerca attiva.
 
 **Decisioni**:
 - Nessuna richiesta nuova: CreateAccount, CreateDistributionList, AddDistributionListMember,

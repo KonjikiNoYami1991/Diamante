@@ -22,6 +22,17 @@ Le modifiche importanti di ogni versione. Il progetto usa il
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-29 — trovare, confrontare e copiare da ovunque
+
+### Prima di usarla
+- **Duplicare non è mai stato provato su un server Carbonio reale**, come ogni altra modifica che fa
+  Diamante. Comincia con **Simulazione** attiva e leggi il piano, poi prova su un account, una lista e
+  un dominio di test, e controlla il nuovo oggetto nella console di Carbonio.
+- Dopo aver duplicato un dominio imposta tu ciò che resta al modello: nomi host, indirizzi di accesso,
+  certificato, chiavi e password. Il piano li nomina uno per uno.
+- `diamante compare` ora scrive etichette e valori a parole. Uno script che ne legge il testo deve
+  usare `--json`, che non è cambiato.
+
 ### Aggiunto
 - **Confronta… e Duplica… su ogni oggetto**: i primi due pulsanti di ogni scheda (account, lista,
   risorsa, dominio, classe di servizio) e il menu del clic destro degli elenchi. Confronta chiede
@@ -70,6 +81,10 @@ Le modifiche importanti di ogni versione. Il progetto usa il
 - **Pagine Account e Liste**: una sola casella sopra l'elenco (un indirizzo intero apre la scheda),
   l'elenco si riempie da solo all'apertura (se la password è salvata), «Nuovo…» accanto al titolo,
   Ricarica accanto a Chiudi. Anche la pagina Domini legge da sola i suoi elenchi.
+
+### Corretto
+- Il suggerimento nella casella di ricerca in alto era quasi invisibile nel tema chiaro quando la
+  casella è attiva, come all'apertura della finestra.
 
 ## [1.4.1] - 2026-12-28 — italiano e inglese ovunque
 

@@ -1,6 +1,6 @@
 """Diamante - management & health-check suite for Carbonio."""
 
-__version__ = "1.4.1"
+__version__ = "1.5.0"
 
 APP_NAME = "Diamante"
 TAGLINE = "Management & health-check suite for Carbonio"

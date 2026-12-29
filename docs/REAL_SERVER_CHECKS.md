@@ -232,4 +232,4 @@ diamante calendar freebusy user@example.org colleague@example.org --profile NAME
 Open points 8, 11, 12, 20, 25, 26 and 27 can be checked only by **writing** to the
 server (queue actions, offboarding, delegated access, shares, unlock, ending
 sessions), like every creation, deletion, rename, certificate upload and volume change of
-1.4.0. Check them in a second round, on a test account, once reading works.
+1.4.0, and every duplicate of 1.5.0 (account, list, resource, domain). Check them in a second round, on a test account, once reading works.

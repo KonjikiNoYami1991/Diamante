@@ -90,7 +90,7 @@ Left open, each needs the maintainer or a documented API:
 - [x] Changelog, ROADMAP and TODO in both languages; command line, errors and check results
       in the language of the settings
 
-## In progress: find, compare, copy from anywhere; a more polished look
+## Done: v1.5.0, find, compare, copy from anywhere; a more polished look
 
 Maintainer 2026-12-29: "it works and is full of functions, but searching, comparing or copying a
 user or any object is hard to reach; smart and convenient functions; a more modern look".

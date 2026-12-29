@@ -23,6 +23,17 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-29 — find, compare and copy from anywhere
+
+### Before you use it
+- **Duplicating was never tried on a real Carbonio server**, like every other change Diamante
+  makes. Start with **Dry run** on and read the plan, then try on a test account, a test list
+  and a test domain, and check the new object in the Carbonio console.
+- After duplicating a domain, set what stays with the model yourself: host names, sign-in
+  addresses, certificate, keys and passwords. The plan names them one by one.
+- `diamante compare` now prints labels and values in words. A script that reads its text must
+  use `--json`, which has not changed.
+
 ### Added
 - **Compare… and Duplicate… on every object**: the first two buttons of every card (account,
   list, resource, domain, class of service) and the right-click menu of the lists. Compare asks
@@ -69,6 +80,10 @@ uses [Semantic Versioning](https://semver.org/).
 - **Accounts and Lists pages**: one box above the list (a whole address opens its card), the
   list fills by itself when the page opens (if the password is saved), "New…" beside the title,
   Reload beside Close. The Domains page reads its lists by itself too.
+
+### Fixed
+- The hint in the search box at the top was almost invisible in the light theme while the box
+  was active, as it is when the window opens.
 
 ## [1.4.1] - 2026-12-28 — Italian and English everywhere
 

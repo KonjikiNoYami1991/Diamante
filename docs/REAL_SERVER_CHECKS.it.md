@@ -230,5 +230,6 @@ diamante calendar freebusy user@example.org colleague@example.org --profile NAME
 
 I punti aperti 8, 11, 12, 20, 25, 26 e 27 si possono controllare solo **scrivendo** sul server (azioni
 sulle code, offboarding, accesso delegato, condivisioni, sblocco, chiusura delle sessioni), come ogni
-creazione, eliminazione, rinomina, caricamento di certificati e modifica dei volumi della 1.4.0.
+creazione, eliminazione, rinomina, caricamento di certificati e modifica dei volumi della 1.4.0, e ogni
+duplicazione della 1.5.0 (account, lista, risorsa, dominio).
 Controllali in un secondo giro, su un account di test, quando la lettura funziona.

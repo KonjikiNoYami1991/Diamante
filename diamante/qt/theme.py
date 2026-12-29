@@ -353,7 +353,8 @@ QWidget#topBar QLabel[badge] {{ color: {p.badge_text}; border: 1px solid {p.bar_
 QWidget#topBar QLineEdit {{ border-radius: 17px; padding: 6px 14px; background: {bar_field};
     color: {bar_ink}; border: 1px solid {bar_hint}; placeholder-text-color: {bar_hint}; }}
 QWidget#topBar QLineEdit:focus {{ background: {p.base}; color: {p.text};
-    border: 2px solid {p.focus}; placeholder-text-color: {p.muted}; }}
+    border: 2px solid {p.focus}; }}
+QWidget#topBar QLineEdit[active="true"] {{ placeholder-text-color: {p.muted}; }}
 QWidget#topBar QToolButton {{ background: transparent; color: {p.bar_text};
     border: 1px solid {bar_hint}; }}
 QWidget#topBar QToolButton::menu-indicator {{ image: url({bar_down}); }}

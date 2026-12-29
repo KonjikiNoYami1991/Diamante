@@ -49,7 +49,7 @@ model, a "Doctor" that finds forgotten problems, trends and quota forecasts.
 > See [known limits](#carbonio-versions-and-known-limits).
 
 > [!NOTE]
-> This page describes **v1.4.1**. What changed is in the [changelog](CHANGELOG.md).
+> This page describes **v1.5.0**. What changed is in the [changelog](CHANGELOG.md).
 
 ## Safe by design
 
@@ -110,7 +110,7 @@ with Health only, turn on the others in **Menu → Profiles**.
 <details>
 <summary>More about users and groups</summary>
 
-- **Accounts, everyday work**: create, change, rename, delete (typing the address to confirm), lock
+- **Accounts, everyday work**: create, duplicate, change, rename, delete (typing the address to confirm), lock
   and unlock, aliases, lists, password reset, **automatic reply** with dates, **forwarding** (hidden
   one too), "send as" and "send on behalf of", access to the mailbox and its folders, and an
   **offboarding wizard**.
@@ -125,10 +125,10 @@ with Health only, turn on the others in **Menu → Profiles**.
   and changed at the first login. Templates can be exported and shared.
 - **Logins and lockouts**: until when an account is locked, failed logins, passwords expired or about
   to expire, accounts never used or idle for N days, open web, IMAP and admin sessions.
-- **Distribution lists**: paste many addresses at once; create, rename and delete; dynamic lists with
+- **Distribution lists**: paste many addresses at once; create, duplicate, rename and delete; dynamic lists with
   their members rule (an LDAP query).
 - **Resources**: automatic accept, decline if busy, recurring meetings, allowed conflicts, capacity,
-  place and contact; create, rename and delete.
+  place and contact; create, duplicate, rename and delete.
 - **Find**: whose an address is, addresses used twice, aliases pointing nowhere, the tree of a nested
   list with its cycles and actual recipients.
 - **Who has access**: domain grants and denials too, with groups expanded into people and the chain of
@@ -171,7 +171,7 @@ with Health only, turn on the others in **Menu → Profiles**.
 <details>
 <summary>More about administration</summary>
 
-- **Domains**: create and delete; **223 settings** (LDAP or Active Directory authentication, global
+- **Domains**: create, duplicate (settings only) and delete; **223 settings** (LDAP or Active Directory authentication, global
   address list, automatic account creation, disclaimer, look of the web interfaces…); accounts against
   the **account limits**; **seats by size**, which providers often sell as licences; the fullest
   mailboxes.
@@ -211,6 +211,11 @@ with Health only, turn on the others in **Menu → Profiles**.
 | <img src="docs/screenshots/account.png" alt="Accounts: the list on the left, the card with its form on the right"><br>**Accounts**: list and card | <img src="docs/screenshots/domain-settings.png" alt="Every setting of a domain, with its value and where it comes from"><br>**Domains**: every setting |
 | <img src="docs/screenshots/servers.png" alt="Global configuration and servers, one control per setting"><br>**Servers and configuration** | <img src="docs/screenshots/administrators.png" alt="Administrators with kind, status and last sign-in"><br>**Administrators** |
 | <img src="docs/screenshots/doctor.png" alt="Doctor: findings by severity, each explained"><br>**Doctor** | <img src="docs/screenshots/calendar.png" alt="Free/busy of three people side by side"><br>**Calendars** |
+
+<p align="center">
+  <img src="docs/screenshots/compare.png" width="85%" alt="Compare: two accounts side by side, settings in words, only the differences"><br>
+  <b>Compare</b>: two accounts side by side, in words
+</p>
 
 <p align="center"><sub>Invented example data. The interface is in Italian too.</sub></p>
 
@@ -546,9 +551,9 @@ Distribution lists, resources and mailbox access are managed from the graphical 
 
 | | |
 |---|---|
-| 📘 **Written for** | The SOAP API reference 4.36.3, the attribute table 5.5.0 and the changelogs of Carbonio 26.3, 26.6 and 26.9 (checked on 2026-12-28). |
+| 📘 **Written for** | The SOAP API reference 4.36.3, the attribute table 5.5.0 and the changelogs of Carbonio 26.3, 26.6 and 26.9 (checked on 2026-12-29). |
 | 👁️ **Seen on a real server** | Carbonio 26.9, reading only: role of the account, visible domains and classes of service, `GetQuotaUsage`. |
-| ⚠️ **Not tried on a real server** | Everything else, **including every change**. Start with write mode off, use dry run, then try on a test account. The list of checks is in [docs/REAL_SERVER_CHECKS.md](docs/REAL_SERVER_CHECKS.md): results are welcome. |
+| ⚠️ **Not tried on a real server** | Everything else, **including every change** and every duplicate. Start with write mode off, use dry run, then try on a test account. The list of checks is in [docs/REAL_SERVER_CHECKS.md](docs/REAL_SERVER_CHECKS.md): results are welcome. |
 | 🕰️ **Older versions** | They may work, but none was tested, so no minimum version is promised. The unified quota needs 26.6 or later. |
 
 ### Known limits

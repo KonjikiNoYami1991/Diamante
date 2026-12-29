@@ -194,9 +194,49 @@ def servers(window: Any) -> None:
     page.load()
 
 
+def compare(window: Any) -> None:
+    from diamante.modules.compare.diff import Entity
+    from diamante.modules.compare.diff import compare as compare_entities
+
+    def person(name: str, attrs: dict[str, str], lists: list[str]) -> Entity:
+        return Entity(
+            "account",
+            f"{name}@example.org",
+            "example",
+            {
+                "attrs": {key: [value] for key, value in attrs.items()},
+                "memberships": {f"{item}@example.org": [] for item in lists},
+            },
+        )
+
+    same = {"zimbraAccountStatus": "active", "zimbraFeatureCalendarEnabled": "TRUE"}
+    jane = {
+        "zimbraMailQuota": str(25 * GB), "zimbraHideInGal": "FALSE",
+        "zimbraFeatureMobileSyncEnabled": "TRUE", "zimbraPasswordMaxAge": "90",
+        "zimbraPrefMailForwardingAddress": "sales@example.org", "title": "Head of sales",
+    }  # fmt: skip
+    sam = {
+        "zimbraMailQuota": str(6 * GB), "zimbraHideInGal": "TRUE",
+        "zimbraFeatureMobileSyncEnabled": "FALSE", "zimbraPasswordMaxAge": "0",
+        "title": "Sales assistant",
+    }  # fmt: skip
+    page = opened(window, "compare")
+    page.slot_names[0].setText("jane.doe@example.org")
+    page.slot_names[1].setText("sam.lee@example.org")
+    page.done(
+        compare_entities(
+            [
+                person("jane.doe", {**same, **jane}, ["staff", "sales-team", "managers"]),
+                person("sam.lee", {**same, **sam}, ["staff", "sales-team"]),
+            ]
+        )
+    )
+
+
 SHOTS = {
     "overview": overview,
     "account": account,
+    "compare": compare,
     "domain": domain,
     "domain-settings": domain_settings,
     "administrators": administrators,
