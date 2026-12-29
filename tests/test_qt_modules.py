@@ -524,6 +524,23 @@ def test_compare_page_renders_filters_and_saves(window_for, admin_profile):
     assert [section.child(i).text(0) for i in range(section.childCount())] == ["z"]
     assert page.export_btn.isEnabled()
 
+    # words instead of attribute names and codes; the technical name stays reachable
+    page.filter.setText("")
+    a = Entity("account", "a@example.org", "p", {"attrs": {"zimbraHideInGal": ["TRUE"]}})
+    b = Entity("account", "b@example.org", "p", {"attrs": {"zimbraHideInGal": ["FALSE"]}})
+    page.done(compare([a, b]))
+    row = page.tree.topLevelItem(0).child(0)
+    assert row.text(0) == t("account.attr.zimbraHideInGal")
+    assert (row.text(1), row.text(2)) == (t("report.yes"), t("report.no"))
+    assert "zimbraHideInGal" in row.toolTip(0)
+    page.filter.setText("zimbrahide")  # the filter finds the technical name too
+    assert page.tree.topLevelItem(0).childCount() == 1
+    page.technical.setChecked(True)
+    row = page.tree.topLevelItem(0).child(0)
+    assert (row.text(0), row.text(1)) == ("zimbraHideInGal", "TRUE")
+    page.technical.setChecked(False)
+    page.filter.setText("")
+
     c1 = Entity("cos", "a", profile.name, {"attrs": {"q": ["1"]}})
     c2 = Entity("cos", "b", profile.name, {"attrs": {"q": ["2"]}})
     page.done(compare([c1, c2]))
@@ -3094,3 +3111,131 @@ def test_overview_start_cards_follow_the_profile(window_for, admin_profile):
     assert window.current_page() == "compare"
     assert window.page_group("compare") == "search" and "search" in window.rail_buttons
     assert all(c.accessibleName() and c.accessibleDescription() for c in window.home.task_cards)
+
+
+def test_section_tabs_side_list_with_groups(qapp, window_for, admin_profile):
+    from PySide6.QtWidgets import QLabel
+
+    from diamante.qt.tabs import SectionTabs
+
+    tabs = SectionTabs()
+    tabs.set_side()
+    pages = [QLabel(f"page {i}") for i in range(6)]
+    for i, page in enumerate(pages):
+        if i % 3 == 0:
+            tabs.add_group(f"Group {i}")
+        assert tabs.addTab(page, f"Section number {i}") == i
+    tabs.resize(700, 400)
+    tabs.show()
+    QApplication.processEvents()
+    assert tabs.bar.isHidden() and tabs.side is not None
+    assert len({b.x() for b in tabs.buttons}) == 1  # one under the other
+    assert [b.y() for b in tabs.buttons] == sorted(b.y() for b in tabs.buttons)
+    assert all(b.width() <= tabs.side.width() for b in tabs.buttons)  # none cut
+    width = tabs.side.width()
+    tabs.step(1)
+    QApplication.processEvents()
+    assert tabs.currentIndex() == 1 and tabs.buttons[1].isChecked()
+    assert tabs.side.width() == width  # bold on the chosen one moves nothing
+    tabs.setTabText(1, "Aliases (2)")
+    assert tabs.tabText(1) == "Aliases (2)"
+    tabs.close()
+
+    # the account card lists its many sections this way: none on a second or third row
+    profile = admin_profile.model_copy(update={"enabled_modules": ["accounts"]})
+    accounts = page_of(window_for(profile), "accounts")
+    card_tabs = accounts.card.tabs
+    assert card_tabs.side is not None and card_tabs.count() >= 10
+    assert card_tabs.tabText(0) == t("account.tab.general")
+
+
+def test_duplicate_domain_from_card_menu_and_plan(window_for, admin_profile, monkeypatch):
+    from diamante.modules.domains import api as dom_api
+    from diamante.modules.domains import plans as dom_plans
+    from diamante.modules.domains import qt as dom_qt
+
+    profile = admin_profile.model_copy(update={"enabled_modules": ["domains", "compare"]})
+    window = window_for(profile)
+    assert window.can_duplicate("domain") and window.can_duplicate("cos")
+    page = page_of(window, "domains")
+    source = dom_api.Domain(
+        "example.org",
+        "d1",
+        {
+            "zimbraDomainDefaultCOSId": ["c-std"],
+            "zimbraDomainMaxAccounts": ["50"],
+            "zimbraDomainStatus": ["suspended"],
+            "zimbraVirtualHostname": ["mail.example.org"],
+            "zimbraPublicServiceHostname": ["mail.example.org"],
+            "zimbraExternalSharingEnabled": ["FALSE"],
+            "zimbraAuthMech": ["ldap"],
+            "zimbraAuthLdapURL": ["ldaps://dc.example.org"],
+            "zimbraAuthLdapSearchBindPassword": ["secret"],
+            "zimbraSSLPrivateKey": ["key"],
+            "zimbraSSLCertificate": ["cert"],
+            "zimbraWebClientLoginURL": ["https://sso.example.org"],
+            "zimbraId": ["d1"],
+            "description": ["Main"],
+        },
+    )
+    page.view = dom_api.Overview(
+        domains=[source], cos=[dom_api.Cos("standard", "c-std", {})], counts={}
+    )
+    built = []
+    monkeypatch.setattr(page.runner, "build", lambda build, **kw: built.append(build))
+    seen = {}
+
+    def answer(dialog):
+        seen["dialog"] = dialog
+        return {"name": "new.example.org", "description": "Branch", "directory": False}
+
+    monkeypatch.setattr(dom_qt, "ask_duplicate", answer)
+    assert window.duplicate_object("domain", "example.org") and len(built) == 1
+    # the form refuses a name in use or badly written before any plan
+    check = seen["dialog"].check
+    assert check({"name": "Example.org"}) == t("dnew.err.exists", name="example.org")
+    with pytest.raises(ValueError):
+        check({"name": "not a domain"})
+    assert check({"name": "new.example.org"}) is None
+    page.duplicate_domain("missing.example.org")
+    assert page.status.kind == "warning" and len(built) == 1
+
+    names = {"c-std": "standard"}
+    plan = dom_plans.plan_duplicate_domain(
+        source, "New.Example.org", ["example.org"], names, description="Branch"
+    )
+    (step,) = plan.steps
+    attrs = step.change.details["attrs"]
+    assert step.change.action == "domain.duplicate" and step.change.target == "new.example.org"
+    assert attrs == {
+        "description": ["Branch"],
+        "zimbraDomainDefaultCOSId": ["c-std"],
+        "zimbraDomainMaxAccounts": ["50"],
+        "zimbraExternalSharingEnabled": ["FALSE"],
+    }
+    text = "\n".join(step.change.lines)
+    assert "standard" in text and "c-std" not in text  # names, not ids
+    assert t("report.no") in text and "secret" not in text and "key" not in str(attrs)
+    left = step.change.details["not_copied"]
+    assert {"zimbraDomainStatus", "zimbraVirtualHostname", "zimbraAuthMech"} <= set(left)
+    assert "zimbraSSLPrivateKey" not in left  # not even named: Diamante never reads it here
+    assert len(plan.notes) == len(left) + 2 and t("ddup.never") in plan.notes
+    status = t("ddup.left", name=t("dom.set.zimbraDomainStatus"))
+    assert status in plan.notes  # what stays behind is said one by one, in words
+    # outside directory only when asked, and never its password
+    plan = dom_plans.plan_duplicate_domain(
+        source, "new.example.org", ["example.org"], names, directory=True
+    )
+    attrs = plan.steps[0].change.details["attrs"]
+    assert attrs["zimbraAuthMech"] == ["ldap"] and "zimbraAuthLdapURL" in attrs
+    assert not any("password" in a.lower() for a in attrs)
+    assert t("ddup.directory_note") in plan.notes
+    with pytest.raises(ValueError):
+        dom_plans.plan_duplicate_domain(source, "example.org", ["example.org"], names)
+    alias = dom_api.Domain(
+        "alias.example.org",
+        "d2",
+        {"zimbraDomainType": ["alias"], "zimbraDomainAliasTargetId": ["d1"]},
+    )
+    refused = dom_plans.plan_duplicate_domain(alias, "x.example.org", [], names)
+    assert refused.steps == [] and refused.notes == [t("ddup.alias", name="alias.example.org")]

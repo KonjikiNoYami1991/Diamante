@@ -243,6 +243,12 @@ class ObjectCard(QWidget):
     def end_actions(self) -> None:
         self.actions.addStretch(1)
 
+    def add_tab_group(self, title: str) -> None:
+        """Sections down the left side of the card, under headings: for a card with
+        too many sections for one row. Call it before the sections of each group."""
+        self.tabs.set_side()
+        self.tabs.add_group(title)
+
     def add_tab(self, widget: QWidget, title: str) -> int:
         widget.setAccessibleName(title)
         return self.tabs.addTab(widget, title)

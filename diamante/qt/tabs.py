@@ -1,21 +1,27 @@
 """Sections of an object card: one rounded button per section, wrapping onto more
 rows when they do not fit, so none is ever cut off or hidden behind scroll arrows.
+A card with many sections (the account) lists them down its left side instead, under
+group headings (:meth:`SectionTabs.set_side`, :meth:`SectionTabs.add_group`).
 
 :class:`SectionTabs` offers the part of ``QTabWidget`` the cards use (``addTab``,
-``setTabText``, ``setCurrentIndex``, ``currentChanged``...). Left / Right move between
-the sections, like in a tab bar.
+``setTabText``, ``setCurrentIndex``, ``currentChanged``...). Left / Right (Up / Down
+in a side list) move between the sections, like in a tab bar.
 """
 
 from __future__ import annotations
 
 from PySide6.QtCore import QPoint, QRect, QSize, Qt, Signal
-from PySide6.QtGui import QKeyEvent, QResizeEvent
+from PySide6.QtGui import QFontMetrics, QKeyEvent, QResizeEvent
 from PySide6.QtWidgets import (
+    QAbstractButton,
     QBoxLayout,
     QButtonGroup,
     QFrame,
+    QHBoxLayout,
+    QLabel,
     QLayout,
     QLayoutItem,
+    QPushButton,
     QScrollArea,
     QSizePolicy,
     QStackedWidget,
@@ -100,14 +106,31 @@ class _Bar(QWidget):
         return self.flow.heightForWidth(width)
 
 
+_STEPS = {Qt.Key.Key_Right: 1, Qt.Key.Key_Left: -1, Qt.Key.Key_Down: 1, Qt.Key.Key_Up: -1}
+
+
+def _step_of(button: QAbstractButton, event: QKeyEvent) -> bool:
+    """Move to the next / previous section with the arrow keys."""
+    step = _STEPS.get(Qt.Key(event.key()))
+    tabs = button.property("tabs")
+    if step is None or not isinstance(tabs, SectionTabs):
+        return False
+    tabs.step(step)
+    return True
+
+
 class _SectionButton(QToolButton):
     def keyPressEvent(self, event: QKeyEvent) -> None:
-        step = {Qt.Key.Key_Right: 1, Qt.Key.Key_Left: -1}.get(Qt.Key(event.key()))
-        tabs = self.property("tabs")
-        if step is None or not isinstance(tabs, SectionTabs):
+        if not _step_of(self, event):
             super().keyPressEvent(event)
-            return
-        tabs.step(step)
+
+
+class _SideButton(QPushButton):
+    """A section in the side list (a push button: its text can be left aligned)."""
+
+    def keyPressEvent(self, event: QKeyEvent) -> None:
+        if not _step_of(self, event):
+            super().keyPressEvent(event)
 
 
 class ReflowArea(QScrollArea):
@@ -150,17 +173,66 @@ class SectionTabs(QWidget):
 
     def __init__(self) -> None:
         super().__init__()
-        box = QVBoxLayout(self)
-        box.setContentsMargins(0, 0, 0, 0)
-        box.setSpacing(6)
+        self.box = QVBoxLayout(self)
+        self.box.setContentsMargins(0, 0, 0, 0)
+        self.box.setSpacing(6)
         self.bar = _Bar()
-        box.addWidget(self.bar)
+        self.box.addWidget(self.bar)
         self.stack = QStackedWidget()
-        box.addWidget(self.stack, 1)
+        self.box.addWidget(self.stack, 1)
         self.group = QButtonGroup(self)
         self.group.setExclusive(True)
-        self.buttons: list[QToolButton] = []
+        self.buttons: list[QAbstractButton] = []
         self.pages: list[QWidget] = []
+        self.side: QScrollArea | None = None
+        self.side_box: QVBoxLayout | None = None
+
+    def set_side(self) -> None:
+        """List the sections down the left side, for a card with many of them. Call it
+        before the first ``addTab``; ``add_group`` then puts a heading in the list."""
+        if self.side is not None or self.buttons:
+            return
+        self.bar.hide()
+        self.box.removeWidget(self.stack)
+        row = QHBoxLayout()
+        row.setSpacing(12)
+        self.side = QScrollArea()
+        self.side.setObjectName("sectionList")
+        self.side.setWidgetResizable(True)
+        self.side.setFrameShape(QFrame.Shape.NoFrame)
+        self.side.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        self.side.viewport().setAutoFillBackground(False)
+        holder = QWidget()
+        holder.setAutoFillBackground(False)
+        self.side_box = QVBoxLayout(holder)
+        self.side_box.setContentsMargins(0, 0, 6, 0)
+        self.side_box.setSpacing(1)
+        self.side_box.addStretch(1)
+        self.side.setWidget(holder)
+        row.addWidget(self.side)
+        row.addWidget(self.stack, 1)
+        self.box.addLayout(row, 1)
+
+    def add_group(self, title: str) -> None:
+        """A heading above the sections added next (side list only)."""
+        if self.side_box is None:
+            return
+        label = QLabel(title)
+        label.setObjectName("sectionGroup")
+        self.side_box.insertWidget(self.side_box.count() - 1, label)
+
+    def _fit_side(self) -> None:
+        """Wide enough for the longest section in bold, so that choosing one never
+        moves the others."""
+        if self.side is None or self.side_box is None:
+            return
+        width = 0
+        for button in self.buttons:
+            font = button.font()
+            font.setBold(True)
+            width = max(width, QFontMetrics(font).horizontalAdvance(button.text()))
+        bar = self.side.verticalScrollBar().sizeHint().width()
+        self.side.setFixedWidth(min(width + 34 + bar, 240))
 
     def setDocumentMode(self, _on: bool) -> None:
         """Nothing to do: kept so the cards can treat this like a ``QTabWidget``."""
@@ -168,16 +240,20 @@ class SectionTabs(QWidget):
     def addTab(self, widget: QWidget, title: str) -> int:
         index = self.stack.addWidget(ReflowArea(widget))
         self.pages.append(widget)
-        button = _SectionButton()
-        button.setObjectName("sectionTab")
+        button: QAbstractButton = _SectionButton() if self.side_box is None else _SideButton()
+        button.setObjectName("sectionTab" if self.side_box is None else "sectionSide")
         button.setText(title)
         button.setCheckable(True)
         button.setProperty("tabs", self)
         button.setAccessibleName(title)
         button.clicked.connect(lambda _c=False, w=widget: self.setCurrentWidget(w))
         self.group.addButton(button)
-        self.bar.flow.addWidget(button)
         self.buttons.append(button)
+        if self.side_box is None:
+            self.bar.flow.addWidget(button)
+        else:
+            self.side_box.insertWidget(self.side_box.count() - 1, button)
+            self._fit_side()
         if index == 0:
             button.setChecked(True)
         return index
@@ -206,6 +282,7 @@ class SectionTabs(QWidget):
             self.buttons[index].setAccessibleName(text)
             self.bar.flow.invalidate()
             self.bar.updateGeometry()
+            self._fit_side()
 
     def setTabToolTip(self, index: int, text: str) -> None:
         if 0 <= index < len(self.buttons):

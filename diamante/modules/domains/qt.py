@@ -52,7 +52,7 @@ from diamante.modules.domains.text import (
 from diamante.qt.attrtree import AttrTree, Words
 from diamante.qt.card import AttributeTable, CardStart, ObjectCard
 from diamante.qt.dialogs import Dialog, ask_line
-from diamante.qt.objects import object_entries
+from diamante.qt.objects import DuplicateDialog, ask_duplicate, object_entries
 from diamante.qt.page import (
     MenuEntry,
     ModulePage,
@@ -178,6 +178,8 @@ class DomainsPage(ModulePage):
         )
         card = ObjectCard(t("dom.press_load"), on_close=self.close_domain, start=self.domain_start)
         self.domain_card = card
+        if hasattr(self.app, "register_duplicator"):
+            self.app.register_duplicator(KIND_DOMAIN, MODULE_ID, self.duplicate_domain)
         card.add_object_actions(
             self.app, KIND_DOMAIN, lambda: self.domain.name if self.domain is not None else ""
         )
@@ -796,6 +798,60 @@ class DomainsPage(ModulePage):
             after=self._after_change(),
         )
 
+    def duplicate_domain(self, name: str = "") -> None:
+        """A new domain with the settings of ``name`` (or of the open one). The lists
+        are read first when they are not loaded yet: the new name is checked against
+        them and classes of service are shown by name."""
+        name = name.strip() or (self.domain.name if self.domain is not None else "")
+        if self.busy or self.profile is None or not name:
+            return
+        self.tabs.setCurrentIndex(0)
+        if self.view is None:
+            self._then = lambda: self.duplicate_domain(name)
+            self.load()
+            return
+        view = self.view
+        existing = [d.name for d in view.domains]
+        if name.lower() not in {e.lower() for e in existing}:
+            self.status.set("warning", t("ddup.unknown", name=name))
+            return
+
+        def check(typed: dict[str, Any]) -> str | None:
+            new = api.validate_domain_name(str(typed["name"]))  # ValueError: shown
+            return t("dnew.err.exists", name=new) if new in {e.lower() for e in existing} else None
+
+        values = ask_duplicate(
+            DuplicateDialog(
+                self,
+                t("ddup.dialog"),
+                name,
+                [
+                    ("name", t("ddup.name"), "", "new.example.org"),
+                    ("description", t("dom.set.description") + ":", "", ""),
+                ],
+                [("directory", t("ddup.directory"), False)],
+                note=t("ddup.note"),
+                check=check,
+            )
+        )
+        if values is None:
+            return
+        new, description = str(values["name"]), str(values["description"])
+        directory = bool(values["directory"])
+        names = {c.id: c.name for c in view.cos}
+        self.runner.build(
+            lambda c: plans.plan_duplicate_domain(
+                api.get_domain(c, name),
+                new,
+                existing,
+                names,
+                description=description,
+                directory=directory,
+            ),
+            reload=None,
+            after=self._after_change(),
+        )
+
     def delete_domain(self) -> None:
         domain, view = self.domain, self._loaded_view()
         if domain is None or view is None or not self._confirm_name(domain.name):
@@ -897,7 +953,12 @@ class DomainsPage(ModulePage):
             (t("qt.quick.domains"), self.load),
             (t("dom.new_domain"), self.new_domain),
             (t("dom.new_cos"), self.new_cos),
+            (t("ddup.quick"), self.pick_and_duplicate_domain),
         ]
+
+    def pick_and_duplicate_domain(self) -> None:
+        if hasattr(self.app, "duplicate_object"):
+            self.app.duplicate_object(KIND_DOMAIN)
 
 
 class NewDomainDialog(Dialog):

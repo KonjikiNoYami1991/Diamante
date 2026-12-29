@@ -31,8 +31,8 @@ from diamante.core.i18n import t
 from diamante.core.profiles import Profile
 from diamante.modules.audit_reports import default_output_folder
 from diamante.modules.audit_reports.writers import write
-from diamante.modules.compare import snapshots
-from diamante.modules.compare.diff import Comparison, digest_key, display_key, shown_values
+from diamante.modules.compare import snapshots, words
+from diamante.modules.compare.diff import SECTION_ATTRS, Comparison, digest_key
 from diamante.modules.compare.export import section_title, status_text, to_report
 from diamante.modules.compare.sources import (
     DELEGATED_KINDS,
@@ -59,14 +59,23 @@ def status_brushes() -> dict[str, QBrush]:
 
 
 def render_comparison(
-    tree: QTreeWidget, comparison: Comparison, *, only_diff: bool, needle: str
+    tree: QTreeWidget,
+    comparison: Comparison,
+    *,
+    only_diff: bool,
+    needle: str,
+    technical: bool = False,
 ) -> None:
+    """Fill the table: attributes by their label and values in words, as on the cards
+    (``technical``: names and values as the server keeps them). The technical name is
+    always the tooltip of the first cell, and the filter looks in it too."""
     tree.clear()
     labels = comparison.labels()
     tree.setHeaderLabels([t("cmp.col.key"), *labels, t("cmp.col.status")])
     brushes = status_brushes()
     bold = QFont(tree.font())
     bold.setBold(True)
+    kind = comparison.kind
     for section in comparison.sections:
         counts = section.counts()
         parent = QTreeWidgetItem(
@@ -82,27 +91,36 @@ def render_comparison(
         )
         parent.setFont(0, bold)
         tree.addTopLevelItem(parent)
-        for row in section.rows:
+        rows = section.rows
+        if not technical:
+            rows = sorted(rows, key=lambda r, s=section.id: words.sort_key(kind, s, r))
+        for row in rows:
             if only_diff and not row.differs:
                 continue
-            cells = shown_values(row)
+            key = words.key_text(kind, section.id, row.key, technical=technical)
+            cells = words.cells(kind, section.id, row, technical=technical)
             if (
                 needle
-                and needle not in display_key(row.key).lower()
+                and needle not in key.lower()
+                and needle not in row.key.lower()
                 and not any(needle in c.lower() for c in cells)
             ):
                 continue
             values = [c.replace("\n", ", ") or "—" for c in cells]
             values.append(f"{SYMBOL[row.status]} {status_text(row.status)}")
-            item = QTreeWidgetItem([display_key(row.key), *values])
+            item = QTreeWidgetItem([key, *values])
+            if section.id == SECTION_ATTRS:
+                item.setToolTip(0, t("cmp.technical_tip", name=row.key))
+            for c, value in enumerate(values[:-1], start=1):
+                item.setToolTip(c, value)
             brush = brushes.get(row.status)
             if brush is not None:
                 item.setForeground(len(values), brush)
             parent.addChild(item)
         parent.setExpanded(True)
-    for c in range(tree.columnCount()):
+    for c in range(tree.columnCount() - 1):  # the last one takes what is left
         tree.resizeColumnToContents(c)
-        tree.setColumnWidth(c, min(tree.columnWidth(c), 360))
+        tree.setColumnWidth(c, min(tree.columnWidth(c), 420 if c == 0 else 300))
 
 
 class ComparePage(ModulePage):
@@ -192,23 +210,28 @@ class ComparePage(ModulePage):
         self.only_diff = QCheckBox(t("cmp.only_differences"))
         self.only_diff.setChecked(True)
         self.only_diff.toggled.connect(lambda _c: self.render())
+        self.technical = QCheckBox(t("cmp.technical"))
+        self.technical.setToolTip(t("cmp.technical_hint"))
+        self.technical.toggled.connect(lambda _c: self.render())
         self.filter = QLineEdit()
-        self.filter.setPlaceholderText("zimbraFeature")
+        self.filter.setPlaceholderText(t("cmp.filter_hint"))
+        self.filter.setMinimumWidth(180)
         self.filter.setAccessibleName(t("cmp.filter").rstrip(":"))
         self.filter.textChanged.connect(lambda _s: self.render())
         filter_label = QLabel(t("cmp.filter"))
         filter_label.setBuddy(self.filter)
         self.root.addLayout(
-            self.row(
-                self.compare_btn,
-                self.export_btn,
-                self.save_btn,
-                self.since_btn,
-                self.only_diff,
-                filter_label,
-                self.filter,
-            )
+            self.row(self.compare_btn, self.export_btn, self.save_btn, self.since_btn)
         )
+        # how the table is shown, on its own row so that no button is cut
+        view = QHBoxLayout()
+        view.addWidget(self.only_diff)
+        view.addWidget(self.technical)
+        view.addStretch(1)
+        view.addWidget(filter_label)
+        self.filter.setMaximumWidth(320)
+        view.addWidget(self.filter, 1)
+        self.root.addLayout(view)
         self.tree = make_tree([t("cmp.col.key")], multi=True, empty=t("empty.compare"))
         self.tree.setRootIsDecorated(True)
         self.tree.setAccessibleName(t("cmp.title"))
@@ -397,6 +420,7 @@ class ComparePage(ModulePage):
             self.comparison,
             only_diff=self.only_diff.isChecked(),
             needle=self.filter.text().strip().lower(),
+            technical=self.technical.isChecked(),
         )
         self.status.set("info", t("cmp.total", count=self.comparison.differences))
 

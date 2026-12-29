@@ -189,7 +189,7 @@ with Health only, turn on the others in **Menu → Profiles**.
   from the last global administrator.
 - **Bulk**: accounts, lists, classes of service and calendar shares, choosing exactly what to copy; clone
   an account. Identity, system and secret attributes are never written.
-- **Compare**: differences in words and symbols; **snapshots** saved locally show what changed later.
+- **Compare**: differences in words and symbols, settings by their label and values by their meaning (technical names on request); **snapshots** saved locally show what changed later.
 - **Reports**: inactive accounts, administrators and grants, shared folders, lists, mailbox quota.
 </details>
 

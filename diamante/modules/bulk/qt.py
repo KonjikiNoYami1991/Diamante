@@ -40,7 +40,8 @@ from diamante.core.writes import PlannedChange
 from diamante.modules.accounts import plans
 from diamante.modules.bulk import align, clone, csvbulk
 from diamante.modules.bulk.align import ALL, Pick, Sessions, Snapshot, Target
-from diamante.modules.compare.diff import digest_key, display_key, shown_values
+from diamante.modules.compare import words
+from diamante.modules.compare.diff import SECTION_ATTRS, digest_key
 from diamante.modules.compare.export import section_title, status_text
 from diamante.qt import confirm, theme
 from diamante.qt.outline import Line, OutlineView
@@ -374,9 +375,13 @@ class BulkPage(ModulePage):
             for row in section.rows:
                 if not row.differs:
                     continue
-                cells = [c.replace("\n", ", ") or "—" for c in shown_values(row)]
+                kind = self.source.kind
+                shown = words.cells(kind, section.id, row)
+                cells = [c.replace("\n", ", ") or "—" for c in shown]
                 cells.append(f"{SYMBOL[row.status]} {status_text(row.status)}")
-                item = QTreeWidgetItem([display_key(row.key), *cells])
+                item = QTreeWidgetItem([words.key_text(kind, section.id, row.key), *cells])
+                if section.id == SECTION_ATTRS:
+                    item.setToolTip(0, t("cmp.technical_tip", name=row.key))
                 item.setData(0, PICK, (section.id, row.key, None))
                 brush = colours.get(row.status)
                 if brush is not None:

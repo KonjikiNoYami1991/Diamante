@@ -132,7 +132,8 @@ diamante/
                      # as you type in the top box), password.py (asks a password
                      # that is not saved, from any thread), objects.py (the same
                      # actions for every object: Compare…, Duplicate…, PickDialog),
-                     # tabs.py (SectionTabs: card sections that wrap; ReflowArea)
+                     # tabs.py (SectionTabs: card sections that wrap, or a grouped
+                     # list on the left for a card with many: set_side; ReflowArea)
   cli/               # `diamante` CLI; check commands return monitoring exit codes
 tests/
 docs/
@@ -177,7 +178,7 @@ docs/
     text box; sentences use `ReadOnlyText(prose=True)`, data stays monospaced;
   - values in words (maintainer 2026-12-15): in the GUI and in the CLI text output show
     labels instead of attribute names, names instead of ids, Yes/No, sizes, durations
-    and the meaning of codes (e.g. `domains/text.py`); raw values only in "all
+    and the meaning of codes (e.g. `domains/text.py`, `compare/words.py`); raw values only in "all
     attributes" views, `--json` and exports meant for machines;
   - the active profile is changed only from Menu → Profiles (no profile drop-down in
     the top bar); profile choosers inside a page (Bulk, Compare) only when more than

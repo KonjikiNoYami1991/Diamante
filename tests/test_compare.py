@@ -431,3 +431,52 @@ def test_resource_and_domain_comparison_request_shapes(admin_profile, mocked):
     # the private key is compared by digest and never shown
     assert rows["zimbraSSLPrivateKey"].status == DIFFERENT
     assert "KEY-ONE" not in str(diff.display_values(rows["zimbraSSLPrivateKey"]))
+
+
+def test_comparison_in_words_labels_values_and_technical_names(tmp_path):
+    from diamante.core.i18n import t
+    from diamante.modules.compare import words
+
+    # the label of the card, then of the catalogue under its group, else the name
+    assert words.label("account", "zimbraCOSId") == t("account.attr.zimbraCOSId")
+    assert words.label("account", "zimbraMailQuota") == t("dom.dep.zimbraMailQuota")
+    grouped = words.label("account", "zimbraPasswordMinLength")
+    assert grouped.endswith(t("feat.zimbraPasswordMinLength")) and words.GROUP_SEP in grouped
+    assert words.label("domain", "zimbraGalMode") == t("dom.set.zimbraGalMode")
+    assert words.label("account", "notAnAttribute") == "notAnAttribute"
+    # values: Yes/No, states, sizes, durations; unknown forms stay as they are
+    assert words.value("account", "zimbraHideInGal", "TRUE") == t("report.yes")
+    assert words.value("account", "zimbraAccountStatus", "locked") == t("account.state.locked")
+    assert words.value("account", "zimbraMailQuota", "26843545600") == "25.00 GB"
+    assert words.value("cos", "zimbraMailTrashLifetime", "30d") == t("dom.unit.d", n=30)
+    assert words.value("account", "notAnAttribute", "FALSE") == t("report.no")
+    assert words.value("account", "notAnAttribute", "abc") == "abc"
+
+    a = Entity(
+        "account",
+        "a@example.org",
+        "p",
+        {"attrs": {"zimbraHideInGal": ["TRUE"], "userPassword": ["x"], "zzz": ["1"]}},
+    )
+    b = Entity(
+        "account",
+        "b@example.org",
+        "p",
+        {"attrs": {"zimbraHideInGal": ["FALSE"], "userPassword": ["y"], "zzz": ["2"]}},
+    )
+    comparison = compare([a, b])
+    rows = sorted(comparison.sections[0].rows, key=lambda r: words.sort_key("account", "attrs", r))
+    assert rows[0].key == "zimbraHideInGal"  # labelled rows first
+    hide = rows[0]
+    assert words.cells("account", "attrs", hide) == [t("report.yes"), t("report.no")]
+    assert words.cells("account", "attrs", hide, technical=True) == ["TRUE", "FALSE"]
+    secret = next(r for r in rows if r.key == "userPassword")
+    assert words.cells("account", "attrs", secret) == ["••• 1", "••• 2"]  # never shown
+    # the report keeps the technical name in its own column
+    report = to_report(comparison, only_differences=True, host=HOST, profile_name="p")
+    table = report.tables[0]
+    assert table.columns[-1].key == "attr"
+    first = table.rows[0]
+    assert first["key"] == t("account.attr.zimbraHideInGal") and first["attr"] == "zimbraHideInGal"
+    assert first["e0"] == t("report.yes")
+    assert write(report, tmp_path)

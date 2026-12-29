@@ -33,6 +33,12 @@ Le modifiche importanti di ogni versione. Il progetto usa il
   Lista: proprietà e membri, oppure la regola di una lista dinamica. Risorsa: tipo, regole di
   prenotazione, luogo e contatto. Ogni copia è un piano mostrato per intero e confermato, con
   simulazione e registro. Non ancora verificato su un server reale.
+- **Duplicare un dominio**: un dominio nuovo con le impostazioni di un modello (classe di servizio
+  predefinita, limiti di account, condivisione, posta, aspetto, filtri), con una sola CreateDomain.
+  Mai copiati: stato, nomi host e indirizzi di accesso, certificato, chiavi e password, account e
+  liste; i collegamenti a una directory esterna (autenticazione, GAL, creazione automatica degli
+  account) solo se lo chiedi, e senza password. Il piano elenca ogni impostazione copiata e nomina,
+  una per una, quelle che restano al modello. Non ancora verificato su un server reale.
 - **Una sola casella di ricerca**: la casella in alto trova insieme oggetti, pagine e azioni; Invio
   apre il primo risultato, oppure cerca in tutta la directory con Trova.
 - **Panoramica «Cosa vuoi fare?»**: riquadri da cui partire (trova, confronta, duplica un utente,
@@ -45,6 +51,13 @@ Le modifiche importanti di ogni versione. Il progetto usa il
 - **Nuova grafica**: pannelli più leggeri, barra in alto scura con una casella di ricerca larga,
   pulsanti, elenchi e menu più chiari; frecce dei menu e delle caselle numeriche disegnate bene.
   Contrasto sempre WCAG AA, verificato dai test.
+- **Confronta a parole**: la tabella, l'uscita di testo di `diamante compare` e il report XLSX / PDF
+  mostrano l'etichetta di ogni impostazione e il significato dei valori (Sì / No, stati, dimensioni,
+  durate) come le schede, al posto dei nomi degli attributi e dei codici. Il nome tecnico è il
+  suggerimento della riga, una colonna del report e ciò che anche il filtro cerca; «Nomi tecnici»
+  mostra tutto come lo tiene il server. `--json` e istantanee non cambiano.
+- **Scheda dell'account**: le sue dodici sezioni sono un elenco sul lato sinistro, sotto dei titoli
+  (Account, Indirizzi e liste, Posta, Chi può usarla, Dettagli), al posto di tre righe di pulsanti.
 - **Sezioni di una scheda mai tagliate**: vanno a capo su più righe invece di nascondersi dietro
   le frecce di scorrimento, e le colonne di un modulo si mettono una sotto l'altra se la scheda è stretta.
 - **Pagine Account e Liste**: una sola casella sopra l'elenco (un indirizzo intero apre la scheda),

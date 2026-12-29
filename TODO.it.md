@@ -99,8 +99,10 @@ utente o di un oggetto qualsiasi si arriva con difficoltà; funzioni comode e in
 - [x] Duplicare un account, una lista, una risorsa (classe di servizio: c'era già)
 - [x] Una sola casella di ricerca per oggetti, pagine e azioni; sezione «Cerca e confronta»
 - [x] Panoramica con i riquadri di partenza; nuova grafica; sezioni delle schede che vanno a capo; moduli che si adattano
-- [ ] Duplicare un dominio (quali impostazioni copiare: chiedere al manutentore)
-- [ ] Valori a parole nella tabella di Confronta (etichette al posto dei nomi degli attributi, dimensioni)
+- [x] Duplicare un dominio (solo impostazioni; mai stato, nomi host, certificato, chiavi, password;
+      directory esterna su richiesta: il manutentore può cambiare questa scelta)
+- [x] Valori a parole nella tabella di Confronta, nel testo della riga di comando e nel report (nomi tecnici su richiesta)
+- [x] Scheda dell'account: sezioni in un elenco a gruppi sulla sinistra al posto di tre righe
 
 ## Più avanti
 

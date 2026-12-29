@@ -187,7 +187,7 @@ profilo: un profilo nuovo parte solo con Salute, le altre si attivano in **Menu 
   amministratore globale.
 - **Operazioni massive**: account, liste, classi di servizio e condivisioni di calendari, scegliendo esattamente cosa
   copiare; clona un account. Attributi di identità, di sistema e segreti non vengono mai scritti.
-- **Confronta**: differenze a parole e con simboli; le **istantanee** salvate in locale mostrano più avanti cosa è
+- **Confronta**: differenze a parole e con simboli, impostazioni con la loro etichetta e valori con il loro significato (nomi tecnici su richiesta); le **istantanee** salvate in locale mostrano più avanti cosa è
   cambiato.
 - **Report**: account inattivi, amministratori e permessi, cartelle condivise, liste, quota delle caselle.
 </details>

@@ -999,7 +999,12 @@ more convenient functions and a more polished, modern look.
 - ✅ One search box for objects, pages and actions; "Search and compare" section; Overview with
   start cards; new look (`qt/theme.py`, `tools/make_ui_assets.py`); card sections that wrap
   and forms that reflow (`qt/tabs.py`); lists that fill by themselves.
-- Next: duplicate a domain, values in words in the Compare table.
+- ✅ Compare in words (`compare/words.py`): labels from the card forms, then from the
+  catalogues under their group; values as on the cards; technical names in the tooltip, in a
+  column of the report and behind a switch. Used by the page, the CLI text, the report and Bulk.
+- ✅ Account card: sections as a list on the left under headings (`SectionTabs.set_side`,
+  `ObjectCard.add_tab_group`); other cards keep the wrapping row.
+- ✅ Duplicate a domain (`domains/plans.plan_duplicate_domain`, CreateDomain with attributes).
 
 **Decisions**:
 - No new request: CreateAccount, CreateDistributionList, AddDistributionListMember,
@@ -1009,4 +1014,10 @@ more convenient functions and a more polished, modern look.
   confirmed in the usual dialog (dry run, write mode, audit log).
 - Lists are read by themselves only when the password is saved: nothing is asked just for
   opening a page.
+- Copy of a domain (chosen without the maintainer, who may change it): only values set on the
+  domain itself, among those Diamante can write. Never: status, type, description and notes,
+  host names, the "access", "external" and "calendar" groups (addresses of the original and
+  links to outside services), anything named like a certificate, key or password. The "auth",
+  "gal", "galsync" and "autoprov" groups only when asked. An alias domain is refused. What
+  stays behind is named in the plan, one note each.
 

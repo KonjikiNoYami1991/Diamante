@@ -1,7 +1,7 @@
 """Plans that change a domain's settings or a class of service's policies (ModifyDomain,
 ModifyCos): only the values that really change, shown in words, with the old values
-as the way back; and plans that create or delete a domain, create, copy, rename or
-delete a class of service. Same confirmation, dry run and audit as every other plan.
+as the way back; and plans that create, duplicate or delete a domain, create, copy,
+rename or delete a class of service. Same confirmation, dry run and audit as every other plan.
 
 Deleting is refused here, before any request, while the object is in use: a domain
 that still has accounts, a class of service that accounts or domains still use, and
@@ -229,6 +229,114 @@ def plan_create_domain(
         lambda c: api.create_domain(c, name, wanted),  # type: ignore[arg-type]
         t("dnew.undo", name=name),
     )
+
+
+# What a copy of a domain never brings along: what belongs to the original alone (its
+# state, host names, the addresses it is reached at, links to outside services) and
+# anything that is or holds a certificate, a key or a password.
+DUPLICATE_NEVER_GROUPS = frozenset({"access", "external", "calendar"})
+# Connections to an outside directory: copied only when asked, and without passwords.
+DUPLICATE_DIRECTORY_GROUPS = frozenset({"auth", "gal", "galsync", "autoprov"})
+DUPLICATE_NEVER = frozenset(
+    {
+        "zimbraDomainStatus",
+        "zimbraDomainType",
+        "zimbraDomainAliasTargetId",
+        "zimbraVirtualHostname",
+        "zimbraPublicServiceHostname",
+        "description",
+        "zimbraNotes",
+        "zimbraForeignName",
+        "zimbraForeignNameHandler",
+        "zimbraReverseProxyClientCertCA",
+        "zimbraGalInternalSearchBase",
+        "zimbraGalSyncInternalSearchBase",
+        "zimbraHierarchicalAddressBookRoot",
+        "zimbraSpamTrashAlias",
+        "carbonioNotificationFrom",
+        "carbonioNotificationRecipients",
+    }
+)
+_SECRET_WORDS = ("password", "secret", "privatekey", "certificate", "preauthkey", "dkim")
+
+
+def duplicate_split(
+    domain: api.Domain, *, directory: bool = False
+) -> tuple[dict[str, list[str]], list[str]]:
+    """What a copy of ``domain`` gets (only values set on the domain itself, among the
+    settings Diamante can write) and the names of the settings it has but that stay
+    behind. ``directory``: bring the connections to an outside directory too."""
+    groups = {a.name: a.group for a in api.domain_catalog()}
+    copied: dict[str, list[str]] = {}
+    left: list[str] = []
+    for attr, values in domain.attrs.items():
+        values = [v for v in values if v != ""]
+        if not values or attr not in api.domain_allowed():
+            continue  # identity, bookkeeping and what Diamante does not write
+        group = groups.get(attr, "")
+        if (
+            attr in DUPLICATE_NEVER
+            or group in DUPLICATE_NEVER_GROUPS
+            or any(word in attr.lower() for word in _SECRET_WORDS)
+            or (group in DUPLICATE_DIRECTORY_GROUPS and not directory)
+        ):
+            left.append(attr)
+        else:
+            copied[attr] = values
+    return copied, left
+
+
+def plan_duplicate_domain(
+    domain: api.Domain,
+    name: str,
+    existing: Collection[str],
+    cos_names: Mapping[str, str],
+    *,
+    description: str = "",
+    directory: bool = False,
+) -> Plan:
+    """A new domain with the settings of ``domain``: one CreateDomain. The plan lists
+    every setting copied, in words, and says what is not copied."""
+    from diamante.modules.compare import words  # labels and values as on the cards
+
+    name = api.validate_domain_name(name)
+    title = t("ddup.title", name=name, source=domain.name)
+    if name in {e.lower() for e in existing}:
+        raise ValueError(t("dnew.err.exists", name=name))
+    if domain.alias_of is not None:
+        plan = Plan(title=title, account=name)
+        plan.notes.append(t("ddup.alias", name=domain.name))
+        return plan
+    copied, left = duplicate_split(domain, directory=directory)
+    if description:
+        copied = {"description": [description], **copied}
+
+    def shown(attr: str, values: list[str]) -> str:
+        if attr in ("zimbraDomainDefaultCOSId", "zimbraDomainDefaultExternalUserCOSId"):
+            return ", ".join(cos_names.get(v, v) for v in values)
+        if attr == "zimbraDomainCOSMaxAccounts":
+            pairs = (v.rpartition(":") for v in values)
+            return ", ".join(f"{cos_names.get(c, c)}: {n}" for c, _sep, n in pairs)
+        return ", ".join(words.value("domain", attr, v) for v in values)
+
+    lines = [f"{words.label('domain', a)}: {shown(a, v)}" for a, v in copied.items()]
+    plan = _one(
+        title,
+        name,
+        "domain.duplicate",
+        t("ddup.create", name=name, source=domain.name, count=len(copied)),
+        tuple(lines),
+        {"source": domain.name, "attrs": copied, "not_copied": sorted(left)},
+        lambda c: api.create_domain(c, name, copied),  # type: ignore[arg-type]
+        t("dnew.undo", name=name),
+    )
+    # one short note each: a long sentence would be cut in the confirmation
+    for shown_name in sorted(words.label("domain", a) for a in left):
+        plan.notes.append(t("ddup.left", name=shown_name))
+    plan.notes += [t("ddup.never"), t("ddup.starts")]
+    if directory:
+        plan.notes.append(t("ddup.directory_note"))
+    return plan
 
 
 def plan_delete_domain(domain: api.Domain, counts: api.DomainCounts | None) -> Plan:

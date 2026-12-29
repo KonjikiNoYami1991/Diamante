@@ -388,6 +388,14 @@ QToolButton#sectionTab:hover {{ background: {hover}; }}
 QToolButton#sectionTab:checked {{ background: {soft}; color: {p.link if not hc else p.text};
     border: 1px solid {p.highlight}; font-weight: bold; }}
 QToolButton#sectionTab:focus {{ border: 2px solid {p.focus}; }}
+QPushButton#sectionSide {{ background: transparent; color: {p.text}; text-align: left;
+    border: 1px solid transparent; border-radius: 6px; padding: 5px 10px; min-height: 0; }}
+QPushButton#sectionSide:hover {{ background: {hover}; }}
+QPushButton#sectionSide:checked {{ background: {soft}; color: {p.link if not hc else p.text};
+    border: 1px solid {p.highlight if hc else soft}; font-weight: bold; }}
+QPushButton#sectionSide:focus {{ border: 2px solid {p.focus}; }}
+QLabel#sectionGroup {{ color: {p.muted}; font-weight: bold; padding: 9px 10px 2px 10px; }}
+QScrollArea#sectionList {{ border: none; border-right: 1px solid {p.line}; }}
 QListWidget#sidebar {{ background: {p.alt_base}; border: none; }}
 QListWidget#sidebar::item {{ padding: 7px 10px; }}
 QListWidget#plain {{ border: none; background: transparent; }}
@@ -409,6 +417,8 @@ NAME_POINTS = {
     "sidebar": 10.5,
     "taskTitle": 11.0,
     "sectionTab": 9.5,
+    "sectionSide": 9.5,
+    "sectionGroup": 8.5,
 }
 
 

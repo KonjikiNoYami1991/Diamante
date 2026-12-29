@@ -857,7 +857,12 @@ funzioni più comode e intelligenti e una grafica più curata e moderna.
 - ✅ Una sola casella di ricerca per oggetti, pagine e azioni; sezione «Cerca e confronta»; Panoramica
   con i riquadri di partenza; nuova grafica (`qt/theme.py`, `tools/make_ui_assets.py`); sezioni delle
   schede che vanno a capo e moduli che si adattano (`qt/tabs.py`); elenchi che si riempiono da soli.
-- Prossimi passi: duplicare un dominio, valori a parole nella tabella di Confronta.
+- ✅ Confronta a parole (`compare/words.py`): etichette dai moduli delle schede, poi dai cataloghi
+  sotto il loro gruppo; valori come nelle schede; nomi tecnici nel suggerimento, in una colonna del
+  report e dietro un interruttore. Usato dalla pagina, dal testo della riga di comando, dal report e da Operazioni massive.
+- ✅ Scheda dell'account: sezioni in un elenco a sinistra sotto dei titoli (`SectionTabs.set_side`,
+  `ObjectCard.add_tab_group`); le altre schede tengono la riga che va a capo.
+- ✅ Duplicare un dominio (`domains/plans.plan_duplicate_domain`, CreateDomain con attributi).
 
 **Decisioni**:
 - Nessuna richiesta nuova: CreateAccount, CreateDistributionList, AddDistributionListMember,
@@ -867,4 +872,10 @@ funzioni più comode e intelligenti e una grafica più curata e moderna.
   confermato nella solita finestra (simulazione, modalità scrittura, registro).
 - Gli elenchi si leggono da soli solo se la password è salvata: non si chiede nulla solo per
   aprire una pagina.
+- Copia di un dominio (scelta fatta senza il manutentore, che può cambiarla): solo i valori impostati
+  sul dominio stesso, tra quelli che Diamante può scrivere. Mai: stato, tipo, descrizione e note,
+  nomi host, i gruppi «access», «external» e «calendar» (indirizzi del modello e collegamenti a
+  servizi esterni), tutto ciò che ha nome di certificato, chiave o password. I gruppi «auth», «gal»,
+  «galsync» e «autoprov» solo su richiesta. Un dominio alias viene rifiutato. Ciò che resta al
+  modello è nominato nel piano, una nota per voce.
 

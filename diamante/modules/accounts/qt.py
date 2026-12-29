@@ -283,6 +283,7 @@ class AccountsPage(ModulePage):
         self.card.end_actions()
         self.card.add_header_button(self.reload_btn)
 
+        self.card.add_tab_group(t("account.group.account"))
         self.general_tab = GeneralTab(
             self.row(self.primary(self.button("account.general.save", self.save_general)))
         )
@@ -294,8 +295,10 @@ class AccountsPage(ModulePage):
         self.features_index = self.card.add_tab(self.features, t("account.tab.features"))
         self.features_of = ""  # whose features are shown (read when the tab is opened)
         self.card.tabs.currentChanged.connect(self._tab_changed)
+        self.card.add_tab_group(t("account.group.names"))
         self.aliases_index = self.card.add_tab(self._aliases_tab(), t("account.aliases"))
         self.lists_index = self.card.add_tab(self._lists_tab(), t("account.tab.lists"))
+        self.card.add_tab_group(t("account.group.mail"))
         self.ooo = OutOfOfficeTab(
             self.row(self.primary(self.button("account.ooo.save", self.save_out_of_office)))
         )
@@ -304,6 +307,7 @@ class AccountsPage(ModulePage):
             self.row(self.primary(self.button("account.fwd.save", self.save_forwarding)))
         )
         self.card.add_tab(self.forwarding, t("account.tab.forwarding"))
+        self.card.add_tab_group(t("account.group.access"))
         self.rights = SendRightsTab(
             self.button("account.rights.grant", self.grant_rights),
             self.button("account.rights.remove_selected", self.revoke_selected),
@@ -318,6 +322,7 @@ class AccountsPage(ModulePage):
         )
         self.access_index = self.card.tabs.count()
         self.card.add_tab(self.access, t("account.tab.access"))
+        self.card.add_tab_group(t("account.group.more"))
         self.state = AttributeTable()
         self.sessions_btn = self.button("account.sessions.load", self.load_sessions)
         self.sessions_btn.setToolTip(t("account.sessions.hint"))

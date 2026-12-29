@@ -34,6 +34,12 @@ uses [Semantic Versioning](https://semver.org/).
   List: properties and members, or the rule of a dynamic list. Resource: type, booking rules,
   place and contact. Every copy is a plan shown whole and confirmed, with dry run and audit log.
   Not yet verified on a real server.
+- **Duplicate a domain**: a new domain with the settings of a model (default class of service,
+  account limits, sharing, mail, look, filters), as one CreateDomain. Never copied: status, host
+  names and sign-in addresses, certificate, keys and passwords, accounts and lists; the
+  connections to an outside directory (authentication, GAL, automatic account creation) only
+  when asked, and without passwords. The plan lists every setting copied and names, one by one,
+  those that stay behind. Not yet verified on a real server.
 - **One search box**: the box at the top finds objects, pages and actions together; Enter opens
   the first result, or searches the whole directory in Find.
 - **Overview "What do you want to do?"**: start cards (find, compare, duplicate a user, new
@@ -45,6 +51,13 @@ uses [Semantic Versioning](https://semver.org/).
 ### Changed
 - **New look**: lighter panels, a dark top bar with a wide search box, clearer buttons, lists
   and menus; arrows of menus and number boxes drawn properly. Contrast still WCAG AA, tested.
+- **Compare in words**: the table, the text output of `diamante compare` and the XLSX / PDF
+  report show the label of each setting and the meaning of its values (Yes / No, states, sizes,
+  durations) as the cards do, instead of attribute names and codes. The technical name is the
+  tooltip of the row, a column of the report and what the filter also searches; "Technical
+  names" shows everything as the server keeps it. `--json` and snapshots are unchanged.
+- **Account card**: its twelve sections are a list down the left side, under headings (Account,
+  Addresses and lists, Mail, Who can use it, Details), instead of three rows of buttons.
 - **Sections of a card never cut**: they wrap onto more rows instead of hiding behind scroll
   arrows, and columns of a form go one under the other when the card is narrow.
 - **Accounts and Lists pages**: one box above the list (a whole address opens its card), the
